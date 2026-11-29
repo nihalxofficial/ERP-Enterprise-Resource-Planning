@@ -1,0 +1,84 @@
+import { Buffer } from "node:buffer";
+import { getWooCommerceConfig, type WooCommerceConfig } from "@/lib/config/env";
+import { serverFetch } from "@/lib/core/server";
+
+interface OrderTotalResponse {
+  slug: string;
+  name: string;
+  total: number | string;
+}
+
+export interface OrderStatusTotal {
+  slug: string;
+  name: string;
+  total: number;
+}
+
+interface SalesReportResponse {
+  total_orders: number;
+  totals: Record<string, { sales: string; orders: number }>;
+}
+
+export interface SalesReport {
+  totalOrders: number;
+  totals: Record<string, { sales: number; orders: number }>;
+}
+
+function headers(config: WooCommerceConfig): HeadersInit {
+  return {
+    Accept: "application/json",
+    Authorization: `Basic ${Buffer.from(
+      `${config.consumerKey}:${config.consumerSecret}`,
+    ).toString("base64")}`,
+  };
+}
+
+function baseUrl(config: WooCommerceConfig): string {
+  return `${config.storeUrl}/wp-json/wc/v3`;
+}
+
+// GET /wp-json/wc/v3/reports/orders/totals
+export async function getOrderStatusTotals(): Promise<OrderStatusTotal[]> {
+  const config = getWooCommerceConfig();
+  const data = await serverFetch<OrderTotalResponse[]>(
+    `${baseUrl(config)}/reports/orders/totals`,
+    { headers: headers(config) },
+  );
+
+  return data.map((item) => ({
+    slug: item.slug,
+    name: item.name,
+    total: Number(item.total) || 0,
+  }));
+}
+
+// GET /wp-json/wc/v3/reports/sales?date_min=...&date_max=...
+// The endpoint returns an array with one report object.
+export async function getSalesReport(
+  dateMin: string,
+  dateMax: string,
+): Promise<SalesReport> {
+  const config = getWooCommerceConfig();
+  const query = new URLSearchParams({ date_min: dateMin, date_max: dateMax });
+  const data = await serverFetch<SalesReportResponse[]>(
+    `${baseUrl(config)}/reports/sales?${query.toString()}`,
+    { headers: headers(config) },
+  );
+  const report = data[0];
+
+  if (!report) {
+    throw new Error("WooCommerce returned an empty sales report.");
+  }
+
+  const totals = Object.fromEntries(
+    Object.entries(report.totals ?? {}).map(([date, value]) => [
+      date,
+      { sales: Number(value.sales) || 0, orders: Number(value.orders) || 0 },
+    ]),
+  );
+
+  return {
+    totalOrders: Number(report.total_orders) || 0,
+    totals,
+  };
+}

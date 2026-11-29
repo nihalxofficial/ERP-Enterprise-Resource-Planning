@@ -11,16 +11,37 @@ export interface NavItem {
   active?: boolean;
 }
 
-export interface OrderOverviewStat {
+export type MetricTone =
+  | "slate"
+  | "amber"
+  | "blue"
+  | "indigo"
+  | "emerald"
+  | "rose"
+  | "orange";
+
+export type OrderMetricKey =
+  | "total"
+  | "pending"
+  | "confirmed"
+  | "shipped"
+  | "delivered"
+  | "cancelled"
+  | "returned";
+
+export interface OrderMetric {
+  key: OrderMetricKey;
   label: string;
-  value: number;
-  tone: "slate" | "amber" | "blue" | "indigo" | "emerald" | "rose" | "orange";
+  tone: MetricTone;
+  value: number | null;
+  note: string;
 }
 
 export interface FinancialMetric {
   label: "Revenue" | "Net Profit";
-  amount: number;
+  amount: number | null;
   subtitle: string;
+  note: string;
 }
 
 export interface SalesPoint {
@@ -30,10 +51,11 @@ export interface SalesPoint {
 
 export type SalesPeriod = "daily" | "weekly" | "monthly";
 
-export interface DeliveryRatio {
+export interface DeliveryRatioMetric {
   label: "Delivery Success Rate" | "Cancel Ratio" | "Return Ratio";
-  percentage: number;
+  percentage: number | null;
   tone: "emerald" | "rose" | "amber";
+  note: string;
 }
 
 export interface RescheduleReminder {
@@ -42,4 +64,34 @@ export interface RescheduleReminder {
   rescheduleDate: string;
   rescheduleTime: string;
   parcelInfo: string;
+}
+
+export interface IntegrationStatus {
+  configured: boolean;
+  missing: string[];
+}
+
+export interface DashboardData {
+  updatedAt: string;
+  currencySymbol: string;
+  orderOverview: OrderMetric[];
+  financial: FinancialMetric[];
+  sales: Record<SalesPeriod, SalesPoint[]>;
+  salesAvailable: boolean;
+  salesNote?: string;
+  delivery: DeliveryRatioMetric[];
+  deliveryNote: string;
+  reminders: {
+    supported: boolean;
+    items: RescheduleReminder[];
+    note: string;
+    countLabel: string;
+  };
+  warnings: string[];
+  notes: string[];
+  hasErrors: boolean;
+  integrations: {
+    woocommerce: IntegrationStatus;
+    steadfast: IntegrationStatus;
+  };
 }
