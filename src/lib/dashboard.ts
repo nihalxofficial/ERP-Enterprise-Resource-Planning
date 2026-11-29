@@ -44,7 +44,7 @@ const ORDER_METRICS: Array<
 const BASE_NOTES = [
   "WOO metrics come from WooCommerce order totals and sales reports; SF metrics come from SteadFast status values cached on WooCommerce orders by the SteadFast plugin.",
   `SF metrics cover the last ${COURIER_WINDOW_DAYS} days and up to ${COURIER_MAX_ORDERS} orders.`,
-  "Partial deliveries are not counted as delivered.",
+  "Partial deliveries are not counted as delivered; they remain in shipped/pending.",
   "Returned Orders and Return Ratio need a bulk SteadFast return status, which the documented API does not expose.",
   "Gross Profit uses the COGS plugin's stored order profit; courier fees are included only if configured in that plugin.",
   "Reschedule reminders need a SteadFast reschedule data source; none is documented.",
@@ -55,7 +55,6 @@ interface CourierSummary {
   hasData: boolean;
   booked: number;
   delivered: number;
-  partialDelivered: number;
   cancelled: number;
   tracked: number;
 }
@@ -64,6 +63,7 @@ interface CogsSummary {
   profit: number;
   revenue: number;
   eligibleRevenue: number;
+  coveredOrders: number;
   completeOrders: number;
   eligibleOrders: number;
 }
@@ -209,7 +209,6 @@ function summarizeCourier(orders: WooOrder[]): CourierSummary {
   let hasData = false;
   let booked = 0;
   let delivered = 0;
-  let partialDelivered = 0;
   let cancelled = 0;
   let tracked = 0;
 
@@ -239,20 +238,17 @@ function summarizeCourier(orders: WooOrder[]): CourierSummary {
       delivered += 1;
     }
 
-    if (status === "partial_delivered") {
-      partialDelivered += 1;
-    }
-
     if (status === "cancelled") {
       cancelled += 1;
     }
   }
 
-  return { hasData, booked, delivered, partialDelivered, cancelled, tracked };
+  return { hasData, booked, delivered, cancelled, tracked };
 }
 
-// Uses the COGS plugin's stored order profit. Only orders with complete
-// line-item cost data are included; missing cost is never treated as zero.
+// Uses the COGS plugin's stored order profit. WPFactory excludes missing-cost
+// items from profit, so their stored value is safe to include. Item-level
+// completeness is tracked separately and shown as partial coverage.
 function calculateCogs(orders: WooOrder[], startDateKey: string): CogsSummary {
   const eligibleOrders = orders.filter(
     (order) =>
@@ -263,6 +259,7 @@ function calculateCogs(orders: WooOrder[], startDateKey: string): CogsSummary {
   let profitSum = 0;
   let revenue = 0;
   let eligibleRevenue = 0;
+  let coveredOrders = 0;
   let completeOrders = 0;
 
   for (const order of eligibleOrders) {
@@ -276,10 +273,12 @@ function calculateCogs(orders: WooOrder[], startDateKey: string): CogsSummary {
     );
 
     let profit: number | undefined;
+    let covered = false;
     let complete = false;
 
     if (wpProfit !== undefined) {
-      // Cost of Goods for WooCommerce (WPFactory) calculates profit itself.
+      profit = wpProfit;
+      covered = true;
       complete = items.every((item) => {
         if ((Number(item.quantity) || 0) <= 0) {
           return true;
@@ -288,10 +287,6 @@ function calculateCogs(orders: WooOrder[], startDateKey: string): CogsSummary {
           metaNumber(item.meta_data, "_alg_wc_cog_item_cost") !== undefined
         );
       });
-
-      if (complete) {
-        profit = wpProfit;
-      }
     } else {
       // Fallback for the official COGS plugin.
       const officialCost = metaNumber(
@@ -313,23 +308,29 @@ function calculateCogs(orders: WooOrder[], startDateKey: string): CogsSummary {
 
         if (complete) {
           profit = orderTotal - officialCost;
+          covered = true;
         }
       }
     }
 
-    if (!complete || profit === undefined) {
+    if (!covered || profit === undefined) {
       continue;
     }
 
     profitSum += profit;
     revenue += orderTotal;
-    completeOrders += 1;
+    coveredOrders += 1;
+
+    if (complete) {
+      completeOrders += 1;
+    }
   }
 
   return {
     profit: profitSum,
     revenue,
     eligibleRevenue,
+    coveredOrders,
     completeOrders,
     eligibleOrders: eligibleOrders.length,
   };
@@ -349,18 +350,13 @@ function buildOrderOverview(
   };
 
   const sfBooked = courier?.hasData ? courier.booked : null;
+  const sfDelivered = courier?.hasData ? courier.delivered : 0;
+  const sfCancelled = courier?.hasData ? courier.cancelled : 0;
   const shipped =
-    courier?.hasData && sfBooked !== null
-      ? Math.max(
-          sfBooked -
-            courier.delivered -
-            courier.partialDelivered -
-            courier.cancelled,
-          0,
-        )
+    sfBooked !== null
+      ? Math.max(sfBooked - sfDelivered - sfCancelled, 0)
       : null;
-  const delivered =
-    courier?.hasData && courier.tracked > 0 ? courier.delivered : null;
+  const delivered = sfBooked !== null ? sfDelivered : null;
 
   const values: Record<
     OrderMetricKey,
@@ -383,17 +379,13 @@ function buildOrderOverview(
     shipped: {
       value: shipped,
       note: courier?.hasData
-        ? `SF: ${courier.booked} consignments booked; delivered, partial, and cancelled excluded (last ${COURIER_WINDOW_DAYS} days).`
+        ? `SF: ${courier.booked} consignments booked; delivered and cancelled excluded. Partial deliveries remain in shipped (last ${COURIER_WINDOW_DAYS} days).`
         : "SF: no SteadFast plugin metadata on recent orders.",
     },
     delivered: {
       value: delivered,
       note: courier?.hasData
-        ? `SF: ${
-            courier.tracked > 0
-              ? `${courier.delivered} of ${courier.tracked} tracked parcels delivered`
-              : "no cached delivery statuses"
-          } (last ${COURIER_WINDOW_DAYS} days).`
+        ? `SF: ${courier.delivered} of ${courier.booked} booked consignments delivered (last ${COURIER_WINDOW_DAYS} days).`
         : "SF: no SteadFast plugin metadata on recent orders.",
     },
     cancelled: {
@@ -444,9 +436,9 @@ function buildFinancial(
   if (cogs) {
     if (cogs.eligibleOrders === 0) {
       profitNote = "No eligible paid orders in the last 30 days.";
-    } else if (cogs.completeOrders === 0) {
+    } else if (cogs.coveredOrders === 0) {
       profitNote =
-        "No eligible order has complete COGS/profit data. Set product costs in the COGS plugin.";
+        "No stored COGS profit found. Set product costs and recalculate orders in the COGS plugin.";
     } else {
       grossProfit = cogs.profit;
       partial = cogs.completeOrders < cogs.eligibleOrders;
@@ -456,11 +448,11 @@ function buildFinancial(
           : 0;
 
       profitSubtitle = partial
-        ? "Complete-cost orders only"
+        ? "Partial COGS coverage"
         : "COGS plugin order profit";
       profitNote = partial
-        ? `${cogs.completeOrders} of ${cogs.eligibleOrders} eligible orders have complete product costs (${revenueCoverage}% of eligible order revenue). Profit uses the COGS plugin's stored values; missing-cost orders are excluded.`
-        : `All ${cogs.eligibleOrders} eligible orders have complete product costs. Profit uses the COGS plugin's stored values; courier fees are included only if configured in that plugin.`;
+        ? `${cogs.coveredOrders} of ${cogs.eligibleOrders} orders have stored profit; ${cogs.completeOrders} have complete item costs (${revenueCoverage}% of eligible order revenue). The COGS plugin excludes missing-cost items from profit.`
+        : `All ${cogs.eligibleOrders} eligible orders have complete item costs. Profit comes from the COGS plugin; courier fees are included only if configured there.`;
     }
   }
 
@@ -511,30 +503,29 @@ function buildSales(report: SalesReport | null, todayKey: string) {
   };
 }
 
-// SF ratios use only parcels with a cached SteadFast status.
+// SF ratios use the same denominator as the SteadFast plugin: total booked
+// consignments. Unknown or uncached statuses stay in shipped/pending.
 function buildDelivery(
   courier: CourierSummary | null,
 ): DeliveryRatioMetric[] {
-  const tracked = courier?.tracked ?? 0;
+  const booked = courier?.booked ?? 0;
   const delivered = courier?.delivered ?? 0;
   const cancelled = courier?.cancelled ?? 0;
 
   return [
     {
       label: "Delivery Success Rate",
-      percentage:
-        tracked > 0 ? roundOne((delivered / tracked) * 100) : null,
+      percentage: booked > 0 ? roundOne((delivered / booked) * 100) : null,
       tone: "emerald",
       source: "sf",
-      note: "SF: delivered ÷ tracked parcels with a cached status.",
+      note: "SF: delivered ÷ booked consignments.",
     },
     {
       label: "Cancel Ratio",
-      percentage:
-        tracked > 0 ? roundOne((cancelled / tracked) * 100) : null,
+      percentage: booked > 0 ? roundOne((cancelled / booked) * 100) : null,
       tone: "rose",
       source: "sf",
-      note: "SF: cancelled ÷ tracked parcels with a cached status.",
+      note: "SF: cancelled ÷ booked consignments.",
     },
     {
       label: "Return Ratio",
@@ -671,9 +662,13 @@ export async function getDashboardData(): Promise<DashboardData> {
     ? "SF coverage is unavailable because recent WooCommerce orders could not be loaded."
     : !courier?.hasData
       ? "No SteadFast plugin metadata found on recent WooCommerce orders. Ensure the SteadFast plugin is syncing statuses."
-      : courier.tracked === 0
-        ? `${courier.booked} booked consignments have no cached SteadFast status yet (last ${COURIER_WINDOW_DAYS} days).`
-        : `${courier.tracked} of ${courier.booked} booked consignments have a cached status (last ${COURIER_WINDOW_DAYS} days). Ratios use tracked parcels; other statuses stay in transit or unknown.`;
+      : courier.booked === 0
+        ? `No SteadFast bookings found in the last ${COURIER_WINDOW_DAYS} days.`
+        : `${courier.delivered} delivered and ${courier.cancelled} cancelled out of ${courier.booked} booked consignments (last ${COURIER_WINDOW_DAYS} days). ${
+            courier.booked > courier.tracked
+              ? `${courier.booked - courier.tracked} bookings have no cached status and remain in shipped/pending.`
+              : "All booked consignments have a cached status."
+          }`;
 
   const notes = [...BASE_NOTES];
 
@@ -690,15 +685,15 @@ export async function getDashboardData(): Promise<DashboardData> {
   }
 
   if (cogs) {
-    if (cogs.eligibleOrders > 0 && cogs.completeOrders === 0) {
+    if (cogs.eligibleOrders > 0 && cogs.coveredOrders === 0) {
       notes.push(
-        "No eligible order has complete product costs; Gross Profit is unavailable.",
+        "No stored COGS profit found on eligible orders; Gross Profit is unavailable.",
       );
     } else if (cogs.completeOrders < cogs.eligibleOrders) {
       notes.push(
-        `Gross Profit excludes ${
+        `Gross Profit covers ${cogs.coveredOrders} of ${cogs.eligibleOrders} eligible orders; ${
           cogs.eligibleOrders - cogs.completeOrders
-        } of ${cogs.eligibleOrders} eligible orders with missing product costs.`,
+        } orders have missing item costs. The COGS plugin excludes those items from profit.`,
       );
     }
   }
