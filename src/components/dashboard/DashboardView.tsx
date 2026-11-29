@@ -449,6 +449,11 @@ function FinancialOverview({
                     <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
                       {item.label}
                     </p>
+                    {item.partial && (
+                      <span className="rounded-full border border-white/25 bg-white/15 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-white/85">
+                        Partial
+                      </span>
+                    )}
                   </div>
                   <p
                     className={`mt-4 text-3xl font-extrabold tracking-tight tabular-nums sm:text-[34px] ${

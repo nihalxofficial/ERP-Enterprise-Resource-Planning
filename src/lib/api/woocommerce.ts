@@ -38,6 +38,7 @@ export interface WooOrder {
   id: number;
   status: string;
   date_created: string;
+  total: string;
   meta_data?: WooOrderMeta[];
   line_items?: WooOrderLineItem[];
 }

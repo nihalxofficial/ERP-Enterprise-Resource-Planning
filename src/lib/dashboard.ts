@@ -63,7 +63,9 @@ interface CourierSummary {
 
 interface CogsSummary {
   total: number;
-  coveredOrders: number;
+  revenue: number;
+  eligibleRevenue: number;
+  completeOrders: number;
   eligibleOrders: number;
 }
 
@@ -250,7 +252,9 @@ function summarizeCourier(orders: WooOrder[]): CourierSummary {
   return { hasData, booked, delivered, partialDelivered, cancelled, tracked };
 }
 
-// Reads COGS written to order or line-item meta by common COGS plugins.
+// Only orders with complete product-cost data are used for Gross Profit.
+// An order with any missing line-item cost is excluded; missing cost is never
+// treated as zero.
 function calculateCogs(orders: WooOrder[], startDateKey: string): CogsSummary {
   const eligibleOrders = orders.filter(
     (order) =>
@@ -259,40 +263,67 @@ function calculateCogs(orders: WooOrder[], startDateKey: string): CogsSummary {
   );
 
   let total = 0;
-  let coveredOrders = 0;
+  let revenue = 0;
+  let eligibleRevenue = 0;
+  let completeOrders = 0;
 
   for (const order of eligibleOrders) {
+    const orderTotal = Number(order.total) || 0;
+    eligibleRevenue += orderTotal;
+
     const orderCost = metaNumber(order.meta_data, "_wc_cog_order_total_cost");
     let cost = 0;
-    let hasCost = orderCost !== undefined;
+    let complete = false;
 
     if (orderCost !== undefined) {
       cost = orderCost;
+      complete = true;
     } else {
-      for (const item of order.line_items ?? []) {
-        const itemTotal = metaNumber(
-          item.meta_data,
-          "_wc_cog_item_total_cost",
-        );
-        const itemUnit = metaNumber(item.meta_data, "_wc_cog_item_cost");
+      const items = order.line_items ?? [];
+      complete = items.every((item) => {
+        if ((Number(item.quantity) || 0) <= 0) {
+          return true;
+        }
 
-        if (itemTotal !== undefined) {
-          cost += itemTotal;
-          hasCost = true;
-        } else if (itemUnit !== undefined) {
-          cost += itemUnit * (Number(item.quantity) || 0);
-          hasCost = true;
+        return (
+          metaNumber(item.meta_data, "_wc_cog_item_total_cost") !== undefined ||
+          metaNumber(item.meta_data, "_wc_cog_item_cost") !== undefined
+        );
+      });
+
+      if (complete) {
+        for (const item of items) {
+          const itemTotal = metaNumber(
+            item.meta_data,
+            "_wc_cog_item_total_cost",
+          );
+          const itemUnit = metaNumber(item.meta_data, "_wc_cog_item_cost");
+
+          if (itemTotal !== undefined) {
+            cost += itemTotal;
+          } else if (itemUnit !== undefined) {
+            cost += itemUnit * (Number(item.quantity) || 0);
+          }
         }
       }
     }
 
-    if (hasCost) {
-      total += cost;
-      coveredOrders += 1;
+    if (!complete) {
+      continue;
     }
+
+    total += cost;
+    revenue += orderTotal;
+    completeOrders += 1;
   }
 
-  return { total, coveredOrders, eligibleOrders: eligibleOrders.length };
+  return {
+    total,
+    revenue,
+    eligibleRevenue,
+    completeOrders,
+    eligibleOrders: eligibleOrders.length,
+  };
 }
 
 function buildOrderOverview(
@@ -396,17 +427,31 @@ function buildFinancial(
   }
 
   let grossProfit: number | null = null;
-  let profitNote = "COGS is unavailable because recent orders could not be loaded.";
+  let profitNote =
+    "COGS is unavailable because recent orders could not be loaded.";
+  let profitSubtitle = "Revenue − product cost";
+  let partial = false;
 
   if (cogs) {
-    if (cogs.coveredOrders === 0) {
+    if (cogs.eligibleOrders === 0) {
+      profitNote = "No eligible paid orders in the last 30 days.";
+    } else if (cogs.completeOrders === 0) {
       profitNote =
-        "No COGS metadata found. Add product costs via a COGS plugin to fill this card.";
-    } else if (revenue === null) {
-      profitNote = "Revenue is unavailable, so Gross Profit cannot be calculated.";
+        "No eligible order has complete product costs. Add costs for every product to calculate Gross Profit.";
     } else {
-      grossProfit = revenue - cogs.total;
-      profitNote = `COGS found on ${cogs.coveredOrders} of ${cogs.eligibleOrders} eligible orders (last 30 days). Courier fees are excluded.`;
+      grossProfit = cogs.revenue - cogs.total;
+      partial = cogs.completeOrders < cogs.eligibleOrders;
+      const revenueCoverage =
+        cogs.eligibleRevenue > 0
+          ? Math.round((cogs.revenue / cogs.eligibleRevenue) * 100)
+          : 0;
+
+      profitSubtitle = partial
+        ? "Complete-cost orders only"
+        : "Revenue − product cost";
+      profitNote = partial
+        ? `${cogs.completeOrders} of ${cogs.eligibleOrders} eligible orders have complete product costs (${revenueCoverage}% of eligible order revenue). Missing-cost orders are excluded; profit uses order totals and excludes courier fees.`
+        : `All ${cogs.eligibleOrders} eligible orders have complete product costs (order totals minus COGS). Courier fees are excluded.`;
     }
   }
 
@@ -421,9 +466,10 @@ function buildFinancial(
     {
       label: "Gross Profit",
       amount: grossProfit,
-      subtitle: "Revenue − product cost",
+      subtitle: profitSubtitle,
       note: profitNote,
       source: "woo",
+      partial,
     },
   ];
 }
@@ -636,10 +682,18 @@ export async function getDashboardData(): Promise<DashboardData> {
     );
   }
 
-  if (cogs && cogs.coveredOrders === 0) {
-    notes.push(
-      "No COGS metadata was found. Add product costs via a COGS plugin to fill Gross Profit.",
-    );
+  if (cogs) {
+    if (cogs.eligibleOrders > 0 && cogs.completeOrders === 0) {
+      notes.push(
+        "No eligible order has complete product costs; Gross Profit is unavailable.",
+      );
+    } else if (cogs.completeOrders < cogs.eligibleOrders) {
+      notes.push(
+        `Gross Profit excludes ${
+          cogs.eligibleOrders - cogs.completeOrders
+        } of ${cogs.eligibleOrders} eligible orders with missing product costs.`,
+      );
+    }
   }
 
   return {

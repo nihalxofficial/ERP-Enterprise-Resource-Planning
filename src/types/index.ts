@@ -46,6 +46,7 @@ export interface FinancialMetric {
   subtitle: string;
   note: string;
   source: MetricSource;
+  partial?: boolean;
 }
 
 export interface SalesPoint {
