@@ -1,8 +1,11 @@
 import {
   getOrderStatusTotals,
+  getRecentOrders,
   getSalesReport,
   type OrderStatusTotal,
   type SalesReport,
+  type WooOrder,
+  type WooOrderMeta,
 } from "@/lib/api/woocommerce";
 import {
   getCurrencyDisplay,
@@ -21,37 +24,55 @@ import type {
   SalesPoint,
 } from "@/types";
 
-// "Confirmed" maps to WooCommerce's processing status.
+const COURIER_WINDOW_DAYS = 90;
+const COURIER_MAX_PAGES = 5;
+const COURIER_MAX_ORDERS = COURIER_MAX_PAGES * 100;
+
+// Each card is explicitly attributed to its platform:
+// WOO = WooCommerce order data, SF = SteadFast courier data.
 const ORDER_METRICS: Array<
-  Pick<OrderMetric, "key" | "label" | "tone">
+  Pick<OrderMetric, "key" | "label" | "tone" | "source">
 > = [
-  { key: "total", label: "Total Orders", tone: "slate" },
-  { key: "pending", label: "Pending Orders", tone: "amber" },
-  { key: "confirmed", label: "Confirmed Orders", tone: "blue" },
-  { key: "shipped", label: "Shipped Orders", tone: "indigo" },
-  { key: "delivered", label: "Delivered Orders", tone: "emerald" },
-  { key: "cancelled", label: "Cancelled Orders", tone: "rose" },
-  { key: "returned", label: "Returned Orders", tone: "orange" },
+  { key: "total", label: "Total Orders", tone: "slate", source: "woo" },
+  { key: "pending", label: "Pending Orders", tone: "amber", source: "woo" },
+  { key: "confirmed", label: "Confirmed Orders", tone: "blue", source: "woo" },
+  { key: "shipped", label: "Shipped Orders", tone: "indigo", source: "sf" },
+  { key: "delivered", label: "Delivered Orders", tone: "emerald", source: "sf" },
+  { key: "cancelled", label: "Cancelled Orders", tone: "rose", source: "woo" },
+  { key: "returned", label: "Returned Orders", tone: "orange", source: "sf" },
 ];
 
-const ORDER_NOTES: Record<OrderMetricKey, string> = {
-  total: "All WooCommerce order statuses.",
-  pending: "WooCommerce pending orders.",
-  confirmed: "Mapped to WooCommerce processing orders.",
-  shipped: "WooCommerce core has no shipped status; requires SteadFast bulk data.",
-  delivered: "Requires SteadFast bulk delivery data.",
-  cancelled: "WooCommerce cancelled orders.",
-  returned: "Requires SteadFast bulk return data.",
-};
-
-const LIMITATION_NOTES = [
-  "Shipped, Delivered, Returned, and reschedule metrics need a SteadFast bulk data source. The documented SteadFast API only supports per-parcel status lookups.",
-  "Net Profit needs product cost (COGS) data, which WooCommerce core does not expose.",
-  'Confirmed Orders is mapped to WooCommerce "processing" orders.',
+const BASE_NOTES = [
+  "WOO metrics come from WooCommerce order totals and sales reports; SF metrics come from SteadFast status values cached on WooCommerce orders by the SteadFast plugin.",
+  `SF metrics cover the last ${COURIER_WINDOW_DAYS} days and up to ${COURIER_MAX_ORDERS} orders.`,
+  "Partial deliveries are not counted as delivered.",
+  "Returned Orders and Return Ratio need a bulk SteadFast return status, which the documented API does not expose.",
+  "Gross Profit is revenue minus COGS; courier fees are not included.",
+  "Reschedule reminders need a SteadFast reschedule data source; none is documented.",
+  'Confirmed Orders is mapped to WOO "processing" orders.',
 ];
+
+interface CourierSummary {
+  hasData: boolean;
+  booked: number;
+  delivered: number;
+  partialDelivered: number;
+  cancelled: number;
+  tracked: number;
+}
+
+interface CogsSummary {
+  total: number;
+  coveredOrders: number;
+  eligibleOrders: number;
+}
 
 function emptySales(): Record<SalesPeriod, SalesPoint[]> {
   return { daily: [], weekly: [], monthly: [] };
+}
+
+function roundOne(value: number): number {
+  return Math.round(value * 10) / 10;
 }
 
 function dateKeyInTimeZone(timeZone: string, date = new Date()): string {
@@ -146,52 +167,246 @@ function buildSalesSeries(
   return { daily, weekly, monthly };
 }
 
-function buildOrderOverview(totals: OrderStatusTotal[] | null): OrderMetric[] {
-  if (!totals) {
-    return ORDER_METRICS.map((metric) => ({
-      ...metric,
-      value: null,
-      note: "WooCommerce order totals could not be loaded.",
-    }));
+function metaValue(meta: WooOrderMeta[] | undefined, key: string): unknown {
+  return meta?.find((item) => item.key === key)?.value;
+}
+
+function metaText(meta: WooOrderMeta[] | undefined, key: string): string {
+  const value = metaValue(meta, key);
+
+  if (typeof value === "string") {
+    return value.trim();
   }
 
-  const counts = new Map(totals.map((item) => [item.slug, item.total]));
-  const values: Record<OrderMetricKey, number | null> = {
-    total: totals.reduce((sum, item) => sum + item.total, 0),
-    pending: counts.get("pending") ?? null,
-    confirmed: counts.get("processing") ?? null,
-    shipped: null,
-    delivered: null,
-    cancelled: counts.get("cancelled") ?? null,
-    returned: null,
+  if (typeof value === "number") {
+    return String(value);
+  }
+
+  return "";
+}
+
+function metaNumber(
+  meta: WooOrderMeta[] | undefined,
+  key: string,
+): number | undefined {
+  const value = metaValue(meta, key);
+
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
+  }
+
+  return undefined;
+}
+
+// Reads the SteadFast plugin's cached order metadata. No SteadFast API call is needed.
+function summarizeCourier(orders: WooOrder[]): CourierSummary {
+  let hasData = false;
+  let booked = 0;
+  let delivered = 0;
+  let partialDelivered = 0;
+  let cancelled = 0;
+  let tracked = 0;
+
+  for (const order of orders) {
+    const consignment = metaText(order.meta_data, "steadfast_consignment_id");
+    const isSent =
+      metaText(order.meta_data, "steadfast_is_sent").toLowerCase() === "yes";
+    const status = metaText(order.meta_data, "stdf_delivery_status").toLowerCase();
+
+    if (consignment || isSent || status) {
+      hasData = true;
+    }
+
+    if (!consignment && !isSent) {
+      continue;
+    }
+
+    booked += 1;
+
+    if (!status) {
+      continue;
+    }
+
+    tracked += 1;
+
+    if (status === "delivered") {
+      delivered += 1;
+    }
+
+    if (status === "partial_delivered") {
+      partialDelivered += 1;
+    }
+
+    if (status === "cancelled") {
+      cancelled += 1;
+    }
+  }
+
+  return { hasData, booked, delivered, partialDelivered, cancelled, tracked };
+}
+
+// Reads COGS written to order or line-item meta by common COGS plugins.
+function calculateCogs(orders: WooOrder[], startDateKey: string): CogsSummary {
+  const eligibleOrders = orders.filter(
+    (order) =>
+      order.date_created.slice(0, 10) >= startDateKey &&
+      ["completed", "processing", "on-hold"].includes(order.status),
+  );
+
+  let total = 0;
+  let coveredOrders = 0;
+
+  for (const order of eligibleOrders) {
+    const orderCost = metaNumber(order.meta_data, "_wc_cog_order_total_cost");
+    let cost = 0;
+    let hasCost = orderCost !== undefined;
+
+    if (orderCost !== undefined) {
+      cost = orderCost;
+    } else {
+      for (const item of order.line_items ?? []) {
+        const itemTotal = metaNumber(
+          item.meta_data,
+          "_wc_cog_item_total_cost",
+        );
+        const itemUnit = metaNumber(item.meta_data, "_wc_cog_item_cost");
+
+        if (itemTotal !== undefined) {
+          cost += itemTotal;
+          hasCost = true;
+        } else if (itemUnit !== undefined) {
+          cost += itemUnit * (Number(item.quantity) || 0);
+          hasCost = true;
+        }
+      }
+    }
+
+    if (hasCost) {
+      total += cost;
+      coveredOrders += 1;
+    }
+  }
+
+  return { total, coveredOrders, eligibleOrders: eligibleOrders.length };
+}
+
+function buildOrderOverview(
+  totals: OrderStatusTotal[] | null,
+  courier: CourierSummary | null,
+): OrderMetric[] {
+  const counts = totals
+    ? new Map(totals.map((item) => [item.slug, item.total]))
+    : null;
+  const wooValue = (slug: string) => {
+    if (!counts) return null;
+    const value = counts.get(slug);
+    return value === undefined ? null : value;
+  };
+
+  const sfBooked = courier?.hasData ? courier.booked : null;
+  const shipped =
+    courier?.hasData && sfBooked !== null
+      ? Math.max(
+          sfBooked -
+            courier.delivered -
+            courier.partialDelivered -
+            courier.cancelled,
+          0,
+        )
+      : null;
+  const delivered =
+    courier?.hasData && courier.tracked > 0 ? courier.delivered : null;
+
+  const values: Record<
+    OrderMetricKey,
+    { value: number | null; note: string }
+  > = {
+    total: {
+      value: totals ? totals.reduce((sum, item) => sum + item.total, 0) : null,
+      note: totals
+        ? "WOO: all WooCommerce order statuses."
+        : "WOO: order totals could not be loaded.",
+    },
+    pending: {
+      value: wooValue("pending"),
+      note: "WOO: pending orders.",
+    },
+    confirmed: {
+      value: wooValue("processing"),
+      note: 'WOO: mapped to WooCommerce "processing" orders.',
+    },
+    shipped: {
+      value: shipped,
+      note: courier?.hasData
+        ? `SF: ${courier.booked} consignments booked; delivered, partial, and cancelled excluded (last ${COURIER_WINDOW_DAYS} days).`
+        : "SF: no SteadFast plugin metadata on recent orders.",
+    },
+    delivered: {
+      value: delivered,
+      note: courier?.hasData
+        ? `SF: ${
+            courier.tracked > 0
+              ? `${courier.delivered} of ${courier.tracked} tracked parcels delivered`
+              : "no cached delivery statuses"
+          } (last ${COURIER_WINDOW_DAYS} days).`
+        : "SF: no SteadFast plugin metadata on recent orders.",
+    },
+    cancelled: {
+      value: wooValue("cancelled"),
+      note: "WOO: cancelled orders.",
+    },
+    returned: {
+      value: null,
+      note: "SF: bulk return status is not available from the documented SteadFast API.",
+    },
   };
 
   return ORDER_METRICS.map((metric) => ({
     ...metric,
-    value: values[metric.key],
-    note: ORDER_NOTES[metric.key],
+    ...values[metric.key],
   }));
 }
 
 function buildFinancial(
   report: SalesReport | null,
   todayKey: string,
+  cogs: CogsSummary | null,
 ): FinancialMetric[] {
-  let revenue: number | null = null;
-  let revenueNote = "WooCommerce sales report could not be loaded.";
   const startKey = addDays(todayKey, -29);
+  let revenue: number | null = null;
+  let revenueNote = "WOO: sales report could not be loaded.";
 
   if (report) {
     if (Object.keys(report.totals).length > 0) {
       revenue = Object.entries(report.totals)
         .filter(([date]) => date >= startKey && date <= todayKey)
         .reduce((sum, [, total]) => sum + total.sales, 0);
-      revenueNote = `WooCommerce sales report, ${startKey} to ${todayKey}.`;
+      revenueNote = `WOO: sales report, ${startKey} to ${todayKey}.`;
     } else if (report.totalOrders === 0) {
       revenue = 0;
-      revenueNote = `WooCommerce sales report, ${startKey} to ${todayKey}.`;
+      revenueNote = `WOO: sales report, ${startKey} to ${todayKey}.`;
     } else {
-      revenueNote = "WooCommerce did not return daily sales totals.";
+      revenueNote = "WOO: sales report did not return daily totals.";
+    }
+  }
+
+  let grossProfit: number | null = null;
+  let profitNote = "COGS is unavailable because recent orders could not be loaded.";
+
+  if (cogs) {
+    if (cogs.coveredOrders === 0) {
+      profitNote =
+        "No COGS metadata found. Add product costs via a COGS plugin to fill this card.";
+    } else if (revenue === null) {
+      profitNote = "Revenue is unavailable, so Gross Profit cannot be calculated.";
+    } else {
+      grossProfit = revenue - cogs.total;
+      profitNote = `COGS found on ${cogs.coveredOrders} of ${cogs.eligibleOrders} eligible orders (last 30 days). Courier fees are excluded.`;
     }
   }
 
@@ -201,12 +416,14 @@ function buildFinancial(
       amount: revenue,
       subtitle: "Gross order value · last 30 days",
       note: revenueNote,
+      source: "woo",
     },
     {
-      label: "Net Profit",
-      amount: null,
-      subtitle: "Requires product cost data",
-      note: "WooCommerce core does not expose product cost (COGS), so net profit cannot be calculated.",
+      label: "Gross Profit",
+      amount: grossProfit,
+      subtitle: "Revenue − product cost",
+      note: profitNote,
+      source: "woo",
     },
   ];
 }
@@ -216,7 +433,7 @@ function buildSales(report: SalesReport | null, todayKey: string) {
     return {
       sales: emptySales(),
       available: false,
-      note: "WooCommerce sales report could not be loaded.",
+      note: "WOO: sales report could not be loaded.",
     };
   }
 
@@ -224,7 +441,7 @@ function buildSales(report: SalesReport | null, todayKey: string) {
     return {
       sales: emptySales(),
       available: false,
-      note: "WooCommerce did not return daily sales totals.",
+      note: "WOO: sales report did not return daily totals.",
     };
   }
 
@@ -239,39 +456,38 @@ function buildSales(report: SalesReport | null, todayKey: string) {
   };
 }
 
-function buildDelivery(totals: OrderStatusTotal[] | null): DeliveryRatioMetric[] {
-  const total =
-    totals?.reduce((sum, item) => sum + item.total, 0) ?? null;
-  const cancelled =
-    totals?.find((item) => item.slug === "cancelled")?.total ?? null;
-  const cancelRatio =
-    total !== null && cancelled !== null
-      ? total > 0
-        ? Math.round((cancelled / total) * 1000) / 10
-        : 0
-      : null;
+// SF ratios use only parcels with a cached SteadFast status.
+// In-transit/unknown parcels are excluded from the ratio denominator.
+function buildDelivery(
+  courier: CourierSummary | null,
+): DeliveryRatioMetric[] {
+  const tracked = courier?.tracked ?? 0;
+  const delivered = courier?.delivered ?? 0;
+  const cancelled = courier?.cancelled ?? 0;
 
   return [
     {
       label: "Delivery Success Rate",
-      percentage: null,
+      percentage:
+        tracked > 0 ? roundOne((delivered / tracked) * 100) : null,
       tone: "emerald",
-      note: "Requires SteadFast bulk delivery data.",
+      source: "sf",
+      note: "SF: delivered ÷ tracked parcels with a cached status.",
     },
     {
       label: "Cancel Ratio",
-      percentage: cancelRatio,
+      percentage:
+        tracked > 0 ? roundOne((cancelled / tracked) * 100) : null,
       tone: "rose",
-      note:
-        total === null
-          ? "WooCommerce order totals are unavailable."
-          : "WooCommerce cancelled orders ÷ total orders.",
+      source: "sf",
+      note: "SF: cancelled ÷ tracked parcels with a cached status.",
     },
     {
       label: "Return Ratio",
       percentage: null,
       tone: "amber",
-      note: "Requires SteadFast bulk return data.",
+      source: "sf",
+      note: "SF: bulk return status is not available.",
     },
   ];
 }
@@ -286,10 +502,12 @@ function emptyDashboard(
   warning: string,
 ): DashboardData {
   const { currencySymbol } = getCurrencyDisplay();
-  const notes = [...LIMITATION_NOTES];
+  const notes = [...BASE_NOTES];
 
   if (!integrations.steadfast.configured) {
-    notes.push("SteadFast is not configured; courier metrics are unavailable.");
+    notes.push(
+      "SteadFast API keys are not configured; direct parcel lookups are unavailable.",
+    );
   }
 
   return {
@@ -306,12 +524,14 @@ function emptyDashboard(
         amount: null,
         subtitle: "Gross order value · last 30 days",
         note: warning,
+        source: "woo",
       },
       {
-        label: "Net Profit",
+        label: "Gross Profit",
         amount: null,
-        subtitle: "Requires product cost data",
-        note: "WooCommerce core does not expose product cost (COGS).",
+        subtitle: "Revenue − product cost",
+        note: warning,
+        source: "woo",
       },
     ],
     sales: emptySales(),
@@ -349,9 +569,12 @@ export async function getDashboardData(): Promise<DashboardData> {
   const config = getWooCommerceConfig();
   const todayKey = dateKeyInTimeZone(config.timeZone);
   const reportStartKey = firstDayMonthsAgo(todayKey, 5);
-  const [totalsResult, salesResult] = await Promise.allSettled([
+  const courierStartKey = addDays(todayKey, -(COURIER_WINDOW_DAYS - 1));
+
+  const [totalsResult, salesResult, ordersResult] = await Promise.allSettled([
     getOrderStatusTotals(),
     getSalesReport(reportStartKey, todayKey),
+    getRecentOrders(courierStartKey, COURIER_MAX_PAGES),
   ]);
 
   const warnings: string[] = [];
@@ -359,39 +582,76 @@ export async function getDashboardData(): Promise<DashboardData> {
     totalsResult.status === "fulfilled" ? totalsResult.value : null;
   const report =
     salesResult.status === "fulfilled" ? salesResult.value : null;
+  const orders =
+    ordersResult.status === "fulfilled" ? ordersResult.value : null;
 
   if (totalsResult.status === "rejected") {
     warnings.push(
-      `Order totals could not be loaded: ${errorMessage(totalsResult.reason)}`,
+      `WOO order totals could not be loaded: ${errorMessage(totalsResult.reason)}`,
     );
   }
   if (salesResult.status === "rejected") {
     warnings.push(
-      `Sales report could not be loaded: ${errorMessage(salesResult.reason)}`,
+      `WOO sales report could not be loaded: ${errorMessage(salesResult.reason)}`,
+    );
+  }
+  if (ordersResult.status === "rejected") {
+    warnings.push(
+      `WOO recent orders could not be loaded: ${errorMessage(ordersResult.reason)}`,
     );
   }
 
+  const courier = orders ? summarizeCourier(orders) : null;
+  const cogs = orders
+    ? calculateCogs(orders, addDays(todayKey, -29))
+    : null;
   const sales = buildSales(report, todayKey);
-  const delivery = buildDelivery(totals);
-  const availableRatios = delivery.filter(
-    (item) => item.percentage !== null,
-  ).length;
-  const notes = [...LIMITATION_NOTES];
+  const delivery = buildDelivery(courier);
+
+  const deliveryNote = !orders
+    ? "SF coverage is unavailable because recent WooCommerce orders could not be loaded."
+    : !courier?.hasData
+      ? "No SteadFast plugin metadata found on recent WooCommerce orders. Ensure the SteadFast plugin is syncing statuses."
+      : courier.tracked === 0
+        ? `${courier.booked} booked consignments have no cached SteadFast status yet (last ${COURIER_WINDOW_DAYS} days).`
+        : `${courier.tracked} of ${courier.booked} booked consignments have a cached status (last ${COURIER_WINDOW_DAYS} days). Ratios use tracked parcels; other statuses stay in transit or unknown.`;
+
+  const notes = [...BASE_NOTES];
 
   if (!steadfast.configured) {
-    notes.push("SteadFast is not configured; courier metrics are unavailable.");
+    notes.push(
+      "SteadFast API keys are not configured; direct parcel lookups are unavailable, but SF metrics still use plugin metadata cached in WooCommerce.",
+    );
+  }
+
+  if (orders && !courier?.hasData) {
+    notes.push(
+      "No SteadFast plugin metadata was found on recent orders. Install or sync the SteadFast WooCommerce plugin to fill SF metrics.",
+    );
+  }
+
+  if (courier && courier.booked > courier.tracked) {
+    notes.push(
+      `${courier.booked - courier.tracked} of ${courier.booked} booked consignments have no cached status; sync them in the SteadFast plugin for full coverage.`,
+    );
+  }
+
+  if (cogs && cogs.coveredOrders === 0) {
+    notes.push(
+      "No COGS metadata was found. Add product costs via a COGS plugin to fill Gross Profit.",
+    );
   }
 
   return {
     updatedAt: formatUpdatedAt(generatedAt, config.timeZone),
     currencySymbol: config.currencySymbol,
-    orderOverview: buildOrderOverview(totals),
-    financial: buildFinancial(report, todayKey),
+    orderOverview: buildOrderOverview(totals, courier),
+    financial: buildFinancial(report, todayKey, cogs),
     sales: sales.sales,
     salesAvailable: sales.available,
     salesNote: sales.note,
     delivery,
-    deliveryNote: `${availableRatios} of 3 ratios available. Delivery and return ratios require SteadFast bulk data.`,
+    deliveryNote,
     reminders: {
       supported: false,
       items: [],

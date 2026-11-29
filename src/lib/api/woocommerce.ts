@@ -24,6 +24,24 @@ export interface SalesReport {
   totals: Record<string, { sales: number; orders: number }>;
 }
 
+export interface WooOrderMeta {
+  key: string;
+  value: unknown;
+}
+
+export interface WooOrderLineItem {
+  quantity: number;
+  meta_data?: WooOrderMeta[];
+}
+
+export interface WooOrder {
+  id: number;
+  status: string;
+  date_created: string;
+  meta_data?: WooOrderMeta[];
+  line_items?: WooOrderLineItem[];
+}
+
 function headers(config: WooCommerceConfig): HeadersInit {
   return {
     Accept: "application/json",
@@ -81,4 +99,40 @@ export async function getSalesReport(
     totalOrders: Number(report.total_orders) || 0,
     totals,
   };
+}
+
+// GET /wp-json/wc/v3/orders
+// Pages are fetched until a short page is returned, with a hard cap.
+// The response includes order meta and line-item meta, which carry the
+// SteadFast plugin status and optional COGS fields.
+export async function getRecentOrders(
+  afterDate: string,
+  maxPages = 5,
+): Promise<WooOrder[]> {
+  const config = getWooCommerceConfig();
+  const perPage = 100;
+  const orders: WooOrder[] = [];
+
+  for (let page = 1; page <= maxPages; page += 1) {
+    const query = new URLSearchParams({
+      after: `${afterDate}T00:00:00`,
+      per_page: String(perPage),
+      page: String(page),
+      status: "any",
+      orderby: "date",
+      order: "desc",
+    });
+    const data = await serverFetch<WooOrder[]>(
+      `${baseUrl(config)}/orders?${query.toString()}`,
+      { headers: headers(config) },
+    );
+
+    orders.push(...data);
+
+    if (data.length < perPage) {
+      break;
+    }
+  }
+
+  return orders;
 }

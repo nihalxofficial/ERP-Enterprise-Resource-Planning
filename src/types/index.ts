@@ -20,6 +20,8 @@ export type MetricTone =
   | "rose"
   | "orange";
 
+export type MetricSource = "woo" | "sf";
+
 export type OrderMetricKey =
   | "total"
   | "pending"
@@ -33,15 +35,17 @@ export interface OrderMetric {
   key: OrderMetricKey;
   label: string;
   tone: MetricTone;
+  source: MetricSource;
   value: number | null;
   note: string;
 }
 
 export interface FinancialMetric {
-  label: "Revenue" | "Net Profit";
+  label: "Revenue" | "Gross Profit";
   amount: number | null;
   subtitle: string;
   note: string;
+  source: MetricSource;
 }
 
 export interface SalesPoint {
@@ -55,6 +59,7 @@ export interface DeliveryRatioMetric {
   label: "Delivery Success Rate" | "Cancel Ratio" | "Return Ratio";
   percentage: number | null;
   tone: "emerald" | "rose" | "amber";
+  source: MetricSource;
   note: string;
 }
 

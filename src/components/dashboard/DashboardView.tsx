@@ -39,6 +39,7 @@ import type {
   DashboardData,
   DeliveryRatioMetric,
   FinancialMetric,
+  MetricSource,
   MetricTone,
   OrderMetric,
   OrderMetricKey,
@@ -122,9 +123,30 @@ function formatCount(value: number | null): string {
 }
 
 function formatMoney(value: number | null, symbol: string): string {
-  return value === null
-    ? "—"
-    : `${symbol}${Math.round(value).toLocaleString("en-US")}`;
+  if (value === null) {
+    return "—";
+  }
+
+  const rounded = Math.round(value);
+  const sign = rounded < 0 ? "-" : "";
+  return `${sign}${symbol}${Math.abs(rounded).toLocaleString("en-US")}`;
+}
+
+function SourceBadge({ source }: { source: MetricSource }) {
+  const isWoo = source === "woo";
+
+  return (
+    <span
+      title={isWoo ? "WooCommerce" : "SteadFast"}
+      className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider ${
+        isWoo
+          ? "border-indigo-200 bg-indigo-50 text-indigo-600"
+          : "border-teal-200 bg-teal-50 text-teal-700"
+      }`}
+    >
+      {isWoo ? "WOO" : "SF"}
+    </span>
+  );
 }
 
 function SectionHeading({ id, title }: { id: string; title: string }) {
@@ -183,7 +205,7 @@ function StatusBanner({
     ? "WooCommerce is not configured"
     : data.hasErrors
       ? "Some live data could not be loaded"
-      : "Live WooCommerce data";
+      : "Live store data";
   const badge = !configured
     ? "Setup required"
     : data.hasErrors
@@ -250,11 +272,11 @@ function StatusBanner({
 
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <IntegrationBadge
-                label="WooCommerce"
+                label="WOO API"
                 configured={data.integrations.woocommerce.configured}
               />
               <IntegrationBadge
-                label="SteadFast"
+                label="SF API"
                 configured={data.integrations.steadfast.configured}
               />
             </div>
@@ -317,8 +339,8 @@ function OrderOverview({ orderOverview }: { orderOverview: OrderMetric[] }) {
     <section aria-labelledby="order-overview-heading" className="space-y-3">
       <div className="flex items-end justify-between gap-3">
         <SectionHeading id="order-overview-heading" title="Order Overview" />
-        <span className="text-[10px] font-medium text-slate-400">
-          — = unavailable
+        <span className="text-right text-[10px] font-medium text-slate-400">
+          WOO · SF (90d) · — = unavailable
         </span>
       </div>
 
@@ -348,13 +370,16 @@ function OrderOverview({ orderOverview }: { orderOverview: OrderMetric[] }) {
                 >
                   <Icon className="h-[18px] w-[18px]" />
                 </div>
-                {available ? (
-                  <ArrowUpRight className="h-3.5 w-3.5 text-slate-300 opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100" />
-                ) : (
-                  <span className="rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-amber-600">
-                    N/A
-                  </span>
-                )}
+                <div className="flex flex-col items-end gap-1.5">
+                  <SourceBadge source={stat.source} />
+                  {available ? (
+                    <ArrowUpRight className="h-3.5 w-3.5 text-slate-300 opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100" />
+                  ) : (
+                    <span className="rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-amber-600">
+                      N/A
+                    </span>
+                  )}
+                </div>
               </div>
 
               <p
@@ -384,10 +409,13 @@ function FinancialOverview({
 }) {
   return (
     <section aria-labelledby="financial-overview-heading" className="space-y-3">
-      <SectionHeading
-        id="financial-overview-heading"
-        title="Financial Overview"
-      />
+      <div className="flex items-center gap-2">
+        <SectionHeading
+          id="financial-overview-heading"
+          title="Financial Overview"
+        />
+        <SourceBadge source="woo" />
+      </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {items.map((item, index) => {
           const isRevenue = item.label === "Revenue";
@@ -460,9 +488,12 @@ function SalesAnalytics({ data }: { data: DashboardData }) {
     <div className="animate-fade-in-up relative overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:col-span-2">
       <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
         <div>
-          <h3 className="text-sm font-bold tracking-tight text-slate-900">
-            Sales Analytics
-          </h3>
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold tracking-tight text-slate-900">
+              Sales Analytics
+            </h3>
+            <SourceBadge source="woo" />
+          </div>
           <p className="mt-0.5 text-[11px] text-slate-500">
             Daily, Weekly, and Monthly sales performance in {data.currencySymbol}
           </p>
@@ -628,11 +659,14 @@ function DeliveryAnalytics({
       <div className="border-b border-slate-100 p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-sm font-bold tracking-tight text-slate-900">
-              Delivery &amp; Order Analytics
-            </h3>
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm font-bold tracking-tight text-slate-900">
+                Delivery &amp; Order Analytics
+              </h3>
+              <SourceBadge source="sf" />
+            </div>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              Fulfillment ratios
+              SteadFast statuses · last 90 days
             </p>
           </div>
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-600 ring-1 ring-emerald-100">
@@ -768,9 +802,12 @@ function RescheduleReminders({
             <CalendarClock className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-sm font-bold tracking-tight text-slate-900">
-              Reschedule Reminders
-            </h3>
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm font-bold tracking-tight text-slate-900">
+                Reschedule Reminders
+              </h3>
+              <SourceBadge source="sf" />
+            </div>
             <p className="mt-0.5 text-[11px] text-slate-500">
               Upcoming rescheduled parcel deliveries
             </p>
@@ -879,8 +916,8 @@ export default function DashboardView({ data }: { data: DashboardData }) {
       <RescheduleReminders reminders={data.reminders} />
 
       <p className="px-1 text-[10px] leading-relaxed text-slate-400">
-        A dash (—) means the connected APIs do not provide that metric; it does
-        not mean zero.
+        WOO = WooCommerce, SF = SteadFast. A dash (—) means the connected source
+        does not provide that metric; it does not mean zero.
       </p>
     </div>
   );
