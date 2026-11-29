@@ -30,8 +30,19 @@ export interface WooOrderMeta {
 }
 
 export interface WooOrderLineItem {
+  product_id: number;
+  variation_id?: number;
   quantity: number;
+  total: string;
   meta_data?: WooOrderMeta[];
+}
+
+export interface WooProduct {
+  id: number;
+  meta_data?: WooOrderMeta[];
+  cost_of_goods_sold?: {
+    values?: Array<{ defined_value?: number | string }>;
+  };
 }
 
 export interface WooOrder {
@@ -136,4 +147,32 @@ export async function getRecentOrders(
   }
 
   return orders;
+}
+
+// GET /wp-json/wc/v3/products
+// Fetches product catalog metadata so product-level COGS can be used as fallback.
+export async function getProducts(maxPages = 5): Promise<WooProduct[]> {
+  const config = getWooCommerceConfig();
+  const perPage = 100;
+  const products: WooProduct[] = [];
+
+  for (let page = 1; page <= maxPages; page += 1) {
+    const query = new URLSearchParams({
+      per_page: String(perPage),
+      page: String(page),
+      status: "any",
+    });
+    const data = await serverFetch<WooProduct[]>(
+      `${baseUrl(config)}/products?${query.toString()}`,
+      { headers: headers(config) },
+    );
+
+    products.push(...data);
+
+    if (data.length < perPage) {
+      break;
+    }
+  }
+
+  return products;
 }

@@ -1,11 +1,13 @@
 import {
   getOrderStatusTotals,
+  getProducts,
   getRecentOrders,
   getSalesReport,
   type OrderStatusTotal,
   type SalesReport,
   type WooOrder,
   type WooOrderMeta,
+  type WooProduct,
 } from "@/lib/api/woocommerce";
 import {
   getCurrencyDisplay,
@@ -42,12 +44,13 @@ const ORDER_METRICS: Array<
 ];
 
 const BASE_NOTES = [
-  "WOO metrics come from WooCommerce order totals and sales reports; SF metrics come from SteadFast status values cached on WooCommerce orders by the SteadFast plugin.",
-  `SF metrics cover the last ${COURIER_WINDOW_DAYS} days and up to ${COURIER_MAX_ORDERS} orders.`,
-  "Partial deliveries are not counted as delivered; they remain in shipped/pending.",
-  "Returned Orders and Return Ratio need a bulk SteadFast return status, which the documented API does not expose.",
-  "Gross Profit uses the COGS plugin's stored order profit; courier fees are included only if configured in that plugin.",
-  "Reschedule reminders need a SteadFast reschedule data source; none is documented.",
+  `WOO order counts are all-time; Revenue and Gross Profit cover the last 30 days. SF metrics cover orders created in the last ${COURIER_WINDOW_DAYS} days (up to ${COURIER_MAX_ORDERS} orders).`,
+  "SF status values come from the SteadFast plugin's WooCommerce order metadata; no direct SteadFast API call is used.",
+  "Uncached SteadFast bookings and partial deliveries remain in Shipped/Pending, not Delivered.",
+  "Returned Orders and Return Ratio are not based on WooCommerce refunds; they need SteadFast return data, which the documented API does not expose as a bulk parcel status.",
+  "Reschedule reminders/history need a SteadFast reschedule data source; the documented API does not provide one.",
+  "Gross Profit uses the COGS plugin's stored order profit where available, otherwise current item/product COGS.",
+  "Missing-cost items are excluded from profit and coverage is marked Partial. Courier fees are included only if configured in the COGS plugin.",
   'Confirmed Orders is mapped to WOO "processing" orders.',
 ];
 
@@ -133,10 +136,11 @@ function formatUpdatedAt(iso: string, timeZone: string): string {
 }
 
 function buildSalesSeries(
-  totals: Record<string, number>,
+  dailyTotals: Record<string, number>,
+  monthlyTotals: Record<string, number>,
   todayKey: string,
 ): Record<SalesPeriod, SalesPoint[]> {
-  const amountFor = (date: string) => totals[date] ?? 0;
+  const amountFor = (date: string) => dailyTotals[date] ?? 0;
 
   const daily = Array.from({ length: 7 }, (_, index) => {
     const date = addDays(todayKey, index - 6);
@@ -157,11 +161,15 @@ function buildSalesSeries(
     const monthKey = new Date(Date.UTC(year, month - 6 + index, 1))
       .toISOString()
       .slice(0, 7);
-    const amount = Object.entries(totals).reduce(
-      (sum, [date, sales]) =>
-        date.startsWith(`${monthKey}-`) ? sum + sales : sum,
-      0,
-    );
+    const directMonthTotal = monthlyTotals[monthKey];
+    const amount =
+      directMonthTotal !== undefined
+        ? directMonthTotal
+        : Object.entries(dailyTotals).reduce(
+            (sum, [date, sales]) =>
+              date.startsWith(`${monthKey}-`) ? sum + sales : sum,
+            0,
+          );
     return { label: shortMonth(monthKey), amount };
   });
 
@@ -186,12 +194,7 @@ function metaText(meta: WooOrderMeta[] | undefined, key: string): string {
   return "";
 }
 
-function metaNumber(
-  meta: WooOrderMeta[] | undefined,
-  key: string,
-): number | undefined {
-  const value = metaValue(meta, key);
-
+function toNumber(value: unknown): number | undefined {
   if (typeof value === "number" && Number.isFinite(value)) {
     return value;
   }
@@ -202,6 +205,13 @@ function metaNumber(
   }
 
   return undefined;
+}
+
+function metaNumber(
+  meta: WooOrderMeta[] | undefined,
+  key: string,
+): number | undefined {
+  return toNumber(metaValue(meta, key));
 }
 
 // Reads the SteadFast plugin's cached order metadata. No SteadFast API call is needed.
@@ -246,17 +256,86 @@ function summarizeCourier(orders: WooOrder[]): CourierSummary {
   return { hasData, booked, delivered, cancelled, tracked };
 }
 
-// Uses the COGS plugin's stored order profit. WPFactory excludes missing-cost
-// items from profit, so their stored value is safe to include. Item-level
-// completeness is tracked separately and shown as partial coverage.
-function calculateCogs(orders: WooOrder[], startDateKey: string): CogsSummary {
+function buildProductCostMap(products: WooProduct[]): Map<number, number> {
+  const map = new Map<number, number>();
+
+  for (const product of products) {
+    const unitCost =
+      metaNumber(product.meta_data, "_alg_wc_cog_cost") ??
+      metaNumber(product.meta_data, "_wc_cog_cost") ??
+      toNumber(product.cost_of_goods_sold?.values?.[0]?.defined_value);
+
+    if (unitCost !== undefined) {
+      map.set(product.id, unitCost);
+    }
+  }
+
+  return map;
+}
+
+function calculateOrderProfit(
+  order: WooOrder,
+  productCosts: Map<number, number>,
+): { profit: number; complete: boolean } | null {
+  const items = (order.line_items ?? []).filter(
+    (item) => (Number(item.quantity) || 0) > 0,
+  );
+  const wpProfit = metaNumber(order.meta_data, "_alg_wc_cog_order_profit");
+
+  if (wpProfit !== undefined) {
+    const complete = items.every(
+      (item) =>
+        metaNumber(item.meta_data, "_alg_wc_cog_item_cost") !== undefined,
+    );
+    return { profit: wpProfit, complete };
+  }
+
+  let profit = 0;
+  let costedItems = 0;
+
+  for (const item of items) {
+    const qty = Number(item.quantity) || 0;
+    const totalCost = metaNumber(item.meta_data, "_wc_cog_item_total_cost");
+    const productCost = item.variation_id
+      ? undefined
+      : productCosts.get(item.product_id);
+    const unitCost =
+      metaNumber(item.meta_data, "_alg_wc_cog_item_cost") ??
+      metaNumber(item.meta_data, "_wc_cog_item_cost") ??
+      productCost;
+
+    const resolvedCost =
+      totalCost ?? (unitCost !== undefined ? unitCost * qty : undefined);
+
+    if (resolvedCost === undefined) {
+      continue;
+    }
+
+    profit += (Number(item.total) || 0) - resolvedCost;
+    costedItems += 1;
+  }
+
+  if (costedItems === 0) {
+    return null;
+  }
+
+  return { profit, complete: costedItems === items.length };
+}
+
+// Uses stored order profit when available, otherwise sums item profits using
+// item/product COGS and excludes products without a configured cost.
+function calculateCogs(
+  orders: WooOrder[],
+  startDateKey: string,
+  productCosts: Map<number, number>,
+): CogsSummary {
   const eligibleOrders = orders.filter(
     (order) =>
       order.date_created.slice(0, 10) >= startDateKey &&
       ["completed", "processing", "on-hold"].includes(order.status),
   );
 
-  let profitSum = 0;
+  let profit = 0;
   let revenue = 0;
   let eligibleRevenue = 0;
   let coveredOrders = 0;
@@ -266,68 +345,21 @@ function calculateCogs(orders: WooOrder[], startDateKey: string): CogsSummary {
     const orderTotal = Number(order.total) || 0;
     eligibleRevenue += orderTotal;
 
-    const items = order.line_items ?? [];
-    const wpProfit = metaNumber(
-      order.meta_data,
-      "_alg_wc_cog_order_profit",
-    );
-
-    let profit: number | undefined;
-    let covered = false;
-    let complete = false;
-
-    if (wpProfit !== undefined) {
-      profit = wpProfit;
-      covered = true;
-      complete = items.every((item) => {
-        if ((Number(item.quantity) || 0) <= 0) {
-          return true;
-        }
-        return (
-          metaNumber(item.meta_data, "_alg_wc_cog_item_cost") !== undefined
-        );
-      });
-    } else {
-      // Fallback for the official COGS plugin.
-      const officialCost = metaNumber(
-        order.meta_data,
-        "_wc_cog_order_total_cost",
-      );
-
-      if (officialCost !== undefined) {
-        complete = items.every((item) => {
-          if ((Number(item.quantity) || 0) <= 0) {
-            return true;
-          }
-          return (
-            metaNumber(item.meta_data, "_wc_cog_item_total_cost") !==
-              undefined ||
-            metaNumber(item.meta_data, "_wc_cog_item_cost") !== undefined
-          );
-        });
-
-        if (complete) {
-          profit = orderTotal - officialCost;
-          covered = true;
-        }
-      }
-    }
-
-    if (!covered || profit === undefined) {
+    const result = calculateOrderProfit(order, productCosts);
+    if (!result) {
       continue;
     }
 
-    profitSum += profit;
+    profit += result.profit;
     revenue += orderTotal;
     coveredOrders += 1;
-
-    if (complete) {
+    if (result.complete) {
       completeOrders += 1;
     }
   }
 
   return {
-    profit: profitSum,
+    profit,
     revenue,
     eligibleRevenue,
     coveredOrders,
@@ -430,7 +462,7 @@ function buildFinancial(
   let grossProfit: number | null = null;
   let profitNote =
     "Profit is unavailable because recent orders could not be loaded.";
-  let profitSubtitle = "COGS plugin order profit";
+  let profitSubtitle = "COGS-based order profit";
   let partial = false;
 
   if (cogs) {
@@ -438,7 +470,7 @@ function buildFinancial(
       profitNote = "No eligible paid orders in the last 30 days.";
     } else if (cogs.coveredOrders === 0) {
       profitNote =
-        "No stored COGS profit found. Set product costs and recalculate orders in the COGS plugin.";
+        "No stored COGS profit or product-cost fallback found. Set product costs and recalculate orders in the COGS plugin.";
     } else {
       grossProfit = cogs.profit;
       partial = cogs.completeOrders < cogs.eligibleOrders;
@@ -449,10 +481,10 @@ function buildFinancial(
 
       profitSubtitle = partial
         ? "Partial COGS coverage"
-        : "COGS plugin order profit";
+        : "COGS-based order profit";
       profitNote = partial
-        ? `${cogs.coveredOrders} of ${cogs.eligibleOrders} orders have stored profit; ${cogs.completeOrders} have complete item costs (${revenueCoverage}% of eligible order revenue). The COGS plugin excludes missing-cost items from profit.`
-        : `All ${cogs.eligibleOrders} eligible orders have complete item costs. Profit comes from the COGS plugin; courier fees are included only if configured there.`;
+        ? `${cogs.coveredOrders} of ${cogs.eligibleOrders} orders have profit data; ${cogs.completeOrders} have complete item costs (${revenueCoverage}% of eligible order revenue). Missing-cost items are excluded from profit.`
+        : `All ${cogs.eligibleOrders} eligible orders have complete item costs. Profit uses stored COGS profit or current item/product cost fallback; courier fees are included only if configured in COGS.`;
     }
   }
 
@@ -475,8 +507,12 @@ function buildFinancial(
   ];
 }
 
-function buildSales(report: SalesReport | null, todayKey: string) {
-  if (!report) {
+function buildSales(
+  dailyReport: SalesReport | null,
+  monthlyReport: SalesReport | null,
+  todayKey: string,
+) {
+  if (!dailyReport && !monthlyReport) {
     return {
       sales: emptySales(),
       available: false,
@@ -484,20 +520,22 @@ function buildSales(report: SalesReport | null, todayKey: string) {
     };
   }
 
-  if (Object.keys(report.totals).length === 0 && report.totalOrders > 0) {
-    return {
-      sales: emptySales(),
-      available: false,
-      note: "WOO: sales report did not return daily totals.",
-    };
-  }
-
-  const totals = Object.fromEntries(
-    Object.entries(report.totals).map(([date, total]) => [date, total.sales]),
+  const dailyTotals = Object.fromEntries(
+    Object.entries(dailyReport?.totals ?? {}).map(([date, total]) => [
+      date,
+      total.sales,
+    ]),
   );
 
+  const monthlyTotals: Record<string, number> = {};
+
+  for (const [key, total] of Object.entries(monthlyReport?.totals ?? {})) {
+    const monthKey = key.slice(0, 7);
+    monthlyTotals[monthKey] = (monthlyTotals[monthKey] ?? 0) + total.sales;
+  }
+
   return {
-    sales: buildSalesSeries(totals, todayKey),
+    sales: buildSalesSeries(dailyTotals, monthlyTotals, todayKey),
     available: true,
     note: undefined,
   };
@@ -574,7 +612,7 @@ function emptyDashboard(
       {
         label: "Gross Profit",
         amount: null,
-        subtitle: "COGS plugin order profit",
+        subtitle: "COGS-based order profit",
         note: warning,
         source: "woo",
       },
@@ -614,31 +652,49 @@ export async function getDashboardData(): Promise<DashboardData> {
 
   const config = getWooCommerceConfig();
   const todayKey = dateKeyInTimeZone(config.timeZone);
-  const reportStartKey = firstDayMonthsAgo(todayKey, 5);
+  const dailyReportStartKey = addDays(todayKey, -29);
+  const monthlyReportStartKey = firstDayMonthsAgo(todayKey, 5);
   const courierStartKey = addDays(todayKey, -(COURIER_WINDOW_DAYS - 1));
 
-  const [totalsResult, salesResult, ordersResult] = await Promise.allSettled([
+  const [
+    totalsResult,
+    dailySalesResult,
+    monthlySalesResult,
+    ordersResult,
+    productsResult,
+  ] = await Promise.allSettled([
     getOrderStatusTotals(),
-    getSalesReport(reportStartKey, todayKey),
+    getSalesReport(dailyReportStartKey, todayKey),
+    getSalesReport(monthlyReportStartKey, todayKey),
     getRecentOrders(courierStartKey, COURIER_MAX_PAGES),
+    getProducts(),
   ]);
 
   const warnings: string[] = [];
   const totals =
     totalsResult.status === "fulfilled" ? totalsResult.value : null;
   const report =
-    salesResult.status === "fulfilled" ? salesResult.value : null;
+    dailySalesResult.status === "fulfilled" ? dailySalesResult.value : null;
+  const monthlyReport =
+    monthlySalesResult.status === "fulfilled" ? monthlySalesResult.value : null;
   const orders =
     ordersResult.status === "fulfilled" ? ordersResult.value : null;
+  const products =
+    productsResult.status === "fulfilled" ? productsResult.value : [];
 
   if (totalsResult.status === "rejected") {
     warnings.push(
       `WOO order totals could not be loaded: ${errorMessage(totalsResult.reason)}`,
     );
   }
-  if (salesResult.status === "rejected") {
+  if (dailySalesResult.status === "rejected") {
     warnings.push(
-      `WOO sales report could not be loaded: ${errorMessage(salesResult.reason)}`,
+      `WOO sales report could not be loaded: ${errorMessage(dailySalesResult.reason)}`,
+    );
+  }
+  if (monthlySalesResult.status === "rejected") {
+    warnings.push(
+      `WOO monthly sales report could not be loaded: ${errorMessage(monthlySalesResult.reason)}`,
     );
   }
   if (ordersResult.status === "rejected") {
@@ -646,12 +702,18 @@ export async function getDashboardData(): Promise<DashboardData> {
       `WOO recent orders could not be loaded: ${errorMessage(ordersResult.reason)}`,
     );
   }
+  if (productsResult.status === "rejected") {
+    warnings.push(
+      `WOO product costs could not be loaded: ${errorMessage(productsResult.reason)}`,
+    );
+  }
 
   const courier = orders ? summarizeCourier(orders) : null;
+  const productCosts = buildProductCostMap(products);
   const cogs = orders
-    ? calculateCogs(orders, addDays(todayKey, -29))
+    ? calculateCogs(orders, dailyReportStartKey, productCosts)
     : null;
-  const sales = buildSales(report, todayKey);
+  const sales = buildSales(report, monthlyReport, todayKey);
   const delivery = buildDelivery(courier);
   const integrations = {
     woocommerce,
@@ -687,13 +749,13 @@ export async function getDashboardData(): Promise<DashboardData> {
   if (cogs) {
     if (cogs.eligibleOrders > 0 && cogs.coveredOrders === 0) {
       notes.push(
-        "No stored COGS profit found on eligible orders; Gross Profit is unavailable.",
+        "No stored COGS profit or product-cost fallback found on eligible orders; Gross Profit is unavailable.",
       );
     } else if (cogs.completeOrders < cogs.eligibleOrders) {
       notes.push(
         `Gross Profit covers ${cogs.coveredOrders} of ${cogs.eligibleOrders} eligible orders; ${
           cogs.eligibleOrders - cogs.completeOrders
-        } orders have missing item costs. The COGS plugin excludes those items from profit.`,
+        } orders have missing item costs. Missing-cost items are excluded from profit.`,
       );
     }
   }

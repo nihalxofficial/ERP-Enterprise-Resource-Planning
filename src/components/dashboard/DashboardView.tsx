@@ -263,7 +263,7 @@ function StatusBanner({
             ) : (
               <p className="mt-1 text-[11px] text-slate-500">
                 {data.hasErrors
-                  ? "Review the data notes below."
+                  ? "Review the sources & data notes below."
                   : "Metrics are calculated server-side from your store."}
                 <span className="mx-1.5 text-slate-300">·</span>
                 Updated {data.updatedAt}
@@ -305,7 +305,7 @@ function StatusBanner({
         <details className="group mt-3 rounded-xl border border-slate-200/70 bg-white/70 px-3 py-2">
           <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] font-semibold text-slate-600">
             <span>
-              Data notes ({data.warnings.length + data.notes.length})
+              Sources &amp; data notes ({data.warnings.length + data.notes.length})
             </span>
             <span
               aria-hidden="true"
