@@ -276,7 +276,7 @@ function StatusBanner({
                 configured={data.integrations.woocommerce.configured}
               />
               <IntegrationBadge
-                label="SF API"
+                label="SF data"
                 configured={data.integrations.steadfast.configured}
               />
             </div>
