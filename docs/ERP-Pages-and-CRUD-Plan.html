@@ -47,7 +47,7 @@
   <tr><td><strong>Orders</strong></td><td>সব order, confirm/edit/cancel/hold/bulk, auto sync</td></tr>
   <tr><td><strong>Products &amp; Inventory</strong></td><td>product, SKU, size, color, stock in/out</td></tr>
   <tr><td><strong>Customers</strong></td><td>info, order history, phone, cancel history</td></tr>
-  <tr><td><strong>Employees</strong></td><td>ERP-only; Admin role, কাজ/permission assign, attendance</td></tr>
+  <tr><td><strong>Employees</strong></td><td>Admin role, কাজ/permission, attendance</td></tr>
   <tr><td><strong>Courier</strong></td><td>booking, bulk, tracking, delivery status, reschedule reminder</td></tr>
   <tr><td><strong>Accounts</strong></td><td>sales, revenue, cost, courier/return charge, expense, net profit</td></tr>
   <tr><td><strong>Reports</strong></td><td>sales, delivery success, cancel/return ratio, employee performance</td></tr>
@@ -108,13 +108,11 @@
 </div>
 
 <div class="card">
-  <h3>৮) Employees — ERP-only</h3>
-  <p class="row"><span class="label">Client চায়:</span> Employee শুধু ERP-তে থাকবে; Admin, Manager, Order Manager, Accounts-এর আলাদা role/permission; Admin থেকে কাজ বা permission assign; employee attendance।</p>
-  <p class="row"><span class="label">আমি করব:</span> Next.js-এ <strong>Better Auth</strong> দিয়ে login/session/password reset; Admin role; employee add/edit/disable; role assign; module permission matrix (view/create/edit/delete/export); order/task assign; attendance check-in/out, history, correction, monthly summary; activity log; employee performance।</p>
-  <p class="row"><span class="label">কীভাবে implement:</span> Better Auth server route + Next middleware/server actions; database adapter (Drizzle/Prisma); every action-এ server-side role/permission check; attendance ও assignment-এর জন্য আলাদা table।</p>
-  <p class="row"><span class="label">কে কী পারবে:</span> <strong>Admin</strong> = সব access + employee/permission/work assign + attendance manage; <strong>Manager</strong> = operation/report + attendance view (Admin যতটুকু permission দেবে); <strong>Order Manager</strong> = orders/courier; <strong>Accounts</strong> = accounts/reports; সব employee নিজের check-in/out করতে পারবে।</p>
-  <p class="row"><span class="label">DB কেন লাগবে:</span> <span class="badge yellow">DB বাধ্যতামূলক</span> — Better Auth-এর user/session/account/verification table + employee profile, role/permission, work assignment, attendance, activity log সব ERP database-এ থাকবে।</p>
-  <p class="row"><span class="label">সীমাবদ্ধতা:</span> WooCommerce/SteadFast-এ employee বা attendance API নেই; WordPress-এ employee রাখা হবে না। Better Auth শুধু authentication দেয় — attendance, work assign ও permission matrix custom Next.js + DB দিয়ে বানাতে হবে।</p>
+  <h3>৮) Employees</h3>
+  <p class="row"><span class="label">Client চায়:</span> Admin role; Admin থেকে employee-দের কাজ ও permission assign; attendance।</p>
+  <p class="row"><span class="label">আমি করব:</span> Better Auth দিয়ে login; employee add/edit; role/permission; কাজ assign; attendance check-in/out।</p>
+  <p class="row"><span class="label">DB কেন লাগবে:</span> <span class="badge yellow">DB লাগবে</span> — employee, role, permission ও attendance data রাখতে হবে।</p>
+  <p class="row"><span class="label">সীমাবদ্ধতা:</span> Employee শুধু ERP-তে; Woo/SteadFast-এ employee API নেই।</p>
 </div>
 
 <div class="card">
@@ -135,7 +133,7 @@
   <tr><td>Customer info/history/phone/cancel</td><td>Customers</td><td><span class="badge green">হবে</span></td><td>Woo API; multi-store merge Next backend-এ।</td></tr>
   <tr><td>Inventory product/SKU/size/color/stock</td><td>Products &amp; Inventory</td><td><span class="badge green">হবে</span></td><td>Product/variation/stock API; DB ছাড়াই।</td></tr>
   <tr><td>Accounts sales/revenue/cost/courier/return/expense/profit</td><td>Accounts</td><td><span class="badge yellow">আংশিক</span></td><td>Sales/revenue/courier API; cost/expense storage লাগবে; profit Next calculate।</td></tr>
-  <tr><td>Employee role, permission &amp; attendance</td><td>Employees</td><td><span class="badge yellow">DB লাগবে</span></td><td>Better Auth + ERP DB; Admin assign; attendance custom; Woo/SF/WordPress-এ employee নেই।</td></tr>
+  <tr><td>Employee role, permission &amp; attendance</td><td>Employees</td><td><span class="badge yellow">DB লাগবে</span></td><td>Better Auth + ERP DB; Admin assign; attendance; Woo/SF-এ employee নেই।</td></tr>
   <tr><td>Reports sales/delivery/cancel/return/employee</td><td>Reports</td><td><span class="badge yellow">আংশিক</span></td><td>Sales/delivery API; employee performance data + return source লাগবে।</td></tr>
   <tr><td>Dashboard counts/revenue/profit</td><td>Dashboard</td><td><span class="badge yellow">আংশিক</span></td><td>Counts/revenue API; profit-এর cost data লাগবে।</td></tr>
   <tr><td>Automation Woo→ERP, ERP→SteadFast</td><td>Orders / Courier / Settings</td><td><span class="badge green">হবে</span></td><td>Woo/SF webhook + Next action; DB ছাড়াই।</td></tr>
@@ -173,7 +171,7 @@
   <tr><td><strong>Fast Dashboard &amp; Reports</strong></td><td>DB cache/index থাকায় বারবার API call লাগবে না; date/store filter ও বড় report দ্রুত load হবে।</td></tr>
   <tr><td><strong>Reliable Auto Sync</strong></td><td>Woo webhook queue + retry; event মিস হলেও পরে sync হবে; order হারাবে না।</td></tr>
   <tr><td><strong>Historical Profit</strong></td><td>Sales, product cost, courier charge, return charge, expense এক জায়গায়; month/store-wise net profit ও audit।</td></tr>
-  <tr><td><strong>Employee Management</strong></td><td>Admin role; employee add/edit, role/permission assign, work assign, attendance, activity log, performance history।</td></tr>
+  <tr><td><strong>Employee Management</strong></td><td>Admin role; employee/role/permission, work assign, attendance, activity log।</td></tr>
   <tr><td><strong>Multi-store Control</strong></td><td>UI থেকে store add/disable, encrypted keys, সব store-এর combined report ও তুলনা।</td></tr>
   <tr><td><strong>Reschedule Reminder</strong></td><td>Reminder স্থায়ীভাবে থাকবে; email/SMS/WhatsApp schedule; follow-up status।</td></tr>
   <tr><td><strong>Inventory History</strong></td><td>Stock in/out history, low-stock alert, multiple store-এর combined stock।</td></tr>
