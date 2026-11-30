@@ -397,13 +397,21 @@ function StatusBanner({
   );
 }
 
-function OrderOverview({ orderOverview }: { orderOverview: OrderMetric[] }) {
+function StoreOverview({
+  orderOverview,
+  financial,
+  currencySymbol,
+}: {
+  orderOverview: OrderMetric[];
+  financial: FinancialMetric[];
+  currencySymbol: string;
+}) {
   return (
-    <section aria-labelledby="order-overview-heading" className="space-y-3">
+    <section aria-labelledby="store-overview-heading" className="space-y-3">
       <div className="flex items-end justify-between gap-3">
-        <SectionHeading id="order-overview-heading" title="Order Overview" />
+        <SectionHeading id="store-overview-heading" title="WooCommerce Overview" />
         <span className="text-right text-[10px] font-medium text-slate-400">
-          WOO · store orders · all-time
+          WOO · counts all-time · money last 30 days
         </span>
       </div>
 
@@ -458,88 +466,62 @@ function OrderOverview({ orderOverview }: { orderOverview: OrderMetric[] }) {
             </div>
           );
         })}
-      </div>
-    </section>
-  );
-}
 
-function FinancialOverview({
-  items,
-  currencySymbol,
-}: {
-  items: FinancialMetric[];
-  currencySymbol: string;
-}) {
-  return (
-    <section aria-labelledby="financial-overview-heading" className="space-y-3">
-      <div className="flex items-center gap-2">
-        <SectionHeading
-          id="financial-overview-heading"
-          title="Financial Overview"
-        />
-        <SourceBadge source="woo" />
-      </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {items.map((item, index) => {
+        {financial.map((item, index) => {
           const isRevenue = item.label === "Revenue";
+          const tone: MetricTone = isRevenue ? "emerald" : "indigo";
+          const style = TONE_STYLES[tone];
+          const Icon = isRevenue ? Wallet : TrendingUp;
+          const available = item.amount !== null;
 
           return (
             <div
               key={item.label}
               title={item.note}
-              style={{ animationDelay: `${index * 80}ms` }}
-              className={`animate-fade-in-up group relative overflow-hidden rounded-3xl p-6 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
-                isRevenue
-                  ? "bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 shadow-emerald-500/25"
-                  : "bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-700 shadow-indigo-500/25"
-              }`}
+              style={{
+                animationDelay: `${(orderOverview.length + index) * 50}ms`,
+              }}
+              className="animate-fade-in-up group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-200/80 hover:shadow-[0_24px_44px_-24px_rgba(79,70,229,0.45)]"
             >
-              <div className="dash-grid pointer-events-none absolute inset-0 opacity-[0.12]" />
-              <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-white/15 blur-3xl transition-transform duration-700 group-hover:scale-125" />
-              <div className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-black/20 blur-3xl" />
-              <span className="shine-sweep" aria-hidden="true" />
+              <div
+                className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${style.topBar} opacity-80 transition-opacity duration-300 group-hover:opacity-100`}
+              />
+              <div
+                className={`pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br ${style.glow} opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-70`}
+              />
 
-              <div className="relative flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/20">
-                      {isRevenue ? (
-                        <Wallet className="h-3.5 w-3.5" />
-                      ) : (
-                        <TrendingUp className="h-3.5 w-3.5" />
-                      )}
-                    </span>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
-                      {item.label}
-                    </p>
-                    {item.partial && (
-                      <span className="rounded-full border border-white/25 bg-white/15 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-white/85">
-                        Partial
-                      </span>
-                    )}
-                  </div>
-                  <p
-                    className={`mt-4 text-3xl font-extrabold tracking-tight tabular-nums sm:text-[34px] ${
-                      item.amount === null ? "text-white/45" : ""
-                    }`}
-                  >
-                    {formatMoney(item.amount, currencySymbol)}
-                  </p>
-                  <p className="mt-2 text-[11px] text-white/70">
-                    {item.subtitle}
-                  </p>
-                  <p className="mt-1 text-[10px] leading-relaxed text-white/55">
-                    {item.note}
-                  </p>
+              <div className="relative flex items-start justify-between">
+                <div
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${style.iconBg} text-white shadow-lg ${style.shadow} ring-1 ring-white/20 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105`}
+                >
+                  <Icon className="h-[18px] w-[18px]" />
                 </div>
-                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm transition-transform duration-300 group-hover:scale-105">
-                  {isRevenue ? (
-                    <Wallet className="h-6 w-6 text-white" />
+                <div className="flex flex-col items-end gap-1.5">
+                  <SourceBadge source={item.source} />
+                  {item.partial ? (
+                    <span className="rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-amber-600">
+                      Partial
+                    </span>
+                  ) : available ? (
+                    <ArrowUpRight className="h-3.5 w-3.5 text-slate-300 opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100" />
                   ) : (
-                    <TrendingUp className="h-6 w-6 text-white" />
+                    <span className="rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-amber-600">
+                      N/A
+                    </span>
                   )}
                 </div>
               </div>
+
+              <p
+                className={`relative mt-3.5 text-[22px] font-extrabold leading-none tracking-tight tabular-nums ${
+                  available ? "text-slate-900" : "text-slate-300"
+                }`}
+              >
+                {formatMoney(item.amount, currencySymbol)}
+              </p>
+              <p className="relative mt-1.5 truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                {item.label}
+              </p>
             </div>
           );
         })}
@@ -964,10 +946,9 @@ export default function DashboardView({ data }: { data: DashboardData }) {
         onRefresh={refresh}
       />
 
-      <OrderOverview orderOverview={data.orderOverview} />
-
-      <FinancialOverview
-        items={data.financial}
+      <StoreOverview
+        orderOverview={data.orderOverview}
+        financial={data.financial}
         currencySymbol={data.currencySymbol}
       />
 
