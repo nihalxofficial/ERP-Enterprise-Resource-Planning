@@ -48,11 +48,17 @@ import type {
   OrderMetricKey,
   RecentOrder,
   SalesPeriod,
+  SteadfastMetric,
   SteadfastPaymentRow,
   StockHealth,
   TopCustomer,
   TopProduct,
 } from "@/types";
+import type { SteadfastStats } from "@/lib/api/steadfast";
+import type {
+  SteadfastRangeSnapshot,
+  WooRangeSnapshot,
+} from "@/lib/dashboard";
 
 const ORDER_ICONS: Record<
   OrderMetricKey,
@@ -90,9 +96,11 @@ const SF_METRIC_ICONS: Record<
 function RangeSelector({
   activeKey,
   onChange,
+  disabled = false,
 }: {
   activeKey: string;
   onChange: (key: string) => void;
+  disabled?: boolean;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200/70 bg-slate-50 p-1">
@@ -101,10 +109,15 @@ function RangeSelector({
           key={option.key}
           type="button"
           onClick={() => onChange(option.key)}
-          className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-all duration-200 ${
+          disabled={disabled}
+          className={`rounded-lg px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-all duration-200 ${
+            disabled
+              ? "cursor-wait opacity-60"
+              : "cursor-pointer hover:text-slate-800"
+          } ${
             activeKey === option.key
               ? "bg-white text-indigo-600 shadow-sm ring-1 ring-slate-200/70"
-              : "text-slate-500 hover:text-slate-800"
+              : "text-slate-500"
           }`}
         >
           {option.label}
@@ -1256,9 +1269,11 @@ function TopCustomers({
 function StoreActivity({
   data,
   onRangeChange,
+  isLoading,
 }: {
   data: DashboardData;
   onRangeChange: (key: string) => void;
+  isLoading: boolean;
 }) {
   return (
     <section aria-labelledby="store-activity-heading" className="space-y-3">
@@ -1271,6 +1286,7 @@ function StoreActivity({
           <RangeSelector
             activeKey={data.wooRange.key}
             onChange={onRangeChange}
+            disabled={isLoading}
           />
           <span className="text-[10px] text-slate-400">
             {data.wooRange.label} · orders, products, customers
@@ -1508,32 +1524,265 @@ function PaymentsTable({
   );
 }
 
-export default function DashboardView({ data }: { data: DashboardData }) {
+function updateSteadfastRangeMetrics(
+  metrics: SteadfastMetric[],
+  stats: SteadfastStats,
+  currencySymbol: string,
+  rangeLabel: string,
+): SteadfastMetric[] {
+  const delivered = stats.delivered.count;
+  const partial = stats.partial.count;
+  const cancelled = stats.cancelled.count;
+  const resolved = delivered + partial + cancelled;
+  const success =
+    resolved > 0 ? Math.round((delivered / resolved) * 1000) / 10 : null;
+
+  return metrics.map((metric) => {
+    switch (metric.label) {
+      case "Booked":
+        return {
+          ...metric,
+          value: stats.total.count,
+          note: `Parcels booked in ${rangeLabel}.`,
+        };
+      case "Delivered":
+        return {
+          ...metric,
+          value: delivered,
+          subtitle: formatMoney(stats.delivered.cod_amount, currencySymbol),
+          note: `Delivered in ${rangeLabel}.`,
+        };
+      case "Delivery Success":
+        return {
+          ...metric,
+          value: success,
+          subtitle: success !== null ? `${success}%` : undefined,
+          note: `Delivered share of resolved parcels in ${rangeLabel}.`,
+        };
+      case "Partial Delivery":
+        return {
+          ...metric,
+          value: partial,
+          subtitle: formatMoney(stats.partial.cod_amount, currencySymbol),
+          note: `Partial deliveries in ${rangeLabel}.`,
+        };
+      case "Cancelled":
+        return {
+          ...metric,
+          value: cancelled,
+          subtitle: formatMoney(stats.cancelled.cod_amount, currencySymbol),
+          note: `Cancelled in ${rangeLabel}.`,
+        };
+      default:
+        return metric;
+    }
+  });
+}
+
+interface SteadfastViewSnapshot {
+  range: DashboardData["steadfastRange"];
+  metrics: SteadfastMetric[];
+  delivery: DeliveryRatioMetric[];
+  deliveryNote: string;
+  hasData: boolean;
+  emptyReason: string | null;
+}
+
+type FilterCacheEntry<T> = {
+  value: T;
+  expires: number;
+};
+
+const FILTER_CACHE_MS = 60_000;
+
+export default function DashboardView({ data: initialData }: { data: DashboardData }) {
   const router = useRouter();
+  const [data, setData] = useState(initialData);
   const [isRefreshing, startRefresh] = useTransition();
+  const [sfFilterLoading, setSfFilterLoading] = useState(false);
+  const [wooFilterLoading, setWooFilterLoading] = useState(false);
+
+  // Seed the client cache with the server-rendered range so switching
+  // back to the default range is instant.
+  const [sfViewCache] = useState(() => {
+    const cache = new Map<string, FilterCacheEntry<SteadfastViewSnapshot>>();
+    cache.set(initialData.steadfastRange.key, {
+      expires: Date.now() + FILTER_CACHE_MS,
+      value: {
+        range: initialData.steadfastRange,
+        metrics: initialData.steadfastMetrics,
+        delivery: initialData.delivery,
+        deliveryNote: initialData.deliveryNote,
+        hasData: initialData.steadfastHasData,
+        emptyReason: initialData.steadfastEmptyReason,
+      },
+    });
+    return cache;
+  });
+
+  const [wooViewCache] = useState(() => {
+    const cache = new Map<string, FilterCacheEntry<WooRangeSnapshot>>();
+    cache.set(initialData.wooRange.key, {
+      expires: Date.now() + FILTER_CACHE_MS,
+      value: {
+        range: initialData.wooRange,
+        recentOrders: initialData.recentOrders,
+        topProducts: initialData.topProducts,
+        topProductsNote: initialData.topProductsNote,
+        topCustomers: initialData.topCustomers,
+      },
+    });
+    return cache;
+  });
+
   const rangeKey = data.steadfastRange.key;
-  const wooRangeKey = data.wooRange.key;
 
   const refresh = () => {
     startRefresh(() => router.refresh());
   };
 
-  const handleDateRangeChange = (key: string) => {
-    startRefresh(() =>
-      router.push(
-        `/dashboard?sf_range=${key}&woo_range=${wooRangeKey}`,
-        { scroll: false },
-      ),
-    );
+  const applySfView = (view: SteadfastViewSnapshot) => {
+    setData((current) => ({
+      ...current,
+      steadfastRange: view.range,
+      steadfastMetrics: view.metrics,
+      delivery: view.delivery,
+      deliveryNote: view.deliveryNote,
+      steadfastHasData: view.hasData,
+      steadfastEmptyReason: view.emptyReason,
+    }));
   };
 
-  const handleWooRangeChange = (key: string) => {
-    startRefresh(() =>
-      router.push(
-        `/dashboard?sf_range=${rangeKey}&woo_range=${key}`,
-        { scroll: false },
-      ),
-    );
+  const applyWooView = (view: WooRangeSnapshot) => {
+    setData((current) => ({
+      ...current,
+      wooRange: view.range,
+      recentOrders: view.recentOrders,
+      topProducts: view.topProducts,
+      topProductsNote: view.topProductsNote,
+      topCustomers: view.topCustomers,
+    }));
+  };
+
+  const handleDateRangeChange = async (key: string) => {
+    if (key === data.steadfastRange.key) {
+      return;
+    }
+
+    const cached = sfViewCache.get(key);
+
+    if (cached && cached.expires > Date.now()) {
+      applySfView(cached.value);
+      window.history.replaceState(
+        null,
+        "",
+        `/dashboard?sf_range=${key}&woo_range=${data.wooRange.key}`,
+      );
+      return;
+    }
+
+    sfViewCache.delete(key);
+
+    if (sfFilterLoading) {
+      return;
+    }
+
+    setSfFilterLoading(true);
+
+    try {
+      const response = await fetch(
+        `/api/dashboard/steadfast?range=${encodeURIComponent(key)}`,
+        { cache: "no-store" },
+      );
+
+      if (!response.ok) {
+        throw new Error("SteadFast range data could not be loaded.");
+      }
+
+      const snapshot = (await response.json()) as SteadfastRangeSnapshot;
+      const view: SteadfastViewSnapshot = {
+        range: snapshot.range,
+        metrics: updateSteadfastRangeMetrics(
+          data.steadfastMetrics,
+          snapshot.stats,
+          data.currencySymbol,
+          snapshot.range.label,
+        ),
+        delivery: snapshot.delivery,
+        deliveryNote: snapshot.deliveryNote,
+        hasData: snapshot.hasData,
+        emptyReason: snapshot.emptyReason,
+      };
+
+      sfViewCache.set(key, {
+        expires: Date.now() + FILTER_CACHE_MS,
+        value: view,
+      });
+      applySfView(view);
+      window.history.replaceState(
+        null,
+        "",
+        `/dashboard?sf_range=${key}&woo_range=${data.wooRange.key}`,
+      );
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setSfFilterLoading(false);
+    }
+  };
+
+  const handleWooRangeChange = async (key: string) => {
+    if (key === data.wooRange.key) {
+      return;
+    }
+
+    const cached = wooViewCache.get(key);
+
+    if (cached && cached.expires > Date.now()) {
+      applyWooView(cached.value);
+      window.history.replaceState(
+        null,
+        "",
+        `/dashboard?sf_range=${data.steadfastRange.key}&woo_range=${key}`,
+      );
+      return;
+    }
+
+    wooViewCache.delete(key);
+
+    if (wooFilterLoading) {
+      return;
+    }
+
+    setWooFilterLoading(true);
+
+    try {
+      const response = await fetch(
+        `/api/dashboard/woo?range=${encodeURIComponent(key)}`,
+        { cache: "no-store" },
+      );
+
+      if (!response.ok) {
+        throw new Error("WooCommerce range data could not be loaded.");
+      }
+
+      const snapshot = (await response.json()) as WooRangeSnapshot;
+
+      wooViewCache.set(key, {
+        expires: Date.now() + FILTER_CACHE_MS,
+        value: snapshot,
+      });
+      applyWooView(snapshot);
+      window.history.replaceState(
+        null,
+        "",
+        `/dashboard?sf_range=${data.steadfastRange.key}&woo_range=${key}`,
+      );
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setWooFilterLoading(false);
+    }
   };
 
   return (
@@ -1553,6 +1802,7 @@ export default function DashboardView({ data }: { data: DashboardData }) {
       <StoreActivity
         data={data}
         onRangeChange={handleWooRangeChange}
+        isLoading={wooFilterLoading}
       />
 
       {/* Steadfast Overview Section */}
@@ -1569,6 +1819,7 @@ export default function DashboardView({ data }: { data: DashboardData }) {
               <RangeSelector
                 activeKey={rangeKey}
                 onChange={handleDateRangeChange}
+                disabled={sfFilterLoading}
               />
               <div className="flex items-center gap-2 sm:justify-end">
                 <span className="text-[10px] text-slate-400">

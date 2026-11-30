@@ -25,7 +25,7 @@ async function DashboardContent({
     : "6months";
   const data = await getDashboardData(sfRange, wooRange);
 
-  return <DashboardView data={data} />;
+  return <DashboardView key={data.generatedAt} data={data} />;
 }
 
 export default async function DashboardPage(props: {

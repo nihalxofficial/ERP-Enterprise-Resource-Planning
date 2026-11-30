@@ -149,6 +149,7 @@ export interface DashboardRange {
 }
 
 export interface DashboardData {
+  generatedAt: string;
   updatedAt: string;
   currencySymbol: string;
   orderOverview: OrderMetric[];

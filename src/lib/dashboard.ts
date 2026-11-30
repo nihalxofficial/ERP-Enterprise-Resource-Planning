@@ -173,7 +173,7 @@ export function normalizeDashboardRange(
     return raw;
   }
 
-  return "1year";
+  return "6months";
 }
 
 function resolveRange(
@@ -778,8 +778,125 @@ function buildNotes(
   return notes;
 }
 
+export interface SteadfastRangeSnapshot {
+  range: DashboardRange;
+  stats: SteadfastStats;
+  delivery: DeliveryRatioMetric[];
+  deliveryNote: string;
+  hasData: boolean;
+  emptyReason: string | null;
+}
+
+export interface WooRangeSnapshot {
+  range: DashboardRange;
+  recentOrders: RecentOrder[];
+  topProducts: TopProduct[];
+  topProductsNote: string;
+  topCustomers: TopCustomer[];
+}
+
+const RANGE_FILTER_CACHE_MS = 60_000;
+const sfRangeCache = new Map<
+  string,
+  { expires: number; value: SteadfastRangeSnapshot }
+>();
+const wooRangeCache = new Map<
+  string,
+  { expires: number; value: WooRangeSnapshot }
+>();
+
+// Lightweight request used by the dashboard range tabs.
+// Only SteadFast stats are fetched; the rest of the page stays untouched.
+export async function getSteadfastRangeSnapshot(
+  rangeKey: DashboardRangeKey = "6months",
+): Promise<SteadfastRangeSnapshot> {
+  if (!getSteadfastStatus().configured) {
+    throw new Error("SteadFast is not configured.");
+  }
+
+  const cached = sfRangeCache.get(rangeKey);
+  if (cached && cached.expires > Date.now()) {
+    return cached.value;
+  }
+
+  const timeZone = getStoreTimeZone();
+  const todayKey = dateKeyInTimeZone(timeZone);
+  const range = resolveRange(rangeKey, todayKey);
+  const stats = await getSteadfastStats(range.startDate, range.endDate);
+  const delivered = stats.delivered.count;
+  const partial = stats.partial.count;
+  const cancelled = stats.cancelled.count;
+  const resolved = delivered + partial + cancelled;
+  const { currencySymbol } = getCurrencyDisplay();
+  const delivery = buildDelivery(stats, range.label);
+  const deliveryNote =
+    resolved > 0
+      ? `${resolved} resolved of ${stats.total.count} booked in ${range.label}. Pending and approval parcels are excluded. Total COD ${money(stats.total.cod_amount, currencySymbol)}.`
+      : `No delivered, partial, or cancelled parcels in ${range.label}.`;
+  const hasData = stats.total.count > 0 || resolved > 0;
+
+  const snapshot: SteadfastRangeSnapshot = {
+    range,
+    stats,
+    delivery,
+    deliveryNote,
+    hasData,
+    emptyReason: hasData
+      ? null
+      : `No SteadFast parcels found for ${range.label}. Try a wider range.`,
+  };
+
+  sfRangeCache.set(rangeKey, {
+    expires: Date.now() + RANGE_FILTER_CACHE_MS,
+    value: snapshot,
+  });
+
+  return snapshot;
+}
+
+// Lightweight request used by the Store Activity range tab.
+// Only orders for the selected range are fetched.
+export async function getWooRangeSnapshot(
+  rangeKey: DashboardRangeKey = "6months",
+): Promise<WooRangeSnapshot> {
+  if (!getWooCommerceStatus().configured) {
+    throw new Error("WooCommerce is not configured.");
+  }
+
+  const cached = wooRangeCache.get(rangeKey);
+  if (cached && cached.expires > Date.now()) {
+    return cached.value;
+  }
+
+  const timeZone = getStoreTimeZone();
+  const todayKey = dateKeyInTimeZone(timeZone);
+  const range = resolveRange(rangeKey, todayKey);
+  const orders = await getRecentOrders(range.startDate, WOO_ORDER_PAGES);
+  const topProducts = buildTopProducts(orders, range.startDate);
+  const recentOrders = buildRecentOrders(orders, range.startDate, timeZone);
+  const topCustomers = buildTopCustomers(orders, range.startDate);
+
+  const snapshot: WooRangeSnapshot = {
+    range,
+    recentOrders,
+    topProducts,
+    topProductsNote:
+      topProducts.length === 0
+        ? `No product sales in ${range.label}.`
+        : `Top 5 by units sold · ${range.label}.`,
+    topCustomers,
+  };
+
+  wooRangeCache.set(rangeKey, {
+    expires: Date.now() + RANGE_FILTER_CACHE_MS,
+    value: snapshot,
+  });
+
+  return snapshot;
+}
+
 export async function getDashboardData(
-  rangeKey: DashboardRangeKey = "1year",
+  rangeKey: DashboardRangeKey = "6months",
   wooRangeKey: DashboardRangeKey = "6months",
 ): Promise<DashboardData> {
   const generatedAt = new Date().toISOString();
@@ -1044,7 +1161,43 @@ export async function getDashboardData(
     );
   }
 
+  if (steadfast.configured && stats) {
+    const rangeDelivered = stats.delivered.count;
+    const rangePartial = stats.partial.count;
+    const rangeCancelled = stats.cancelled.count;
+    const rangeResolved = rangeDelivered + rangePartial + rangeCancelled;
+    const rangeHasData = stats.total.count > 0 || rangeResolved > 0;
+
+    sfRangeCache.set(range.key, {
+      expires: Date.now() + RANGE_FILTER_CACHE_MS,
+      value: {
+        range,
+        stats,
+        delivery,
+        deliveryNote,
+        hasData: rangeHasData,
+        emptyReason: rangeHasData
+          ? null
+          : `No SteadFast parcels found for ${range.label}. Try a wider range.`,
+      },
+    });
+  }
+
+  if (woocommerce.configured && orders) {
+    wooRangeCache.set(wooRange.key, {
+      expires: Date.now() + RANGE_FILTER_CACHE_MS,
+      value: {
+        range: wooRange,
+        recentOrders,
+        topProducts,
+        topProductsNote,
+        topCustomers,
+      },
+    });
+  }
+
   return {
+    generatedAt,
     updatedAt: formatUpdatedAt(generatedAt, timeZone),
     currencySymbol,
     orderOverview: buildOrderOverview(totals),
