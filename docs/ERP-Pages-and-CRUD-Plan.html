@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<title>Commerce ERP — Pages &amp; CRUD Plan (WooCommerce + SteadFast)</title>
+<style>
+  @page { size: A4; margin: 13mm 11mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Nirmala UI", "Segoe UI", Arial, sans-serif; color: #0f172a; font-size: 11.5px; line-height: 1.5; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1, h2, h3 { line-height: 1.25; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  h2 { font-size: 14.5px; margin: 0 0 8px; padding: 7px 10px; background: #0b1024; color: #fff; border-radius: 7px; }
+  h3 { font-size: 12.5px; margin: 13px 0 5px; color: #1e293b; }
+  p { margin: 5px 0 8px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 6px; vertical-align: top; text-align: left; }
+  th { background: #eef2ff; font-size: 9.5px; text-transform: uppercase; letter-spacing: .03em; }
+  td { font-size: 10px; }
+  small, .muted { color: #64748b; font-size: 9.5px; }
+  code, .mono { font-family: Consolas, monospace; font-size: 9.5px; background: #f1f5f9; padding: 1px 3px; border-radius: 4px; }
+  .cover { border: 1px solid #c7d2fe; border-radius: 12px; padding: 16px 18px; background: linear-gradient(135deg, #eef2ff, #faf5ff); margin-bottom: 14px; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 9px; font-weight: 700; white-space: nowrap; }
+  .ok { background: #dcfce7; color: #166534; }
+  .no { background: #fee2e2; color: #991b1b; }
+  .warn { background: #fef3c7; color: #92400e; }
+  .info { background: #e0f2fe; color: #075985; }
+  .page-break { page-break-before: always; }
+  tr, .keep { page-break-inside: avoid; }
+  ul { margin: 4px 0 10px 18px; padding: 0; }
+  li { margin: 2px 0; }
+  .box { border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; background: #f8fafc; margin: 6px 0 10px; }
+  hr { border: none; border-top: 1px solid #e2e8f0; margin: 12px 0; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Commerce ERP — Pages &amp; CRUD Plan</h1>
+  <p style="margin:0 0 6px;font-size:13px;"><strong>WooCommerce REST API v3 + SteadFast Courier API v1</strong></p>
+  <p class="muted" style="margin:0;">Version 1.0 · 30 November 2026 · Prepared after checking official docs, community docs, OpenAPI/SDK, and live API probes with the store's keys.</p>
+  <p style="margin:8px 0 0;">
+    <span class="badge ok">21 SteadFast endpoints confirmed</span>
+    <span class="badge ok">WooCommerce v3 resource/method list confirmed</span>
+    <span class="badge warn">SteadFast has no update/delete/cancel</span>
+    <span class="badge warn">WooCommerce core has no profit endpoint</span>
+  </p>
+</div>
+
+<h2>1. Sources checked</h2>
+<table>
+  <tr><th>Source</th><th>What was confirmed</th></tr>
+  <tr><td>Client-provided SteadFast endpoint list</td><td>21 endpoints, authentication headers, rate limits, truncation rules, delivery/return statuses, HTTP codes.</td></tr>
+  <tr><td>SteadFast community docs + OpenAPI + Python SDK (<span class="mono">refatbd/bangladesh-api-docs</span>)</td><td>Endpoint purposes, request fields for booking/pickup/return, payout detail fields, webhook configuration and payload.</td></tr>
+  <tr><td>Live SteadFast API probes (production keys)</td><td><span class="mono">/ping</span>, <span class="mono">/get_balance</span>, <span class="mono">/parcel_states</span>, 4 state lists, <span class="mono">/stats</span>, <span class="mono">/get_return_requests</span>, <span class="mono">/payments</span> response shapes; which state slugs exist; which return 404.</td></tr>
+  <tr><td>WooCommerce REST API v3 complete reference</td><td>Every resource, supported HTTP methods, batch endpoints, read-only reports/data, order actions, refunds, settings, webhooks, shipping, tax, payment gateways, system tools.</td></tr>
+  <tr><td>WordPress REST API reference</td><td>Media upload and users/roles are <strong>not</strong> WooCommerce endpoints; they need WordPress REST + separate authentication (Application Passwords or equivalent).</td></tr>
+</table>
+
+<h2>2. SteadFast API — confirmed capabilities</h2>
+<table>
+  <tr><th>#</th><th>Method</th><th>Path</th><th>Purpose</th><th>CRUD</th></tr>
+  <tr><td>1</td><td>GET</td><td class="mono">/ping</td><td>Health check (no API key)</td><td>R</td></tr>
+  <tr><td>2</td><td>POST</td><td class="mono">/create_order</td><td>Book one parcel</td><td>C</td></tr>
+  <tr><td>3</td><td>POST</td><td class="mono">/create_order/bulk-order</td><td>Book up to 500 parcels</td><td>C</td></tr>
+  <tr><td>4</td><td>POST</td><td class="mono">/create_order/bulk-order/extended</td><td>Bulk booking with per-field validation messages</td><td>C</td></tr>
+  <tr><td>5</td><td>GET</td><td class="mono">/status_by_cid/{consignment_id}</td><td>Status by consignment ID</td><td>R</td></tr>
+  <tr><td>6</td><td>GET</td><td class="mono">/status_with_return_status_by_cid/{consignment_id}</td><td>Status plus return progress</td><td>R</td></tr>
+  <tr><td>7</td><td>GET</td><td class="mono">/status_by_invoice/{invoice}</td><td>Status by merchant invoice</td><td>R</td></tr>
+  <tr><td>8</td><td>GET</td><td class="mono">/status_by_trackingcode/{tracking_code}</td><td>Status by tracking code</td><td>R</td></tr>
+  <tr><td>9</td><td>GET</td><td class="mono">/trackings_by_invoice/{invoice}</td><td>Full timeline history</td><td>R</td></tr>
+  <tr><td>10</td><td>GET</td><td class="mono">/parcel_states</td><td>Live counts + COD per state</td><td>R</td></tr>
+  <tr><td>11</td><td>GET</td><td class="mono">/parcel_states/{state}</td><td>Parcels in one live state (paginated)</td><td>R</td></tr>
+  <tr><td>12</td><td>GET</td><td class="mono">/stats?from=&amp;to=</td><td>Outcome counts and COD for a date range</td><td>R</td></tr>
+  <tr><td>13</td><td>POST</td><td class="mono">/create_pickup_request</td><td>Request rider pickup</td><td>C</td></tr>
+  <tr><td>14</td><td>POST</td><td class="mono">/create_return_request</td><td>Request parcel return / recall</td><td>C</td></tr>
+  <tr><td>15</td><td>GET</td><td class="mono">/get_return_requests</td><td>Return requests list (paginated)</td><td>R</td></tr>
+  <tr><td>16</td><td>GET</td><td class="mono">/get_return_request/{id}</td><td>Single return request detail</td><td>R</td></tr>
+  <tr><td>17</td><td>GET</td><td class="mono">/get_balance</td><td>Current COD balance</td><td>R</td></tr>
+  <tr><td>18</td><td>GET</td><td class="mono">/payments</td><td>Payout list (paginated)</td><td>R</td></tr>
+  <tr><td>19</td><td>GET</td><td class="mono">/payments/{payment_id}</td><td>Payout detail with settled parcels</td><td>R</td></tr>
+  <tr><td>20</td><td>GET</td><td class="mono">/police_stations</td><td>Thana / district directory</td><td>R</td></tr>
+  <tr><td>21</td><td>GET</td><td class="mono">/fraud_check/score/{phone}</td><td>Customer delivery-risk history</td><td>R</td></tr>
+</table>
+
+<h3>Live probe results (30 Nov 2026)</h3>
+<table>
+  <tr><th>Check</th><th>Result</th></tr>
+  <tr><td>Valid live state slugs</td><td><span class="badge ok">in_review</span> <span class="badge ok">delivery_processing</span> <span class="badge ok">cod_processing</span> <span class="badge ok">return_requests</span></td></tr>
+  <tr><td>Other slugs tested (pending, hold, delivered, partial_delivered, cancelled, exceptional, unknown, in_transit)</td><td><span class="badge no">HTTP 404</span> — only the four states above exist as list endpoints.</td></tr>
+  <tr><td><span class="mono">/stats</span> response keys</td><td class="mono">status, from, to, total, success_rate, cancel_rate, delivered, partial, cancelled, pending, approval</td></tr>
+  <tr><td><span class="mono">/get_return_requests</span> response keys</td><td class="mono">data, links, meta (paginator)</td></tr>
+  <tr><td><span class="mono">/payments</span> live response keys</td><td class="mono">status, alertClass, message, payments[]</td></tr>
+  <tr><td>Community docs payout example</td><td class="mono">data[]</td></tr>
+  <tr><td>Action</td><td>Implement parser support for both <span class="mono">payments</span> and <span class="mono">data</span>; never assume one.</td></tr>
+  <tr><td>Current merchant values</td><td>Balance ৳535 · last 12 months booked 42 / delivered 41 · live states 0 · no payouts yet.</td></tr>
+</table>
+
+<h3>Authentication, limits and quirks</h3>
+<table>
+  <tr><th>Item</th><th>Confirmed detail</th></tr>
+  <tr><td>Headers</td><td><span class="mono">Api-Key</span>, <span class="mono">Secret-Key</span> on every call; <span class="mono">Content-Type: application/json</span> on POST.</td></tr>
+  <tr><td>Base URL</td><td class="mono">https://portal.packzy.com/api/v1</td></tr>
+  <tr><td>Rate limits</td><td>1,000 requests/minute general; 6,000/minute for booking.</td></tr>
+  <tr><td>Auth failure lockout</td><td>10 failed 401 attempts in 5 minutes → 60-minute IP + key ban. Never retry 401 in a loop.</td></tr>
+  <tr><td>Status cache</td><td>Status answers cached 60 seconds; use webhooks for real-time updates.</td></tr>
+  <tr><td>Duplicate invoices</td><td>Refused. A timed-out booking can be retried safely with the same invoice (idempotent).</td></tr>
+  <tr><td>Character stripping</td><td>Each of <span class="mono">{ } ; &lt; &gt; $</span> is replaced with a space before storage.</td></tr>
+  <tr><td>Truncation</td><td>invoice 100, recipient_name 100, recipient_phone 40, recipient_address 490, note 480 characters.</td></tr>
+  <tr><td>Booking fields</td><td><span class="mono">invoice, recipient_name, recipient_phone, recipient_address, cod_amount</span> required; <span class="mono">note</span> optional.</td></tr>
+  <tr><td>Pickup fields</td><td><span class="mono">pickup_address, phone, total_parcels, note</span>.</td></tr>
+  <tr><td>Return fields</td><td><span class="mono">consignment_id, reason</span> (SDK also supports identifier + identifier_type).</td></tr>
+  <tr><td>Webhook</td><td>Configured in merchant dashboard → Tools → Webhook. Event <span class="mono">parcel_status_updated</span> with consignment_id, invoice, tracking_code, status, cod_amount, updated_at. No webhook CRUD API.</td></tr>
+</table>
+
+<div class="page-break"></div>
+<h2>3. WooCommerce REST v3 — confirmed capabilities</h2>
+<table>
+  <tr><th>Resource</th><th>Base path</th><th>Methods</th><th>Batch?</th><th>Notes</th></tr>
+  <tr><td>Products</td><td class="mono">/products</td><td>GET, POST, PUT, DELETE</td><td>POST /products/batch</td><td>Product duplicate: POST /products/{id}/duplicate</td></tr>
+  <tr><td>Product variations</td><td class="mono">/products/{id}/variations</td><td>GET, POST, PUT, DELETE</td><td>POST .../variations/batch</td><td></td></tr>
+  <tr><td>Product attributes / terms</td><td class="mono">/products/attributes</td><td>GET, POST, PUT, DELETE</td><td>POST .../batch</td><td>Terms nested under attribute</td></tr>
+  <tr><td>Product categories / tags</td><td class="mono">/products/categories</td><td>GET, POST, PUT, DELETE</td><td>POST .../batch</td><td>Tags same pattern</td></tr>
+  <tr><td>Product shipping classes</td><td class="mono">/products/shipping_classes</td><td>GET, POST, PUT, DELETE</td><td>POST .../batch</td><td></td></tr>
+  <tr><td>Product reviews</td><td class="mono">/products/reviews</td><td>GET, POST, PUT, DELETE</td><td>POST .../batch</td><td>Moderation via PUT</td></tr>
+  <tr><td>Product custom fields</td><td class="mono">/products/custom-fields/names</td><td>GET</td><td>No</td><td>Read-only</td></tr>
+  <tr><td>Orders</td><td class="mono">/orders</td><td>GET, POST, PUT, DELETE</td><td>POST /orders/batch</td><td>Delete = trash by default; force with <span class="mono">force=true</span></td></tr>
+  <tr><td>Order actions</td><td class="mono">/orders/{id}/actions/...</td><td>POST, POST, GET</td><td>No</td><td>send_order_details, send_email, email_templates</td></tr>
+  <tr><td>Order notes</td><td class="mono">/orders/{id}/notes</td><td>GET, POST; DELETE single</td><td>No</td><td>No PUT</td></tr>
+  <tr><td>Order refunds</td><td class="mono">/orders/{id}/refunds</td><td>GET, POST; DELETE single</td><td>No</td><td>Preview: POST /refunds/preview</td></tr>
+  <tr><td>Standalone refunds</td><td class="mono">/refunds</td><td>GET</td><td>No</td><td>Read-only cross-order list</td></tr>
+  <tr><td>Customers</td><td class="mono">/customers</td><td>GET, POST, PUT, DELETE</td><td>POST /customers/batch</td><td>Downloads read-only</td></tr>
+  <tr><td>Coupons</td><td class="mono">/coupons</td><td>GET, POST, PUT, DELETE</td><td>POST /coupons/batch</td><td></td></tr>
+  <tr><td>Tax rates</td><td class="mono">/taxes</td><td>GET, POST, PUT, DELETE</td><td>POST /taxes/batch</td><td></td></tr>
+  <tr><td>Tax classes</td><td class="mono">/taxes/classes</td><td>GET, POST, DELETE</td><td>No</td><td>No update</td></tr>
+  <tr><td>Shipping zones</td><td class="mono">/shipping/zones</td><td>GET, POST, PUT, DELETE</td><td>No</td><td>Locations GET/PUT; zone methods CRUD</td></tr>
+  <tr><td>Shipping methods</td><td class="mono">/shipping_methods</td><td>GET</td><td>No</td><td>Read-only catalog</td></tr>
+  <tr><td>Settings</td><td class="mono">/settings</td><td>GET, PUT</td><td>POST /settings/{group}/batch</td><td>Group + option level</td></tr>
+  <tr><td>Payment gateways</td><td class="mono">/payment_gateways</td><td>GET, PUT</td><td>No</td><td>Enable/disable/config</td></tr>
+  <tr><td>Webhooks</td><td class="mono">/webhooks</td><td>GET, POST, PUT, DELETE</td><td>POST /webhooks/batch</td><td>Woo event subscriptions</td></tr>
+  <tr><td>System status</td><td class="mono">/system_status</td><td>GET</td><td>No</td><td>Read-only</td></tr>
+  <tr><td>System status tools</td><td class="mono">/system_status/tools</td><td>GET, PUT</td><td>No</td><td>PUT runs a tool</td></tr>
+  <tr><td>Data</td><td class="mono">/data</td><td>GET</td><td>No</td><td>Continents, countries, currencies</td></tr>
+</table>
+
+<h3>Reports (read-only)</h3>
+<div class="box">
+  <span class="mono">/reports/sales</span> ·
+  <span class="mono">/reports/top_sellers</span> ·
+  <span class="mono">/reports/coupons/totals</span> ·
+  <span class="mono">/reports/customers/totals</span> ·
+  <span class="mono">/reports/orders/totals</span> ·
+  <span class="mono">/reports/products/totals</span> ·
+  <span class="mono">/reports/reviews/totals</span>
+  <p class="muted" style="margin:6px 0 0;">No stock report endpoint in current v3 docs — inventory must come from the Products API (<span class="mono">stock_status</span>, <span class="mono">stock_quantity</span>, <span class="mono">manage_stock</span>, <span class="mono">low_stock_amount</span>).</p>
+</div>
+
+<h3>Important WooCommerce notes</h3>
+<ul>
+  <li>Profit/COGS has <strong>no WooCommerce core endpoint</strong>. It exists only if a COGS plugin writes order/product meta; that is plugin data, not a stable API.</li>
+  <li>Bulk actions: use batch endpoints for products, variations, orders, customers, coupons, reviews, taxes, webhooks, settings.</li>
+  <li>Refund API creates a WooCommerce refund record; actual gateway refund depends on the payment gateway.</li>
+  <li>Order actions can send order details/emails; there is also an email templates read endpoint.</li>
+  <li>Product images: product API accepts image URLs; binary upload needs WordPress Media API.</li>
+  <li>Employees/roles: WordPress Users API is separate and needs Application Passwords or equivalent; WooCommerce consumer keys cannot manage staff.</li>
+</ul>
+
+<div class="page-break"></div>
+<h2>4. Final page plan — 8 pages, everything inside tabs/drawers</h2>
+<p class="muted">Routes minimized. Detail views open in right-side drawers; create/edit in modals; filters and bulk actions stay in the page header.</p>
+<table>
+  <tr><th>Page</th><th>Route</th><th>Tabs / sections inside</th><th>Main actions</th><th>APIs</th></tr>
+  <tr>
+    <td><strong>Dashboard</strong></td><td class="mono">/dashboard</td>
+    <td>Overview · Store Activity · Courier · Sales &amp; Delivery</td>
+    <td>Stats, date filters (Woo + SF), quick actions: Create Order / Add Product / Book Parcel (modals)</td>
+    <td>Woo reports, SF stats/states/balance</td>
+  </tr>
+  <tr>
+    <td><strong>Orders</strong></td><td class="mono">/orders</td>
+    <td>All · Pending · Confirmed · Completed · Cancelled · Refunded · Refunds</td>
+    <td>Search/filter/paginate; create; drawer: edit items/address/fees/shipping, status, notes, refund preview/create, delete; book to SteadFast; track parcel; bulk status/trash/book; send details/email</td>
+    <td>Woo orders, notes, refunds, actions, batch; SF create_order, status</td>
+  </tr>
+  <tr>
+    <td><strong>Catalog</strong></td><td class="mono">/catalog</td>
+    <td>Products · Variations · Categories · Tags · Coupons · Reviews · Stock · Store Settings</td>
+    <td>Product/variation CRUD (drawer), duplicate, image URL, price/stock bulk, categories/tags, coupon CRUD, review moderation, stock adjust, Woo settings read/update</td>
+    <td>Woo products, variations, categories, tags, coupons, reviews, settings, product custom fields</td>
+  </tr>
+  <tr>
+    <td><strong>Customers</strong></td><td class="mono">/customers</td>
+    <td>List · Detail · Addresses</td>
+    <td>Search/filter; create/edit/delete (drawer); view orders; addresses; downloads read</td>
+    <td>Woo customers, orders, customer downloads</td>
+  </tr>
+  <tr>
+    <td><strong>Courier</strong></td><td class="mono">/courier</td>
+    <td>Book · Bulk Book · Live Parcels · Tracking · Returns · Pickups · Payouts · Tools</td>
+    <td>Single/bulk booking (≤500), live state lists, search by CID/invoice/tracking, timeline + return status, return request create/list/detail, pickup create, balance/payouts read, fraud score, police lookup, ping</td>
+    <td>All 21 SteadFast endpoints (except booking/pickup/return are creates)</td>
+  </tr>
+  <tr>
+    <td><strong>Finance</strong></td><td class="mono">/finance</td>
+    <td>Revenue · Refunds · COD · Payouts · Balance · Reconciliation</td>
+    <td>Woo revenue/refunds, SF COD/payouts/balance, date filters, export; read-only except Woo refund records</td>
+    <td>Woo reports/sales, refunds; SF stats, balance, payments</td>
+  </tr>
+  <tr>
+    <td><strong>Reports</strong></td><td class="mono">/reports</td>
+    <td>Sales · Products · Customers · Courier · Stock · Coupons</td>
+    <td>Date-range reports, top lists, stock snapshot, CSV export; read-only</td>
+    <td>Woo reports + products; SF stats/states</td>
+  </tr>
+  <tr>
+    <td><strong>Settings</strong></td><td class="mono">/settings</td>
+    <td>Integrations · Store Settings · Status Mapping · Webhooks · Notifications · Access</td>
+    <td>Woo/SF key test, currency/timezone, Woo settings, Woo webhook CRUD, SF webhook URL note, status map, roles/access</td>
+    <td>Woo settings, webhooks, system status, tools, data; SF ping</td>
+  </tr>
+</table>
+
+<h3>In-page UX rules</h3>
+<ul>
+  <li>Detail = right drawer; create/edit = modal; confirm before delete/cancel/refund; show per-row bulk results.</li>
+  <li>Sticky filter bar with search, status, Woo range, SF range, and export.</li>
+  <li>SteadFast booking must guard against duplicate invoice (API refuses duplicates).</li>
+  <li>Status colours follow the official SteadFast state machine; <span class="mono">*_approval_pending</span> is never treated as final for accounting.</li>
+</ul>
+
+<h2>5. CRUD matrix</h2>
+<table>
+  <tr><th>Entity</th><th>Create</th><th>Read</th><th>Update</th><th>Delete</th></tr>
+  <tr><td>Woo Orders / Order notes / Refunds</td><td class="ok">✅ / ✅ / ✅</td><td class="ok">✅</td><td class="ok">✅ / ❌ / ❌</td><td class="ok">✅ / ✅ / ✅</td></tr>
+  <tr><td>Woo Products / Variations / Categories / Tags / Coupons / Reviews</td><td class="ok">✅</td><td class="ok">✅</td><td class="ok">✅</td><td class="ok">✅</td></tr>
+  <tr><td>Woo Customers</td><td class="ok">✅</td><td class="ok">✅</td><td class="ok">✅</td><td class="ok">✅</td></tr>
+  <tr><td>Woo Settings / Payment gateways</td><td class="warn">—</td><td class="ok">✅</td><td class="ok">✅</td><td class="warn">—</td></tr>
+  <tr><td>Woo Webhooks</td><td class="ok">✅</td><td class="ok">✅</td><td class="ok">✅</td><td class="ok">✅</td></tr>
+  <tr><td>Woo Reports / System status / Data</td><td class="warn">—</td><td class="ok">✅</td><td class="warn">—</td><td class="warn">—</td></tr>
+  <tr><td>SF Book / Bulk Book</td><td class="ok">✅</td><td class="warn">—</td><td class="no">❌</td><td class="no">❌</td></tr>
+  <tr><td>SF Track / States / Stats</td><td class="warn">—</td><td class="ok">✅</td><td class="no">❌</td><td class="no">❌</td></tr>
+  <tr><td>SF Pickup / Return request</td><td class="ok">✅</td><td class="ok">Return list only</td><td class="no">❌</td><td class="no">❌</td></tr>
+  <tr><td>SF Balance / Payments</td><td class="warn">—</td><td class="ok">✅</td><td class="no">❌</td><td class="no">❌</td></tr>
+  <tr><td>SF Fraud / Police lookup</td><td class="warn">—</td><td class="ok">✅</td><td class="warn">—</td><td class="warn">—</td></tr>
+</table>
+
+<div class="page-break"></div>
+<h2>6. What is not possible from these APIs</h2>
+<table>
+  <tr><th>Item</th><th>Status</th><th>Reason / workaround</th></tr>
+  <tr><td>SF parcel cancel / update / delete / reschedule</td><td class="no">Not possible</td><td>No endpoint. Must use the SteadFast portal.</td></tr>
+  <tr><td>SF all-parcels historical list</td><td class="no">Not possible</td><td>Only four live state lists exist; other state slugs return 404.</td></tr>
+  <tr><td>SF pickup list</td><td class="no">Not possible</td><td>Only create pickup request exists.</td></tr>
+  <tr><td>SF payout creation</td><td class="no">Not possible</td><td>Balance and payouts are read-only.</td></tr>
+  <tr><td>WooCommerce Net/Gross profit</td><td class="no">Not possible from core</td><td>No profit endpoint; needs a COGS plugin's order meta, which is not a stable API.</td></tr>
+  <tr><td>WooCommerce stock report endpoint</td><td class="no">Not in current v3 docs</td><td>Use Products API stock fields and client-side aggregation.</td></tr>
+  <tr><td>Employees / roles</td><td class="no">Not from Woo keys</td><td>WordPress Users API + Application Passwords or custom backend required.</td></tr>
+  <tr><td>Product binary image upload</td><td class="no">Not from Woo</td><td>Product API accepts image URLs; upload via WordPress Media API.</td></tr>
+  <tr><td>Notifications / audit log</td><td class="warn">Needs database</td><td>No native API. Store webhook events locally.</td></tr>
+  <tr><td>Woo <span class="mono">wp-json/wc-analytics</span> endpoints</td><td class="warn">Not documented for external use</td><td>Admin-internal API; avoid unless confirmed for the store.</td></tr>
+</table>
+
+<h2>7. Recommended build order</h2>
+<table>
+  <tr><th>Phase</th><th>Deliverable</th></tr>
+  <tr><td>1</td><td>Orders page: list, filters, drawer (view/edit/status/notes/refund), create order, book to SteadFast, track parcel.</td></tr>
+  <tr><td>2</td><td>Catalog page: products, variations, categories, coupons, reviews, stock, Woo settings.</td></tr>
+  <tr><td>3</td><td>Customers page + Finance (revenue, refunds, COD, payouts, balance).</td></tr>
+  <tr><td>4</td><td>Courier page: single/bulk booking, live parcels, tracking, returns, pickups, payouts, tools.</td></tr>
+  <tr><td>5</td><td>Reports + Settings (integrations, webhooks, mappings, access).</td></tr>
+  <tr><td>6</td><td>Employees/notifications only after WordPress Users API or a database-backed backend exists.</td></tr>
+</table>
+
+<div class="page-break"></div>
+<h2>Appendix A — SteadFast delivery statuses</h2>
+<table>
+  <tr><th>Status</th><th>Meaning</th><th>Financial meaning</th></tr>
+  <tr><td class="mono">in_review</td><td>Just created; awaiting hub approval</td><td>Booking pending</td></tr>
+  <tr><td class="mono">pending</td><td>Approved; awaiting rider</td><td>In transit pipeline</td></tr>
+  <tr><td class="mono">hold</td><td>Address/payment/customer issue</td><td>Action required</td></tr>
+  <tr><td class="mono">delivered_approval_pending</td><td>Rider marked delivered</td><td>Provisional only</td></tr>
+  <tr><td class="mono">partial_delivered_approval_pending</td><td>Rider marked partial</td><td>Provisional only</td></tr>
+  <tr><td class="mono">cancelled_approval_pending</td><td>Rider marked cancelled</td><td>Provisional only</td></tr>
+  <tr><td class="mono">unknown_approval_pending</td><td>Awaiting audit</td><td>In review</td></tr>
+  <tr><td class="mono">delivered</td><td>Delivered and confirmed</td><td>COD owed to merchant</td></tr>
+  <tr><td class="mono">partial_delivered</td><td>Partly delivered and confirmed</td><td>Partial COD owed</td></tr>
+  <tr><td class="mono">cancelled</td><td>Cancelled and confirmed</td><td>Return to merchant (RTO)</td></tr>
+  <tr><td class="mono">exceptional</td><td>Lost/damaged/diverted</td><td>Claim investigation</td></tr>
+  <tr><td class="mono">unknown</td><td>Unrecognised state</td><td>Under review</td></tr>
+</table>
+<p class="muted">Anything ending in <span class="mono">_approval_pending</span> is not final; do not settle accounts on it.</p>
+
+<h2>Appendix B — Return statuses</h2>
+<table>
+  <tr><th>Return status</th><th>Stage</th></tr>
+  <tr><td class="mono">cancelled_return_proccessing</td><td>Being prepared for return</td></tr>
+  <tr><td class="mono">cancelled_return_rider_assigned</td><td>Return rider assigned</td></tr>
+  <tr><td class="mono">cancelled_return_received</td><td>Merchant received the parcel</td></tr>
+  <tr><td class="mono">partial_delivered_return_proccessing</td><td>Remaining items being prepared</td></tr>
+  <tr><td class="mono">partial_delivered_return_rider_assigned</td><td>Return rider assigned</td></tr>
+  <tr><td class="mono">partial_delivered_return_received</td><td>Merchant received remaining items</td></tr>
+</table>
+<p class="muted">Spelling follows the documented API (<span class="mono">proccessing</span>). Normalise status comparison defensively.</p>
+
+<h2>Appendix C — HTTP response codes &amp; limits</h2>
+<table>
+  <tr><th>Code</th><th>Meaning</th><th>Action</th></tr>
+  <tr><td>200</td><td>Success</td><td>Always read JSON body; some failures are inside 200</td></tr>
+  <tr><td>400</td><td>Bad request</td><td>Check bulk payload / JSON</td></tr>
+  <tr><td>401</td><td>Unauthorised</td><td>Fix keys; never retry in a loop</td></tr>
+  <tr><td>403</td><td>Forbidden</td><td>Profile inactive / KYC pending</td></tr>
+  <tr><td>422</td><td>Validation failed</td><td>Read <span class="mono">errors</span> field</td></tr>
+  <tr><td>429</td><td>Rate limited / locked out</td><td>Back off; 60-minute lock after 10 auth failures</td></tr>
+  <tr><td>500</td><td>SteadFast server error</td><td>Safe to retry with the same invoice</td></tr>
+</table>
+
+<hr />
+<p class="muted">End of document. Prepared for Commerce ERP planning. No API keys or customer data are included in this document.</p>
+
+</body>
+</html>
