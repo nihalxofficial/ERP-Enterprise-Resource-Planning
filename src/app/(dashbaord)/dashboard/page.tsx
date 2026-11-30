@@ -9,6 +9,7 @@ import {
 
 type SearchParams = Promise<{
   sf_range?: string | string[];
+  woo_range?: string | string[];
 }>;
 
 async function DashboardContent({
@@ -18,8 +19,11 @@ async function DashboardContent({
 }) {
   await connection();
   const params = await searchParams;
-  const range = normalizeDashboardRange(params.sf_range);
-  const data = await getDashboardData(range);
+  const sfRange = normalizeDashboardRange(params.sf_range);
+  const wooRange = params.woo_range
+    ? normalizeDashboardRange(params.woo_range)
+    : "6months";
+  const data = await getDashboardData(sfRange, wooRange);
 
   return <DashboardView data={data} />;
 }

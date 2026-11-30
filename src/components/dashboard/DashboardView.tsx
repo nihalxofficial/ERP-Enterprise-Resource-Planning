@@ -6,6 +6,8 @@ import { Tabs, Chip } from "@heroui/react";
 import {
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
   Cell,
   Pie,
@@ -19,6 +21,7 @@ import {
   AlertTriangle,
   ArrowUpRight,
   BarChart3,
+  Boxes,
   CheckCircle2,
   Clock,
   PackageCheck,
@@ -28,12 +31,14 @@ import {
   ShoppingBag,
   TrendingUp,
   Truck,
+  Users,
   Wallet,
   Wifi,
   WifiOff,
   XCircle,
 } from "lucide-react";
 import type {
+  CourierTrendPoint,
   DashboardData,
   DeliveryRatioMetric,
   FinancialMetric,
@@ -41,7 +46,11 @@ import type {
   MetricTone,
   OrderMetric,
   OrderMetricKey,
+  RecentOrder,
   SalesPeriod,
+  SteadfastPaymentRow,
+  StockHealth,
+  TopCustomer,
   TopProduct,
 } from "@/types";
 
@@ -77,6 +86,33 @@ const SF_METRIC_ICONS: Record<
   "Current Balance": Wallet,
   "In Transit": Truck,
 };
+
+function RangeSelector({
+  activeKey,
+  onChange,
+}: {
+  activeKey: string;
+  onChange: (key: string) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200/70 bg-slate-50 p-1">
+      {RANGE_OPTIONS.map((option) => (
+        <button
+          key={option.key}
+          type="button"
+          onClick={() => onChange(option.key)}
+          className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-all duration-200 ${
+            activeKey === option.key
+              ? "bg-white text-indigo-600 shadow-sm ring-1 ring-slate-200/70"
+              : "text-slate-500 hover:text-slate-800"
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function statusChipClass(status: string): string {
   if (status.includes("approval")) {
@@ -923,10 +959,490 @@ function TopProducts({
   );
 }
 
+function orderStatusClass(status: string): string {
+  if (status === "completed") {
+    return "border-emerald-200 bg-emerald-50 text-emerald-700";
+  }
+  if (status === "processing") {
+    return "border-sky-200 bg-sky-50 text-sky-700";
+  }
+  if (status === "pending" || status === "on-hold") {
+    return "border-amber-200 bg-amber-50 text-amber-700";
+  }
+  if (["cancelled", "refunded", "failed"].includes(status)) {
+    return "border-rose-200 bg-rose-50 text-rose-700";
+  }
+  return "border-slate-200 bg-slate-50 text-slate-600";
+}
+
+function RecentOrders({
+  orders,
+  currencySymbol,
+  rangeLabel,
+}: {
+  orders: RecentOrder[];
+  currencySymbol: string;
+  rangeLabel: string;
+}) {
+  return (
+    <div className="animate-fade-in-up overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold tracking-tight text-slate-900">
+              Recent Orders
+            </h3>
+            <SourceBadge source="woo" />
+          </div>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            {rangeLabel} · newest first
+          </p>
+        </div>
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-50 to-violet-50 text-indigo-600 ring-1 ring-indigo-100">
+          <ShoppingBag className="h-4 w-4" />
+        </div>
+      </div>
+
+      {orders.length > 0 ? (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[620px] text-left text-sm">
+            <thead>
+              <tr className="bg-slate-50/70 text-[10px] uppercase tracking-[0.12em] text-slate-500">
+                <th className="px-5 py-3 font-bold">Order</th>
+                <th className="px-5 py-3 font-bold">Customer</th>
+                <th className="px-5 py-3 font-bold">Status</th>
+                <th className="px-5 py-3 text-right font-bold">Total</th>
+                <th className="px-5 py-3 font-bold">Date</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {orders.map((order) => (
+                <tr
+                  key={order.id}
+                  className="transition-colors duration-150 hover:bg-indigo-50/30"
+                >
+                  <td className="px-5 py-4">
+                    <span className="font-mono text-xs font-semibold text-indigo-700">
+                      {order.number}
+                    </span>
+                  </td>
+                  <td className="max-w-[180px] truncate px-5 py-4 text-xs font-medium text-slate-700">
+                    {order.customer}
+                  </td>
+                  <td className="px-5 py-4">
+                    <span
+                      className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${orderStatusClass(order.status)}`}
+                    >
+                      {order.status.replace(/_/g, " ")}
+                    </span>
+                  </td>
+                  <td className="px-5 py-4 text-right font-semibold text-slate-900 tabular-nums">
+                    {formatMoney(order.total, currencySymbol)}
+                  </td>
+                  <td className="px-5 py-4 text-xs text-slate-500">
+                    {order.dateLabel}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="px-6 py-10 text-center">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+            <ShoppingBag className="h-5 w-5" />
+          </div>
+          <p className="mt-3 text-sm font-semibold text-slate-600">
+            No orders in this range
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Try a wider WooCommerce range.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StockHealthCard({ health }: { health: StockHealth }) {
+  return (
+    <div className="animate-fade-in-up overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="flex items-start justify-between gap-3 border-b border-slate-100 p-5">
+        <div>
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold tracking-tight text-slate-900">
+              Stock Health
+            </h3>
+            <SourceBadge source="woo" />
+          </div>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            Current catalog
+          </p>
+        </div>
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 text-amber-600 ring-1 ring-amber-100">
+          <Boxes className="h-4 w-4" />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 p-5">
+        <div className="rounded-2xl border border-amber-100 bg-amber-50/60 p-3">
+          <p className="text-[9px] font-bold uppercase tracking-wider text-amber-700">
+            Low stock
+          </p>
+          <p className="mt-1 text-2xl font-extrabold text-amber-900 tabular-nums">
+            {health.lowStock}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-rose-100 bg-rose-50/60 p-3">
+          <p className="text-[9px] font-bold uppercase tracking-wider text-rose-700">
+            Out of stock
+          </p>
+          <p className="mt-1 text-2xl font-extrabold text-rose-900 tabular-nums">
+            {health.outOfStock}
+          </p>
+        </div>
+      </div>
+
+      <div className="px-5 pb-5">
+        <div className="flex items-center justify-between text-[10px] text-slate-500">
+          <span>Products scanned</span>
+          <span className="font-bold text-slate-700 tabular-nums">
+            {health.totalProducts.toLocaleString("en-US")}
+          </span>
+        </div>
+        <p className="mt-2 text-[10px] leading-relaxed text-slate-400">
+          Up to 500 products. Low-stock uses each product&apos;s WooCommerce
+          threshold.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function TopCustomers({
+  customers,
+  currencySymbol,
+  rangeLabel,
+}: {
+  customers: TopCustomer[];
+  currencySymbol: string;
+  rangeLabel: string;
+}) {
+  return (
+    <div className="animate-fade-in-up overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="flex items-start justify-between gap-3 border-b border-slate-100 p-5">
+        <div>
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold tracking-tight text-slate-900">
+              Top Customers
+            </h3>
+            <SourceBadge source="woo" />
+          </div>
+          <p className="mt-0.5 text-[11px] text-slate-500">{rangeLabel}</p>
+        </div>
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-50 to-blue-50 text-sky-600 ring-1 ring-sky-100">
+          <Users className="h-4 w-4" />
+        </div>
+      </div>
+
+      {customers.length > 0 ? (
+        <div className="divide-y divide-slate-100">
+          {customers.map((customer, index) => (
+            <div
+              key={customer.key}
+              className="flex items-center gap-3 px-5 py-3.5"
+            >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-sky-50 to-indigo-50 text-[9px] font-bold text-indigo-600 ring-1 ring-indigo-100">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-semibold text-slate-800">
+                  {customer.name}
+                </p>
+                <p className="text-[9px] text-slate-400">
+                  {customer.orders} order{customer.orders === 1 ? "" : "s"}
+                </p>
+              </div>
+              <span className="text-xs font-bold text-slate-900 tabular-nums">
+                {formatMoney(customer.spend, currencySymbol)}
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="px-6 py-10 text-center">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+            <Users className="h-5 w-5" />
+          </div>
+          <p className="mt-3 text-sm font-semibold text-slate-600">
+            No customers in this range
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StoreActivity({
+  data,
+  onRangeChange,
+}: {
+  data: DashboardData;
+  onRangeChange: (key: string) => void;
+}) {
+  return (
+    <section aria-labelledby="store-activity-heading" className="space-y-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex items-center gap-2">
+          <SectionHeading id="store-activity-heading" title="Store Activity" />
+          <SourceBadge source="woo" />
+        </div>
+        <div className="flex flex-col gap-2 sm:items-end">
+          <RangeSelector
+            activeKey={data.wooRange.key}
+            onChange={onRangeChange}
+          />
+          <span className="text-[10px] text-slate-400">
+            {data.wooRange.label} · orders, products, customers
+          </span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <RecentOrders
+            orders={data.recentOrders}
+            currencySymbol={data.currencySymbol}
+            rangeLabel={data.wooRange.label}
+          />
+        </div>
+        <StockHealthCard health={data.stockHealth} />
+        <div className="lg:col-span-2">
+          <TopProducts
+            products={data.topProducts}
+            note={data.topProductsNote}
+            currencySymbol={data.currencySymbol}
+          />
+        </div>
+        <TopCustomers
+          customers={data.topCustomers}
+          currencySymbol={data.currencySymbol}
+          rangeLabel={data.wooRange.label}
+        />
+      </div>
+    </section>
+  );
+}
+
+function CourierTrend({ points }: { points: CourierTrendPoint[] }) {
+  const hasData = points.some(
+    (point) => point.delivered + point.cancelled + point.partial > 0,
+  );
+
+  return (
+    <div className="animate-fade-in-up overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold tracking-tight text-slate-900">
+              Courier Outcome Trend
+            </h3>
+            <SourceBadge source="sf" />
+          </div>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            Monthly outcomes · last 6 months
+          </p>
+        </div>
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-600 ring-1 ring-emerald-100">
+          <BarChart3 className="h-4 w-4" />
+        </div>
+      </div>
+
+      {hasData ? (
+        <div className="p-3 pt-5 sm:p-5">
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={points} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                <CartesianGrid
+                  strokeDasharray="4 6"
+                  stroke="#e2e8f0"
+                  vertical={false}
+                />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fill: "#64748b", fontSize: 11, fontWeight: 600 }}
+                  axisLine={false}
+                  tickLine={false}
+                  dy={8}
+                />
+                <YAxis
+                  tick={{ fill: "#94a3b8", fontSize: 10 }}
+                  axisLine={false}
+                  tickLine={false}
+                  allowDecimals={false}
+                />
+                <Tooltip
+                  cursor={{ fill: "rgba(148,163,184,0.08)" }}
+                  content={({ active, payload, label }) => {
+                    if (!active || !payload || payload.length === 0) {
+                      return null;
+                    }
+                    return (
+                      <div className="rounded-xl border border-white/10 bg-slate-950/95 px-3.5 py-2.5 shadow-xl backdrop-blur">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                          {String(label ?? "")}
+                        </p>
+                        {payload.map((item) => (
+                          <p
+                            key={String(item.dataKey)}
+                            className="mt-0.5 text-[11px] text-white"
+                          >
+                            {String(item.name)}: {Number(item.value ?? 0)}
+                          </p>
+                        ))}
+                      </div>
+                    );
+                  }}
+                />
+                <Bar
+                  dataKey="delivered"
+                  name="Delivered"
+                  stackId="outcomes"
+                  fill="#10b981"
+                  maxBarSize={34}
+                />
+                <Bar
+                  dataKey="partial"
+                  name="Partial"
+                  stackId="outcomes"
+                  fill="#f59e0b"
+                  maxBarSize={34}
+                />
+                <Bar
+                  dataKey="cancelled"
+                  name="Cancelled"
+                  stackId="outcomes"
+                  fill="#f43f5e"
+                  maxBarSize={34}
+                  radius={[4, 4, 0, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-[9px] font-semibold uppercase tracking-wider text-slate-500">
+            {[
+              { label: "Delivered", color: "bg-emerald-500" },
+              { label: "Partial", color: "bg-amber-500" },
+              { label: "Cancelled", color: "bg-rose-500" },
+            ].map((item) => (
+              <span key={item.label} className="flex items-center gap-1.5">
+                <span className={`h-2 w-2 rounded-full ${item.color}`} />
+                {item.label}
+              </span>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="px-6 py-10 text-center">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+            <BarChart3 className="h-5 w-5" />
+          </div>
+          <p className="mt-3 text-sm font-semibold text-slate-600">
+            No courier outcomes in the last 6 months
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PaymentsTable({
+  payments,
+  note,
+  currencySymbol,
+  balance,
+}: {
+  payments: SteadfastPaymentRow[];
+  note: string;
+  currencySymbol: string;
+  balance: number | null;
+}) {
+  return (
+    <div className="animate-fade-in-up overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold tracking-tight text-slate-900">
+              Payouts
+            </h3>
+            <SourceBadge source="sf" />
+          </div>
+          <p className="mt-0.5 text-[11px] text-slate-500">{note}</p>
+        </div>
+        {balance !== null && (
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[10px] font-bold text-emerald-700">
+            Balance {formatMoney(balance, currencySymbol)}
+          </span>
+        )}
+      </div>
+
+      {payments.length > 0 ? (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[560px] text-left text-sm">
+            <thead>
+              <tr className="bg-slate-50/70 text-[10px] uppercase tracking-[0.12em] text-slate-500">
+                <th className="px-5 py-3 font-bold">Payout</th>
+                <th className="px-5 py-3 font-bold">Method</th>
+                <th className="px-5 py-3 text-right font-bold">Parcels</th>
+                <th className="px-5 py-3 text-right font-bold">Amount</th>
+                <th className="px-5 py-3 font-bold">Date</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {payments.map((payment) => (
+                <tr key={payment.id} className="hover:bg-slate-50/60">
+                  <td className="px-5 py-4 font-mono text-xs text-slate-600">
+                    {payment.id}
+                  </td>
+                  <td className="px-5 py-4 text-xs capitalize text-slate-600">
+                    {payment.method}
+                  </td>
+                  <td className="px-5 py-4 text-right text-xs text-slate-500 tabular-nums">
+                    {payment.parcels ?? "—"}
+                  </td>
+                  <td className="px-5 py-4 text-right text-xs font-bold text-slate-900 tabular-nums">
+                    {formatMoney(payment.amount, currencySymbol)}
+                  </td>
+                  <td className="px-5 py-4 text-xs text-slate-500">
+                    {payment.dateLabel}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="px-6 py-10 text-center">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+            <Wallet className="h-5 w-5" />
+          </div>
+          <p className="mt-3 text-sm font-semibold text-slate-600">
+            No payouts yet
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Payouts appear here when SteadFast settles them.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function DashboardView({ data }: { data: DashboardData }) {
   const router = useRouter();
   const [isRefreshing, startRefresh] = useTransition();
   const rangeKey = data.steadfastRange.key;
+  const wooRangeKey = data.wooRange.key;
 
   const refresh = () => {
     startRefresh(() => router.refresh());
@@ -934,7 +1450,19 @@ export default function DashboardView({ data }: { data: DashboardData }) {
 
   const handleDateRangeChange = (key: string) => {
     startRefresh(() =>
-      router.push(`/dashboard?sf_range=${key}`, { scroll: false }),
+      router.push(
+        `/dashboard?sf_range=${key}&woo_range=${wooRangeKey}`,
+        { scroll: false },
+      ),
+    );
+  };
+
+  const handleWooRangeChange = (key: string) => {
+    startRefresh(() =>
+      router.push(
+        `/dashboard?sf_range=${rangeKey}&woo_range=${key}`,
+        { scroll: false },
+      ),
     );
   };
 
@@ -952,6 +1480,11 @@ export default function DashboardView({ data }: { data: DashboardData }) {
         currencySymbol={data.currencySymbol}
       />
 
+      <StoreActivity
+        data={data}
+        onRangeChange={handleWooRangeChange}
+      />
+
       {/* Steadfast Overview Section */}
       {data.steadfastAvailable && (
         <section aria-labelledby="steadfast-heading" className="space-y-4">
@@ -963,22 +1496,10 @@ export default function DashboardView({ data }: { data: DashboardData }) {
             </div>
 
             <div className="flex flex-col gap-2 sm:items-end">
-              <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200/70 bg-slate-50 p-1">
-                {RANGE_OPTIONS.map((option) => (
-                  <button
-                    key={option.key}
-                    type="button"
-                    onClick={() => handleDateRangeChange(option.key)}
-                    className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-all duration-200 ${
-                      rangeKey === option.key
-                        ? "bg-white text-indigo-600 shadow-sm ring-1 ring-slate-200/70"
-                        : "text-slate-500 hover:text-slate-800"
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
+              <RangeSelector
+                activeKey={rangeKey}
+                onChange={handleDateRangeChange}
+              />
               <div className="flex items-center gap-2 sm:justify-end">
                 <span className="text-[10px] text-slate-400">
                   {data.steadfastRange.startDate} → {data.steadfastRange.endDate}
@@ -1197,6 +1718,15 @@ export default function DashboardView({ data }: { data: DashboardData }) {
               </div>
             </div>
           )}
+
+          <CourierTrend points={data.courierTrend} />
+
+          <PaymentsTable
+            payments={data.payments}
+            note={data.paymentsNote}
+            currencySymbol={data.currencySymbol}
+            balance={data.steadfastBalance}
+          />
         </section>
       )}
 
@@ -1226,12 +1756,6 @@ export default function DashboardView({ data }: { data: DashboardData }) {
           rangeLabel={data.steadfastRange.label}
         />
       </div>
-
-      <TopProducts
-        products={data.topProducts}
-        note={data.topProductsNote}
-        currencySymbol={data.currencySymbol}
-      />
 
       <p className="px-1 text-[10px] leading-relaxed text-slate-400">
         WOO = WooCommerce, SF = SteadFast. Zero (0) means no items yet; a dash (—) means the data source is unavailable or not configured.

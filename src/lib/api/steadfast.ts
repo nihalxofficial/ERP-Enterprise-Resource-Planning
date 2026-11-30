@@ -66,6 +66,20 @@ export interface SteadfastParcelList {
   };
 }
 
+export interface SteadfastPaymentItem {
+  id?: string | number;
+  payment_id?: string | number;
+  amount?: string | number;
+  paid_amount?: string | number;
+  method?: string;
+  payment_method?: string;
+  paid_at?: string;
+  created_at?: string;
+  date?: string;
+  parcel_count?: number;
+  parcels_count?: number;
+}
+
 function headers(config: SteadfastConfig): HeadersInit {
   return {
     "Api-Key": config.apiKey,
@@ -144,4 +158,20 @@ export async function getSteadfastParcelsByState(
     `${baseUrl(config)}/parcel_states/${state}?${query.toString()}`,
     { headers: headers(config) },
   );
+}
+
+// GET /payments - latest payouts (ten per page)
+export async function getSteadfastPayments(
+  page = 1,
+): Promise<SteadfastPaymentItem[]> {
+  const config = getSteadfastConfig();
+  const query = new URLSearchParams({ page: String(page) });
+  const data = await serverFetch<{
+    status: number;
+    payments: SteadfastPaymentItem[];
+  }>(`${baseUrl(config)}/payments?${query.toString()}`, {
+    headers: headers(config),
+  });
+
+  return Array.isArray(data.payments) ? data.payments : [];
 }

@@ -94,6 +94,45 @@ export interface TopProduct {
   revenue: number;
 }
 
+export interface RecentOrder {
+  id: number;
+  number: string;
+  customer: string;
+  status: string;
+  total: number;
+  date: string;
+  dateLabel: string;
+}
+
+export interface TopCustomer {
+  key: string;
+  name: string;
+  orders: number;
+  spend: number;
+}
+
+export interface StockHealth {
+  totalProducts: number;
+  lowStock: number;
+  outOfStock: number;
+}
+
+export interface CourierTrendPoint {
+  label: string;
+  delivered: number;
+  cancelled: number;
+  partial: number;
+}
+
+export interface SteadfastPaymentRow {
+  id: string;
+  amount: number;
+  method: string;
+  parcels: number | null;
+  date: string;
+  dateLabel: string;
+}
+
 export type DashboardRangeKey =
   | "today"
   | "7days"
@@ -124,6 +163,13 @@ export interface DashboardData {
   steadfastEmptyReason: string | null;
   topProducts: TopProduct[];
   topProductsNote: string;
+  wooRange: DashboardRange;
+  recentOrders: RecentOrder[];
+  topCustomers: TopCustomer[];
+  stockHealth: StockHealth;
+  courierTrend: CourierTrendPoint[];
+  payments: SteadfastPaymentRow[];
+  paymentsNote: string;
   sales: Record<SalesPeriod, SalesPoint[]>;
   salesAvailable: boolean;
   salesNote?: string;

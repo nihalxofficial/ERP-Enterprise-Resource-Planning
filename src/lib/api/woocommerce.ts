@@ -40,17 +40,31 @@ export interface WooOrderLineItem {
 
 export interface WooProduct {
   id: number;
+  name?: string;
+  stock_status?: string;
+  stock_quantity?: number | null;
+  manage_stock?: boolean;
+  low_stock_amount?: number | null;
   meta_data?: WooOrderMeta[];
   cost_of_goods_sold?: {
     values?: Array<{ defined_value?: number | string }>;
   };
 }
 
+export interface WooOrderBilling {
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  company?: string;
+}
+
 export interface WooOrder {
   id: number;
+  number?: string;
   status: string;
   date_created: string;
   total: string;
+  billing?: WooOrderBilling;
   meta_data?: WooOrderMeta[];
   line_items?: WooOrderLineItem[];
 }

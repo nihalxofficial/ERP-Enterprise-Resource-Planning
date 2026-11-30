@@ -13,10 +13,12 @@ import {
   getSteadfastBalance,
   getSteadfastParcelStates,
   getSteadfastParcelsByState,
+  getSteadfastPayments,
   getSteadfastStats,
   type SteadfastParcelItem,
   type SteadfastParcelStateKey,
   type SteadfastParcelStates,
+  type SteadfastPaymentItem,
   type SteadfastStats,
 } from "@/lib/api/steadfast";
 import {
@@ -26,6 +28,7 @@ import {
   getWooCommerceStatus,
 } from "@/lib/config/env";
 import type {
+  CourierTrendPoint,
   DashboardData,
   DashboardRange,
   DashboardRangeKey,
@@ -33,11 +36,15 @@ import type {
   FinancialMetric,
   OrderMetric,
   OrderMetricKey,
+  RecentOrder,
   SalesPeriod,
   SalesPoint,
   SteadfastMetric,
   SteadfastParcelState,
+  SteadfastPaymentRow,
   SteadfastRecentParcel,
+  StockHealth,
+  TopCustomer,
   TopProduct,
 } from "@/types";
 
@@ -571,6 +578,152 @@ function buildTopProducts(
     .slice(0, 5);
 }
 
+function orderCustomer(order: WooOrder): string {
+  const name = [order.billing?.first_name, order.billing?.last_name]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+
+  return name || order.billing?.company || order.billing?.email || "Guest";
+}
+
+function buildRecentOrders(
+  orders: WooOrder[] | null,
+  startKey: string,
+  timeZone: string,
+): RecentOrder[] {
+  if (!orders) {
+    return [];
+  }
+
+  return orders
+    .filter((order) => order.date_created.slice(0, 10) >= startKey)
+    .sort((a, b) => b.date_created.localeCompare(a.date_created))
+    .slice(0, 6)
+    .map((order) => ({
+      id: order.id,
+      number: order.number || `#${order.id}`,
+      customer: orderCustomer(order),
+      status: order.status,
+      total: Number(order.total) || 0,
+      date: order.date_created,
+      dateLabel: formatParcelDate(order.date_created, timeZone),
+    }));
+}
+
+function buildTopCustomers(
+  orders: WooOrder[] | null,
+  startKey: string,
+): TopCustomer[] {
+  if (!orders) {
+    return [];
+  }
+
+  const customers = new Map<string, TopCustomer>();
+
+  for (const order of orders) {
+    if (order.date_created.slice(0, 10) < startKey) {
+      continue;
+    }
+
+    if (["pending", "cancelled", "refunded", "failed"].includes(order.status)) {
+      continue;
+    }
+
+    const name = orderCustomer(order);
+    const key = order.billing?.email?.toLowerCase() || name || `order-${order.id}`;
+    const spend = Number(order.total) || 0;
+    const existing = customers.get(key);
+
+    if (existing) {
+      existing.orders += 1;
+      existing.spend += spend;
+    } else {
+      customers.set(key, { key, name, orders: 1, spend });
+    }
+  }
+
+  return [...customers.values()]
+    .sort((a, b) => b.spend - a.spend)
+    .slice(0, 5);
+}
+
+function buildStockHealth(products: WooProduct[]): StockHealth {
+  let lowStock = 0;
+  let outOfStock = 0;
+
+  for (const product of products) {
+    if (product.stock_status === "outofstock") {
+      outOfStock += 1;
+      continue;
+    }
+
+    const quantity = Number(product.stock_quantity);
+    const parsedThreshold = Number(product.low_stock_amount);
+    const threshold =
+      Number.isFinite(parsedThreshold) && parsedThreshold > 0
+        ? parsedThreshold
+        : 2;
+
+    if (
+      product.manage_stock &&
+      Number.isFinite(quantity) &&
+      quantity > 0 &&
+      quantity <= threshold
+    ) {
+      lowStock += 1;
+    }
+  }
+
+  return {
+    totalProducts: products.length,
+    lowStock,
+    outOfStock,
+  };
+}
+
+function buildPayments(
+  payments: SteadfastPaymentItem[],
+  timeZone: string,
+): SteadfastPaymentRow[] {
+  return payments.slice(0, 5).map((payment, index) => {
+    const rawDate =
+      payment.paid_at || payment.created_at || payment.date || "";
+
+    return {
+      id: String(payment.payment_id ?? payment.id ?? `payout-${index + 1}`),
+      amount: toNumber(payment.amount ?? payment.paid_amount) ?? 0,
+      method: payment.method || payment.payment_method || "—",
+      parcels:
+        toNumber(payment.parcel_count ?? payment.parcels_count) ?? null,
+      date: rawDate,
+      dateLabel: formatParcelDate(rawDate, timeZone),
+    };
+  });
+}
+
+function lastSixMonthBuckets(todayKey: string): Array<{
+  label: string;
+  startDate: string;
+  endDate: string;
+}> {
+  const [year, month] = todayKey.split("-").map(Number);
+
+  return Array.from({ length: 6 }, (_, index) => {
+    const start = new Date(Date.UTC(year, month - 6 + index, 1));
+    const end = new Date(
+      Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0),
+    );
+    const monthKey = start.toISOString().slice(0, 7);
+
+    return {
+      label: shortMonth(monthKey),
+      startDate: start.toISOString().slice(0, 10),
+      endDate: end.toISOString().slice(0, 10),
+    };
+  });
+}
+
 function money(amount: number, currencySymbol: string): string {
   return `${currencySymbol}${Math.round(amount).toLocaleString("en-US")}`;
 }
@@ -769,14 +922,18 @@ function errorMessage(error: unknown): string {
 
 function buildNotes(
   range: DashboardRange,
+  wooRange: DashboardRange,
   wooConfigured: boolean,
   sfConfigured: boolean,
 ): string[] {
   const notes = [
     "WOO order counts are all-time; Revenue and Gross Profit cover the last 30 days.",
+    `WooCommerce store activity covers ${wooRange.label}; stock health is current.`,
     `SF statistics cover ${range.label}. Live parcel states and latest parcels are current, not date-filtered.`,
     "SF data is fetched directly from the SteadFast API using /stats and /parcel_states.",
-    "Top Products covers the last 6 months of WooCommerce orders.",
+    "Courier trend uses monthly /stats calls for the last 6 months.",
+    "Latest payouts are read from /payments; the documented API does not expose a date filter for payouts.",
+    "Top Products, Recent Orders, and Top Customers come from WooCommerce orders.",
     "Partial deliveries are counted as Partial Delivery, not Delivered.",
     "SteadFast /stats does not expose completed returns; the live pipeline shows active Return Requests only.",
     "No reschedule endpoint is documented by SteadFast, so reschedule history is not shown.",
@@ -798,6 +955,7 @@ function buildNotes(
 
 export async function getDashboardData(
   rangeKey: DashboardRangeKey = "1year",
+  wooRangeKey: DashboardRangeKey = "6months",
 ): Promise<DashboardData> {
   const generatedAt = new Date().toISOString();
   const woocommerce = getWooCommerceStatus();
@@ -805,11 +963,18 @@ export async function getDashboardData(
   const timeZone = getStoreTimeZone();
   const todayKey = dateKeyInTimeZone(timeZone);
   const range = resolveRange(rangeKey, todayKey);
+  const wooRange = resolveRange(wooRangeKey, todayKey);
   const { currencySymbol } = getCurrencyDisplay();
   const warnings: string[] = [];
-  const notes = buildNotes(range, woocommerce.configured, steadfast.configured);
+  const notes = buildNotes(
+    range,
+    wooRange,
+    woocommerce.configured,
+    steadfast.configured,
+  );
   const wooStartKey = addDays(todayKey, -(WOO_PROFIT_DAYS - 1));
-  const topProductsStartKey = firstDayMonthsAgo(todayKey, 5);
+  const ordersStartKey =
+    wooRange.startDate < wooStartKey ? wooRange.startDate : wooStartKey;
 
   let totals: OrderStatusTotal[] | null = null;
   let report: SalesReport | null = null;
@@ -823,7 +988,7 @@ export async function getDashboardData(
         getOrderStatusTotals(),
         getSalesReport(wooStartKey, todayKey),
         getSalesReport(firstDayMonthsAgo(todayKey, 5), todayKey),
-        getRecentOrders(topProductsStartKey, WOO_ORDER_PAGES),
+        getRecentOrders(ordersStartKey, WOO_ORDER_PAGES),
         getProducts(),
       ]);
 
@@ -855,6 +1020,7 @@ export async function getDashboardData(
   let parcelStates: SteadfastParcelStates | null = null;
   let stats: SteadfastStats | null = null;
   let statsToday: SteadfastStats | null = null;
+  let payments: SteadfastPaymentItem[] = [];
   const parcelLists: Array<{
     state: SteadfastParcelStateKey;
     items: SteadfastParcelItem[];
@@ -873,17 +1039,26 @@ export async function getDashboardData(
       getSteadfastParcelStates(),
       getSteadfastStats(range.startDate, range.endDate),
       getSteadfastStats(todayKey, todayKey),
+      getSteadfastPayments(),
       ...stateKeys.map((state) => getSteadfastParcelsByState(state, 1)),
     ]);
 
-    const [balanceResult, statesResult, statsResult, todayResult, ...listResults] =
-      results;
+    const [
+      balanceResult,
+      statesResult,
+      statsResult,
+      todayResult,
+      paymentsResult,
+      ...listResults
+    ] = results;
 
     balance = balanceResult.status === "fulfilled" ? balanceResult.value : null;
     parcelStates =
       statesResult.status === "fulfilled" ? statesResult.value : null;
     stats = statsResult.status === "fulfilled" ? statsResult.value : null;
     statsToday = todayResult.status === "fulfilled" ? todayResult.value : null;
+    payments =
+      paymentsResult.status === "fulfilled" ? paymentsResult.value : [];
 
     if (balanceResult.status === "rejected") {
       warnings.push(`SF balance: ${errorMessage(balanceResult.reason)}`);
@@ -897,6 +1072,9 @@ export async function getDashboardData(
     if (todayResult.status === "rejected") {
       warnings.push(`SF today statistics: ${errorMessage(todayResult.reason)}`);
     }
+    if (paymentsResult.status === "rejected") {
+      warnings.push(`SF payouts: ${errorMessage(paymentsResult.reason)}`);
+    }
 
     stateKeys.forEach((state, index) => {
       const result = listResults[index];
@@ -909,18 +1087,64 @@ export async function getDashboardData(
     });
   }
 
+  let courierTrend: CourierTrendPoint[] = [];
+
+  if (steadfast.configured) {
+    const buckets = lastSixMonthBuckets(todayKey);
+    const trendResults = await Promise.allSettled(
+      buckets.map((bucket) =>
+        getSteadfastStats(bucket.startDate, bucket.endDate),
+      ),
+    );
+    let trendFailed = false;
+
+    courierTrend = buckets.map((bucket, index) => {
+      const result = trendResults[index];
+
+      if (result && result.status === "fulfilled") {
+        return {
+          label: bucket.label,
+          delivered: result.value.delivered.count,
+          cancelled: result.value.cancelled.count,
+          partial: result.value.partial.count,
+        };
+      }
+
+      trendFailed = true;
+      return {
+        label: bucket.label,
+        delivered: 0,
+        cancelled: 0,
+        partial: 0,
+      };
+    });
+
+    if (trendFailed) {
+      warnings.push("SF courier trend is partially unavailable.");
+    }
+  }
+
   const cogs = orders
     ? calculateCogs(orders, wooStartKey, buildProductCostMap(products))
     : null;
   const sales = buildSales(report, monthlyReport, todayKey);
-  const topProducts = buildTopProducts(orders, topProductsStartKey);
+  const topProducts = buildTopProducts(orders, wooRange.startDate);
   const topProductsNote = !woocommerce.configured
     ? "Add WooCommerce keys to load product sales."
     : !orders
       ? "WooCommerce orders could not be loaded."
       : topProducts.length === 0
-        ? "No product sales in the last 6 months."
-        : "Top 5 by units sold · last 6 months.";
+        ? `No product sales in ${wooRange.label}.`
+        : `Top 5 by units sold · ${wooRange.label}.`;
+  const recentOrders = buildRecentOrders(orders, wooRange.startDate, timeZone);
+  const topCustomers = buildTopCustomers(orders, wooRange.startDate);
+  const stockHealth = buildStockHealth(products);
+  const paymentsRows = buildPayments(payments, timeZone);
+  const paymentsNote = !steadfast.configured
+    ? "SteadFast API is not configured."
+    : paymentsRows.length === 0
+      ? "No payouts returned yet."
+      : "Latest 5 payouts.";
   const delivery = buildDelivery(stats, range.label);
   const steadfastMetrics = steadfast.configured
     ? buildSteadfastMetrics(
@@ -982,7 +1206,7 @@ export async function getDashboardData(
 
   if (orders && orders.length >= WOO_ORDER_PAGES * 100) {
     notes.push(
-      "COGS (last 30 days) and Top Products (last 6 months) use up to 500 recent WooCommerce orders.",
+      "COGS, Recent Orders, Top Products, and Top Customers use up to 500 recent WooCommerce orders.",
     );
   }
 
@@ -1001,6 +1225,13 @@ export async function getDashboardData(
     steadfastEmptyReason,
     topProducts,
     topProductsNote,
+    wooRange,
+    recentOrders,
+    topCustomers,
+    stockHealth,
+    courierTrend,
+    payments: paymentsRows,
+    paymentsNote,
     sales: sales.sales,
     salesAvailable: sales.available,
     salesNote: sales.note,
