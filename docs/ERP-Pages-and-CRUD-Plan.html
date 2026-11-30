@@ -2,151 +2,158 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8" />
-<title>Commerce ERP — সহজ Plan</title>
+<title>Commerce ERP — Client Requirement Plan</title>
 <style>
-  @page { size: A4; margin: 16mm 15mm; }
+  @page { size: A4; margin: 14mm 12mm; }
   * { box-sizing: border-box; }
-  body { font-family: "Nirmala UI", "Segoe UI", Arial, sans-serif; color: #0f172a; font-size: 13.5px; line-height: 1.75; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  h1 { font-size: 25px; margin: 0 0 6px; }
-  h2 { font-size: 17px; margin: 0 0 10px; padding: 9px 12px; background: #0b1024; color: #fff; border-radius: 8px; }
-  p { margin: 5px 0 10px; }
-  ul { margin: 5px 0 10px 21px; padding: 0; }
-  li { margin: 4px 0; }
-  .cover { border: 1px solid #c7d2fe; border-radius: 14px; padding: 18px 20px; background: linear-gradient(135deg, #eef2ff, #faf5ff); margin-bottom: 18px; }
-  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  body { font-family: "Nirmala UI", "Segoe UI", Arial, sans-serif; color: #0f172a; font-size: 12.5px; line-height: 1.65; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 16px; margin: 0 0 10px; padding: 8px 12px; background: #0b1024; color: #fff; border-radius: 8px; }
+  h3 { font-size: 14px; margin: 0 0 6px; }
+  p { margin: 4px 0 8px; }
+  ul { margin: 4px 0 7px 20px; padding: 0; }
+  li { margin: 3px 0; }
+  .cover { border: 1px solid #c7d2fe; border-radius: 14px; padding: 18px 20px; background: linear-gradient(135deg, #eef2ff, #faf5ff); margin-bottom: 16px; }
+  .card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px 14px; margin: 0 0 11px; background: #fff; page-break-inside: avoid; }
+  .card h3 { border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 7px; }
+  .row { margin: 4px 0; }
+  .label { font-weight: 700; color: #334155; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
   .green { background: #dcfce7; color: #166534; }
   .yellow { background: #fef3c7; color: #92400e; }
   .red { background: #fee2e2; color: #991b1b; }
   .blue { background: #dbeafe; color: #1e40af; }
-  .legend p { margin: 6px 0; }
-  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; }
-  th, td { border: 1px solid #cbd5e1; padding: 9px 10px; vertical-align: top; text-align: left; font-size: 12.5px; }
-  th { background: #eef2ff; font-size: 11.5px; }
-  .box { border-radius: 10px; padding: 10px 13px; margin: 8px 0 12px; }
-  .box-green { border-left: 6px solid #22c55e; background: #f0fdf4; }
-  .box-yellow { border-left: 6px solid #f59e0b; background: #fffbeb; }
-  .box-red { border-left: 6px solid #ef4444; background: #fef2f2; }
-  .muted { color: #64748b; font-size: 11.5px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 8px; vertical-align: top; text-align: left; font-size: 11.5px; }
+  th { background: #eef2ff; font-size: 11px; }
+  .muted { color: #64748b; font-size: 11px; }
   .page-break { page-break-before: always; }
-  code { font-family: Consolas, monospace; font-size: 11.5px; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+  code { font-family: Consolas, monospace; font-size: 11px; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
 </style>
 </head>
 <body>
 
 <div class="cover">
-  <h1>Commerce ERP — সহজ Plan</h1>
-  <p style="margin:0 0 4px;font-size:14px;"><strong>WooCommerce + SteadFast</strong></p>
-  <p class="muted" style="margin:0;">কী বানানো হবে, কোথায় DB লাগবে, আর কী হবে না — খুব সহজভাবে।</p>
+  <h1>Commerce ERP — Client Requirement Plan</h1>
+  <p style="margin:0 0 4px;font-size:13.5px;"><strong>WooCommerce + SteadFast · API + Next backend + Webhook</strong></p>
+  <p class="muted" style="margin:0;">প্রতিটা requirement-এ: Client কী চায় · আমি কী করব · DB কেন লাগবে। কোনো requirement বাদ যাবে না।</p>
   <p class="muted" style="margin:6px 0 0;">PDF: <code>docs/ERP-Pages-and-CRUD-Plan.pdf</code></p>
 </div>
 
-<h2>রঙের মানে</h2>
-<div class="legend">
-  <p><span class="badge green">DB ছাড়াই হবে</span> — API/Next backend দিয়ে সরাসরি হবে।</p>
-  <p><span class="badge blue">Webhook</span> — অটো sync/booking/status; DB ছাড়াই সম্ভব।</p>
-  <p><span class="badge yellow">DB লাগবে</span> — স্থায়ীভাবে data রাখতে হবে।</p>
-  <p><span class="badge red">হবে না</span> — এখনকার API দিয়ে সম্ভব না।</p>
-</div>
-
-<h2>৮টি page — এক নজরে</h2>
+<h2>১. এক নজরে ৮টি Page</h2>
 <table>
-  <tr>
-    <th style="width:22%">Page</th>
-    <th style="width:28%">Client চায়</th>
-    <th>আমরা কী করব</th>
-    <th style="width:20%">DB?</th>
-  </tr>
-  <tr>
-    <td><strong>Dashboard</strong></td>
-    <td>সব order count + revenue + profit</td>
-    <td>Woo + SteadFast API থেকে live সংখ্যা; sales chart; date filter</td>
-    <td><span class="badge green">না</span> (profit-এর cost থাকলে)</td>
-  </tr>
-  <tr>
-    <td><strong>Orders</strong></td>
-    <td>confirm, edit, cancel, hold, bulk</td>
-    <td>Order list, edit, status change, bulk action, courier booking</td>
-    <td><span class="badge green">না</span></td>
-  </tr>
-  <tr>
-    <td><strong>Products &amp; Inventory</strong></td>
-    <td>product, SKU, size, color, stock</td>
-    <td>Product/variation, stock in/out, bulk stock update</td>
-    <td><span class="badge green">না</span></td>
-  </tr>
-  <tr>
-    <td><strong>Customers</strong></td>
-    <td>info, history, phone, cancel history</td>
-    <td>Customer list/detail, order history, multiple store merge</td>
-    <td><span class="badge green">না</span></td>
-  </tr>
-  <tr>
-    <td><strong>Courier</strong></td>
-    <td>booking, bulk, tracking, status</td>
-    <td>SteadFast-এ booking, tracking, status দেখা; auto status webhook</td>
-    <td><span class="badge green">না</span> (reminder হলে হ্যাঁ)</td>
-  </tr>
-  <tr>
-    <td><strong>Accounts</strong></td>
-    <td>sales, cost, courier charge, expense, profit</td>
-    <td>API থেকে sales/revenue/courier; profit calculation</td>
-    <td><span class="badge yellow">হ্যাঁ</span> (cost/expense)</td>
-  </tr>
-  <tr>
-    <td><strong>Reports</strong></td>
-    <td>sales, delivery, cancel/return, employee</td>
-    <td>API data merge করে report; date filter; export</td>
-    <td><span class="badge yellow">কিছু</span> (employee data)</td>
-  </tr>
-  <tr>
-    <td><strong>Settings</strong></td>
-    <td>store, employee, automation, security</td>
-    <td>Store connect, webhook, role, backup</td>
-    <td><span class="badge yellow">হ্যাঁ</span> (management/log)</td>
-  </tr>
+  <tr><th>Page</th><th>কোন client requirement</th></tr>
+  <tr><td><strong>Dashboard</strong></td><td>সব count, revenue, profit, reminder</td></tr>
+  <tr><td><strong>Orders</strong></td><td>সব order, confirm/edit/cancel/hold/bulk, auto sync</td></tr>
+  <tr><td><strong>Products &amp; Inventory</strong></td><td>product, SKU, size, color, stock in/out</td></tr>
+  <tr><td><strong>Customers</strong></td><td>info, order history, phone, cancel history</td></tr>
+  <tr><td><strong>Courier</strong></td><td>booking, bulk, tracking, delivery status, reschedule reminder</td></tr>
+  <tr><td><strong>Accounts</strong></td><td>sales, revenue, cost, courier/return charge, expense, net profit</td></tr>
+  <tr><td><strong>Reports</strong></td><td>sales, delivery success, cancel/return ratio, employee performance</td></tr>
+  <tr><td><strong>Settings</strong></td><td>multiple store, employee role, automation, security, backup</td></tr>
 </table>
 
 <div class="page-break"></div>
-<h2>DB ছাড়াই কী কী হবে</h2>
-<div class="box box-green">
-  <ul>
-    <li>Dashboard-এর সব count, revenue, sales, report।</li>
-    <li>Orders, Products, Inventory, Customers — দেখা ও update।</li>
-    <li>SteadFast booking, bulk booking, tracking, status দেখা।</li>
-    <li>Multiple store-এর data Next backend-এ merge।</li>
-    <li>Woo order sync, auto booking, status update — <strong>webhook</strong> দিয়ে।</li>
-    <li>Cost data Woo-তে থাকলে profit-ও calculate করা যাবে।</li>
-  </ul>
+<h2>২. Page-by-page: Client চায় → আমি করব → DB</h2>
+
+<div class="card">
+  <h3>১) Dashboard</h3>
+  <p class="row"><span class="label">Client চায়:</span> Total, pending, confirmed, shipped, delivered, cancelled, returned, revenue, profit এক নজরে।</p>
+  <p class="row"><span class="label">আমি করব:</span> Woo API থেকে order count/revenue, SteadFast API থেকে live parcel/delivery stats; Next backend সব merge করে দেখাবে। Woo/SteadFast webhook এলে dashboard auto refresh হবে।</p>
+  <p class="row"><span class="label">DB কেন লাগবে:</span> <span class="badge green">DB ছাড়াই হবে</span> — count/revenue API থেকেই। Profit-এর জন্য product cost data দরকার; সেটা Woo product meta-তে থাকলে DB লাগবে না, নাহলে cost/expense storage লাগবে। Reschedule reminder থাকলে reminder storage লাগবে।</p>
 </div>
 
-<h2>DB/storage কোথায় লাগবে</h2>
-<div class="box box-yellow">
-  <ul>
-    <li>Expense এন্ট্রি।</li>
-    <li>Return charge (payout-এ না থাকলে)।</li>
-    <li>Employee add/edit/permission management।</li>
-    <li>Activity log ও automatic backup।</li>
-    <li>Reschedule reminder (manual) ও notification history।</li>
-  </ul>
-  <p class="muted">শুধু permanent data রাখতে চাইলে DB; live দেখা/calculate-এর জন্য DB বাধ্যতামূলক নয়।</p>
+<div class="card">
+  <h3>২) Orders</h3>
+  <p class="row"><span class="label">Client চায়:</span> সব order এক জায়গায়; confirm, edit, cancel, hold, bulk processing।</p>
+  <p class="row"><span class="label">আমি করব:</span> Woo orders API দিয়ে list/view/edit/status/bulk; Next backend action চালাবে। Woo webhook দিয়ে নতুন order auto sync। Order confirm হলে চাইলে webhook/Next action দিয়ে SteadFast-এ auto book।</p>
+  <p class="row"><span class="label">DB কেন লাগবে:</span> <span class="badge green">DB ছাড়াই হবে</span> — Woo API-ই order data রাখে। Employee assignment বা activity history চাইলে DB/storage লাগবে; client সেটা চাইলে যোগ হবে।</p>
 </div>
 
-<h2>যা API দিয়ে হবে না</h2>
-<div class="box box-red">
-  <ul>
-    <li>SteadFast parcel cancel / update / delete / reschedule।</li>
-    <li>ERP থেকে SteadFast delivery status লেখা।</li>
-    <li>SteadFast-এর পুরোনো সব parcel-এর full list।</li>
-    <li>SteadFast reschedule automatic reminder।</li>
-    <li>WooCommerce employee/role API।</li>
-    <li>WooCommerce profit API (cost data ছাড়া)।</li>
-  </ul>
+<div class="card">
+  <h3>৩) Products &amp; Inventory</h3>
+  <p class="row"><span class="label">Client চায়:</span> Product, SKU, size, color, stock in, stock out, automatic stock update।</p>
+  <p class="row"><span class="label">আমি করব:</span> Woo products/variations API দিয়ে product ও size/color variation; SKU; stock in/out update; bulk stock update। Woo-ই order-এ stock কমাবে। Webhook দিয়ে multi-store stock change sync হবে।</p>
+  <p class="row"><span class="label">DB কেন লাগবে:</span> <span class="badge green">DB ছাড়াই হবে</span> — product/stock API-তেই আছে। Stock movement history বা low-stock alert চাইলে DB/storage লাগবে; client requirement-এ stock history নেই।</p>
 </div>
 
-<h2>মনে রাখার ৩টি কথা</h2>
-<p><span class="badge green">API + Next</span> = সরাসরি API থেকে data এনে দেখানো/calculate করা।</p>
-<p><span class="badge blue">Webhook + Next</span> = order এলে/status বদলালে অটো কাজ; DB ছাড়াই সম্ভব।</p>
-<p><span class="badge yellow">DB</span> = শুধু যেখানে data স্থায়ীভাবে রাখতে হবে (cost, expense, employee, log, reminder)।</p>
+<div class="card">
+  <h3>৪) Customers</h3>
+  <p class="row"><span class="label">Client চায়:</span> Customer information, previous order history, phone number, cancel history।</p>
+  <p class="row"><span class="label">আমি করব:</span> Woo customers/orders API; Next backend phone/email দিয়ে multiple store-এর customer merge; cancel status order history থেকে দেখাবে।</p>
+  <p class="row"><span class="label">DB কেন লাগবে:</span> <span class="badge green">DB ছাড়াই হবে</span> — single store-এ Woo API যথেষ্ট। Multiple store-এর এক customer merge Next backend-এ হবে। Internal customer note রাখতে চাইলে DB/storage লাগবে; client requirement-এ নেই।</p>
+</div>
+
+<div class="card">
+  <h3>৫) Courier</h3>
+  <p class="row"><span class="label">Client চায়:</span> SteadFast parcel booking, bulk booking, tracking, delivery status update; reschedule reminder।</p>
+  <p class="row"><span class="label">আমি করব:</span> SteadFast API + Next backend দিয়ে single/bulk booking ও tracking; SteadFast webhook দিয়ে status ERP-তে auto আসবে, চাইলে Woo order status-ও update হবে। Tracking timeline দেখাবে।</p>
+  <p class="row"><span class="label">DB কেন লাগবে:</span> Booking/tracking-এর জন্য <span class="badge green">DB ছাড়াই হবে</span>। Reschedule reminder-এর জন্য <span class="badge yellow">DB/storage লাগবে</span> — কারণ SteadFast API-তে reschedule endpoint নেই; manual date/time/parcel info রাখতে হবে।</p>
+  <p class="row"><span class="label">সীমাবদ্ধতা:</span> SteadFast parcel cancel/update/delete/reschedule API নেই; ERP থেকে delivery status লেখা যাবে না, শুধু পড়া যাবে।</p>
+</div>
+
+<div class="card">
+  <h3>৬) Accounts</h3>
+  <p class="row"><span class="label">Client চায়:</span> Total sales, revenue, product cost, courier charge, return charge, expense, net profit।</p>
+  <p class="row"><span class="label">আমি করব:</span> Woo sales/revenue; SteadFast COD/payout/courier charge; Next backend profit হিসাব করবে। Product cost Woo meta-তে থাকলে সেখান থেকেই নেবে। Expense/return charge entry UI দেবে।</p>
+  <p class="row"><span class="label">DB কেন লাগবে:</span> Sales/revenue/courier data API-তে; কিন্তু <span class="badge yellow">expense, product cost (Woo-তে না থাকলে), return charge</span> স্থায়ীভাবে রাখতে DB/storage লাগবে। Profit-এর হিসাব Next backend করবে, DB শুধু data রাখার জন্য।</p>
+</div>
+
+<div class="card">
+  <h3>৭) Reports</h3>
+  <p class="row"><span class="label">Client চায়:</span> Daily, weekly, monthly sales; delivery success rate; cancel ratio; return ratio; employee performance।</p>
+  <p class="row"><span class="label">আমি করব:</span> Next backend Woo + SteadFast API merge করে report বানাবে; date filter; export। Employee performance-এর জন্য order-এর assignee তথ্য ব্যবহার হবে।</p>
+  <p class="row"><span class="label">DB কেন লাগবে:</span> Sales/delivery/cancel report <span class="badge green">DB ছাড়াই</span>। <span class="badge yellow">Employee performance</span>-এর জন্য order assignee/history দরকার — Woo order meta-তে রাখলে DB ছাড়াই সম্ভব, নাহলে DB/storage। Return ratio-এর জন্য return data source লাগবে।</p>
+</div>
+
+<div class="card">
+  <h3>৮) Settings</h3>
+  <p class="row"><span class="label">Client চায়:</span> Multiple store, employee role/permission, automation, API security, activity log, automatic database backup।</p>
+  <p class="row"><span class="label">আমি করব:</span> Store connect ও API test Next backend-এ; Woo/SteadFast webhook automation; role/permission; activity log; backup schedule।</p>
+  <p class="row"><span class="label">DB কেন লাগবে:</span> কয়েকটি fixed store/role env/config-এ <span class="badge green">DB ছাড়াই</span> চলে। কিন্তু <span class="badge yellow">add/edit employee, permission management, activity log, automatic backup</span> — এগুলো স্থায়ী storage/DB ছাড়া ঠিকভাবে হবে না। Multiple store management ও DB-তে ভালো।</p>
+</div>
+
+<div class="page-break"></div>
+<h2>৩. ১৩টি client requirement — coverage checklist</h2>
+<table>
+  <tr><th style="width:42%">Client requirement</th><th style="width:20%">Page</th><th style="width:18%">Status</th><th>নোট</th></tr>
+  <tr><td>WooCommerce connect + auto order sync</td><td>Orders / Settings</td><td><span class="badge green">হবে</span></td><td>Woo API + webhook + Next backend; DB ছাড়াই।</td></tr>
+  <tr><td>SteadFast booking / bulk / tracking</td><td>Courier</td><td><span class="badge green">হবে</span></td><td>SteadFast API + Next; DB ছাড়াই।</td></tr>
+  <tr><td>Delivery status update from ERP</td><td>Courier</td><td><span class="badge red">হবে না</span></td><td>SF status read-only; SF webhook → ERP-তে দেখা যাবে।</td></tr>
+  <tr><td>Order confirm/edit/cancel/hold/bulk</td><td>Orders</td><td><span class="badge green">হবে</span></td><td>Woo orders API; DB ছাড়াই।</td></tr>
+  <tr><td>Customer info/history/phone/cancel</td><td>Customers</td><td><span class="badge green">হবে</span></td><td>Woo API; multi-store merge Next backend-এ।</td></tr>
+  <tr><td>Inventory product/SKU/size/color/stock</td><td>Products &amp; Inventory</td><td><span class="badge green">হবে</span></td><td>Product/variation/stock API; DB ছাড়াই।</td></tr>
+  <tr><td>Accounts sales/revenue/cost/courier/return/expense/profit</td><td>Accounts</td><td><span class="badge yellow">আংশিক</span></td><td>Sales/revenue/courier API; cost/expense storage লাগবে; profit Next calculate।</td></tr>
+  <tr><td>Employee role &amp; permission</td><td>Settings</td><td><span class="badge yellow">আংশিক</span></td><td>Fixed role JWT/env-এ DB ছাড়াই; add/edit employee DB/storage।</td></tr>
+  <tr><td>Reports sales/delivery/cancel/return/employee</td><td>Reports</td><td><span class="badge yellow">আংশিক</span></td><td>Sales/delivery API; employee performance data + return source লাগবে।</td></tr>
+  <tr><td>Dashboard counts/revenue/profit</td><td>Dashboard</td><td><span class="badge yellow">আংশিক</span></td><td>Counts/revenue API; profit-এর cost data লাগবে।</td></tr>
+  <tr><td>Automation Woo→ERP, ERP→SteadFast</td><td>Orders / Courier / Settings</td><td><span class="badge green">হবে</span></td><td>Woo/SF webhook + Next action; DB ছাড়াই।</td></tr>
+  <tr><td>Multiple store support</td><td>Settings</td><td><span class="badge green">হবে</span></td><td>কয়েক store config/env-এ DB ছাড়াই; management চাইলে DB।</td></tr>
+  <tr><td>Security/activity log/backup</td><td>Settings</td><td><span class="badge yellow">আংশিক</span></td><td>Permission server-side; activity log/backup DB/storage।</td></tr>
+  <tr><td>Reschedule reminder</td><td>Courier</td><td><span class="badge red">Auto হবে না</span></td><td>SF API-তে reschedule নেই; manual reminder + DB/meta + notification।</td></tr>
+</table>
+
+<h2>৪. DB আসলে কেন লাগবে</h2>
+<p><strong>DB লাগবে না</strong> যখন data API থেকেই live পাওয়া যায়: orders, products, stock, customers, courier booking/tracking, sales/revenue, dashboard/report calculation.</p>
+<p><strong>DB/storage লাগবে</strong> শুধু তখন, যখন তথ্য API-তে নেই বা স্থায়ীভাবে রাখতে হবে:</p>
+<ul>
+  <li>Expense entry।</li>
+  <li>Product cost (যদি Woo-তে না রাখা হয়)।</li>
+  <li>Return charge (payout-এ না থাকলে)।</li>
+  <li>Employee add/edit/permission management।</li>
+  <li>Activity log ও automatic backup।</li>
+  <li>Reschedule reminder ও notification history।</li>
+</ul>
+
+<h2>৫. যেগুলো API দিয়ে হবে না</h2>
+<ul>
+  <li>SteadFast parcel cancel/update/delete/reschedule।</li>
+  <li>ERP থেকে SteadFast delivery status লেখা।</li>
+  <li>SteadFast-এর পুরোনো সব parcel-এর full list।</li>
+  <li>SteadFast reschedule automatic reminder।</li>
+  <li>WooCommerce employee/role API।</li>
+  <li>WooCommerce profit API (cost data ছাড়া)।</li>
+</ul>
 
 <p class="muted">Document শেষ। কোনো API key বা customer data নেই।</p>
 
