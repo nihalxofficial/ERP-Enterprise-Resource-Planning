@@ -2,288 +2,219 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8" />
-<title>Commerce ERP — Client Requirements, Pages, CRUD &amp; Coverage</title>
+<title>Commerce ERP — সহজ Plan (WooCommerce + SteadFast)</title>
 <style>
-  @page { size: A4; margin: 12mm 10mm; }
+  @page { size: A4; margin: 14mm 13mm; }
   * { box-sizing: border-box; }
-  body { font-family: "Nirmala UI", "Segoe UI", Arial, sans-serif; color: #0f172a; font-size: 11px; line-height: 1.5; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  h1, h2, h3 { line-height: 1.25; }
-  h1 { font-size: 21px; margin: 0 0 6px; }
-  h2 { font-size: 14px; margin: 0 0 8px; padding: 7px 10px; background: #0b1024; color: #fff; border-radius: 7px; }
-  h3 { font-size: 12px; margin: 13px 0 5px; color: #1e293b; }
-  p { margin: 4px 0 8px; }
-  table { width: 100%; border-collapse: collapse; margin: 5px 0 11px; }
-  th, td { border: 1px solid #cbd5e1; padding: 4.5px 5.5px; vertical-align: top; text-align: left; }
-  th { background: #eef2ff; font-size: 9px; text-transform: uppercase; letter-spacing: .03em; }
-  td { font-size: 9.6px; }
-  small, .muted { color: #64748b; font-size: 9px; }
-  code, .mono { font-family: Consolas, monospace; font-size: 9px; background: #f1f5f9; padding: 1px 3px; border-radius: 4px; }
-  .cover { border: 1px solid #c7d2fe; border-radius: 12px; padding: 15px 17px; background: linear-gradient(135deg, #eef2ff, #faf5ff); margin-bottom: 12px; }
-  .badge { display: inline-block; padding: 2px 6px; border-radius: 999px; font-size: 8.5px; font-weight: 700; white-space: nowrap; }
+  body { font-family: "Nirmala UI", "Segoe UI", Arial, sans-serif; color: #0f172a; font-size: 12.5px; line-height: 1.7; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1 { font-size: 23px; margin: 0 0 6px; }
+  h2 { font-size: 16px; margin: 0 0 10px; padding: 9px 12px; background: #0b1024; color: #fff; border-radius: 8px; }
+  h3 { font-size: 14px; margin: 0 0 6px; color: #1e293b; }
+  p { margin: 4px 0 10px; }
+  ul { margin: 4px 0 6px 20px; padding: 0; }
+  li { margin: 3px 0; }
+  .cover { border: 1px solid #c7d2fe; border-radius: 14px; padding: 18px 20px; background: linear-gradient(135deg, #eef2ff, #faf5ff); margin-bottom: 16px; }
+  .card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin: 0 0 12px; background: #ffffff; page-break-inside: avoid; }
+  .card h3 { border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 8px; }
+  .lab { font-weight: 700; color: #334155; }
+  .muted { color: #64748b; font-size: 11px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
   .full { background: #dcfce7; color: #166534; }
   .partial { background: #fef3c7; color: #92400e; }
   .no { background: #fee2e2; color: #991b1b; }
-  .info { background: #e0f2fe; color: #075985; }
+  .box-green { border-left: 5px solid #22c55e; background: #f0fdf4; padding: 8px 12px; border-radius: 8px; margin: 6px 0; }
+  .box-yellow { border-left: 5px solid #f59e0b; background: #fffbeb; padding: 8px 12px; border-radius: 8px; margin: 6px 0; }
+  .box-red { border-left: 5px solid #ef4444; background: #fef2f2; padding: 8px 12px; border-radius: 8px; margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 8px; vertical-align: top; text-align: left; font-size: 11.5px; }
+  th { background: #eef2ff; font-size: 11px; }
   .page-break { page-break-before: always; }
-  tr, .keep { page-break-inside: avoid; }
-  ul { margin: 4px 0 9px 17px; padding: 0; }
-  li { margin: 2px 0; }
-  .box { border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 9px; background: #f8fafc; margin: 5px 0 9px; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-  hr { border: none; border-top: 1px solid #e2e8f0; margin: 10px 0; }
+  code { font-family: Consolas, monospace; font-size: 11px; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+  .legend span { margin-right: 10px; }
 </style>
 </head>
 <body>
 
 <div class="cover">
-  <h1>Commerce ERP — Client Requirements, Pages, CRUD &amp; Coverage</h1>
-  <p style="margin:0 0 5px;font-size:12px;"><strong>WooCommerce REST API v3 + SteadFast Courier API v1</strong></p>
-  <p class="muted" style="margin:0;">Version 2.0 · 30 November 2026 · Confirmed against official docs, community docs, OpenAPI/SDK, and live API probes.</p>
-  <p class="muted" style="margin:4px 0 0;">PDF: <span class="mono">erp/docs/ERP-Pages-and-CRUD-Plan.pdf</span> · Source HTML same folder.</p>
-  <p style="margin:8px 0 0;">
-    <span class="badge full">FULL = APIs cover it</span>
-    <span class="badge partial">PARTIAL = API + server/DB/manual</span>
-    <span class="badge no">NO = current APIs cannot do it</span>
-  </p>
+  <h1>Commerce ERP — সহজ Plan</h1>
+  <p style="margin:0 0 4px;font-size:13.5px;"><strong>WooCommerce + SteadFast Courier</strong></p>
+  <p class="muted" style="margin:0;">৩০ নভেম্বর ২০২৬ · সহজ ভাষায়: কোন page হবে, ওখানে কী কাজ হবে, কী হবে না, আর server+DB লাগবে কোথায়।</p>
+  <p class="muted" style="margin:6px 0 0;">PDF: <code>docs/ERP-Pages-and-CRUD-Plan.pdf</code></p>
 </div>
 
-<h2>1. Client requirements (13 items)</h2>
-<table>
-  <tr><th>#</th><th>Requirement</th><th>Client expectation</th></tr>
-  <tr><td>1</td><td>WooCommerce Integration</td><td>One or multiple WooCommerce sites; automatic order sync.</td></tr>
-  <tr><td>2</td><td>SteadFast Integration</td><td>Parcel booking, bulk booking, tracking, delivery status update from ERP.</td></tr>
-  <tr><td>3</td><td>Order Management</td><td>All orders in one place; confirm, edit, cancel, hold, bulk processing.</td></tr>
-  <tr><td>4</td><td>Customer Management</td><td>Customer info, previous order history, phone number, cancellation history.</td></tr>
-  <tr><td>5</td><td>Inventory Management</td><td>Product, SKU, size, color, stock in, stock out, automatic stock update.</td></tr>
-  <tr><td>6</td><td>Accounts Management</td><td>Total sales, revenue, product cost, courier charge, return charge, expense, net profit.</td></tr>
-  <tr><td>7</td><td>Employee Management</td><td>Separate roles and permissions: Admin, Manager, Order Manager, Accounts.</td></tr>
-  <tr><td>8</td><td>Reports &amp; Analytics</td><td>Daily/weekly/monthly sales, delivery success, cancel ratio, return ratio, employee performance.</td></tr>
-  <tr><td>9</td><td>Dashboard</td><td>Total, pending, confirmed, shipped, delivered, cancelled, returned, revenue, profit at a glance.</td></tr>
-  <tr><td>10</td><td>Automation</td><td>Woo order → ERP sync; ERP booking → SteadFast automatically.</td></tr>
-  <tr><td>11</td><td>Multiple Store Support</td><td>Future multiple WooCommerce websites connected.</td></tr>
-  <tr><td>12</td><td>Security &amp; Backup</td><td>User permission, activity log, API security, automatic database backup.</td></tr>
-  <tr><td>13</td><td>Reschedule Reminder</td><td>SteadFast reschedule → ERP notification/reminder with date, time, parcel info.</td></tr>
-</table>
-
-<h2>2. Final page architecture — 8 pages</h2>
-<p class="muted">Routes কম; প্রতিটি page-এর ভিতরে tabs, right-side drawer, create/edit modal, bulk toolbar. আলাদা detail routes লাগবে না।</p>
-<table>
-  <tr><th>#</th><th>Page</th><th>Route</th><th>Inside (tabs/sections)</th></tr>
-  <tr><td>1</td><td><strong>Dashboard</strong></td><td class="mono">/dashboard</td><td>Overview · Store Activity · Courier · Sales &amp; Delivery · Reminder widget</td></tr>
-  <tr><td>2</td><td><strong>Orders</strong></td><td class="mono">/orders</td><td>All · Pending · Confirmed · Completed · Cancelled · Refunded · Refunds</td></tr>
-  <tr><td>3</td><td><strong>Catalog &amp; Inventory</strong></td><td class="mono">/catalog</td><td>Products · Variations (size/color) · Categories · Coupons · Reviews · Stock · Settings</td></tr>
-  <tr><td>4</td><td><strong>Customers</strong></td><td class="mono">/customers</td><td>List · Detail · Orders · Cancel history · Addresses</td></tr>
-  <tr><td>5</td><td><strong>Courier</strong></td><td class="mono">/courier</td><td>Book · Bulk · Live Parcels · Tracking · Returns · Pickups · Payouts · Tools · Reschedule Reminders</td></tr>
-  <tr><td>6</td><td><strong>Accounts</strong></td><td class="mono">/accounts</td><td>Revenue · Refunds · Product Cost · Courier Charge · Return Charge · Expenses · Net Profit · Reconciliation</td></tr>
-  <tr><td>7</td><td><strong>Reports</strong></td><td class="mono">/reports</td><td>Sales · Products · Customers · Courier · Returns · Stock · Employee Performance</td></tr>
-  <tr><td>8</td><td><strong>Settings</strong></td><td class="mono">/settings</td><td>Stores · Integrations · Team &amp; Roles · Sync &amp; Webhooks · Security &amp; Backup · Status Mapping</td></tr>
-</table>
-
-<div class="page-break"></div>
-<h2>3. Page-by-page: client ask, CRUD, coverage</h2>
-
-<h3>3.1 Dashboard <span class="mono">/dashboard</span></h3>
-<table>
-  <tr><th style="width:22%">Client ask</th><td>Total, pending, confirmed, shipped, delivered, cancelled, returned, revenue, profit at a glance; reschedule reminder visibility.</td></tr>
-  <tr><th>What we show</th><td>WooCommerce stats + all-time revenue; SteadFast live states, latest parcels, date-range stats, courier trend, balance; store activity; reminders widget.</td></tr>
-  <tr><th>CRUD / actions</th><td><span class="badge info">READ</span> all stats; date filters (Woo + SF); refresh; quick actions: Create Order / Add Product / Book Parcel (modals).</td></tr>
-  <tr><th>API coverage</th><td><span class="badge full">FULL</span> order counts, revenue, sales, stock, courier states/stats/balance, latest parcels.</td></tr>
-  <tr><th>Partial</th><td><span class="badge partial">PARTIAL</span> Profit needs product cost + courier/return charges + expenses in DB. “Returned” is return requests/live returns, not a native `/stats` outcome. Reschedule reminders are manual DB entries.</td></tr>
-  <tr><th>Not possible</th><td><span class="badge no">NO</span> automatic reschedule data from SteadFast API; fully automatic net profit without cost data.</td></tr>
-  <tr><th>Server + DB</th><td>Profit/expense calculations, reminders, per-store aggregation, cached latest data, sync freshness.</td></tr>
-</table>
-
-<h3>3.2 Orders <span class="mono">/orders</span></h3>
-<table>
-  <tr><th style="width:22%">Client ask</th><td>All orders in one place; confirm, edit, cancel, hold, bulk processing.</td></tr>
-  <tr><th>Actions</th><td>Create order; view drawer; edit items/address/fees/shipping; confirm → <span class="mono">processing</span>; hold → <span class="mono">on-hold</span>; cancel; refund preview/create; notes add/delete; send order details/email; delete/trash; bulk status/trash; book to SteadFast; track parcel.</td></tr>
-  <tr><th>CRUD</th><td><span class="badge full">C R U D</span> via Woo orders; notes C/R/D; refunds C/R/D; no note update.</td></tr>
-  <tr><th>API coverage</th><td><span class="badge full">FULL</span> <span class="mono">/orders</span>, notes, refunds, actions, batch.</td></tr>
-  <tr><th>Partial</th><td><span class="badge partial">PARTIAL</span> automatic “book on confirm” and employee assignment need server rules/DB. Multi-store order list needs store filter/DB.</td></tr>
-  <tr><th>Not possible</th><td><span class="badge no">NO</span> SteadFast delivery status update from ERP (read-only status); SF cancel/update.</td></tr>
-  <tr><th>Server + DB</th><td>Sync cache, store mapping, employee assignment, audit log, idempotent SF booking.</td></tr>
-</table>
-
-<h3>3.3 Catalog &amp; Inventory <span class="mono">/catalog</span></h3>
-<table>
-  <tr><th style="width:22%">Client ask</th><td>Product, SKU, size, color, stock in, stock out, automatic stock update.</td></tr>
-  <tr><th>Actions</th><td>Product/variation CRUD; attributes (size/color) &amp; terms; SKU; price; categories/tags; images by URL; stock quantity in/out; stock status; low-stock threshold; bulk price/stock; duplicate product; coupons; reviews moderation.</td></tr>
-  <tr><th>CRUD</th><td><span class="badge full">C R U D</span> products, variations, attributes, terms, categories, tags, coupons, reviews, stock.</td></tr>
-  <tr><th>API coverage</th><td><span class="badge full">FULL</span> Woo products/variations/attributes/categories/tags/coupons/reviews; stock fields in Products API. Woo itself reduces stock on order.</td></tr>
-  <tr><th>Partial</th><td><span class="badge partial">PARTIAL</span> stock-in/out history, low-stock alerts, multi-store aggregate stock need DB/server jobs. Binary image upload needs WordPress Media API (not Woo).</td></tr>
-  <tr><th>Not possible</th><td><span class="badge no">NO</span> Woo stock report endpoint (current v3 docs); aggregate stock across stores in one API call.</td></tr>
-  <tr><th>Server + DB</th><td>Stock movement ledger, low-stock notifications, multi-store sync, image upload via WP media.</td></tr>
-</table>
-
-<h3>3.4 Customers <span class="mono">/customers</span></h3>
-<table>
-  <tr><th style="width:22%">Client ask</th><td>Customer information, previous order history, phone number, cancellation history.</td></tr>
-  <tr><th>Actions</th><td>Search/filter; create/edit/delete; drawer with info, addresses, orders, cancellation history; call/WhatsApp links; notes (local).</td></tr>
-  <tr><th>CRUD</th><td><span class="badge full">C R U D</span> Woo customers; read orders/downloads.</td></tr>
-  <tr><th>API coverage</th><td><span class="badge full">FULL</span> customer fields, billing phone, orders, cancellation status.</td></tr>
-  <tr><th>Partial</th><td><span class="badge partial">PARTIAL</span> unified customer across multiple stores/phones needs DB identity mapping; internal notes/history need DB.</td></tr>
-  <tr><th>Not possible</th><td><span class="badge no">NO</span> a single cross-store customer record from Woo alone.</td></tr>
-  <tr><th>Server + DB</th><td>Customer identity merge (email/phone), notes, per-store order aggregation.</td></tr>
-</table>
-
-<h3>3.5 Courier <span class="mono">/courier</span></h3>
-<table>
-  <tr><th style="width:22%">Client ask</th><td>Parcel booking, bulk booking, tracking, delivery status update; reschedule reminder with date/time/parcel info.</td></tr>
-  <tr><th>Actions</th><td>Book single/bulk (≤500); duplicate-invoice guard; create pickup; create return; list/detail returns; live states; search by CID/invoice/tracking; timeline + return status; balance; payouts/detail; fraud check; police lookup; ping. Reschedule reminders tab: manual add/edit/delete + notification.</td></tr>
-  <tr><th>CRUD</th><td><span class="badge full">C R</span> bookings, pickups, returns; <span class="badge no">NO U/D</span> parcels.</td></tr>
-  <tr><th>API coverage</th><td><span class="badge full">FULL</span> 21 SteadFast endpoints for create/read/tracking/stats/payouts/tools.</td></tr>
-  <tr><th>Partial</th><td><span class="badge partial">PARTIAL</span> automatic booking from confirmed order needs server rules; auto-update Woo status from SF webhook needs server + DB; reschedule reminders are manual DB + notifications.</td></tr>
-  <tr><th>Not possible</th><td><span class="badge no">NO</span> SF parcel update/cancel/delete/reschedule API; delivery status write from ERP; historical all-parcel list; pickup list; payout creation.</td></tr>
-  <tr><th>Server + DB</th><td>Webhook receiver, reminder table, notification queue, booking idempotency, sync logs.</td></tr>
-</table>
-
-<h3>3.6 Accounts <span class="mono">/accounts</span></h3>
-<table>
-  <tr><th style="width:22%">Client ask</th><td>Total sales, revenue, product cost, courier charge, return charge, expense, net profit.</td></tr>
-  <tr><th>Actions</th><td>Revenue/refunds; product cost entry; courier charge reconciliation; return charge entry; expense entry; net profit calculation; date/store filters; export; refund creation.</td></tr>
-  <tr><th>CRUD</th><td><span class="badge full">C R U D</span> local cost/expense records; <span class="badge full">C R</span> Woo refunds; APIs read-only for SF.</td></tr>
-  <tr><th>API coverage</th><td><span class="badge partial">PARTIAL</span> Sales/revenue from Woo; COD/payouts/balance from SF; courier delivery charge/cod fee from payout detail.</td></tr>
-  <tr><th>Partial</th><td><span class="badge partial">PARTIAL</span> Product cost is not in Woo core; expenses/return charges are manual; net profit needs DB formulas; multi-store consolidation needs DB.</td></tr>
-  <tr><th>Not possible</th><td><span class="badge no">NO</span> fully automatic net profit from APIs alone; product cost API in Woo core.</td></tr>
-  <tr><th>Server + DB</th><td>Cost/expense/return-charge tables, payout reconciliation, profit engine, per-store currency.</td></tr>
-</table>
-
-<h3>3.7 Reports <span class="mono">/reports</span></h3>
-<table>
-  <tr><th style="width:22%">Client ask</th><td>Daily/weekly/monthly sales, delivery success, cancel ratio, return ratio, employee performance.</td></tr>
-  <tr><th>Actions</th><td>Date-range sales; top products/customers; order totals; courier outcomes; stock; return requests; employee performance; CSV export.</td></tr>
-  <tr><th>CRUD</th><td><span class="badge info">READ ONLY</span> Woo reports + SF stats + local DB reports.</td></tr>
-  <tr><th>API coverage</th><td><span class="badge full">FULL</span> sales/top sellers/customer/order/product/review totals; SF stats/states.</td></tr>
-  <tr><th>Partial</th><td><span class="badge partial">PARTIAL</span> Return ratio is not a `/stats` outcome (use return requests/DB); employee performance and cross-store reports need DB; profit report needs cost/expense DB.</td></tr>
-  <tr><th>Not possible</th><td><span class="badge no">NO</span> native Woo stock report endpoint; native return ratio in SF stats; employee performance from Woo alone.</td></tr>
-  <tr><th>Server + DB</th><td>Aggregation jobs, employee attribution, cost/profit reports, export logs.</td></tr>
-</table>
-
-<h3>3.8 Settings <span class="mono">/settings</span></h3>
-<table>
-  <tr><th style="width:22%">Client ask</th><td>Multiple stores, employees/roles, automation, API security, activity log, automatic DB backup, reschedule notifications.</td></tr>
-  <tr><th>Tabs / actions</th><td>
-    <strong>Stores:</strong> add/edit/disable stores, encrypted keys, connection test.<br />
-    <strong>Integrations:</strong> Woo/SF test, currency, timezone, status mapping.<br />
-    <strong>Team &amp; Roles:</strong> Admin/Manager/Order Manager/Accounts; permission matrix; user CRUD.<br />
-    <strong>Sync &amp; Webhooks:</strong> Woo webhooks, SF webhook receiver URL, job status/retry.<br />
-    <strong>Security &amp; Backup:</strong> session policy, API key storage, activity log, backup schedule.<br />
-    <strong>Notifications:</strong> email/SMS/WhatsApp channel config for reminders and failures.
-  </td></tr>
-  <tr><th>CRUD</th><td><span class="badge full">C R U D</span> stores, users, roles, local settings; Woo webhooks/settings via API;<br /><span class="badge info">READ</span> Woo system status, SF balance/ping.</td></tr>
-  <tr><th>Covered</th><td><span class="badge full">FULL</span> Woo settings/webhooks/system status; SF connection test.</td></tr>
-  <tr><th>Partial / manual</th><td><span class="badge partial">PARTIAL</span> multi-store DB, employee RBAC/auth, sync jobs, API-key encryption, activity log, backup scheduler, notifications.</td></tr>
-  <tr><th>Not possible</th><td><span class="badge no">NO</span> Woo employee/role API; SteadFast settings API; automatic SF reschedule endpoint.</td></tr>
-</table>
-
-<div class="page-break"></div>
-<h2>4. Requirement coverage matrix</h2>
-<table>
-  <tr><th>Client requirement</th><th>Status</th><th>Covered by</th><th>Gap / manual work</th></tr>
-  <tr><td>WooCommerce Integration (1/multiple stores, auto order sync)</td><td><span class="badge partial">PARTIAL</span></td><td>Woo orders/products/customers; webhooks/server sync.</td><td>DB store table, encrypted keys, webhook receiver, queue, mapping; multiple stores need DB.</td></tr>
-  <tr><td>SteadFast booking/bulk/tracking/status update</td><td><span class="badge partial">PARTIAL</span></td><td>Book, bulk, track, states, stats, returns, pickups, payouts.</td><td>“Status update from ERP” impossible; SF updates status. Auto ERP→Woo status via webhook + DB.</td></tr>
-  <tr><td>Order confirm/edit/cancel/hold/bulk</td><td><span class="badge full">FULL</span></td><td>Woo orders, notes, refunds, actions, batch.</td><td>Employee assignment/audit needs DB.</td></tr>
-  <tr><td>Customer info/history/phone/cancel history</td><td><span class="badge full">FULL</span></td><td>Woo customers/orders.</td><td>Cross-store identity merge and internal notes need DB.</td></tr>
-  <tr><td>Inventory product/SKU/size/color/stock in-out/auto stock</td><td><span class="badge partial">PARTIAL</span></td><td>Woo products/variations/attributes/stock.</td><td>Stock movement history, low-stock alerts, multi-store aggregate need DB/server.</td></tr>
-  <tr><td>Accounts sales/revenue/product cost/courier/return/expense/net profit</td><td><span class="badge partial">PARTIAL</span></td><td>Woo sales/revenue/refunds; SF COD/payouts; payout detail fees.</td><td>Product cost, expenses, return charges, profit formula need DB/manual input.</td></tr>
-  <tr><td>Employee roles/permissions</td><td><span class="badge no">NO API</span></td><td>—</td><td>Server + DB auth/RBAC; Woo/SF cannot manage employees.</td></tr>
-  <tr><td>Reports sales/delivery/cancel/return/employee performance</td><td><span class="badge partial">PARTIAL</span></td><td>Woo reports, SF stats, return requests.</td><td>Return ratio and employee performance need DB; profit report needs cost DB.</td></tr>
-  <tr><td>Dashboard totals/revenue/profit</td><td><span class="badge partial">PARTIAL</span></td><td>Woo/SF stats; all-time revenue.</td><td>Profit needs cost/expense DB; returned is return requests.</td></tr>
-  <tr><td>Automation Woo→ERP, ERP→SF</td><td><span class="badge partial">PARTIAL</span></td><td>Woo webhooks; SF create_order; server actions.</td><td>DB queue/worker, retries, idempotency, confirmation rules.</td></tr>
-  <tr><td>Multiple store support</td><td><span class="badge partial">PARTIAL</span></td><td>Woo API can connect multiple stores.</td><td>Store table, per-store credentials, sync jobs, unified reporting DB.</td></tr>
-  <tr><td>Security/activity log/API security/backup</td><td><span class="badge partial">PARTIAL</span></td><td>Server-side keys, HTTPS, RBAC possible.</td><td>Auth, roles, audit log, backup scheduler, encrypted secrets — all DB/server.</td></tr>
-  <tr><td>Reschedule reminder (date/time/parcel info)</td><td><span class="badge no">NO AUTO</span></td><td>Manual reminder page + notification.</td><td>SteadFast API has no reschedule endpoint and no documented reschedule webhook; DB/manual entry required.</td></tr>
-</table>
-
-<h2>5. CRUD matrix</h2>
-<table>
-  <tr><th>Entity</th><th>Create</th><th>Read</th><th>Update</th><th>Delete</th></tr>
-  <tr><td>Woo Orders / Notes / Refunds</td><td class="full">YES</td><td class="full">YES</td><td class="full">Orders YES · Notes/Refunds NO</td><td class="full">YES</td></tr>
-  <tr><td>Woo Products / Variations / Categories / Tags / Coupons / Reviews</td><td class="full">YES</td><td class="full">YES</td><td class="full">YES</td><td class="full">YES</td></tr>
-  <tr><td>Woo Customers</td><td class="full">YES</td><td class="full">YES</td><td class="full">YES</td><td class="full">YES</td></tr>
-  <tr><td>Woo Settings / Payment gateways</td><td class="no">NO</td><td class="full">YES</td><td class="full">YES</td><td class="no">NO</td></tr>
-  <tr><td>Woo Webhooks</td><td class="full">YES</td><td class="full">YES</td><td class="full">YES</td><td class="full">YES</td></tr>
-  <tr><td>Woo Reports / System status / Data</td><td class="no">NO</td><td class="full">YES</td><td class="no">NO</td><td class="no">NO</td></tr>
-  <tr><td>SF Book / Bulk Book</td><td class="full">YES</td><td class="partial">Status via tracking</td><td class="no">NO</td><td class="no">NO</td></tr>
-  <tr><td>SF Tracking / States / Stats</td><td class="no">NO</td><td class="full">YES</td><td class="no">NO</td><td class="no">NO</td></tr>
-  <tr><td>SF Pickup / Return Request</td><td class="full">YES</td><td class="partial">Return list only</td><td class="no">NO</td><td class="no">NO</td></tr>
-  <tr><td>SF Balance / Payments</td><td class="no">NO</td><td class="full">YES</td><td class="no">NO</td><td class="no">NO</td></tr>
-  <tr><td>Local Stores/Users/Roles/Costs/Expenses/Reminders</td><td class="full">YES</td><td class="full">YES</td><td class="full">YES</td><td class="full">YES</td></tr>
-</table>
-
-<div class="page-break"></div>
-<h2>6. What will NOT work with current APIs</h2>
-<table>
-  <tr><th>Item</th><th>Why</th><th>Workaround</th></tr>
-  <tr><td>SteadFast parcel update/cancel/delete/reschedule</td><td>No endpoint.</td><td>SteadFast merchant portal only.</td></tr>
-  <tr><td>Delivery status update from ERP</td><td>SF status is rider/courier-owned; API is read-only for status.</td><td>SF webhook → ERP → optionally update Woo order status (server + DB).</td></tr>
-  <tr><td>Reschedule reminder automatically from SF</td><td>No reschedule API; no documented reschedule webhook event.</td><td>Manual reminder table + notification; or request a data source from SteadFast.</td></tr>
-  <tr><td>Historical all-parcel list</td><td>Only 4 live state lists; other states 404.</td><td>Portal export / future bulk source / local store of statuses.</td></tr>
-  <tr><td>Pickup request list</td><td>Only create pickup endpoint.</td><td>Local record after create.</td></tr>
-  <tr><td>Payout creation</td><td>Balance/payments read-only.</td><td>SteadFast finance team.</td></tr>
-  <tr><td>WooCommerce profit/COGS</td><td>No core endpoint.</td><td>Local product cost + courier/return/expense DB; or COGS plugin meta (not stable API).</td></tr>
-  <tr><td>WooCommerce stock report</td><td>Not in current v3 report docs.</td><td>Products API stock fields + local aggregation.</td></tr>
-  <tr><td>Employee roles/permissions</td><td>No Woo/SF employee API.</td><td>Server auth + DB RBAC.</td></tr>
-  <tr><td>Binary product image upload</td><td>Woo product API accepts URLs only.</td><td>WordPress Media API with separate auth.</td></tr>
-  <tr><td>Notifications/activity log/backups</td><td>No native APIs.</td><td>DB + server jobs/email/SMS/push.</td></tr>
-</table>
-
-<h2>7. What CAN be done — but needs server + DB</h2>
-<table>
-  <tr><th>Feature</th><th>What to build</th></tr>
-  <tr><td>Automatic Woo order sync</td><td>Woo webhook <span class="mono">order.created/updated</span> → ERP webhook receiver → queue → order cache. Fallback cron polling. Idempotency by store + order ID.</td></tr>
-  <tr><td>ERP → SteadFast auto booking</td><td>On order confirm, validate address/COD/invoice, call <span class="mono">/create_order</span>, save consignment/tracking, retry safely. Bulk booking ≤500.</td></tr>
-  <tr><td>Delivery status → Woo order update</td><td>SF webhook receiver → verify payload → map status → update Woo order status/notes via API. Never treat <span class="mono">_approval_pending</span> as final.</td></tr>
-  <tr><td>Multiple stores</td><td>DB <span class="mono">stores</span> table (name, URL, encrypted consumer key/secret, currency, timezone, SF profile keys, active). Store-scoped queries and sync jobs.</td></tr>
-  <tr><td>Employees &amp; permissions</td><td>Auth (e.g. Auth.js/NextAuth or custom), users table, roles (Admin/Manager/Order Manager/Accounts), permission matrix, session security, activity log.</td></tr>
-  <tr><td>Accounts / net profit</td><td>Tables for product_cost (per SKU/variation), expenses, return_charges, courier_charges; payout reconciliation; currency; formulas: revenue − COGS − courier − return − expenses.</td></tr>
-  <tr><td>Inventory stock in/out</td><td>stock_movements table; update Woo product/variation stock; low-stock alerts; multi-store aggregate.</td></tr>
-  <tr><td>Customer cross-store history</td><td>Customer identity mapping by phone/email; unified order/cancel history; internal notes.</td></tr>
-  <tr><td>Reschedule reminders</td><td>reschedule_reminders table (parcel, date, time, note, status), manual create/edit/delete, notification scheduler. Automatic SF source unavailable.</td></tr>
-  <tr><td>Reports / employee performance</td><td>Aggregation tables/jobs; order assignment/activity tracking; return ratio from local return requests/outcomes; scheduled exports.</td></tr>
-  <tr><td>Security &amp; backup</td><td>Encrypted secrets, server-only API calls, RBAC, audit log, rate-limit-aware jobs, automated DB backup + retention + restore test.</td></tr>
-  <tr><td>Notifications</td><td>Event table + email/SMS/WhatsApp/push channels; retry queue; templates.</td></tr>
-</table>
-
-<h3>Suggested DB tables (minimum)</h3>
-<div class="box">
-  <span class="mono">stores · store_credentials · orders_cache · order_items_cache · products_cache · customers · customer_identities · stock_movements · consignments · parcels · return_requests · pickup_requests · payouts · payout_parcels · product_costs · expenses · return_charges · courier_charges · reschedule_reminders · users · roles · permissions · activity_logs · webhook_events · sync_jobs · notifications · settings</span>
+<h2>১. রঙের মানে</h2>
+<div class="legend">
+  <p><span class="badge full">সব হবে</span> — API দিয়েই এখনই সম্ভব।</p>
+  <p><span class="badge partial">আংশিক</span> — API + server + database + manual কাজ লাগবে।</p>
+  <p><span class="badge no">হবে না</span> — এখনকার API দিয়ে সম্ভব না।</p>
 </div>
 
-<h2>8. Recommended delivery phases</h2>
+<h2>২. Client যা চেয়েছে</h2>
+<ul>
+  <li>এক বা একাধিক WooCommerce site connect, order auto sync।</li>
+  <li>ERP থেকে SteadFast parcel booking, bulk booking, tracking।</li>
+  <li>সব order এক জায়গায়: confirm, edit, cancel, hold, bulk।</li>
+  <li>Customer info, পুরোনো order history, phone, cancel history।</li>
+  <li>Product, SKU, size, color, stock in/out, automatic stock update।</li>
+  <li>Total sales, revenue, product cost, courier charge, return charge, expense, net profit।</li>
+  <li>Employee role: Admin, Manager, Order Manager, Accounts + permission।</li>
+  <li>Reports: daily/weekly/monthly sales, delivery success, cancel/return ratio, employee performance।</li>
+  <li>Dashboard-এ সব count + revenue + profit।</li>
+  <li>Automation: Woo order → ERP, ERP booking → SteadFast।</li>
+  <li>ভবিষ্যতে multiple WooCommerce store।</li>
+  <li>Security: permission, activity log, API security, automatic DB backup।</li>
+  <li>SteadFast reschedule হলে ERP-তে reminder (date, time, parcel info)।</li>
+</ul>
+
+<h2>৩. মোট ৮টি page</h2>
 <table>
-  <tr><th>Phase</th><th>Scope</th></tr>
-  <tr><td>1 · Foundation</td><td>DB schema, store table, encrypted credentials, server API layer, auth/RBAC foundation, activity log.</td></tr>
-  <tr><td>2 · Store operations</td><td>Orders (CRUD/status/bulk/refund/notes), Catalog &amp; Inventory, Customers; Woo sync worker.</td></tr>
-  <tr><td>3 · Courier</td><td>Booking/bulk, live states, tracking/timeline, returns, pickups, payouts, balance, tools, manual reschedule reminders.</td></tr>
-  <tr><td>4 · Money &amp; reports</td><td>Product costs, expenses, courier/return charges, net profit, reconciliation, sales/courier/employee reports.</td></tr>
-  <tr><td>5 · Automation</td><td>Woo webhooks, SF webhook receiver, auto booking, status mapping, notification queue, retries/idempotency.</td></tr>
-  <tr><td>6 · Scale &amp; security</td><td>Multiple stores, aggregate inventory, scheduled backups, audit retention, monitoring and alerts.</td></tr>
+  <tr><th style="width:26%">Page</th><th>ভিতরে কী থাকবে</th><th style="width:30%">সহজে কী করা যাবে</th></tr>
+  <tr><td><strong>Dashboard</strong></td><td>Overview, store activity, courier, sales, reminder</td><td>এক নজরে সব সংখ্যা, date filter, quick add</td></tr>
+  <tr><td><strong>Orders</strong></td><td>All, Pending, Confirmed, Completed, Cancelled, Refunded</td><td>order দেখা, edit, status change, bulk, refund, courier booking</td></tr>
+  <tr><td><strong>Catalog &amp; Inventory</strong></td><td>Products, Variations, Categories, Coupons, Reviews, Stock</td><td>product/SKU/size/color, stock in/out, coupon, review</td></tr>
+  <tr><td><strong>Customers</strong></td><td>List, Detail, Orders, Cancel history</td><td>customer info, phone, order history, edit</td></tr>
+  <tr><td><strong>Courier</strong></td><td>Book, Bulk, Live Parcels, Tracking, Returns, Pickups, Payouts, Tools</td><td>booking, tracking, return, pickup, balance, fraud check</td></tr>
+  <tr><td><strong>Accounts</strong></td><td>Revenue, Cost, Courier charge, Return charge, Expense, Net profit</td><td>profit হিসাব, খরচ এন্ট্রি, reconciliation</td></tr>
+  <tr><td><strong>Reports</strong></td><td>Sales, Products, Customers, Courier, Returns, Employee</td><td>date-wise report, export</td></tr>
+  <tr><td><strong>Settings</strong></td><td>Stores, Integrations, Team, Automation, Security</td><td>site connect, employee role, webhook, backup</td></tr>
 </table>
 
 <div class="page-break"></div>
-<h2>Appendix A — Confirmed API facts used in this plan</h2>
+<h2>৪. Page অনুযায়ী সহজ বিবরণ</h2>
+
+<div class="card">
+  <h3>১) Dashboard</h3>
+  <p><span class="lab">Client চেয়েছে:</span> total, pending, confirmed, shipped, delivered, cancelled, returned, revenue, profit এক নজরে।</p>
+  <p><span class="lab">যা হবে:</span> Woo order count + revenue; SteadFast live parcel, tracking stats, balance; sales chart; latest parcel; date filter।</p>
+  <p><span class="lab">Server+DB লাগবে:</span> profit হিসাব, reschedule reminder, multiple store-এর combined সংখ্যা।</p>
+  <p><span class="lab">হবে না:</span> cost data ছাড়া automatic profit; SteadFast API থেকে automatic reschedule।</p>
+</div>
+
+<div class="card">
+  <h3>২) Orders</h3>
+  <p><span class="lab">Client চেয়েছে:</span> সব order এক জায়গায়, confirm/edit/cancel/hold/bulk।</p>
+  <p><span class="lab">যা হবে:</span> order list + search; status change (confirm, hold, cancel); item/address edit; note; refund; bulk action; courier-এ book; parcel track।</p>
+  <p><span class="lab">Server+DB লাগবে:</span> কে কোন order handle করছে (employee assignment), audit history, multi-store list।</p>
+  <p><span class="lab">হবে না:</span> ERP থেকে SteadFast delivery status লেখা; SteadFast parcel cancel/update।</p>
+</div>
+
+<div class="card">
+  <h3>৩) Catalog &amp; Inventory</h3>
+  <p><span class="lab">Client চেয়েছে:</span> product, SKU, size, color, stock in/out, automatic stock update।</p>
+  <p><span class="lab">যা হবে:</span> product ও variation (size/color) add/edit/delete; SKU; price; category; coupon; review; stock quantity ও status change; bulk update।</p>
+  <p><span class="lab">Server+DB লাগবে:</span> stock in/out history, low-stock alert, multiple store-এর combined stock।</p>
+  <p><span class="lab">হবে না:</span> Woo API দিয়ে image file upload (link দেওয়া যাবে); Woo-তে stock report endpoint নেই।</p>
+</div>
+
+<div class="card">
+  <h3>৪) Customers</h3>
+  <p><span class="lab">Client চেয়েছে:</span> customer info, order history, phone, cancel history।</p>
+  <p><span class="lab">যা হবে:</span> customer list + search; detail; order history; cancel order history; phone; edit/delete; নতুন customer।</p>
+  <p><span class="lab">Server+DB লাগবে:</span> এক customer একাধিক store/phone-এ থাকলে merge; internal note।</p>
+  <p><span class="lab">হবে না:</span> Woo API একা multiple store-এর এক customer record দিতে পারে না।</p>
+</div>
+
+<div class="card">
+  <h3>৫) Courier (SteadFast)</h3>
+  <p><span class="lab">Client চেয়েছে:</span> parcel booking, bulk booking, tracking, delivery status update, reschedule reminder।</p>
+  <p><span class="lab">যা হবে:</span> single/bulk booking (৫০০ পর্যন্ত), live parcel, tracking timeline, return request, pickup request, balance, payout, fraud check, police station lookup; reschedule reminder (manual) add/edit।</p>
+  <p><span class="lab">Server+DB লাগবে:</span> order confirm হলে auto booking, SteadFast webhook এলে Woo order update, reminder রেখে notification পাঠানো।</p>
+  <p><span class="lab">হবে না:</span> SteadFast parcel cancel/update/delete/reschedule API নেই; ERP থেকে delivery status update করা যায় না; পুরোনো সব parcel-এর full list নেই।</p>
+</div>
+
+<div class="card">
+  <h3>৬) Accounts</h3>
+  <p><span class="lab">Client চেয়েছে:</span> sales, revenue, product cost, courier charge, return charge, expense, net profit।</p>
+  <p><span class="lab">যা হবে:</span> Woo sales/revenue ও refund; SteadFast COD, payout, balance; payout detail থেকে courier charge।</p>
+  <p><span class="lab">Server+DB লাগবে:</span> product cost এন্ট্রি, expense এন্ট্রি, return charge, net profit হিসাব (revenue − cost − courier − return − expense)।</p>
+  <p><span class="lab">হবে না:</span> কোনো cost data ছাড়াই automatic net profit।</p>
+</div>
+
+<div class="card">
+  <h3>৭) Reports</h3>
+  <p><span class="lab">Client চেয়েছে:</span> daily/weekly/monthly sales, delivery success, cancel ratio, return ratio, employee performance।</p>
+  <p><span class="lab">যা হবে:</span> sales report, top product/customer, order count, courier stats, stock, return requests; export।</p>
+  <p><span class="lab">Server+DB লাগবে:</span> return ratio, employee performance, profit report, multiple store-এর combined report।</p>
+  <p><span class="lab">হবে না:</span> SteadFast stats-এ return ratio নেই; Woo-তে employee performance data নেই।</p>
+</div>
+
+<div class="card">
+  <h3>৮) Settings</h3>
+  <p><span class="lab">Client চেয়েছে:</span> multiple store, employee role, automation, API security, activity log, backup।</p>
+  <p><span class="lab">যা হবে:</span> Woo site connect + test; SteadFast key test; currency/time; Woo webhook; status mapping।</p>
+  <p><span class="lab">Server+DB লাগবে:</span> store list ও encrypted key, employee login + role/permission, sync job, activity log, automatic backup, notification channel।</p>
+  <p><span class="lab">হবে না:</span> Woo employee API নেই; SteadFast settings API নেই।</p>
+</div>
+
+<div class="page-break"></div>
+<h2>৫. এক নজরে: ১৩টি requirement</h2>
 <table>
-  <tr><th>Area</th><th>Confirmed</th></tr>
-  <tr><td>SteadFast endpoints</td><td>21 total; GET mostly; POST: create_order, bulk-order, bulk-order/extended, pickup, return. No update/delete/cancel/reschedule.</td></tr>
-  <tr><td>SteadFast live state slugs</td><td>Only <span class="mono">in_review</span>, <span class="mono">delivery_processing</span>, <span class="mono">cod_processing</span>, <span class="mono">return_requests</span>; others 404.</td></tr>
-  <tr><td>SteadFast stats</td><td><span class="mono">/stats?from&amp;to</span>; response: total, success_rate, cancel_rate, delivered, partial, cancelled, pending, approval.</td></tr>
-  <tr><td>SteadFast returns</td><td><span class="mono">/get_return_requests</span> → data + links + meta; no completed-return outcome in stats.</td></tr>
-  <tr><td>SteadFast payments</td><td>Live response key <span class="mono">payments[]</span>; community docs show <span class="mono">data[]</span>; support both. Payment detail includes COD, delivery charge, COD fee, net amount.</td></tr>
-  <tr><td>SteadFast auth/limits</td><td>Api-Key + Secret-Key headers; 1,000 req/min (6,000 booking); 10×401 → 60-min lock; 60s status cache; duplicate invoice refused; character stripping/truncation.</td></tr>
-  <tr><td>SteadFast webhook</td><td>Configured in portal (Tools → Webhook); event payload includes status/invoice/consignment/COD; no webhook CRUD API.</td></tr>
-  <tr><td>WooCommerce CRUD</td><td>Products/variations/attributes/terms/categories/tags/shipping classes/reviews/orders/notes/refunds/customers/coupons/taxes/shipping zones/methods/settings/webhooks/payment gateways/system tools/data; batch endpoints for many resources.</td></tr>
-  <tr><td>WooCommerce read-only</td><td>Reports (sales/top sellers/coupons/customers/orders/products/reviews totals), standalone refunds, customer downloads, product custom-field names, shipping methods, system status, data. No stock report.</td></tr>
-  <tr><td>WooCommerce extra actions</td><td>send_order_details, send_email, email_templates, refund preview, product duplicate.</td></tr>
-  <tr><td>WordPress-only</td><td>Media upload and users/roles need WordPress REST + separate auth, not Woo consumer keys.</td></tr>
+  <tr><th style="width:46%">Client চাওয়া</th><th style="width:20%">Status</th><th>কারণ</th></tr>
+  <tr><td>WooCommerce connect + order sync</td><td><span class="badge partial">আংশিক</span></td><td>API আছে; auto sync-এর জন্য server + DB লাগবে।</td></tr>
+  <tr><td>SteadFast booking / bulk / tracking</td><td><span class="badge full">সব হবে</span></td><td>SteadFast-এর ২১টি endpoint-এই সম্ভব।</td></tr>
+  <tr><td>Delivery status update from ERP</td><td><span class="badge no">হবে না</span></td><td>SteadFast status শুধু read করা যায়; ERP থেকে লেখা যায় না।</td></tr>
+  <tr><td>Order confirm/edit/cancel/hold/bulk</td><td><span class="badge full">সব হবে</span></td><td>WooCommerce orders API সব সাপোর্ট করে।</td></tr>
+  <tr><td>Customer info/history/phone/cancel history</td><td><span class="badge full">সব হবে</span></td><td>Woo customer ও order API দিয়ে।</td></tr>
+  <tr><td>Inventory product/SKU/size/color/stock</td><td><span class="badge partial">আংশিক</span></td><td>Product API আছে; stock history + multi-store DB লাগবে।</td></tr>
+  <tr><td>Accounts (sales/cost/expense/net profit)</td><td><span class="badge partial">আংশিক</span></td><td>Sales/COD API-তে; cost/expense manual DB লাগবে।</td></tr>
+  <tr><td>Employee role &amp; permission</td><td><span class="badge no">হবে না</span></td><td>Woo/SteadFast-এ employee API নেই; server+DB দিয়ে করতে হবে।</td></tr>
+  <tr><td>Reports (sales/delivery/cancel/return/employee)</td><td><span class="badge partial">আংশিক</span></td><td>Sales/delivery API-তে; return ratio + employee DB লাগবে।</td></tr>
+  <tr><td>Dashboard totals + revenue + profit</td><td><span class="badge partial">আংশিক</span></td><td>সব count/revenue হবে; profit-এর জন্য cost DB লাগবে।</td></tr>
+  <tr><td>Automation Woo→ERP, ERP→SteadFast</td><td><span class="badge partial">আংশিক</span></td><td>Webhook + server job + DB লাগবে।</td></tr>
+  <tr><td>Multiple store support</td><td><span class="badge partial">আংশিক</span></td><td>API-তে একাধিক store connect করা যায়; DB model লাগবে।</td></tr>
+  <tr><td>Security, activity log, backup</td><td><span class="badge partial">আংশিক</span></td><td>Server + DB + schedule লাগবে।</td></tr>
+  <tr><td>Reschedule reminder</td><td><span class="badge no">হবে না</span></td><td>SteadFast API-তে reschedule endpoint নেই; manual reminder + DB লাগবে।</td></tr>
 </table>
 
-<h2>Appendix B — Status rules</h2>
-<p><strong>Final delivery:</strong> delivered, partial_delivered, cancelled. <strong>Provisional:</strong> anything ending <span class="mono">_approval_pending</span>. <strong>Live states:</strong> in_review, delivery_processing, cod_processing, return_requests. <strong>Returns:</strong> cancelled_return_* / partial_delivered_return_* (processing → rider assigned → received).</p>
-<p class="muted">The SteadFast API uses the spelling <span class="mono">proccessing</span> in return statuses; compare defensively.</p>
+<h2>৬. যেগুলো API দিয়ে হবে না</h2>
+<div class="box-red">
+  <ul>
+    <li>SteadFast parcel cancel, update, delete, reschedule।</li>
+    <li>ERP থেকে delivery status লেখা।</li>
+    <li>SteadFast-এর পুরোনো সব parcel-এর full list।</li>
+    <li>SteadFast reschedule automatic update।</li>
+    <li>Pickup request-এর list।</li>
+    <li>Payout নিজে create করা।</li>
+    <li>WooCommerce profit/COGS API।</li>
+    <li>WooCommerce employee/role API।</li>
+    <li>WooCommerce stock report endpoint।</li>
+  </ul>
+</div>
 
-<hr />
-<p class="muted">End of document. No API keys or customer data are included.</p>
+<h2>৭. যেগুলো server + database দিয়ে করতে হবে</h2>
+<div class="box-yellow">
+  <ul>
+    <li>WooCommerce order automatic sync (webhook + job + DB)।</li>
+    <li>Order confirm হলে SteadFast-এ automatic booking।</li>
+    <li>SteadFast webhook এলে Woo order status update।</li>
+    <li>Multiple WooCommerce store-এর list ও encrypted key।</li>
+    <li>Employee login, role, permission।</li>
+    <li>Product cost, expense, return charge এন্ট্রি → net profit।</li>
+    <li>Stock in/out history ও low-stock alert।</li>
+    <li>Reschedule reminder (manual entry) + notification।</li>
+    <li>Activity log ও automatic DB backup।</li>
+  </ul>
+</div>
+
+<h2>৮. ধাপে ধাপে কাজ</h2>
+<table>
+  <tr><th style="width:16%">ধাপ</th><th>কাজ</th></tr>
+  <tr><td>১</td><td>Database + store connect + security foundation।</td></tr>
+  <tr><td>২</td><td>Orders, Catalog &amp; Inventory, Customers।</td></tr>
+  <tr><td>৩</td><td>Courier: booking, tracking, returns, payouts, reminder।</td></tr>
+  <tr><td>৪</td><td>Accounts + Reports (cost/expense/profit)।</td></tr>
+  <tr><td>৫</td><td>Automation: webhook, auto booking, notification।</td></tr>
+  <tr><td>৬</td><td>Multiple store, backup, monitoring।</td></tr>
+</table>
+
+<h2>৯. API সম্পর্কে ছোট নোট</h2>
+<ul>
+  <li><strong>SteadFast:</strong> ২১টি endpoint — booking, bulk, tracking, live states, stats, returns, pickups, balance, payouts, fraud check। Update/delete/cancel/reschedule নেই।</li>
+  <li><strong>WooCommerce:</strong> Orders, products, variations, customers, coupons, reviews, categories, taxes, shipping, settings, webhooks — CRUD আছে। Reports read-only। Profit/employee API নেই।</li>
+  <li>তাই employee, profit, reschedule, multi-store, sync, backup — সব server + database দিয়ে বানাতে হবে।</li>
+</ul>
+
+<p class="muted">Document শেষ। কোনো API key বা customer data এখানে নেই।</p>
 
 </body>
 </html>
