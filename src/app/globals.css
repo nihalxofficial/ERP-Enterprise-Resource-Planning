@@ -93,6 +93,31 @@
   -webkit-mask-image: linear-gradient(to bottom, black 35%, transparent);
 }
 
+.landing-hero {
+  background-image: radial-gradient(
+      circle at 14% 18%,
+      rgba(99, 102, 241, 0.38),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 86% 9%,
+      rgba(168, 85, 247, 0.3),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 58% 108%,
+      rgba(16, 185, 129, 0.16),
+      transparent 48%
+    ),
+    linear-gradient(135deg, #070b18 0%, #0c1226 48%, #141033 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 * {
   scrollbar-width: thin;
   scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
