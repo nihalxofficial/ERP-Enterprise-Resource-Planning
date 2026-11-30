@@ -38,6 +38,7 @@ import type {
   SteadfastMetric,
   SteadfastParcelState,
   SteadfastRecentParcel,
+  TopProduct,
 } from "@/types";
 
 const WOO_PROFIT_DAYS = 30;
@@ -46,7 +47,7 @@ const WOO_ORDER_PAGES = 5;
 const ORDER_METRICS: Array<
   Pick<OrderMetric, "key" | "label" | "tone" | "source">
 > = [
-  { key: "total", label: "Total Orders", tone: "slate", source: "woo" },
+  { key: "total", label: "Total Orders", tone: "indigo", source: "woo" },
   { key: "pending", label: "Pending Orders", tone: "amber", source: "woo" },
   { key: "confirmed", label: "Confirmed Orders", tone: "blue", source: "woo" },
   { key: "cancelled", label: "Cancelled Orders", tone: "rose", source: "woo" },
@@ -522,6 +523,54 @@ function buildSales(
   };
 }
 
+function buildTopProducts(
+  orders: WooOrder[] | null,
+  startKey: string,
+): TopProduct[] {
+  if (!orders) {
+    return [];
+  }
+
+  const products = new Map<number, TopProduct>();
+
+  for (const order of orders) {
+    if (order.date_created.slice(0, 10) < startKey) {
+      continue;
+    }
+
+    if (["pending", "cancelled", "refunded", "failed"].includes(order.status)) {
+      continue;
+    }
+
+    for (const item of order.line_items ?? []) {
+      const quantity = Number(item.quantity) || 0;
+
+      if (quantity <= 0) {
+        continue;
+      }
+
+      const revenue = Number(item.total) || 0;
+      const existing = products.get(item.product_id);
+
+      if (existing) {
+        existing.quantity += quantity;
+        existing.revenue += revenue;
+      } else {
+        products.set(item.product_id, {
+          id: item.product_id,
+          name: item.name?.trim() || `Product #${item.product_id}`,
+          quantity,
+          revenue,
+        });
+      }
+    }
+  }
+
+  return [...products.values()]
+    .sort((a, b) => b.quantity - a.quantity || b.revenue - a.revenue)
+    .slice(0, 5);
+}
+
 function money(amount: number, currencySymbol: string): string {
   return `${currencySymbol}${Math.round(amount).toLocaleString("en-US")}`;
 }
@@ -546,7 +595,7 @@ function buildSteadfastMetrics(
       label: "Booked Today",
       value: statsToday ? statsToday.total.count : null,
       note: "Parcels booked today.",
-      tone: "slate",
+      tone: "indigo",
     },
     {
       label: "Booked",
@@ -727,6 +776,7 @@ function buildNotes(
     "WOO order counts are all-time; Revenue and Gross Profit cover the last 30 days.",
     `SF statistics cover ${range.label}. Live parcel states and latest parcels are current, not date-filtered.`,
     "SF data is fetched directly from the SteadFast API using /stats and /parcel_states.",
+    "Top Products covers the last 6 months of WooCommerce orders.",
     "Partial deliveries are counted as Partial Delivery, not Delivered.",
     "SteadFast /stats does not expose completed returns; the live pipeline shows active Return Requests only.",
     "No reschedule endpoint is documented by SteadFast, so reschedule history is not shown.",
@@ -759,6 +809,7 @@ export async function getDashboardData(
   const warnings: string[] = [];
   const notes = buildNotes(range, woocommerce.configured, steadfast.configured);
   const wooStartKey = addDays(todayKey, -(WOO_PROFIT_DAYS - 1));
+  const topProductsStartKey = firstDayMonthsAgo(todayKey, 5);
 
   let totals: OrderStatusTotal[] | null = null;
   let report: SalesReport | null = null;
@@ -772,7 +823,7 @@ export async function getDashboardData(
         getOrderStatusTotals(),
         getSalesReport(wooStartKey, todayKey),
         getSalesReport(firstDayMonthsAgo(todayKey, 5), todayKey),
-        getRecentOrders(wooStartKey, WOO_ORDER_PAGES),
+        getRecentOrders(topProductsStartKey, WOO_ORDER_PAGES),
         getProducts(),
       ]);
 
@@ -862,6 +913,14 @@ export async function getDashboardData(
     ? calculateCogs(orders, wooStartKey, buildProductCostMap(products))
     : null;
   const sales = buildSales(report, monthlyReport, todayKey);
+  const topProducts = buildTopProducts(orders, topProductsStartKey);
+  const topProductsNote = !woocommerce.configured
+    ? "Add WooCommerce keys to load product sales."
+    : !orders
+      ? "WooCommerce orders could not be loaded."
+      : topProducts.length === 0
+        ? "No product sales in the last 6 months."
+        : "Top 5 by units sold · last 6 months.";
   const delivery = buildDelivery(stats, range.label);
   const steadfastMetrics = steadfast.configured
     ? buildSteadfastMetrics(
@@ -921,6 +980,12 @@ export async function getDashboardData(
     );
   }
 
+  if (orders && orders.length >= WOO_ORDER_PAGES * 100) {
+    notes.push(
+      "COGS (last 30 days) and Top Products (last 6 months) use up to 500 recent WooCommerce orders.",
+    );
+  }
+
   return {
     updatedAt: formatUpdatedAt(generatedAt, timeZone),
     currencySymbol,
@@ -934,6 +999,8 @@ export async function getDashboardData(
     steadfastAvailable: steadfast.configured,
     steadfastHasData,
     steadfastEmptyReason,
+    topProducts,
+    topProductsNote,
     sales: sales.sales,
     salesAvailable: sales.available,
     salesNote: sales.note,

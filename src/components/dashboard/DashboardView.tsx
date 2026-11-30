@@ -42,6 +42,7 @@ import type {
   OrderMetric,
   OrderMetricKey,
   SalesPeriod,
+  TopProduct,
 } from "@/types";
 
 const ORDER_ICONS: Record<
@@ -860,6 +861,86 @@ function DeliveryAnalytics({
 
 
 
+function TopProducts({
+  products,
+  note,
+  currencySymbol,
+}: {
+  products: TopProduct[];
+  note: string;
+  currencySymbol: string;
+}) {
+  const maxQuantity = Math.max(...products.map((product) => product.quantity), 1);
+
+  return (
+    <div className="animate-fade-in-up overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold tracking-tight text-slate-900">
+              Top Products
+            </h3>
+            <SourceBadge source="woo" />
+          </div>
+          <p className="mt-0.5 text-[11px] text-slate-500">{note}</p>
+        </div>
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-50 to-violet-50 text-indigo-600 ring-1 ring-indigo-100">
+          <ShoppingBag className="h-4 w-4" />
+        </div>
+      </div>
+
+      {products.length > 0 ? (
+        <div className="divide-y divide-slate-100">
+          {products.map((product, index) => (
+            <div
+              key={product.id}
+              className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-5 py-4 transition-colors duration-150 hover:bg-indigo-50/30"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-50 to-violet-50 text-[10px] font-bold text-indigo-600 ring-1 ring-indigo-100">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <div className="min-w-0">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="truncate text-xs font-semibold text-slate-800">
+                    {product.name}
+                  </p>
+                  <p className="shrink-0 text-[10px] font-semibold text-slate-400">
+                    {product.quantity} sold
+                  </p>
+                </div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="bar-fill h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500"
+                    style={{
+                      width: `${Math.max(
+                        (product.quantity / maxQuantity) * 100,
+                        4,
+                      )}%`,
+                    }}
+                  />
+                </div>
+              </div>
+              <span className="text-right text-xs font-bold text-slate-900 tabular-nums">
+                {formatMoney(product.revenue, currencySymbol)}
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="px-6 py-10 text-center">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+            <ShoppingBag className="h-5 w-5" />
+          </div>
+          <p className="mt-3 text-sm font-semibold text-slate-600">
+            No product sales yet
+          </p>
+          <p className="mt-1 text-xs text-slate-500">{note}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function DashboardView({ data }: { data: DashboardData }) {
   const router = useRouter();
   const [isRefreshing, startRefresh] = useTransition();
@@ -1164,6 +1245,12 @@ export default function DashboardView({ data }: { data: DashboardData }) {
           rangeLabel={data.steadfastRange.label}
         />
       </div>
+
+      <TopProducts
+        products={data.topProducts}
+        note={data.topProductsNote}
+        currencySymbol={data.currencySymbol}
+      />
 
       <p className="px-1 text-[10px] leading-relaxed text-slate-400">
         WOO = WooCommerce, SF = SteadFast. Zero (0) means no items yet; a dash (—) means the data source is unavailable or not configured.

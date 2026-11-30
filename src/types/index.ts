@@ -87,6 +87,13 @@ export interface SteadfastRecentParcel {
   createdAtLabel: string;
 }
 
+export interface TopProduct {
+  id: number;
+  name: string;
+  quantity: number;
+  revenue: number;
+}
+
 export type DashboardRangeKey =
   | "today"
   | "7days"
@@ -115,6 +122,8 @@ export interface DashboardData {
   steadfastAvailable: boolean;
   steadfastHasData: boolean;
   steadfastEmptyReason: string | null;
+  topProducts: TopProduct[];
+  topProductsNote: string;
   sales: Record<SalesPeriod, SalesPoint[]>;
   salesAvailable: boolean;
   salesNote?: string;

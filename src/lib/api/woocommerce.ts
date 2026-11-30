@@ -32,6 +32,7 @@ export interface WooOrderMeta {
 export interface WooOrderLineItem {
   product_id: number;
   variation_id?: number;
+  name?: string;
   quantity: number;
   total: string;
   meta_data?: WooOrderMeta[];
@@ -84,28 +85,52 @@ export async function getOrderStatusTotals(): Promise<OrderStatusTotal[]> {
 
 // GET /wp-json/wc/v3/reports/sales?date_min=...&date_max=...
 // The endpoint returns an array with one report object.
+function isSalesEnvelope(
+  value: unknown,
+): value is { sales: SalesReportResponse } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    "sales" in value
+  );
+}
+
 export async function getSalesReport(
   dateMin: string,
   dateMax: string,
 ): Promise<SalesReport> {
   const config = getWooCommerceConfig();
   const query = new URLSearchParams({ date_min: dateMin, date_max: dateMax });
-  const data = await serverFetch<SalesReportResponse[]>(
-    `${baseUrl(config)}/reports/sales?${query.toString()}`,
-    { headers: headers(config) },
-  );
-  const report = data[0];
+  const raw = await serverFetch<
+    SalesReportResponse[] | SalesReportResponse | { sales: SalesReportResponse }
+  >(`${baseUrl(config)}/reports/sales?${query.toString()}`, {
+    headers: headers(config),
+  });
+
+  let report: SalesReportResponse | undefined;
+
+  if (Array.isArray(raw)) {
+    report = raw[0];
+  } else if (isSalesEnvelope(raw)) {
+    report = raw.sales;
+  } else {
+    report = raw as SalesReportResponse;
+  }
 
   if (!report) {
     throw new Error("WooCommerce returned an empty sales report.");
   }
 
-  const totals = Object.fromEntries(
-    Object.entries(report.totals ?? {}).map(([date, value]) => [
-      date,
-      { sales: Number(value.sales) || 0, orders: Number(value.orders) || 0 },
-    ]),
-  );
+  const totals: SalesReport["totals"] = {};
+
+  for (const [date, value] of Object.entries(report.totals ?? {})) {
+    const entry = value as { sales?: unknown; orders?: unknown };
+    totals[date] = {
+      sales: Number(entry.sales) || 0,
+      orders: Number(entry.orders) || 0,
+    };
+  }
 
   return {
     totalOrders: Number(report.total_orders) || 0,
