@@ -53,17 +53,6 @@
   <tr><td><strong>Settings</strong></td><td>multiple store, employee role, automation, security, backup</td></tr>
 </table>
 
-<div style="border:1px solid #fcd34d;border-left:7px solid #f59e0b;background:#fffbeb;border-radius:10px;padding:11px 14px;margin:10px 0 14px;">
-  <h3 style="margin:0 0 6px;color:#92400e;">সতর্কতা — data বাড়লে performance কমবে</h3>
-  <ul style="margin:0 0 0 18px;">
-    <li>Order, product, customer, store—সব বাড়লে প্রতিবার Next backend-এ সব API merge/calculate করলে page ধীরে load হবে।</li>
-    <li>Multi-store + বড় date range report = অনেক API call; SteadFast-এর 1,000 request/minute limit-এ আটকে যেতে পারে।</li>
-    <li>Webhook-এ DB/queue না থাকলে event হারাতে পারে, retry হয় না; হঠাৎ banyak event-এ site slow হতে পারে।</li>
-    <li>In-memory cache server restart/একাধিক instance-এ হারিয়ে যায়; সবসময় fresh data-ও পাওয়া যায় না।</li>
-  </ul>
-  <p style="margin:6px 0 0;"><strong>সমাধান:</strong> order/product/customer data DB-তে sync + index, webhook event log/retry queue, বড় report background job-এ pre-calculate। এতে same feature-ই অনেক দ্রুত ও নির্ভরযোগ্য হয়।</p>
-</div>
-
 <div class="page-break"></div>
 <h2>২. Page-by-page: Client চায় → আমি করব → DB</h2>
 
