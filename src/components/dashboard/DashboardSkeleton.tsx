@@ -18,8 +18,8 @@ export default function DashboardSkeleton() {
 
       <section className="space-y-3">
         <div className="h-3 w-32 animate-pulse rounded bg-slate-200" />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
-          {Array.from({ length: 7 }).map((_, index) => (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
               className="h-32 animate-pulse rounded-2xl border border-slate-200/70 bg-white p-4"
@@ -41,6 +41,26 @@ export default function DashboardSkeleton() {
               className="h-40 animate-pulse rounded-3xl bg-slate-200/70"
             />
           ))}
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <div className="h-3 w-40 animate-pulse rounded bg-slate-200" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <div
+              key={index}
+              className="h-28 animate-pulse rounded-2xl border border-slate-200/70 bg-white p-4"
+            >
+              <div className="h-9 w-9 rounded-xl bg-slate-200" />
+              <div className="mt-3 h-5 w-14 rounded bg-slate-200" />
+              <div className="mt-2 h-2 w-20 rounded bg-slate-100" />
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="h-48 animate-pulse rounded-2xl border border-slate-200/70 bg-white" />
+          <div className="h-48 animate-pulse rounded-2xl border border-slate-200/70 bg-white" />
         </div>
       </section>
 

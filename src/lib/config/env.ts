@@ -12,6 +12,11 @@ const WOOCOMMERCE_KEYS = [
   "WOOCOMMERCE_CONSUMER_SECRET",
 ] as const;
 
+const STEADFAST_KEYS = [
+  "STEADFAST_API_KEY",
+  "STEADFAST_SECRET_KEY",
+] as const;
+
 export interface IntegrationStatus {
   configured: boolean;
   missing: string[];
@@ -24,6 +29,12 @@ export interface WooCommerceConfig {
   currency: string;
   currencySymbol: string;
   timeZone: string;
+}
+
+export interface SteadfastConfig {
+  apiKey: string;
+  secretKey: string;
+  baseUrl: string;
 }
 
 function read(name: string): string | undefined {
@@ -60,9 +71,26 @@ export function getWooCommerceConfig(): WooCommerceConfig {
   };
 }
 
-// SteadFast is configured inside WordPress by the SteadFast plugin.
-// The dashboard reads its order metadata through WooCommerce, so no separate
-// SteadFast API credentials are needed.
+export function getSteadfastStatus(): IntegrationStatus {
+  const missing = STEADFAST_KEYS.filter((key) => !read(key));
+  return { configured: missing.length === 0, missing };
+}
+
+export function getSteadfastConfig(): SteadfastConfig {
+  const status = getSteadfastStatus();
+
+  if (!status.configured) {
+    throw new Error(
+      `Steadfast is not configured. Missing: ${status.missing.join(", ")}.`,
+    );
+  }
+
+  return {
+    apiKey: read("STEADFAST_API_KEY") ?? "",
+    secretKey: read("STEADFAST_SECRET_KEY") ?? "",
+    baseUrl: "https://portal.packzy.com/api/v1",
+  };
+}
 
 export function getCurrencyDisplay(): {
   currency: string;

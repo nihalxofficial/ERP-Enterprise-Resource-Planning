@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Tabs } from "@heroui/react";
+import { Tabs, Chip } from "@heroui/react";
 import {
   Area,
   AreaChart,
@@ -19,8 +19,6 @@ import {
   AlertTriangle,
   ArrowUpRight,
   BarChart3,
-  CalendarClock,
-  CalendarDays,
   CheckCircle2,
   Clock,
   PackageCheck,
@@ -53,11 +51,47 @@ const ORDER_ICONS: Record<
   total: ShoppingBag,
   pending: Clock,
   confirmed: CheckCircle2,
-  shipped: Truck,
-  delivered: PackageCheck,
   cancelled: XCircle,
-  returned: RotateCcw,
 };
+
+const RANGE_OPTIONS: Array<{ key: string; label: string }> = [
+  { key: "today", label: "Today" },
+  { key: "7days", label: "7D" },
+  { key: "30days", label: "30D" },
+  { key: "6months", label: "6M" },
+  { key: "1year", label: "1Y" },
+  { key: "all", label: "All" },
+];
+
+const SF_METRIC_ICONS: Record<
+  string,
+  React.ComponentType<{ className?: string }>
+> = {
+  "Booked Today": Clock,
+  Booked: ShoppingBag,
+  Delivered: PackageCheck,
+  "Delivery Success": CheckCircle2,
+  "Partial Delivery": RotateCcw,
+  Cancelled: XCircle,
+  "Current Balance": Wallet,
+  "In Transit": Truck,
+};
+
+function statusChipClass(status: string): string {
+  if (status.includes("approval")) {
+    return "border-sky-200 bg-sky-50 text-sky-700";
+  }
+  if (status.includes("partial")) {
+    return "border-amber-200 bg-amber-50 text-amber-700";
+  }
+  if (status.includes("cancel")) {
+    return "border-rose-200 bg-rose-50 text-rose-700";
+  }
+  if (status.includes("delivered")) {
+    return "border-emerald-200 bg-emerald-50 text-emerald-700";
+  }
+  return "border-slate-200 bg-slate-50 text-slate-600";
+}
 
 const TONE_STYLES: Record<
   MetricTone,
@@ -197,35 +231,56 @@ function StatusBanner({
   isRefreshing: boolean;
   onRefresh: () => void;
 }) {
-  const configured = data.integrations.woocommerce.configured;
-  const tone = !configured ? "amber" : data.hasErrors ? "rose" : "emerald";
-  const Icon = !configured ? WifiOff : data.hasErrors ? AlertTriangle : Wifi;
+  const wooConfigured = data.integrations.woocommerce.configured;
+  const sfConfigured = data.integrations.steadfast.configured;
+  const missingSources = [
+    !wooConfigured ? "WooCommerce" : null,
+    !sfConfigured ? "SteadFast API" : null,
+  ].filter((value): value is string => Boolean(value));
 
-  const title = !configured
-    ? "WooCommerce is not configured"
-    : data.hasErrors
-      ? "Some live data could not be loaded"
-      : "Live store data";
-  const badge = !configured
-    ? "Setup required"
-    : data.hasErrors
-      ? "Partial data"
+  const tone = data.hasErrors
+    ? "rose"
+    : missingSources.length === 2
+      ? "amber"
+      : missingSources.length === 1
+        ? "sky"
+        : "emerald";
+  const Icon = data.hasErrors
+    ? AlertTriangle
+    : missingSources.length > 0
+      ? WifiOff
+      : Wifi;
+
+  const title = data.hasErrors
+    ? "Some live data could not be loaded"
+    : missingSources.length === 2
+      ? "Integrations are not configured"
+      : missingSources.length === 1
+        ? `${missingSources[0]} is not configured`
+        : "Live store data";
+  const badge = data.hasErrors
+    ? "Partial data"
+    : missingSources.length > 0
+      ? "Partial setup"
       : "Live";
 
   const bannerClass = {
     amber:
       "border-amber-200/70 bg-gradient-to-r from-amber-50/80 via-white to-white",
+    sky: "border-sky-200/70 bg-gradient-to-r from-sky-50/80 via-white to-white",
     rose: "border-rose-200/70 bg-gradient-to-r from-rose-50/80 via-white to-white",
     emerald:
       "border-emerald-200/60 bg-gradient-to-r from-emerald-50/70 via-white to-white",
   }[tone];
   const iconClass = {
     amber: "bg-amber-100 text-amber-600 ring-amber-200/70",
+    sky: "bg-sky-100 text-sky-600 ring-sky-200/70",
     rose: "bg-rose-100 text-rose-600 ring-rose-200/70",
     emerald: "bg-emerald-100 text-emerald-600 ring-emerald-200/70",
   }[tone];
   const badgeClass = {
     amber: "border-amber-200 bg-amber-50 text-amber-700",
+    sky: "border-sky-200 bg-sky-50 text-sky-700",
     rose: "border-rose-200 bg-rose-50 text-rose-700",
     emerald: "border-emerald-200 bg-emerald-50 text-emerald-700",
   }[tone];
@@ -253,11 +308,18 @@ function StatusBanner({
               </span>
             </div>
 
-            {!configured ? (
-              <p className="mt-1 text-[11px] text-amber-700">
-                Missing:{" "}
+            {missingSources.length > 0 ? (
+              <p className="mt-1 text-[11px] text-slate-500">
+                Missing keys:{" "}
                 <span className="font-mono text-[10px]">
-                  {data.integrations.woocommerce.missing.join(", ")}
+                  {[
+                    ...(!wooConfigured
+                      ? data.integrations.woocommerce.missing
+                      : []),
+                    ...(!sfConfigured
+                      ? data.integrations.steadfast.missing
+                      : []),
+                  ].join(", ")}
                 </span>
               </p>
             ) : (
@@ -276,7 +338,7 @@ function StatusBanner({
                 configured={data.integrations.woocommerce.configured}
               />
               <IntegrationBadge
-                label="SF data"
+                label="SF API"
                 configured={data.integrations.steadfast.configured}
               />
             </div>
@@ -340,11 +402,11 @@ function OrderOverview({ orderOverview }: { orderOverview: OrderMetric[] }) {
       <div className="flex items-end justify-between gap-3">
         <SectionHeading id="order-overview-heading" title="Order Overview" />
         <span className="text-right text-[10px] font-medium text-slate-400">
-          WOO · SF (90d) · — = unavailable
+          WOO · store orders · all-time
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {orderOverview.map((stat, index) => {
           const style = TONE_STYLES[stat.tone];
           const Icon = ORDER_ICONS[stat.key];
@@ -651,9 +713,11 @@ function SalesAnalytics({ data }: { data: DashboardData }) {
 function DeliveryAnalytics({
   delivery,
   note,
+  rangeLabel,
 }: {
   delivery: DeliveryRatioMetric[];
   note: string;
+  rangeLabel: string;
 }) {
   const available = delivery.filter((item) => item.percentage !== null);
   const allAvailable = available.length === delivery.length;
@@ -671,7 +735,7 @@ function DeliveryAnalytics({
               <SourceBadge source="sf" />
             </div>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              SteadFast statuses · last 90 days
+              SteadFast outcome share · {rangeLabel}
             </p>
           </div>
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-600 ring-1 ring-emerald-100">
@@ -794,105 +858,21 @@ function DeliveryAnalytics({
   );
 }
 
-function RescheduleReminders({
-  reminders,
-}: {
-  reminders: DashboardData["reminders"];
-}) {
-  return (
-    <div className="animate-fade-in-up overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-      <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg shadow-amber-500/25">
-            <CalendarClock className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold tracking-tight text-slate-900">
-                Reschedule Reminders
-              </h3>
-              <SourceBadge source="sf" />
-            </div>
-            <p className="mt-0.5 text-[11px] text-slate-500">
-              Upcoming rescheduled parcel deliveries
-            </p>
-          </div>
-        </div>
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-amber-200/70 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-700">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-          {reminders.countLabel}
-        </span>
-      </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[680px] text-left text-sm">
-          <thead>
-            <tr className="bg-slate-50/70 text-[10px] uppercase tracking-[0.12em] text-slate-500">
-              <th className="px-5 py-3 font-bold">Rescheduled Parcel</th>
-              <th className="px-5 py-3 font-bold">Reschedule Date</th>
-              <th className="px-5 py-3 font-bold">Time</th>
-              <th className="px-5 py-3 font-bold">Parcel Information</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {reminders.items.length > 0 ? (
-              reminders.items.map((item) => (
-                <tr
-                  key={item.id}
-                  className="group transition-colors duration-150 hover:bg-indigo-50/40"
-                >
-                  <td className="px-5 py-4">
-                    <span className="inline-flex items-center gap-2 rounded-lg border border-indigo-100 bg-indigo-50/70 px-2.5 py-1 font-mono text-[11px] font-bold text-indigo-700 transition-colors duration-150 group-hover:border-indigo-200 group-hover:bg-white">
-                      <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
-                      {item.parcelCode}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4">
-                    <span className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                      <CalendarDays className="h-3.5 w-3.5 text-slate-400" />
-                      {item.rescheduleDate}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4">
-                    <span className="rounded-md bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-100">
-                      {item.rescheduleTime}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4 text-xs leading-relaxed text-slate-500">
-                    {item.parcelInfo}
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={4} className="px-6 py-10 text-center">
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
-                      <CalendarClock className="h-5 w-5" />
-                    </div>
-                    <p className="text-sm font-semibold text-slate-600">
-                      No reschedule data available
-                    </p>
-                    <p className="max-w-md text-xs leading-relaxed text-slate-500">
-                      {reminders.note}
-                    </p>
-                  </div>
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
 
 export default function DashboardView({ data }: { data: DashboardData }) {
   const router = useRouter();
   const [isRefreshing, startRefresh] = useTransition();
+  const rangeKey = data.steadfastRange.key;
 
   const refresh = () => {
     startRefresh(() => router.refresh());
+  };
+
+  const handleDateRangeChange = (key: string) => {
+    startRefresh(() =>
+      router.push(`/dashboard?sf_range=${key}`, { scroll: false }),
+    );
   };
 
   return (
@@ -910,19 +890,283 @@ export default function DashboardView({ data }: { data: DashboardData }) {
         currencySymbol={data.currencySymbol}
       />
 
+      {/* Steadfast Overview Section */}
+      {data.steadfastAvailable && (
+        <section aria-labelledby="steadfast-heading" className="space-y-4">
+          {/* Header with Date Filter */}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-center gap-2">
+              <SectionHeading id="steadfast-heading" title="SteadFast Overview" />
+              <SourceBadge source="sf" />
+            </div>
+
+            <div className="flex flex-col gap-2 sm:items-end">
+              <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200/70 bg-slate-50 p-1">
+                {RANGE_OPTIONS.map((option) => (
+                  <button
+                    key={option.key}
+                    type="button"
+                    onClick={() => handleDateRangeChange(option.key)}
+                    className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-all duration-200 ${
+                      rangeKey === option.key
+                        ? "bg-white text-indigo-600 shadow-sm ring-1 ring-slate-200/70"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2 sm:justify-end">
+                <span className="text-[10px] text-slate-400">
+                  {data.steadfastRange.startDate} → {data.steadfastRange.endDate}
+                </span>
+                <Chip size="sm" variant="primary" className="text-[9px]">
+                  {data.steadfastRange.label}
+                </Chip>
+              </div>
+            </div>
+          </div>
+
+          {/* Steadfast Metrics Cards */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {data.steadfastMetrics.map((metric, index) => {
+              const style = TONE_STYLES[metric.tone];
+              const available = metric.value !== null;
+              const Icon = SF_METRIC_ICONS[metric.label] ?? ShoppingBag;
+
+              return (
+                <div
+                  key={metric.label}
+                  title={metric.note}
+                  style={{ animationDelay: `${index * 50}ms` }}
+                  className="animate-fade-in-up group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-teal-200/80 hover:shadow-[0_24px_44px_-24px_rgba(20,184,166,0.45)]"
+                >
+                  <div
+                    className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${style.topBar} opacity-80`}
+                  />
+                  <div className="relative flex items-start justify-between">
+                    <div
+                      className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${style.iconBg} text-white shadow-lg ${style.shadow} ring-1 ring-white/20`}
+                    >
+                      <Icon className="h-[18px] w-[18px]" />
+                    </div>
+                    {!available && (
+                      <span className="rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[8px] font-bold uppercase text-amber-600">
+                        N/A
+                      </span>
+                    )}
+                  </div>
+                  <p
+                    className={`relative mt-3.5 text-[26px] font-extrabold leading-none tracking-tight tabular-nums ${
+                      available ? "text-slate-900" : "text-slate-300"
+                    }`}
+                  >
+                    {available ? metric.value?.toLocaleString() : "—"}
+                  </p>
+                  <p className="relative mt-1.5 truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                    {metric.label}
+                  </p>
+                  {metric.subtitle && (
+                    <p className="relative mt-0.5 truncate text-[9px] text-slate-400">
+                      {metric.subtitle}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Parcel States Table */}
+          {data.steadfastParcelStates.length > 0 && (
+            <div className="animate-fade-in-up rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm">
+              <h3 className="mb-3 text-sm font-bold text-slate-900">
+                Parcel States Summary
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-100 text-[10px] uppercase tracking-[0.12em] text-slate-500">
+                      <th className="pb-3 pr-4 font-bold">State</th>
+                      <th className="pb-3 pr-4 text-right font-bold">Count</th>
+                      <th className="pb-3 text-right font-bold">COD Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-50">
+                    {data.steadfastParcelStates.map((state) => (
+                      <tr key={state.state} className="transition-colors hover:bg-slate-50/50">
+                        <td className="py-3 pr-4 font-medium text-slate-700">
+                          {state.label}
+                        </td>
+                        <td className="py-3 pr-4 text-right tabular-nums text-slate-900">
+                          {state.count.toLocaleString()}
+                        </td>
+                        <td className="py-3 text-right font-semibold tabular-nums text-slate-900">
+                          {data.currencySymbol}{state.codAmount.toLocaleString()}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+          
+          {/* Latest Parcels Table */}
+          <div className="animate-fade-in-up rounded-2xl border border-slate-200/70 bg-white shadow-sm overflow-hidden">
+            <div className="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Latest Parcels
+                  </h3>
+                  <SourceBadge source="sf" />
+                </div>
+                <p className="mt-0.5 text-[10px] text-slate-500">
+                  {data.steadfastRecentParcels.length > 0
+                    ? "From the four live parcel states · newest first"
+                    : "No live parcels in the four states right now"}
+                </p>
+              </div>
+              {data.steadfastRecentParcels.length > 0 && (
+                <Chip size="sm" variant="primary" className="font-semibold">
+                  {data.steadfastRecentParcels.length} shown
+                </Chip>
+              )}
+            </div>
+            
+            {data.steadfastRecentParcels.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[760px] text-left text-sm">
+                  <thead>
+                    <tr className="bg-slate-50/70 text-[10px] uppercase tracking-[0.12em] text-slate-500">
+                      <th className="px-5 py-3 font-bold">Recipient</th>
+                      <th className="px-5 py-3 font-bold">Consignment</th>
+                      <th className="px-5 py-3 font-bold">Invoice</th>
+                      <th className="px-5 py-3 text-right font-bold">COD</th>
+                      <th className="px-5 py-3 font-bold">Status</th>
+                      <th className="px-5 py-3 font-bold">Updated</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {data.steadfastRecentParcels.map((parcel) => (
+                      <tr key={`${parcel.consignmentId}-${parcel.invoice}`} className="group transition-colors hover:bg-indigo-50/40">
+                        <td className="px-5 py-4">
+                          <span className="font-medium text-slate-700">
+                            {parcel.recipientName}
+                          </span>
+                        </td>
+                        <td className="px-5 py-4">
+                          <span className="font-mono text-xs text-slate-600">
+                            #{parcel.consignmentId}
+                          </span>
+                        </td>
+                        <td className="px-5 py-4">
+                          <span className="font-mono text-xs text-slate-500">
+                            {parcel.invoice}
+                          </span>
+                        </td>
+                        <td className="px-5 py-4 text-right">
+                          <span className="font-semibold tabular-nums text-slate-900">
+                            {data.currencySymbol}{parcel.codAmount.toLocaleString()}
+                          </span>
+                        </td>
+                        <td className="px-5 py-4">
+                          <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${statusChipClass(parcel.status)}`}>
+                            {parcel.status.replace(/_/g, " ")}
+                          </span>
+                        </td>
+                        <td className="px-5 py-4">
+                          <span className="text-xs text-slate-500">
+                            {parcel.createdAtLabel}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="px-6 py-12 text-center">
+                <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
+                  <Truck className="h-8 w-8 text-slate-400" />
+                </div>
+                <h4 className="mt-4 text-sm font-semibold text-slate-600">No live parcels</h4>
+                <p className="mt-1 text-xs text-slate-500">
+                  In review, delivery processing, COD processing, and return requests are currently empty.
+                </p>
+              </div>
+            )}
+          </div>
+          
+          {/* Empty State / No Data Message */}
+          {!data.steadfastHasData && data.steadfastEmptyReason && (
+            <div className="animate-fade-in-up rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50/50 to-orange-50/30 p-6 shadow-sm">
+              <div className="flex items-start gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 ring-1 ring-amber-200/70">
+                  <PackageCheck className="h-6 w-6" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-sm font-bold text-amber-900">
+                    No Parcel Data for Selected Date Range
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-amber-700">
+                    {data.steadfastEmptyReason}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-amber-700">
+                      Range: {data.steadfastRange.startDate} →{" "}
+                      {data.steadfastRange.endDate}
+                    </span>
+                    {data.steadfastBalance !== null &&
+                      data.steadfastBalance > 0 && (
+                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700">
+                          Balance: {data.currencySymbol}
+                          {data.steadfastBalance.toLocaleString("en-US")}
+                        </span>
+                      )}
+                  </div>
+                  <p className="mt-3 text-[10px] text-amber-600">
+                    SteadFast /stats counts parcels booked in the selected range.
+                    Delivered parcels leave the live states, so open a wider
+                    range or use the SteadFast portal for full history.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {!data.steadfastAvailable && (
+        <section aria-labelledby="steadfast-heading" className="space-y-3">
+          <div className="flex items-center gap-2">
+            <SectionHeading id="steadfast-heading" title="SteadFast Overview" />
+            <SourceBadge source="sf" />
+          </div>
+          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-10 text-center">
+            <Truck className="h-10 w-10 text-slate-300" />
+            <p className="text-sm font-semibold text-slate-600">
+              SteadFast API not configured
+            </p>
+            <p className="max-w-md text-xs leading-relaxed text-slate-500">
+              Add STEADFAST_API_KEY and STEADFAST_SECRET_KEY to .env.local.
+            </p>
+          </div>
+        </section>
+      )}
+
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <SalesAnalytics data={data} />
         <DeliveryAnalytics
           delivery={data.delivery}
           note={data.deliveryNote}
+          rangeLabel={data.steadfastRange.label}
         />
       </div>
 
-      <RescheduleReminders reminders={data.reminders} />
-
       <p className="px-1 text-[10px] leading-relaxed text-slate-400">
-        WOO = WooCommerce, SF = SteadFast. A dash (—) means the connected source
-        does not provide that metric; it does not mean zero.
+        WOO = WooCommerce, SF = SteadFast. Zero (0) means no items yet; a dash (—) means the data source is unavailable or not configured.
       </p>
     </div>
   );
