@@ -40,17 +40,18 @@
   <p class="muted" style="margin:6px 0 0;">PDF: <code>docs/ERP-Pages-and-CRUD-Plan.pdf</code></p>
 </div>
 
-<h2>১. এক নজরে ৮টি Page</h2>
+<h2>১. এক নজরে ৯টি Page</h2>
 <table>
   <tr><th>Page</th><th>কোন client requirement</th></tr>
   <tr><td><strong>Dashboard</strong></td><td>সব count, revenue, profit, reminder</td></tr>
   <tr><td><strong>Orders</strong></td><td>সব order, confirm/edit/cancel/hold/bulk, auto sync</td></tr>
   <tr><td><strong>Products &amp; Inventory</strong></td><td>product, SKU, size, color, stock in/out</td></tr>
   <tr><td><strong>Customers</strong></td><td>info, order history, phone, cancel history</td></tr>
+  <tr><td><strong>Employees</strong></td><td>Admin role; employee কাজ ও permission assign</td></tr>
   <tr><td><strong>Courier</strong></td><td>booking, bulk, tracking, delivery status, reschedule reminder</td></tr>
   <tr><td><strong>Accounts</strong></td><td>sales, revenue, cost, courier/return charge, expense, net profit</td></tr>
   <tr><td><strong>Reports</strong></td><td>sales, delivery success, cancel/return ratio, employee performance</td></tr>
-  <tr><td><strong>Settings</strong></td><td>multiple store, employee role, automation, security, backup</td></tr>
+  <tr><td><strong>Settings</strong></td><td>multiple store, automation, security, backup</td></tr>
 </table>
 
 <div class="page-break"></div>
@@ -107,10 +108,19 @@
 </div>
 
 <div class="card">
-  <h3>৮) Settings</h3>
-  <p class="row"><span class="label">Client চায়:</span> Multiple store, employee role/permission, automation, API security, activity log, automatic database backup।</p>
-  <p class="row"><span class="label">আমি করব:</span> Store connect ও API test Next backend-এ; Woo/SteadFast webhook automation; role/permission; activity log; backup schedule।</p>
-  <p class="row"><span class="label">DB কেন লাগবে:</span> কয়েকটি fixed store/role env/config-এ <span class="badge green">DB ছাড়াই</span> চলে। কিন্তু <span class="badge yellow">add/edit employee, permission management, activity log, automatic backup</span> — এগুলো স্থায়ী storage/DB ছাড়া ঠিকভাবে হবে না। Multiple store management ও DB-তে ভালো।</p>
+  <h3>৮) Employees</h3>
+  <p class="row"><span class="label">Client চায়:</span> Admin, Manager, Order Manager, Accounts — আলাদা role ও permission; Admin থেকে employee-দের কাজ বা permission assign করা যাবে।</p>
+  <p class="row"><span class="label">আমি করব:</span> Admin role; employee add/edit/disable; role assign; module permission matrix (view/create/edit/delete/export); order/task assign; password reset; activity log; employee performance।</p>
+  <p class="row"><span class="label">কে কী পারবে:</span> <strong>Admin</strong> = সব access + employee/permission/work assign; <strong>Manager</strong> = operation/report (Admin যতটুকু permission দেবে); <strong>Order Manager</strong> = orders/courier; <strong>Accounts</strong> = accounts/reports।</p>
+  <p class="row"><span class="label">DB কেন লাগবে:</span> <span class="badge yellow">DB/storage লাগবে</span> — employee/user, role, permission, session, work assignment, activity log স্থায়ীভাবে রাখতে হবে। Fixed demo role JWT/env-এ চলে, কিন্তু real employee management DB ছাড়া ঠিকভাবে হবে না।</p>
+  <p class="row"><span class="label">সীমাবদ্ধতা:</span> WooCommerce/SteadFast-এ employee/role API নেই। WordPress admin user manage করতে WP REST + Application Password লাগবে; Woo consumer key দিয়ে হবে না।</p>
+</div>
+
+<div class="card">
+  <h3>৯) Settings</h3>
+  <p class="row"><span class="label">Client চায়:</span> Multiple store, automation, API security, activity log, automatic database backup।</p>
+  <p class="row"><span class="label">আমি করব:</span> Store connect ও API test Next backend-এ; Woo/SteadFast webhook automation; API security; activity log; backup schedule।</p>
+  <p class="row"><span class="label">DB কেন লাগবে:</span> কয়েকটি fixed store env/config-এ <span class="badge green">DB ছাড়াই</span> চলে। কিন্তু <span class="badge yellow">store management, activity log, automatic backup</span> — এগুলো স্থায়ী storage/DB ছাড়া ঠিকভাবে হবে না।</p>
 </div>
 
 <div class="page-break"></div>
@@ -124,7 +134,7 @@
   <tr><td>Customer info/history/phone/cancel</td><td>Customers</td><td><span class="badge green">হবে</span></td><td>Woo API; multi-store merge Next backend-এ।</td></tr>
   <tr><td>Inventory product/SKU/size/color/stock</td><td>Products &amp; Inventory</td><td><span class="badge green">হবে</span></td><td>Product/variation/stock API; DB ছাড়াই।</td></tr>
   <tr><td>Accounts sales/revenue/cost/courier/return/expense/profit</td><td>Accounts</td><td><span class="badge yellow">আংশিক</span></td><td>Sales/revenue/courier API; cost/expense storage লাগবে; profit Next calculate।</td></tr>
-  <tr><td>Employee role &amp; permission</td><td>Settings</td><td><span class="badge yellow">আংশিক</span></td><td>Fixed role JWT/env-এ DB ছাড়াই; add/edit employee DB/storage।</td></tr>
+  <tr><td>Employee role &amp; permission</td><td>Employees</td><td><span class="badge yellow">আংশিক</span></td><td>Admin role + employee/work/permission assign; fixed role JWT/env-এ DB ছাড়াই, real management DB/storage; Woo/SF employee API নেই।</td></tr>
   <tr><td>Reports sales/delivery/cancel/return/employee</td><td>Reports</td><td><span class="badge yellow">আংশিক</span></td><td>Sales/delivery API; employee performance data + return source লাগবে।</td></tr>
   <tr><td>Dashboard counts/revenue/profit</td><td>Dashboard</td><td><span class="badge yellow">আংশিক</span></td><td>Counts/revenue API; profit-এর cost data লাগবে।</td></tr>
   <tr><td>Automation Woo→ERP, ERP→SteadFast</td><td>Orders / Courier / Settings</td><td><span class="badge green">হবে</span></td><td>Woo/SF webhook + Next action; DB ছাড়াই।</td></tr>
@@ -140,7 +150,7 @@
   <li>Expense entry।</li>
   <li>Product cost (যদি Woo-তে না রাখা হয়)।</li>
   <li>Return charge (payout-এ না থাকলে)।</li>
-  <li>Employee add/edit/permission management।</li>
+  <li>Employee add/edit, role/permission assign, Admin থেকে কাজ assign।</li>
   <li>Activity log ও automatic backup।</li>
   <li>Reschedule reminder ও notification history।</li>
 </ul>
@@ -162,7 +172,7 @@
   <tr><td><strong>Fast Dashboard &amp; Reports</strong></td><td>DB cache/index থাকায় বারবার API call লাগবে না; date/store filter ও বড় report দ্রুত load হবে।</td></tr>
   <tr><td><strong>Reliable Auto Sync</strong></td><td>Woo webhook queue + retry; event মিস হলেও পরে sync হবে; order হারাবে না।</td></tr>
   <tr><td><strong>Historical Profit</strong></td><td>Sales, product cost, courier charge, return charge, expense এক জায়গায়; month/store-wise net profit ও audit।</td></tr>
-  <tr><td><strong>Employee Management</strong></td><td>Add/edit employee, role/permission, activity log; employee performance history।</td></tr>
+  <tr><td><strong>Employee Management</strong></td><td>Admin role; employee add/edit, role/permission assign, work assign, activity log, performance history।</td></tr>
   <tr><td><strong>Multi-store Control</strong></td><td>UI থেকে store add/disable, encrypted keys, সব store-এর combined report ও তুলনা।</td></tr>
   <tr><td><strong>Reschedule Reminder</strong></td><td>Reminder স্থায়ীভাবে থাকবে; email/SMS/WhatsApp schedule; follow-up status।</td></tr>
   <tr><td><strong>Inventory History</strong></td><td>Stock in/out history, low-stock alert, multiple store-এর combined stock।</td></tr>
