@@ -447,11 +447,11 @@ function StoreOverview({
       <div className="flex items-end justify-between gap-3">
         <SectionHeading id="store-overview-heading" title="WooCommerce Overview" />
         <span className="text-right text-[10px] font-medium text-slate-400">
-          WOO · counts all-time · money last 30 days
+          WOO · counts &amp; revenue all-time
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {orderOverview.map((stat, index) => {
           const style = TONE_STYLES[stat.tone];
           const Icon = ORDER_ICONS[stat.key];
@@ -1065,6 +1065,20 @@ function RecentOrders({
 }
 
 function StockHealthCard({ health }: { health: StockHealth }) {
+  const inStock = Math.max(
+    health.totalProducts - health.lowStock - health.outOfStock,
+    0,
+  );
+  const total = Math.max(
+    health.totalProducts,
+    inStock + health.lowStock + health.outOfStock,
+  );
+  const segments = [
+    { name: "In stock", value: inStock, color: "#10b981" },
+    { name: "Low stock", value: health.lowStock, color: "#f59e0b" },
+    { name: "Out of stock", value: health.outOfStock, color: "#f43f5e" },
+  ];
+
   return (
     <div className="animate-fade-in-up overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       <div className="flex items-start justify-between gap-3 border-b border-slate-100 p-5">
@@ -1084,37 +1098,93 @@ function StockHealthCard({ health }: { health: StockHealth }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 p-5">
-        <div className="rounded-2xl border border-amber-100 bg-amber-50/60 p-3">
-          <p className="text-[9px] font-bold uppercase tracking-wider text-amber-700">
-            Low stock
-          </p>
-          <p className="mt-1 text-2xl font-extrabold text-amber-900 tabular-nums">
-            {health.lowStock}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-rose-100 bg-rose-50/60 p-3">
-          <p className="text-[9px] font-bold uppercase tracking-wider text-rose-700">
-            Out of stock
-          </p>
-          <p className="mt-1 text-2xl font-extrabold text-rose-900 tabular-nums">
-            {health.outOfStock}
-          </p>
-        </div>
-      </div>
+      {total > 0 ? (
+        <div className="p-5">
+          <div className="relative mx-auto h-40 w-40">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={segments}
+                  dataKey="value"
+                  nameKey="name"
+                  innerRadius={48}
+                  outerRadius={68}
+                  paddingAngle={4}
+                  cornerRadius={6}
+                  stroke="none"
+                  animationDuration={700}
+                >
+                  {segments.map((segment) => (
+                    <Cell key={segment.name} fill={segment.color} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  content={({ active, payload }) => {
+                    if (!active || !payload || payload.length === 0) {
+                      return null;
+                    }
+                    return (
+                      <div className="rounded-lg border border-white/10 bg-slate-950/95 px-3 py-2 shadow-xl backdrop-blur">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                          {String(payload[0]?.name ?? "")}
+                        </p>
+                        <p className="text-sm font-bold text-white">
+                          {Number(payload[0]?.value ?? 0)} products
+                        </p>
+                      </div>
+                    );
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+                {total.toLocaleString("en-US")}
+              </span>
+              <span className="text-[8px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                Products
+              </span>
+            </div>
+          </div>
 
-      <div className="px-5 pb-5">
-        <div className="flex items-center justify-between text-[10px] text-slate-500">
-          <span>Products scanned</span>
-          <span className="font-bold text-slate-700 tabular-nums">
-            {health.totalProducts.toLocaleString("en-US")}
-          </span>
+          <div className="mt-4 space-y-2">
+            {segments.map((segment) => (
+              <div
+                key={segment.name}
+                className="flex items-center justify-between text-[10px]"
+              >
+                <span className="flex items-center gap-2 font-semibold text-slate-600">
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: segment.color }}
+                  />
+                  {segment.name}
+                </span>
+                <span className="font-bold text-slate-900 tabular-nums">
+                  {segment.value.toLocaleString("en-US")}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <p className="mt-3 text-[10px] leading-relaxed text-slate-400">
+            Up to 500 products. Low stock uses each product&apos;s WooCommerce
+            threshold.
+          </p>
         </div>
-        <p className="mt-2 text-[10px] leading-relaxed text-slate-400">
-          Up to 500 products. Low-stock uses each product&apos;s WooCommerce
-          threshold.
-        </p>
-      </div>
+      ) : (
+        <div className="px-6 py-10 text-center">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+            <Boxes className="h-5 w-5" />
+          </div>
+          <p className="mt-3 text-sm font-semibold text-slate-600">
+            No products loaded
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Add WooCommerce keys or widen the catalog sync.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
@@ -1512,7 +1582,7 @@ export default function DashboardView({ data }: { data: DashboardData }) {
           </div>
 
           {/* Steadfast Metrics Cards */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+<div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {data.steadfastMetrics.map((metric, index) => {
               const style = TONE_STYLES[metric.tone];
               const available = metric.value !== null;
@@ -1560,6 +1630,7 @@ export default function DashboardView({ data }: { data: DashboardData }) {
             })}
           </div>
 
+<div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           {/* Parcel States Table */}
           {data.steadfastParcelStates.length > 0 && (
             <div className="animate-fade-in-up rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm">
@@ -1680,6 +1751,7 @@ export default function DashboardView({ data }: { data: DashboardData }) {
                 </p>
               </div>
             )}
+          </div>
           </div>
           
           {/* Empty State / No Data Message */}

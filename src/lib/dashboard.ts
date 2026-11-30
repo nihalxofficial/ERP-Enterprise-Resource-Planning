@@ -6,7 +6,6 @@ import {
   type OrderStatusTotal,
   type SalesReport,
   type WooOrder,
-  type WooOrderMeta,
   type WooProduct,
 } from "@/lib/api/woocommerce";
 import {
@@ -48,8 +47,9 @@ import type {
   TopProduct,
 } from "@/types";
 
-const WOO_PROFIT_DAYS = 30;
+const WOO_REVENUE_DAYS = 30;
 const WOO_ORDER_PAGES = 5;
+const ALL_TIME_START = "2000-01-01";
 
 const ORDER_METRICS: Array<
   Pick<OrderMetric, "key" | "label" | "tone" | "source">
@@ -68,15 +68,6 @@ const RANGE_LABELS: Record<DashboardRangeKey, string> = {
   "1year": "Last 12 months",
   all: "All time",
 };
-
-interface CogsSummary {
-  profit: number;
-  revenue: number;
-  eligibleRevenue: number;
-  coveredOrders: number;
-  completeOrders: number;
-  eligibleOrders: number;
-}
 
 function emptySales(): Record<SalesPeriod, SalesPoint[]> {
   return { daily: [], weekly: [], monthly: [] };
@@ -251,10 +242,6 @@ function buildSalesSeries(
   return { daily, weekly, monthly };
 }
 
-function metaValue(meta: WooOrderMeta[] | undefined, key: string): unknown {
-  return meta?.find((item) => item.key === key)?.value;
-}
-
 function toNumber(value: unknown): number | undefined {
   if (typeof value === "number" && Number.isFinite(value)) {
     return value;
@@ -266,123 +253,6 @@ function toNumber(value: unknown): number | undefined {
   }
 
   return undefined;
-}
-
-function metaNumber(
-  meta: WooOrderMeta[] | undefined,
-  key: string,
-): number | undefined {
-  return toNumber(metaValue(meta, key));
-}
-
-function buildProductCostMap(products: WooProduct[]): Map<number, number> {
-  const map = new Map<number, number>();
-
-  for (const product of products) {
-    const unitCost =
-      metaNumber(product.meta_data, "_alg_wc_cog_cost") ??
-      metaNumber(product.meta_data, "_wc_cog_cost") ??
-      toNumber(product.cost_of_goods_sold?.values?.[0]?.defined_value);
-
-    if (unitCost !== undefined) {
-      map.set(product.id, unitCost);
-    }
-  }
-
-  return map;
-}
-
-function calculateOrderProfit(
-  order: WooOrder,
-  productCosts: Map<number, number>,
-): { profit: number; complete: boolean } | null {
-  const items = (order.line_items ?? []).filter(
-    (item) => (Number(item.quantity) || 0) > 0,
-  );
-  const wpProfit = metaNumber(order.meta_data, "_alg_wc_cog_order_profit");
-
-  if (wpProfit !== undefined) {
-    const complete = items.every(
-      (item) =>
-        metaNumber(item.meta_data, "_alg_wc_cog_item_cost") !== undefined,
-    );
-    return { profit: wpProfit, complete };
-  }
-
-  let profit = 0;
-  let costedItems = 0;
-
-  for (const item of items) {
-    const qty = Number(item.quantity) || 0;
-    const totalCost = metaNumber(item.meta_data, "_wc_cog_item_total_cost");
-    const productCost = item.variation_id
-      ? undefined
-      : productCosts.get(item.product_id);
-    const unitCost =
-      metaNumber(item.meta_data, "_alg_wc_cog_item_cost") ??
-      metaNumber(item.meta_data, "_wc_cog_item_cost") ??
-      productCost;
-
-    const resolvedCost =
-      totalCost ?? (unitCost !== undefined ? unitCost * qty : undefined);
-
-    if (resolvedCost === undefined) {
-      continue;
-    }
-
-    profit += (Number(item.total) || 0) - resolvedCost;
-    costedItems += 1;
-  }
-
-  if (costedItems === 0) {
-    return null;
-  }
-
-  return { profit, complete: costedItems === items.length };
-}
-
-function calculateCogs(
-  orders: WooOrder[],
-  startDateKey: string,
-  productCosts: Map<number, number>,
-): CogsSummary {
-  const eligibleOrders = orders.filter(
-    (order) =>
-      order.date_created.slice(0, 10) >= startDateKey &&
-      ["completed", "processing", "on-hold"].includes(order.status),
-  );
-
-  let profit = 0;
-  let revenue = 0;
-  let eligibleRevenue = 0;
-  let coveredOrders = 0;
-  let completeOrders = 0;
-
-  for (const order of eligibleOrders) {
-    const orderTotal = Number(order.total) || 0;
-    eligibleRevenue += orderTotal;
-
-    const result = calculateOrderProfit(order, productCosts);
-    if (!result) {
-      continue;
-    }
-
-    profit += result.profit;
-    revenue += orderTotal;
-    coveredOrders += 1;
-    if (result.complete) {
-      completeOrders += 1;
-    }
-  }
-
-  return {
-    profit,
-    revenue,
-    eligibleRevenue,
-    coveredOrders,
-    completeOrders,
-    eligibleOrders: eligibleOrders.length,
-  };
 }
 
 function buildOrderOverview(totals: OrderStatusTotal[] | null): OrderMetric[] {
@@ -425,73 +295,29 @@ function buildOrderOverview(totals: OrderStatusTotal[] | null): OrderMetric[] {
   }));
 }
 
-function buildFinancial(
-  report: SalesReport | null,
-  todayKey: string,
-  cogs: CogsSummary | null,
-): FinancialMetric[] {
-  const startKey = addDays(todayKey, -29);
+function buildFinancial(report: SalesReport | null): FinancialMetric[] {
   let revenue: number | null = null;
-  let revenueNote = "WOO: sales report could not be loaded.";
+  let revenueNote = "WOO: all-time sales report could not be loaded.";
 
   if (report) {
-    if (Object.keys(report.totals).length > 0) {
-      revenue = Object.entries(report.totals)
-        .filter(([date]) => date >= startKey && date <= todayKey)
-        .reduce((sum, [, total]) => sum + total.sales, 0);
-      revenueNote = `WOO: sales report, ${startKey} to ${todayKey}.`;
-    } else if (report.totalOrders === 0) {
-      revenue = 0;
-      revenueNote = `WOO: sales report, ${startKey} to ${todayKey}.`;
-    } else {
-      revenueNote = "WOO: sales report did not return daily totals.";
-    }
-  }
-
-  let grossProfit: number | null = null;
-  let profitNote =
-    "Profit is unavailable because recent orders could not be loaded.";
-  let profitSubtitle = "COGS-based order profit";
-  let partial = false;
-
-  if (cogs) {
-    if (cogs.eligibleOrders === 0) {
-      profitNote = "No eligible paid orders in the last 30 days.";
-    } else if (cogs.coveredOrders === 0) {
-      profitNote =
-        "No stored COGS profit or product-cost fallback found. Set product costs and recalculate orders in the COGS plugin.";
-    } else {
-      grossProfit = cogs.profit;
-      partial = cogs.completeOrders < cogs.eligibleOrders;
-      const revenueCoverage =
-        cogs.eligibleRevenue > 0
-          ? Math.round((cogs.revenue / cogs.eligibleRevenue) * 100)
-          : 0;
-
-      profitSubtitle = partial
-        ? "Partial COGS coverage"
-        : "COGS-based order profit";
-      profitNote = partial
-        ? `${cogs.coveredOrders} of ${cogs.eligibleOrders} orders have profit data; ${cogs.completeOrders} have complete item costs (${revenueCoverage}% of eligible order revenue). Missing-cost items are excluded from profit.`
-        : `All ${cogs.eligibleOrders} eligible orders have complete item costs. Profit uses stored COGS profit or current item/product cost fallback; courier fees are included only if configured in COGS.`;
-    }
+    const summed = Object.values(report.totals).reduce(
+      (sum, total) => sum + total.sales,
+      0,
+    );
+    revenue = report.totalSales || summed;
+    revenueNote =
+      report.totalOrders === 0 && revenue === 0
+        ? "WOO: no paid orders yet."
+        : "WOO: all-time sales report.";
   }
 
   return [
     {
       label: "Revenue",
       amount: revenue,
-      subtitle: "Gross order value · last 30 days",
+      subtitle: "All-time gross order value",
       note: revenueNote,
       source: "woo",
-    },
-    {
-      label: "Gross Profit",
-      amount: grossProfit,
-      subtitle: profitSubtitle,
-      note: profitNote,
-      source: "woo",
-      partial,
     },
   ];
 }
@@ -927,7 +753,7 @@ function buildNotes(
   sfConfigured: boolean,
 ): string[] {
   const notes = [
-    "WOO order counts are all-time; Revenue and Gross Profit cover the last 30 days.",
+    "WOO order counts and Revenue are all-time.",
     `WooCommerce store activity covers ${wooRange.label}; stock health is current.`,
     `SF statistics cover ${range.label}. Live parcel states and latest parcels are current, not date-filtered.`,
     "SF data is fetched directly from the SteadFast API using /stats and /parcel_states.",
@@ -937,8 +763,7 @@ function buildNotes(
     "Partial deliveries are counted as Partial Delivery, not Delivered.",
     "SteadFast /stats does not expose completed returns; the live pipeline shows active Return Requests only.",
     "No reschedule endpoint is documented by SteadFast, so reschedule history is not shown.",
-    "Gross Profit uses stored COGS profit where available, otherwise current item/product cost fallback.",
-    "Missing-cost items are excluded from profit and coverage is marked Partial. Courier fees are included only if configured in COGS.",
+    "Gross Profit is not shown because WooCommerce core does not expose a profit endpoint.",
     'Confirmed Orders is mapped to WOO "processing" orders.',
   ];
 
@@ -972,30 +797,39 @@ export async function getDashboardData(
     woocommerce.configured,
     steadfast.configured,
   );
-  const wooStartKey = addDays(todayKey, -(WOO_PROFIT_DAYS - 1));
-  const ordersStartKey =
-    wooRange.startDate < wooStartKey ? wooRange.startDate : wooStartKey;
+  const wooStartKey = addDays(todayKey, -(WOO_REVENUE_DAYS - 1));
+  const ordersStartKey = wooRange.startDate;
 
   let totals: OrderStatusTotal[] | null = null;
   let report: SalesReport | null = null;
   let monthlyReport: SalesReport | null = null;
+  let allTimeReport: SalesReport | null = null;
   let orders: WooOrder[] | null = null;
   let products: WooProduct[] = [];
 
   if (woocommerce.configured) {
-    const [totalsResult, dailyResult, monthlyResult, ordersResult, productsResult] =
-      await Promise.allSettled([
-        getOrderStatusTotals(),
-        getSalesReport(wooStartKey, todayKey),
-        getSalesReport(firstDayMonthsAgo(todayKey, 5), todayKey),
-        getRecentOrders(ordersStartKey, WOO_ORDER_PAGES),
-        getProducts(),
-      ]);
+    const [
+      totalsResult,
+      dailyResult,
+      monthlyResult,
+      allTimeResult,
+      ordersResult,
+      productsResult,
+    ] = await Promise.allSettled([
+      getOrderStatusTotals(),
+      getSalesReport(wooStartKey, todayKey),
+      getSalesReport(firstDayMonthsAgo(todayKey, 5), todayKey),
+      getSalesReport(ALL_TIME_START, todayKey),
+      getRecentOrders(ordersStartKey, WOO_ORDER_PAGES),
+      getProducts(),
+    ]);
 
     totals = totalsResult.status === "fulfilled" ? totalsResult.value : null;
     report = dailyResult.status === "fulfilled" ? dailyResult.value : null;
     monthlyReport =
       monthlyResult.status === "fulfilled" ? monthlyResult.value : null;
+    allTimeReport =
+      allTimeResult.status === "fulfilled" ? allTimeResult.value : null;
     orders = ordersResult.status === "fulfilled" ? ordersResult.value : null;
     products = productsResult.status === "fulfilled" ? productsResult.value : [];
 
@@ -1007,6 +841,9 @@ export async function getDashboardData(
     }
     if (monthlyResult.status === "rejected") {
       warnings.push(`WOO monthly sales: ${errorMessage(monthlyResult.reason)}`);
+    }
+    if (allTimeResult.status === "rejected") {
+      warnings.push(`WOO all-time revenue: ${errorMessage(allTimeResult.reason)}`);
     }
     if (ordersResult.status === "rejected") {
       warnings.push(`WOO orders: ${errorMessage(ordersResult.reason)}`);
@@ -1124,9 +961,6 @@ export async function getDashboardData(
     }
   }
 
-  const cogs = orders
-    ? calculateCogs(orders, wooStartKey, buildProductCostMap(products))
-    : null;
   const sales = buildSales(report, monthlyReport, todayKey);
   const topProducts = buildTopProducts(orders, wooRange.startDate);
   const topProductsNote = !woocommerce.configured
@@ -1206,7 +1040,7 @@ export async function getDashboardData(
 
   if (orders && orders.length >= WOO_ORDER_PAGES * 100) {
     notes.push(
-      "COGS, Recent Orders, Top Products, and Top Customers use up to 500 recent WooCommerce orders.",
+      "Recent Orders, Top Products, and Top Customers use up to 500 recent WooCommerce orders.",
     );
   }
 
@@ -1214,7 +1048,7 @@ export async function getDashboardData(
     updatedAt: formatUpdatedAt(generatedAt, timeZone),
     currencySymbol,
     orderOverview: buildOrderOverview(totals),
-    financial: buildFinancial(report, todayKey, cogs),
+    financial: buildFinancial(allTimeReport),
     steadfastMetrics,
     steadfastParcelStates,
     steadfastRecentParcels,

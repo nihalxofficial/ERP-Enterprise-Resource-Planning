@@ -15,11 +15,13 @@ export interface OrderStatusTotal {
 }
 
 interface SalesReportResponse {
+  total_sales?: number | string;
   total_orders: number;
   totals: Record<string, { sales: string; orders: number }>;
 }
 
 export interface SalesReport {
+  totalSales: number;
   totalOrders: number;
   totals: Record<string, { sales: number; orders: number }>;
 }
@@ -147,6 +149,7 @@ export async function getSalesReport(
   }
 
   return {
+    totalSales: Number(report.total_sales) || 0,
     totalOrders: Number(report.total_orders) || 0,
     totals,
   };
