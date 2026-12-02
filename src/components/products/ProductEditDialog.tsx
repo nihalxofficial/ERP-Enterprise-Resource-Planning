@@ -400,6 +400,8 @@ export default function ProductEditDialog({
           open
           product={product}
           variation={null}
+          defaultPrice={form.regularPrice}
+          defaultSalePrice={form.salePrice}
           onClose={() => setAddVariationOpen(false)}
           onSaved={() => {
             setAddVariationOpen(false);

@@ -22,6 +22,8 @@ interface ProductVariationDialogProps {
   open: boolean;
   product: ProductDetail;
   variation: WooProductVariation | null;
+  defaultPrice?: string;
+  defaultSalePrice?: string;
   onClose: () => void;
   onSaved: () => void;
 }
@@ -62,6 +64,8 @@ export default function ProductVariationDialog({
   open,
   product,
   variation,
+  defaultPrice,
+  defaultSalePrice,
   onClose,
   onSaved,
 }: ProductVariationDialogProps) {
@@ -89,8 +93,9 @@ export default function ProductVariationDialog({
     regularPrice:
       variation?.regular_price ||
       variation?.price ||
+      defaultPrice ||
       (product.regularPrice || product.price).toString(),
-    salePrice: variation?.sale_price ?? "",
+    salePrice: variation?.sale_price ?? defaultSalePrice ?? "",
     manageStock: variation?.manage_stock ?? true,
     stockQuantity:
       variation?.stock_quantity !== null &&
@@ -160,7 +165,7 @@ export default function ProductVariationDialog({
               body: JSON.stringify({
                 attributes: combination,
                 sku: "",
-                regularPrice: String(product.regularPrice || product.price),
+                regularPrice: form.regularPrice,
                 ...shared,
               }),
             },

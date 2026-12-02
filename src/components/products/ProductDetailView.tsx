@@ -517,6 +517,15 @@ const threshold = product.lowStockAmount ?? 2;
           open
           product={product}
           variation={variationDialog.variation}
+          defaultPrice={String(
+            product.regularPrice ||
+              product.price ||
+              product.variations[0]?.price ||
+              "",
+          )}
+          defaultSalePrice={
+            product.salePrice > 0 ? String(product.salePrice) : ""
+          }
           onClose={() => setVariationDialog(null)}
           onSaved={() => {
             setVariationDialog(null);
