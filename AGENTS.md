@@ -17,4 +17,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Do not hand-roll controls that HeroUI already provides (native `<select>`, custom modal shells, `window.confirm`).
 - Read the installed component docs in `node_modules/@heroui/react/docs/components/` before using a component; the API differs from HeroUI v1/v2.
 - Keep the flat enterprise visual style: white surfaces, slate borders, soft `shadow-sm`, indigo accents, no decorative animation.
+- **Accessibility:** every HeroUI field (`TextField`, `Select`, `Checkbox`, `SearchField`, `Pagination`) must have a visible `<Label>` or an `aria-label`. Icon-only buttons need `aria-label`. Check the browser console for React Aria label warnings before committing UI changes.
 
