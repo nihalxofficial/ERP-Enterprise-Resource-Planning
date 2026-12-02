@@ -1,21 +1,11 @@
 import { NextResponse } from "next/server";
 import { updateOrder } from "@/lib/api/woocommerce";
 import { bookSteadfastForOrder } from "@/lib/courier";
+import { isEditableOrderStatus } from "@/lib/order-status";
 import type {
   OrderBulkResult,
   OrderBulkUpdateInput,
-  WooOrderStatus,
 } from "@/types";
-
-const STATUSES = new Set<WooOrderStatus>([
-  "pending",
-  "processing",
-  "on-hold",
-  "completed",
-  "cancelled",
-  "refunded",
-  "failed",
-]);
 
 export async function POST(request: Request) {
   let input: OrderBulkUpdateInput;
@@ -43,7 +33,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!STATUSES.has(input.status)) {
+  if (!isEditableOrderStatus(input.status)) {
     return NextResponse.json(
       { error: "Invalid order status." },
       { status: 422 },

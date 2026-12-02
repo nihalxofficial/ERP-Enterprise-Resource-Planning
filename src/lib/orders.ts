@@ -7,6 +7,7 @@ import {
   getSalesReport,
 } from "@/lib/api/woocommerce";
 import { getCurrencyDisplay, getStoreTimeZone } from "@/lib/config/env";
+import { isEditableOrderStatus } from "@/lib/order-status";
 import type {
   DashboardRangeKey,
   OrderDetail,
@@ -33,17 +34,6 @@ const RANGE_LABELS: Record<DashboardRangeKey, string> = {
   "1year": "Last 12 months",
   all: "All time",
 };
-
-const ORDER_STATUSES = [
-  "any",
-  "pending",
-  "processing",
-  "on-hold",
-  "completed",
-  "cancelled",
-  "refunded",
-  "failed",
-] as const;
 
 const SORT_OPTIONS: Record<
   OrderSortKey,
@@ -134,7 +124,8 @@ export function normalizeOrderFilters(
 
   return {
     status:
-      statusRaw && ORDER_STATUSES.includes(statusRaw as never)
+      statusRaw === "any" ||
+      (statusRaw && isEditableOrderStatus(statusRaw))
         ? statusRaw
         : "any",
     search: (searchRaw ?? "").trim().slice(0, 100),

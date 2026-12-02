@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { deleteOrder, updateOrder } from "@/lib/api/woocommerce";
 import { bookSteadfastForOrder } from "@/lib/courier";
+import { isEditableOrderStatus } from "@/lib/order-status";
 import { getOrderDetail } from "@/lib/orders";
 import type { OrderUpdateInput } from "@/types";
 
@@ -48,6 +49,13 @@ export async function PATCH(
     input = (await request.json()) as OrderUpdateInput;
   } catch {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
+
+  if (input.status && !isEditableOrderStatus(input.status)) {
+    return NextResponse.json(
+      { error: "Invalid order status." },
+      { status: 422 },
+    );
   }
 
   try {

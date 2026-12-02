@@ -15,6 +15,10 @@ import OrderStats from "./OrderStats";
 import OrdersTable from "./OrdersTable";
 import OrderDetailDialog from "./OrderDetailDialog";
 import OrderEditDialog from "./OrderEditDialog";
+import {
+  ORDER_FILTER_OPTIONS,
+  ORDER_STATUS_OPTIONS,
+} from "@/lib/order-status";
 import type {
   DashboardRangeKey,
   OrderBulkResult,
@@ -34,17 +38,6 @@ const RANGE_OPTIONS: Array<{ key: DashboardRangeKey; label: string }> = [
   { key: "all", label: "All time" },
 ];
 
-const STATUS_OPTIONS = [
-  { value: "any", label: "All statuses" },
-  { value: "pending", label: "Pending" },
-  { value: "processing", label: "Processing" },
-  { value: "on-hold", label: "On hold" },
-  { value: "completed", label: "Completed" },
-  { value: "cancelled", label: "Cancelled" },
-  { value: "refunded", label: "Refunded" },
-  { value: "failed", label: "Failed" },
-];
-
 const SORT_OPTIONS: Array<{ value: OrderSortKey; label: string }> = [
   { value: "date-desc", label: "Newest first" },
   { value: "date-asc", label: "Oldest first" },
@@ -53,18 +46,7 @@ const SORT_OPTIONS: Array<{ value: OrderSortKey; label: string }> = [
   { value: "modified-desc", label: "Recently modified" },
 ];
 
-const BULK_STATUS_OPTIONS: Array<{
-  value: WooOrderStatus;
-  label: string;
-}> = [
-  { value: "pending", label: "Pending" },
-  { value: "processing", label: "Confirm (Processing)" },
-  { value: "on-hold", label: "Hold" },
-  { value: "completed", label: "Complete" },
-  { value: "cancelled", label: "Cancel" },
-  { value: "refunded", label: "Refund" },
-  { value: "failed", label: "Failed" },
-];
+
 
 function buildQuery(filters: OrderListFilters): string {
   const params = new URLSearchParams();
@@ -454,7 +436,7 @@ export default function OrdersView({
                 </Select.Trigger>
                 <Select.Popover>
                   <ListBox>
-                    {BULK_STATUS_OPTIONS.map((option) => (
+                    {ORDER_STATUS_OPTIONS.map((option) => (
                       <ListBox.Item
                         key={option.value}
                         id={option.value}
@@ -522,7 +504,7 @@ export default function OrdersView({
               </Select.Trigger>
               <Select.Popover>
                 <ListBox>
-                  {STATUS_OPTIONS.map((status) => (
+                  {ORDER_FILTER_OPTIONS.map((status) => (
                     <ListBox.Item
                       key={status.value}
                       id={status.value}

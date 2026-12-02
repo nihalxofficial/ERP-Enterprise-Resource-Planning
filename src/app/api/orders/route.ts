@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createOrder } from "@/lib/api/woocommerce";
+import { isEditableOrderStatus } from "@/lib/order-status";
 import { getOrdersPageData, normalizeOrderFilters } from "@/lib/orders";
 import type { OrderCreateInput } from "@/types";
 
@@ -50,6 +51,13 @@ export async function POST(request: Request) {
         error:
           "First name, address, product and quantity are required.",
       },
+      { status: 422 },
+    );
+  }
+
+  if (input.status && !isEditableOrderStatus(input.status)) {
+    return NextResponse.json(
+      { error: "Invalid order status." },
       { status: 422 },
     );
   }

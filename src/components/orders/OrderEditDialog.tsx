@@ -13,17 +13,8 @@ import {
   TextArea,
   TextField,
 } from "@heroui/react";
-import type { OrderDetail, WooOrderStatus } from "@/types";
-
-const STATUS_OPTIONS: WooOrderStatus[] = [
-  "pending",
-  "processing",
-  "on-hold",
-  "completed",
-  "cancelled",
-  "refunded",
-  "failed",
-];
+import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
+import type { OrderDetail } from "@/types";
 
 interface OrderEditDialogProps {
   open: boolean;
@@ -139,13 +130,13 @@ export default function OrderEditDialog({
                     </Select.Trigger>
                     <Select.Popover>
                       <ListBox>
-                        {STATUS_OPTIONS.map((status) => (
+                        {ORDER_STATUS_OPTIONS.map((status) => (
                           <ListBox.Item
-                            key={status}
-                            id={status}
-                            textValue={status}
+                            key={status.value}
+                            id={status.value}
+                            textValue={status.label}
                           >
-                            {status}
+                            {status.label}
                             <ListBox.ItemIndicator />
                           </ListBox.Item>
                         ))}

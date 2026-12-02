@@ -47,7 +47,15 @@ async function OrdersContent({
     );
   }
 
-  return <OrdersView initialData={data} />;
+  const viewKey = [
+    filters.status,
+    filters.search,
+    filters.page,
+    filters.range,
+    filters.sort,
+  ].join("|");
+
+  return <OrdersView key={viewKey} initialData={data} />;
 }
 
 export default async function OrdersPage(props: {
