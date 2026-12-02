@@ -26,7 +26,7 @@ import { NavItem } from "@/types";
 export const SIDEBAR_NAV_ITEMS: NavItem[] = [
   { id: "dashboard", label: "Dashboard", href: "/dashboard" },
   { id: "orders", label: "Orders", href: "/orders" },
-  { id: "products", label: "Products", href: "/products" },
+  { id: "products", label: "Inventory", href: "/products" },
   { id: "customers", label: "Customers", href: "#" },
   { id: "courier", label: "Courier", href: "#" },
   { id: "accounts", label: "Accounts", href: "#" },

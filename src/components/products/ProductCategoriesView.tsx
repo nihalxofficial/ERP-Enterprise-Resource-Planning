@@ -75,7 +75,7 @@ export default function ProductCategoriesView({
             onClick={() => router.push("/products")}
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to products
+            Back to inventory
           </Button>
           <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
             All categories

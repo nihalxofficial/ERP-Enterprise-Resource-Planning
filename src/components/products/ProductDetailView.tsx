@@ -284,7 +284,7 @@ const threshold = product.lowStockAmount ?? 2;
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button variant="ghost" size="sm" onClick={() => router.push("/products")}>
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to products
+          Back to inventory
         </Button>
         <Button variant="primary" size="md" onClick={() => setEditOpen(true)}>
           <Pencil className="h-3.5 w-3.5" />

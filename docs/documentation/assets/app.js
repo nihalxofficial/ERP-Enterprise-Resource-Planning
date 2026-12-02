@@ -17,7 +17,7 @@ const pages = [
   { id: "index", href: "index.html", label: "Overview", group: "Overview", icon: icon.overview },
   { id: "dashboard", href: "dashboard.html", label: "Dashboard", group: "Pages", icon: icon.dashboard },
   { id: "orders", href: "orders.html", label: "Orders", group: "Pages", icon: icon.orders },
-  { id: "products", href: "products.html", label: "Products", group: "Pages", icon: icon.products },
+  { id: "products", href: "products.html", label: "Inventory", group: "Pages", icon: icon.products },
   { id: "integrations", href: "integrations.html", label: "Woo + SteadFast", group: "Reference", icon: icon.integrations },
   { id: "faq", href: "faq.html", label: "Global FAQ", group: "Reference", icon: icon.faq },
 ];

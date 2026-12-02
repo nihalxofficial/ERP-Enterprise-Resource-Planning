@@ -211,7 +211,7 @@ export default function ProductsView({
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-            Products
+            Inventory
           </h1>
           <p className="mt-0.5 text-[11px] text-slate-500">
             Live WooCommerce catalog · {data.totalResults} in this view
