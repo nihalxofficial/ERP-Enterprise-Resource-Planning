@@ -58,6 +58,9 @@
               <tr><td class="px-3 py-2.5">Stock in/out</td><td class="px-3 py-2.5"><code>POST /api/products/[id]/stock</code></td><td class="px-3 py-2.5">Parent or variation stock changes</td></tr>
               <tr><td class="px-3 py-2.5">Bulk stock</td><td class="px-3 py-2.5"><code>POST /api/products/bulk-stock</code></td><td class="px-3 py-2.5">Set / add / remove on selected products</td></tr>
               <tr><td class="px-3 py-2.5">Delete product</td><td class="px-3 py-2.5"><code>DELETE /api/products/[id]</code></td><td class="px-3 py-2.5">Product removed from Woo</td></tr>
+              <tr><td class="px-3 py-2.5">Add variation</td><td class="px-3 py-2.5"><code>POST /api/products/[id]/variations</code></td><td class="px-3 py-2.5">New size/color variation created</td></tr>
+              <tr><td class="px-3 py-2.5">Edit variation</td><td class="px-3 py-2.5"><code>PUT /api/products/[id]/variations/[variationId]</code></td><td class="px-3 py-2.5">Price, SKU, stock, status updated</td></tr>
+              <tr><td class="px-3 py-2.5">Delete variation</td><td class="px-3 py-2.5"><code>DELETE /api/products/[id]/variations/[variationId]</code></td><td class="px-3 py-2.5">Variation removed from Woo</td></tr>
             </tbody>
           </table>
         </div>
@@ -75,6 +78,8 @@
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Stock value:</strong> price × stock. For variable products, each variation's price × its own stock, summed.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Variations:</strong> total, in stock, low stock, and out of stock counts.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Untracked variations:</strong> counted separately and excluded from stock value.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Variation actions:</strong> add, edit, and delete variations directly from this page; attribute choices come from the parent product.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Stock tracking:</strong> if tracking is off, the first stock in/out automatically enables it.</p>
         </div>
       </section>
 
