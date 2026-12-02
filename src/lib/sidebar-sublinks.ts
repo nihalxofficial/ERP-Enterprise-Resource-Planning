@@ -32,9 +32,14 @@ export const PRODUCT_SUBLINKS: SidebarSublink[] = [
   },
   { label: "Add Product", href: "/products/add", path: "/products/add" },
   {
-    label: "Add Category",
+    label: "All Categories",
     href: "/products/categories",
     path: "/products/categories",
+  },
+  {
+    label: "Add Category",
+    href: "/products/categories/add",
+    path: "/products/categories/add",
   },
   {
     label: "In Stock",
@@ -112,6 +117,10 @@ export function getActiveProductSublink(
 
   if (pathname === "/products/categories") {
     return byHref(PRODUCT_SUBLINKS, "/products/categories");
+  }
+
+  if (pathname === "/products/categories/add") {
+    return byHref(PRODUCT_SUBLINKS, "/products/categories/add");
   }
 
   if (pathname !== "/products") {
