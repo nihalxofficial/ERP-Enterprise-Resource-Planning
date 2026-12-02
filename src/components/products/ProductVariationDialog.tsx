@@ -12,8 +12,11 @@ import {
   TextField,
 } from "@heroui/react";
 import Button from "@/components/ui/Button";
-import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
-import type { ProductDetail, WooProductVariation } from "@/types";
+import type {
+  ProductDetail,
+  WooProductVariation,
+  WooProductVariationAttribute,
+} from "@/types";
 
 interface ProductVariationDialogProps {
   open: boolean;
@@ -23,20 +26,36 @@ interface ProductVariationDialogProps {
   onSaved: () => void;
 }
 
-function initialAttributes(
+function parseOptions(value: string): string[] {
+  return Array.from(
+    new Set(
+      value
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean),
+    ),
+  );
+}
+
+function buildCombinations(
   product: ProductDetail,
-  variation: WooProductVariation | null,
-) {
-  const values: Record<string, string> = {};
+  lists: Record<string, string>,
+): WooProductVariationAttribute[][] {
+  let combinations: WooProductVariationAttribute[][] = [[]];
 
   for (const attribute of product.attributeOptions) {
-    const existing = variation?.attributes.find(
-      (item) => item.name === attribute.name,
+    const options = parseOptions(lists[attribute.name] ?? "");
+    if (options.length === 0) continue;
+
+    combinations = combinations.flatMap((combination) =>
+      options.map((option) => [
+        ...combination,
+        { name: attribute.name, option },
+      ]),
     );
-    values[attribute.name] = existing?.option ?? attribute.options[0] ?? "";
   }
 
-  return values;
+  return combinations;
 }
 
 export default function ProductVariationDialog({
@@ -46,14 +65,31 @@ export default function ProductVariationDialog({
   onClose,
   onSaved,
 }: ProductVariationDialogProps) {
-  const [attributes, setAttributes] = useState(() =>
-    initialAttributes(product, variation),
+  const [attributes, setAttributes] = useState<Record<string, string>>(() => {
+    const values: Record<string, string> = {};
+    for (const attribute of product.attributeOptions) {
+      const existing = variation?.attributes.find(
+        (item) => item.name === attribute.name,
+      );
+      values[attribute.name] = existing?.option ?? attribute.options[0] ?? "";
+    }
+    return values;
+  });
+  const [attributeLists, setAttributeLists] = useState<Record<string, string>>(
+    () => {
+      const values: Record<string, string> = {};
+      for (const attribute of product.attributeOptions) {
+        values[attribute.name] = attribute.options.join(", ");
+      }
+      return values;
+    },
   );
   const [form, setForm] = useState(() => ({
     sku: variation?.sku ?? "",
-    status: (variation?.status ?? "publish") as string,
     regularPrice:
-      variation?.regular_price ?? variation?.price ?? product.price.toString(),
+      variation?.regular_price ||
+      variation?.price ||
+      (product.regularPrice || product.price).toString(),
     salePrice: variation?.sale_price ?? "",
     manageStock: variation?.manage_stock ?? true,
     stockQuantity:
@@ -71,34 +107,76 @@ export default function ProductVariationDialog({
     setError("");
 
     try {
-      const payload = {
-        attributes: product.attributeOptions.map((attribute) => ({
-          name: attribute.name,
-          option: attributes[attribute.name] ?? attribute.options[0] ?? "",
-        })),
-        sku: form.sku,
-        status: form.status,
-        regularPrice: form.regularPrice,
+      const shared = {
+        status: product.status,
         salePrice: form.salePrice,
         manageStock: form.manageStock,
         stockQuantity: Number(form.stockQuantity) || 0,
         lowStockAmount: Number(form.lowStockAmount) || 0,
       };
 
-      const response = await fetch(
-        variation
-          ? `/api/products/${product.id}/variations/${variation.id}`
-          : `/api/products/${product.id}/variations`,
-        {
-          method: variation ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        },
-      );
-      const data = (await response.json()) as { error?: string };
+      if (variation) {
+        const response = await fetch(
+          `/api/products/${product.id}/variations/${variation.id}`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              attributes: product.attributeOptions.map((attribute) => ({
+                name: attribute.name,
+                option:
+                  attributes[attribute.name] ?? attribute.options[0] ?? "",
+              })),
+              sku: form.sku,
+              regularPrice: form.regularPrice,
+              ...shared,
+            }),
+          },
+        );
+        const data = (await response.json()) as { error?: string };
 
-      if (!response.ok) {
-        throw new Error(data.error ?? "Variation could not be saved.");
+        if (!response.ok) {
+          throw new Error(data.error ?? "Variation could not be saved.");
+        }
+      } else {
+        const combinations = buildCombinations(product, attributeLists);
+
+        if (combinations.length === 0) {
+          throw new Error("Enter at least one comma-separated option.");
+        }
+
+        if (combinations.length > 100) {
+          throw new Error("Keep the combinations at 100 or fewer.");
+        }
+
+        const failures: string[] = [];
+
+        for (const combination of combinations) {
+          const response = await fetch(
+            `/api/products/${product.id}/variations`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                attributes: combination,
+                sku: "",
+                regularPrice: String(product.regularPrice || product.price),
+                ...shared,
+              }),
+            },
+          );
+
+          if (!response.ok) {
+            const data = (await response.json()) as { error?: string };
+            failures.push(data.error ?? "Variation failed.");
+          }
+        }
+
+        if (failures.length > 0) {
+          throw new Error(
+            `${failures.length} of ${combinations.length} variations failed. ${failures[0]}`,
+          );
+        }
       }
 
       onSaved();
@@ -125,50 +203,68 @@ export default function ProductVariationDialog({
           <Modal.CloseTrigger />
           <Modal.Header>
             <Modal.Heading>
-              {variation ? "Edit variation" : "Add variation"}
+              {variation ? "Edit variation" : "Add variations"}
             </Modal.Heading>
             <p className="text-[11px] text-slate-500">
-              {product.name} · saved directly to WooCommerce
+              {product.name} · status follows the parent product
             </p>
           </Modal.Header>
 
           <Modal.Body>
             <div className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {product.attributeOptions.map((attribute) => (
-                  <Select
-                    key={attribute.name}
-                    fullWidth
-                    aria-label={attribute.name}
-                    value={attributes[attribute.name]}
-                    onChange={(value) =>
-                      setAttributes((current) => ({
-                        ...current,
-                        [attribute.name]: String(value ?? ""),
-                      }))
-                    }
-                  >
-                    <Label>{attribute.name}</Label>
-                    <Select.Trigger>
-                      <Select.Value />
-                      <Select.Indicator />
-                    </Select.Trigger>
-                    <Select.Popover>
-                      <ListBox>
-                        {attribute.options.map((option) => (
-                          <ListBox.Item
-                            key={option}
-                            id={option}
-                            textValue={option}
-                          >
-                            {option}
-                            <ListBox.ItemIndicator />
-                          </ListBox.Item>
-                        ))}
-                      </ListBox>
-                    </Select.Popover>
-                  </Select>
-                ))}
+                {product.attributeOptions.map((attribute) =>
+                  variation ? (
+                    <Select
+                      key={attribute.name}
+                      fullWidth
+                      aria-label={attribute.name}
+                      value={attributes[attribute.name]}
+                      onChange={(value) =>
+                        setAttributes((current) => ({
+                          ...current,
+                          [attribute.name]: String(value ?? ""),
+                        }))
+                      }
+                    >
+                      <Label>{attribute.name}</Label>
+                      <Select.Trigger>
+                        <Select.Value />
+                        <Select.Indicator />
+                      </Select.Trigger>
+                      <Select.Popover>
+                        <ListBox>
+                          {attribute.options.map((option) => (
+                            <ListBox.Item
+                              key={option}
+                              id={option}
+                              textValue={option}
+                            >
+                              {option}
+                              <ListBox.ItemIndicator />
+                            </ListBox.Item>
+                          ))}
+                        </ListBox>
+                      </Select.Popover>
+                    </Select>
+                  ) : (
+                    <div key={attribute.name} className="sm:col-span-2">
+                      <TextField
+                        name={attribute.name}
+                        value={attributeLists[attribute.name]}
+                        onChange={(value) =>
+                          setAttributeLists((current) => ({
+                            ...current,
+                            [attribute.name]: value,
+                          }))
+                        }
+                      >
+                        <Label>{attribute.name} (comma separated)</Label>
+                        <Input placeholder="s, m, l" />
+                      </TextField>
+                    </div>
+                  ),
+                )}
 
                 {variation && (
                   <>
@@ -201,51 +297,21 @@ export default function ProductVariationDialog({
                       <Label>Sale price</Label>
                       <Input min={0} step="0.01" />
                     </TextField>
+
+                    <div className="sm:col-span-2">
+                      <TextField
+                        name="sku"
+                        value={form.sku}
+                        onChange={(value) =>
+                          setForm((current) => ({ ...current, sku: value }))
+                        }
+                      >
+                        <Label>SKU</Label>
+                        <Input />
+                      </TextField>
+                    </div>
                   </>
                 )}
-
-                <TextField
-                  name="sku"
-                  value={form.sku}
-                  onChange={(value) =>
-                    setForm((current) => ({ ...current, sku: value }))
-                  }
-                >
-                  <Label>SKU</Label>
-                  <Input />
-                </TextField>
-
-                <Select
-                  fullWidth
-                  aria-label="Variation status"
-                  value={form.status}
-                  onChange={(value) =>
-                    setForm((current) => ({
-                      ...current,
-                      status: String(value ?? "publish"),
-                    }))
-                  }
-                >
-                  <Label>Status</Label>
-                  <Select.Trigger>
-                    <Select.Value />
-                    <Select.Indicator />
-                  </Select.Trigger>
-                  <Select.Popover>
-                    <ListBox>
-                      {PRODUCT_STATUS_OPTIONS.map((option) => (
-                        <ListBox.Item
-                          key={option.value}
-                          id={option.value}
-                          textValue={option.label}
-                        >
-                          {option.label}
-                          <ListBox.ItemIndicator />
-                        </ListBox.Item>
-                      ))}
-                    </ListBox>
-                  </Select.Popover>
-                </Select>
 
                 <div className="sm:col-span-2">
                   <Checkbox
@@ -280,7 +346,9 @@ export default function ProductVariationDialog({
                         }))
                       }
                     >
-                      <Label>Stock quantity</Label>
+                      <Label>
+                        {variation ? "Stock quantity" : "Stock per variation"}
+                      </Label>
                       <Input min={0} />
                     </TextField>
 
@@ -302,6 +370,13 @@ export default function ProductVariationDialog({
                 )}
               </div>
 
+              {!variation && (
+                <p className="text-[11px] text-slate-500">
+                  Each comma-separated option creates combinations. Price comes
+                  from the parent product. Status follows the parent.
+                </p>
+              )}
+
               {error && (
                 <Card className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-[11px] text-rose-700 shadow-none">
                   {error}
@@ -315,7 +390,7 @@ export default function ProductVariationDialog({
               Cancel
             </Button>
             <Button variant="primary" onClick={submit} isPending={saving}>
-              {variation ? "Save variation" : "Add variation"}
+              {variation ? "Save variation" : "Add variations"}
             </Button>
           </Modal.Footer>
         </Modal.Dialog>

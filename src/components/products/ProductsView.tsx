@@ -387,7 +387,6 @@ export default function ProductsView({
         open={editOpen}
         product={editProduct}
         loading={editLoading}
-        currencySymbol={data.currencySymbol}
         onVariationsChanged={() => {
           if (editProduct) {
             fetchDetail(editProduct.id)

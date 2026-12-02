@@ -17,7 +17,7 @@ import { Layers, Plus } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
 import ProductVariationDialog from "@/components/products/ProductVariationDialog";
-import { formatMoney, stripHtml } from "@/lib/format";
+import { stripHtml } from "@/lib/format";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type { ProductDetail } from "@/types";
 
@@ -25,7 +25,6 @@ interface ProductEditDialogProps {
   open: boolean;
   product: ProductDetail | null;
   loading: boolean;
-  currencySymbol: string;
   onClose: () => void;
   onSaved: () => void;
   onVariationsChanged?: () => void;
@@ -35,7 +34,6 @@ export default function ProductEditDialog({
   open,
   product,
   loading,
-  currencySymbol,
   onClose,
   onSaved,
   onVariationsChanged,
@@ -65,16 +63,7 @@ export default function ProductEditDialog({
     (sum, variation) => sum + (variation.stock_quantity ?? 0),
     0,
   );
-  const variationPrices = (product?.variations ?? [])
-    .map((variation) => Number(variation.price) || 0)
-    .filter((price) => price > 0);
-  const priceRange =
-    variationPrices.length > 0
-      ? `${formatMoney(Math.min(...variationPrices), currencySymbol)} – ${formatMoney(
-          Math.max(...variationPrices),
-          currencySymbol,
-        )}`
-      : formatMoney(product?.price ?? 0, currencySymbol);
+  
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [addVariationOpen, setAddVariationOpen] = useState(false);
@@ -266,15 +255,7 @@ export default function ProductEditDialog({
                     <Input min={0} step="0.01" />
                   </TextField>
 
-                  {product.type === "variable" && (
-                    <div className="sm:col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-500">
-                      Variation price range:{" "}
-                      <span className="font-semibold text-slate-800">
-                        {priceRange}
-                      </span>
-                      . Variation prices are edited on the details page.
-                    </div>
-                  )}
+                  
 
                   <div className="sm:col-span-2">
                     <ImageUploadField

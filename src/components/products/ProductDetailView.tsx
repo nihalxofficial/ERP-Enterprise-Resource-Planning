@@ -126,7 +126,7 @@ const threshold = product.lowStockAmount ?? 2;
   const stats = [
     {
       label: "Price",
-      value: formatMoney(product.price, currencySymbol),
+      value: formatMoney(product.price || product.regularPrice, currencySymbol),
       hint: product.salePrice > 0 ? "On sale" : "Regular price",
       Icon: Wallet,
       className: "bg-indigo-50 text-indigo-600",
@@ -539,7 +539,6 @@ const threshold = product.lowStockAmount ?? 2;
         open={editOpen}
         product={product}
         loading={false}
-        currencySymbol={currencySymbol}
         onVariationsChanged={refresh}
         onClose={() => setEditOpen(false)}
         onSaved={() => {
