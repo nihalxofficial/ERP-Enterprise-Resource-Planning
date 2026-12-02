@@ -170,29 +170,39 @@ export default function ProductVariationDialog({
                   </Select>
                 ))}
 
-                <TextField
-                  name="regularPrice"
-                  type="number"
-                  value={form.regularPrice}
-                  onChange={(value) =>
-                    setForm((current) => ({ ...current, regularPrice: value }))
-                  }
-                >
-                  <Label>Regular price</Label>
-                  <Input min={0} step="0.01" />
-                </TextField>
+                {variation && (
+                  <>
+                    <TextField
+                      name="regularPrice"
+                      type="number"
+                      value={form.regularPrice}
+                      onChange={(value) =>
+                        setForm((current) => ({
+                          ...current,
+                          regularPrice: value,
+                        }))
+                      }
+                    >
+                      <Label>Regular price</Label>
+                      <Input min={0} step="0.01" />
+                    </TextField>
 
-                <TextField
-                  name="salePrice"
-                  type="number"
-                  value={form.salePrice}
-                  onChange={(value) =>
-                    setForm((current) => ({ ...current, salePrice: value }))
-                  }
-                >
-                  <Label>Sale price</Label>
-                  <Input min={0} step="0.01" />
-                </TextField>
+                    <TextField
+                      name="salePrice"
+                      type="number"
+                      value={form.salePrice}
+                      onChange={(value) =>
+                        setForm((current) => ({
+                          ...current,
+                          salePrice: value,
+                        }))
+                      }
+                    >
+                      <Label>Sale price</Label>
+                      <Input min={0} step="0.01" />
+                    </TextField>
+                  </>
+                )}
 
                 <TextField
                   name="sku"

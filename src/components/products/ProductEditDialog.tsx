@@ -16,7 +16,7 @@ import {
 import { Layers } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
-import { stripHtml } from "@/lib/format";
+import { formatMoney, stripHtml } from "@/lib/format";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type { ProductDetail } from "@/types";
 
@@ -24,6 +24,7 @@ interface ProductEditDialogProps {
   open: boolean;
   product: ProductDetail | null;
   loading: boolean;
+  currencySymbol: string;
   onClose: () => void;
   onSaved: () => void;
 }
@@ -32,6 +33,7 @@ export default function ProductEditDialog({
   open,
   product,
   loading,
+  currencySymbol,
   onClose,
   onSaved,
 }: ProductEditDialogProps) {
@@ -40,7 +42,7 @@ export default function ProductEditDialog({
     name: product?.name ?? "",
     sku: product?.sku ?? "",
     status: (product?.status ?? "publish") as string,
-    regularPrice: product ? String(product.regularPrice) : "",
+    regularPrice: product ? String(product.regularPrice || product.price) : "",
     salePrice:
       product && product.salePrice > 0 ? String(product.salePrice) : "",
     manageStock: product?.manageStock ?? true,
@@ -59,6 +61,16 @@ export default function ProductEditDialog({
     (sum, variation) => sum + (variation.stock_quantity ?? 0),
     0,
   );
+  const variationPrices = (product?.variations ?? [])
+    .map((variation) => Number(variation.price) || 0)
+    .filter((price) => price > 0);
+  const priceRange =
+    variationPrices.length > 0
+      ? `${formatMoney(Math.min(...variationPrices), currencySymbol)} – ${formatMoney(
+          Math.max(...variationPrices),
+          currencySymbol,
+        )}`
+      : formatMoney(product?.price ?? 0, currencySymbol);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -82,17 +94,13 @@ export default function ProductEditDialog({
           status: form.status,
           regularPrice: form.regularPrice,
           salePrice: form.salePrice,
+          manageStock: form.manageStock,
+          ...(form.manageStock
+            ? { stockQuantity: Number(form.stockQuantity) || 0 }
+            : {}),
+          lowStockAmount: Number(form.lowStockAmount) || 0,
           description: form.description,
           imageUrl: form.imageUrl,
-          ...(product.type === "variable"
-            ? {}
-            : {
-                manageStock: form.manageStock,
-                ...(form.manageStock
-                  ? { stockQuantity: Number(form.stockQuantity) || 0 }
-                  : {}),
-                lowStockAmount: Number(form.lowStockAmount) || 0,
-              }),
         }),
       });
       const payload = (await response.json()) as { error?: string };
@@ -211,6 +219,16 @@ export default function ProductEditDialog({
                     <Input min={0} step="0.01" />
                   </TextField>
 
+                  {product.type === "variable" && (
+                    <div className="sm:col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-500">
+                      Variation price range:{" "}
+                      <span className="font-semibold text-slate-800">
+                        {priceRange}
+                      </span>
+                      . Variation prices are edited on the details page.
+                    </div>
+                  )}
+
                   <div className="sm:col-span-2">
                     <ImageUploadField
                       value={form.imageUrl}
@@ -218,7 +236,49 @@ export default function ProductEditDialog({
                     />
                   </div>
 
-                  {product.type === "variable" ? (
+                  <div className="sm:col-span-2">
+                    <Checkbox
+                      aria-label="Manage stock"
+                      name="manageStock"
+                      isSelected={form.manageStock}
+                      onChange={(isSelected) =>
+                        setField("manageStock", isSelected)
+                      }
+                    >
+                      <Checkbox.Content>
+                        <Checkbox.Control>
+                          <Checkbox.Indicator />
+                        </Checkbox.Control>
+                        Manage stock
+                      </Checkbox.Content>
+                    </Checkbox>
+                  </div>
+
+                  {form.manageStock && (
+                    <>
+                      <TextField
+                        name="stockQuantity"
+                        type="number"
+                        value={form.stockQuantity}
+                        onChange={(value) => setField("stockQuantity", value)}
+                      >
+                        <Label>Stock quantity</Label>
+                        <Input min={0} />
+                      </TextField>
+
+                      <TextField
+                        name="lowStockAmount"
+                        type="number"
+                        value={form.lowStockAmount}
+                        onChange={(value) => setField("lowStockAmount", value)}
+                      >
+                        <Label>Low stock threshold</Label>
+                        <Input min={0} />
+                      </TextField>
+                    </>
+                  )}
+
+                  {product.type === "variable" && (
                     <div className="sm:col-span-2 rounded-xl border border-sky-200 bg-sky-50 p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -255,54 +315,6 @@ export default function ProductEditDialog({
                         </div>
                       )}
                     </div>
-                  ) : (
-                    <>
-                      <div className="sm:col-span-2">
-                        <Checkbox
-                          aria-label="Manage stock"
-                          name="manageStock"
-                          isSelected={form.manageStock}
-                          onChange={(isSelected) =>
-                            setField("manageStock", isSelected)
-                          }
-                        >
-                          <Checkbox.Content>
-                            <Checkbox.Control>
-                              <Checkbox.Indicator />
-                            </Checkbox.Control>
-                            Manage stock
-                          </Checkbox.Content>
-                        </Checkbox>
-                      </div>
-
-                      {form.manageStock && (
-                        <>
-                          <TextField
-                            name="stockQuantity"
-                            type="number"
-                            value={form.stockQuantity}
-                            onChange={(value) =>
-                              setField("stockQuantity", value)
-                            }
-                          >
-                            <Label>Stock quantity</Label>
-                            <Input min={0} />
-                          </TextField>
-
-                          <TextField
-                            name="lowStockAmount"
-                            type="number"
-                            value={form.lowStockAmount}
-                            onChange={(value) =>
-                              setField("lowStockAmount", value)
-                            }
-                          >
-                            <Label>Low stock threshold</Label>
-                            <Input min={0} />
-                          </TextField>
-                        </>
-                      )}
-                    </>
                   )}
 
                   <div className="sm:col-span-2">
