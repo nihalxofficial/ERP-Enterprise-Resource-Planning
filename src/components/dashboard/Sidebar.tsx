@@ -168,7 +168,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                           )}
                         </Link>
 
-                        {item.id === "orders" && (
+                        {item.id === "orders" && isActive && (
                           <div className="ml-11 mt-1 space-y-0.5 border-l border-slate-200 pl-3">
                             {ORDER_SUBLINKS.map((sublink) => (
                               <Link
