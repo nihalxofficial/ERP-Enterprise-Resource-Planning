@@ -284,7 +284,7 @@ const HomePage = () => {
 
           <Link
             href="/dashboard"
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-slate-900 px-3.5 text-[11px] font-bold text-white shadow-sm hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-3.5 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
           >
             <span className="hidden sm:inline">Open dashboard</span>
             <span className="sm:hidden">Dashboard</span>
@@ -502,7 +502,7 @@ const HomePage = () => {
                 </p>
                 <Link
                   href="/dashboard"
-                  className="mt-6 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-[11px] font-bold text-white shadow-sm hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
+                  className="mt-6 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
                 >
                   Open dashboard
                   <ArrowUpRight className="h-3.5 w-3.5" />
