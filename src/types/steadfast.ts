@@ -145,3 +145,81 @@ export interface SteadfastPaymentItem {
   parcel_count?: number;
   parcels_count?: number;
 }
+
+export type CourierStateFilter =
+  | "all"
+  | "in_review"
+  | "delivery_processing"
+  | "cod_processing"
+  | "return_requests";
+
+export interface CourierBookingRow {
+  consignmentId: string;
+  trackingCode: string;
+  invoice: string;
+  recipientName: string;
+  recipientPhone: string;
+  recipientAddress: string;
+  codAmount: number;
+  status: string;
+  stateLabel: string;
+  createdAt: string;
+}
+
+export interface CourierBookingsPageData {
+  balance: number | null;
+  states: SteadfastParcelStates;
+  bookings: CourierBookingRow[];
+  filter: CourierStateFilter;
+  page: number;
+  totalPages: number;
+  totalResults: number;
+  currencySymbol: string;
+  warnings: string[];
+}
+
+export interface SteadfastTrackingStep {
+  text: string;
+  createdAt: string;
+}
+
+export interface SteadfastTrackingResult {
+  query: string;
+  mode: "cid" | "invoice" | "tracking";
+  deliveryStatus: string;
+  returnStatus?: string;
+  consignmentId?: string;
+  trackingCode?: string;
+  invoice?: string;
+  steps: SteadfastTrackingStep[];
+}
+
+export interface SteadfastReturnRequestItem {
+  id: number;
+  consignmentId: string;
+  reason: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface SteadfastReturnRequestInput {
+  consignmentId?: string;
+  invoice?: string;
+  trackingCode?: string;
+  reason?: string;
+}
+
+export interface SteadfastPickupRequestInput {
+  address: string;
+  note?: string;
+}
+
+export interface UnbookedWooOrder {
+  id: number;
+  number: string;
+  customerName: string;
+  phone: string;
+  address: string;
+  codAmount: number;
+  dateCreated: string;
+}
