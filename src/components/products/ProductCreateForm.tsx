@@ -263,6 +263,11 @@ export default function ProductCreateForm() {
             </Select.Popover>
           </Select>
 
+          <ProductCategoryPicker
+            selectedIds={form.categoryIds}
+            onChange={(ids) => setField("categoryIds", ids)}
+          />
+
           <div className="sm:col-span-2">
             <ImageUploadField
               value={form.imageUrl}
@@ -329,13 +334,6 @@ export default function ProductCreateForm() {
               </div>
             </>
           )}
-
-          <div className="sm:col-span-2">
-            <ProductCategoryPicker
-              selectedIds={form.categoryIds}
-              onChange={(ids) => setField("categoryIds", ids)}
-            />
-          </div>
 
           <div className="sm:col-span-2">
             <Checkbox

@@ -191,6 +191,39 @@ export default function ProductEditDialog({
                     <Input />
                   </TextField>
 
+                  {product.type === "variable" ? (
+                    <Select
+                      fullWidth
+                      aria-label="Product type"
+                      value={form.type}
+                      onChange={(value) =>
+                        setField("type", String(value ?? "variable"))
+                      }
+                    >
+                      <Label>Product type</Label>
+                      <Select.Trigger>
+                        <Select.Value />
+                        <Select.Indicator />
+                      </Select.Trigger>
+                      <Select.Popover>
+                        <ListBox>
+                          <ListBox.Item id="variable" textValue="Variable">
+                            Variable
+                            <ListBox.ItemIndicator />
+                          </ListBox.Item>
+                          <ListBox.Item id="simple" textValue="Simple">
+                            Simple
+                            <ListBox.ItemIndicator />
+                          </ListBox.Item>
+                        </ListBox>
+                      </Select.Popover>
+                    </Select>
+                  ) : (
+                    <div className="flex h-9 items-center self-end rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-600">
+                      Simple product
+                    </div>
+                  )}
+
                   <Select
                     fullWidth
                     aria-label="Product status"
@@ -221,38 +254,10 @@ export default function ProductEditDialog({
                     </Select.Popover>
                   </Select>
 
-                  {product.type === "variable" ? (
-                    <Select
-                      fullWidth
-                      aria-label="Product type"
-                      value={form.type}
-                      onChange={(value) =>
-                        setField("type", String(value ?? "variable"))
-                      }
-                    >
-                      <Label>Product type</Label>
-                      <Select.Trigger>
-                        <Select.Value />
-                        <Select.Indicator />
-                      </Select.Trigger>
-                      <Select.Popover>
-                        <ListBox>
-                          <ListBox.Item id="variable" textValue="Variable">
-                            Variable
-                            <ListBox.ItemIndicator />
-                          </ListBox.Item>
-                          <ListBox.Item id="simple" textValue="Simple">
-                            Simple
-                            <ListBox.ItemIndicator />
-                          </ListBox.Item>
-                        </ListBox>
-                      </Select.Popover>
-                    </Select>
-                  ) : (
-                    <div className="flex h-9 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-600">
-                      Simple product
-                    </div>
-                  )}
+                  <ProductCategoryPicker
+                    selectedIds={form.categoryIds}
+                    onChange={(ids) => setField("categoryIds", ids)}
+                  />
 
                   {product.type === "variable" && form.type === "simple" && (
                     <div className="sm:col-span-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-[11px] text-rose-700">
@@ -296,13 +301,6 @@ export default function ProductEditDialog({
                     <ImageUploadField
                       value={form.imageUrl}
                       onChange={(value) => setField("imageUrl", value)}
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <ProductCategoryPicker
-                      selectedIds={form.categoryIds}
-                      onChange={(ids) => setField("categoryIds", ids)}
                     />
                   </div>
 

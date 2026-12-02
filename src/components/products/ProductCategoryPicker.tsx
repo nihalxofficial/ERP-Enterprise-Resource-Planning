@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Checkbox } from "@heroui/react";
+import { Label, ListBox, Select } from "@heroui/react";
 import type { WooProductCategory } from "@/types";
 
 interface ProductCategoryPickerProps {
@@ -35,44 +35,42 @@ export default function ProductCategoryPicker({
     };
   }, []);
 
-  const toggle = (id: number, checked: boolean) => {
-    onChange(
-      checked
-        ? Array.from(new Set([...selectedIds, id]))
-        : selectedIds.filter((item) => item !== id),
-    );
-  };
+  const selectedKeys = selectedIds.map(String);
 
   return (
-    <div className="space-y-1.5">
-      <p className="text-xs font-medium text-slate-700">Categories</p>
-      {loading ? (
-        <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
-          Loading categories…
-        </p>
-      ) : categories.length === 0 ? (
-        <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
-          No categories found.
-        </p>
-      ) : (
-        <div className="grid max-h-36 grid-cols-1 gap-2 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50/50 p-3 sm:grid-cols-2">
+    <Select
+      fullWidth
+      selectionMode="multiple"
+      aria-label="Categories"
+      placeholder={loading ? "Loading categories…" : "Select categories"}
+      isDisabled={loading || categories.length === 0}
+      value={selectedKeys}
+      onChange={(keys) => {
+        const next = Array.isArray(keys)
+          ? keys.map((key) => Number(key)).filter((id) => Number.isFinite(id))
+          : [];
+        onChange(next);
+      }}
+    >
+      <Label>Categories</Label>
+      <Select.Trigger>
+        <Select.Value />
+        <Select.Indicator />
+      </Select.Trigger>
+      <Select.Popover>
+        <ListBox selectionMode="multiple">
           {categories.map((category) => (
-            <Checkbox
+            <ListBox.Item
               key={category.id}
-              aria-label={category.name}
-              isSelected={selectedIds.includes(category.id)}
-              onChange={(isSelected) => toggle(category.id, isSelected)}
+              id={String(category.id)}
+              textValue={category.name}
             >
-              <Checkbox.Content>
-                <Checkbox.Control>
-                  <Checkbox.Indicator />
-                </Checkbox.Control>
-                <span className="text-xs text-slate-700">{category.name}</span>
-              </Checkbox.Content>
-            </Checkbox>
+              {category.name}
+              <ListBox.ItemIndicator />
+            </ListBox.Item>
           ))}
-        </div>
-      )}
-    </div>
+        </ListBox>
+      </Select.Popover>
+    </Select>
   );
 }
