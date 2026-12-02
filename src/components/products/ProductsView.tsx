@@ -2,15 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  AlertDialog,
-  Button,
-  Label,
-  ListBox,
-  SearchField,
-  Select,
-} from "@heroui/react";
+import { Button, SearchField } from "@heroui/react";
 import { Plus, RefreshCw } from "lucide-react";
+import FilterSelect from "@/components/ui/FilterSelect";
+import DeleteDialog from "@/components/ui/DeleteDialog";
 import ProductStats from "./ProductStats";
 import ProductsTable from "./ProductsTable";
 import ProductDetailDialog from "./ProductDetailDialog";
@@ -306,113 +301,35 @@ export default function ProductsView({
           </div>
 
           <div className="flex flex-wrap items-end gap-2">
-            <Select
+            <FilterSelect
+              label="Stock"
               className="w-full sm:w-[150px]"
-              aria-label="Filter by stock"
-              placeholder="Stock"
               value={filters.stock}
+              options={PRODUCT_STOCK_OPTIONS}
               onChange={(value) =>
-                load({
-                  ...filters,
-                  stock: (value as ProductStockFilter) ?? "all",
-                  page: 1,
-                })
+                load({ ...filters, stock: value as ProductStockFilter, page: 1 })
               }
-            >
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Stock
-              </Label>
-              <Select.Trigger>
-                <Select.Value />
-                <Select.Indicator />
-              </Select.Trigger>
-              <Select.Popover>
-                <ListBox>
-                  {PRODUCT_STOCK_OPTIONS.map((option) => (
-                    <ListBox.Item
-                      key={option.value}
-                      id={option.value}
-                      textValue={option.label}
-                    >
-                      {option.label}
-                      <ListBox.ItemIndicator />
-                    </ListBox.Item>
-                  ))}
-                </ListBox>
-              </Select.Popover>
-            </Select>
+            />
 
-            <Select
+            <FilterSelect
+              label="Type"
               className="w-full sm:w-[140px]"
-              aria-label="Filter by type"
-              placeholder="Type"
               value={filters.type}
+              options={PRODUCT_TYPE_OPTIONS}
               onChange={(value) =>
-                load({
-                  ...filters,
-                  type: (value as ProductTypeFilter) ?? "all",
-                  page: 1,
-                })
+                load({ ...filters, type: value as ProductTypeFilter, page: 1 })
               }
-            >
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Type
-              </Label>
-              <Select.Trigger>
-                <Select.Value />
-                <Select.Indicator />
-              </Select.Trigger>
-              <Select.Popover>
-                <ListBox>
-                  {PRODUCT_TYPE_OPTIONS.map((option) => (
-                    <ListBox.Item
-                      key={option.value}
-                      id={option.value}
-                      textValue={option.label}
-                    >
-                      {option.label}
-                      <ListBox.ItemIndicator />
-                    </ListBox.Item>
-                  ))}
-                </ListBox>
-              </Select.Popover>
-            </Select>
+            />
 
-            <Select
+            <FilterSelect
+              label="Sort"
               className="w-full sm:w-[180px]"
-              aria-label="Sort products"
-              placeholder="Sort"
               value={filters.sort}
+              options={PRODUCT_SORT_OPTIONS}
               onChange={(value) =>
-                load({
-                  ...filters,
-                  sort: (value as ProductSortKey) ?? "date-desc",
-                  page: 1,
-                })
+                load({ ...filters, sort: value as ProductSortKey, page: 1 })
               }
-            >
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Sort
-              </Label>
-              <Select.Trigger>
-                <Select.Value />
-                <Select.Indicator />
-              </Select.Trigger>
-              <Select.Popover>
-                <ListBox>
-                  {PRODUCT_SORT_OPTIONS.map((option) => (
-                    <ListBox.Item
-                      key={option.value}
-                      id={option.value}
-                      textValue={option.label}
-                    >
-                      {option.label}
-                      <ListBox.ItemIndicator />
-                    </ListBox.Item>
-                  ))}
-                </ListBox>
-              </Select.Popover>
-            </Select>
+            />
           </div>
         </div>
 
@@ -476,42 +393,15 @@ export default function ProductsView({
         onApplied={() => load(filters)}
       />
 
-      <AlertDialog.Backdrop
-        isOpen={deleteTarget !== null}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) setDeleteTarget(null);
-        }}
-      >
-        <AlertDialog.Container>
-          <AlertDialog.Dialog className="sm:max-w-[420px]">
-            <AlertDialog.CloseTrigger />
-            <AlertDialog.Header>
-              <AlertDialog.Icon status="danger" />
-              <AlertDialog.Heading>
-                Delete product #{deleteTarget}?
-              </AlertDialog.Heading>
-            </AlertDialog.Header>
-            <AlertDialog.Body>
-              <p className="text-sm leading-relaxed text-slate-600">
-                This removes the product from WooCommerce permanently. This
-                action cannot be undone.
-              </p>
-            </AlertDialog.Body>
-            <AlertDialog.Footer>
-              <Button variant="tertiary" onPress={() => setDeleteTarget(null)}>
-                Cancel
-              </Button>
-              <Button
-                variant="danger"
-                isPending={deleting}
-                onPress={confirmDelete}
-              >
-                Delete product
-              </Button>
-            </AlertDialog.Footer>
-          </AlertDialog.Dialog>
-        </AlertDialog.Container>
-      </AlertDialog.Backdrop>
+      <DeleteDialog
+        open={deleteTarget !== null}
+        title={`Delete product #${deleteTarget}?`}
+        description="This removes the product from WooCommerce permanently. This action cannot be undone."
+        confirmLabel="Delete product"
+        busy={deleting}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

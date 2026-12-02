@@ -2,15 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  AlertDialog,
-  Button,
-  Label,
-  ListBox,
-  SearchField,
-  Select,
-} from "@heroui/react";
+import { Button, SearchField } from "@heroui/react";
 import { Plus, RefreshCw } from "lucide-react";
+import FilterSelect from "@/components/ui/FilterSelect";
+import DeleteDialog from "@/components/ui/DeleteDialog";
 import OrderStats from "./OrderStats";
 import OrdersTable from "./OrdersTable";
 import OrderDetailDialog from "./OrderDetailDialog";
@@ -29,13 +24,13 @@ import type {
   WooOrderStatus,
 } from "@/types";
 
-const RANGE_OPTIONS: Array<{ key: DashboardRangeKey; label: string }> = [
-  { key: "today", label: "Today" },
-  { key: "7days", label: "Last 7 days" },
-  { key: "30days", label: "Last 30 days" },
-  { key: "6months", label: "Last 6 months" },
-  { key: "1year", label: "Last 12 months" },
-  { key: "all", label: "All time" },
+const RANGE_OPTIONS = [
+  { value: "today", label: "Today" },
+  { value: "7days", label: "Last 7 days" },
+  { value: "30days", label: "Last 30 days" },
+  { value: "6months", label: "Last 6 months" },
+  { value: "1year", label: "Last 12 months" },
+  { value: "all", label: "All time" },
 ];
 
 const SORT_OPTIONS: Array<{ value: OrderSortKey; label: string }> = [
@@ -328,37 +323,13 @@ export default function OrdersView({
         </div>
 
         <div className="flex flex-wrap items-end gap-2">
-          <Select
+          <FilterSelect
+            label="Range"
             className="w-full sm:w-[150px]"
-            aria-label="Date range"
-            placeholder="Range"
             value={filters.range}
-            onChange={(value) =>
-              changeRange((value as DashboardRangeKey) ?? "30days")
-            }
-          >
-            <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Range
-            </Label>
-            <Select.Trigger>
-              <Select.Value />
-              <Select.Indicator />
-            </Select.Trigger>
-            <Select.Popover>
-              <ListBox>
-                {RANGE_OPTIONS.map((option) => (
-                  <ListBox.Item
-                    key={option.key}
-                    id={option.key}
-                    textValue={option.label}
-                  >
-                    {option.label}
-                    <ListBox.ItemIndicator />
-                  </ListBox.Item>
-                ))}
-              </ListBox>
-            </Select.Popover>
-          </Select>
+            options={RANGE_OPTIONS}
+            onChange={(value) => changeRange(value as DashboardRangeKey)}
+          />
 
           <Button
             variant="secondary"
@@ -418,37 +389,13 @@ export default function OrdersView({
               selected
             </p>
             <div className="flex flex-wrap items-end gap-2">
-              <Select
+              <FilterSelect
+                label="Bulk action"
                 className="w-full sm:w-[190px]"
-                aria-label="Bulk order action"
-                placeholder="Action"
                 value={bulkStatus}
-                onChange={(value) =>
-                  setBulkStatus((value as WooOrderStatus) ?? "processing")
-                }
-              >
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-indigo-700">
-                  Bulk action
-                </Label>
-                <Select.Trigger>
-                  <Select.Value />
-                  <Select.Indicator />
-                </Select.Trigger>
-                <Select.Popover>
-                  <ListBox>
-                    {ORDER_STATUS_OPTIONS.map((option) => (
-                      <ListBox.Item
-                        key={option.value}
-                        id={option.value}
-                        textValue={option.label}
-                      >
-                        {option.label}
-                        <ListBox.ItemIndicator />
-                      </ListBox.Item>
-                    ))}
-                  </ListBox>
-                </Select.Popover>
-              </Select>
+                options={ORDER_STATUS_OPTIONS}
+                onChange={(value) => setBulkStatus(value as WooOrderStatus)}
+              />
 
               <Button
                 variant="primary"
@@ -486,69 +433,21 @@ export default function OrdersView({
           </div>
 
           <div className="flex flex-wrap items-end gap-2">
-            <Select
+            <FilterSelect
+              label="Status"
               className="w-full sm:w-[170px]"
-              aria-label="Filter by status"
-              placeholder="Status"
               value={filters.status}
-              onChange={(value) =>
-                changeStatus(String(value ?? "any"))
-              }
-            >
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Status
-              </Label>
-              <Select.Trigger>
-                <Select.Value />
-                <Select.Indicator />
-              </Select.Trigger>
-              <Select.Popover>
-                <ListBox>
-                  {ORDER_FILTER_OPTIONS.map((status) => (
-                    <ListBox.Item
-                      key={status.value}
-                      id={status.value}
-                      textValue={status.label}
-                    >
-                      {status.label}
-                      <ListBox.ItemIndicator />
-                    </ListBox.Item>
-                  ))}
-                </ListBox>
-              </Select.Popover>
-            </Select>
+              options={ORDER_FILTER_OPTIONS}
+              onChange={changeStatus}
+            />
 
-            <Select
+            <FilterSelect
+              label="Sort"
               className="w-full sm:w-[180px]"
-              aria-label="Sort orders"
-              placeholder="Sort"
               value={filters.sort}
-              onChange={(value) =>
-                changeSort((value as OrderSortKey) ?? "date-desc")
-              }
-            >
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Sort
-              </Label>
-              <Select.Trigger>
-                <Select.Value />
-                <Select.Indicator />
-              </Select.Trigger>
-              <Select.Popover>
-                <ListBox>
-                  {SORT_OPTIONS.map((option) => (
-                    <ListBox.Item
-                      key={option.value}
-                      id={option.value}
-                      textValue={option.label}
-                    >
-                      {option.label}
-                      <ListBox.ItemIndicator />
-                    </ListBox.Item>
-                  ))}
-                </ListBox>
-              </Select.Popover>
-            </Select>
+              options={SORT_OPTIONS}
+              onChange={(value) => changeSort(value as OrderSortKey)}
+            />
           </div>
         </div>
 
@@ -602,47 +501,15 @@ export default function OrdersView({
         }}
       />
 
-      <AlertDialog.Backdrop
-        isOpen={deleteTarget !== null}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) {
-            setDeleteTarget(null);
-          }
-        }}
-      >
-        <AlertDialog.Container>
-          <AlertDialog.Dialog className="sm:max-w-[420px]">
-            <AlertDialog.CloseTrigger />
-            <AlertDialog.Header>
-              <AlertDialog.Icon status="danger" />
-              <AlertDialog.Heading>
-                Delete order #{deleteTarget}?
-              </AlertDialog.Heading>
-            </AlertDialog.Header>
-            <AlertDialog.Body>
-              <p className="text-sm leading-relaxed text-slate-600">
-                This removes the order from WooCommerce permanently. This action
-                cannot be undone.
-              </p>
-            </AlertDialog.Body>
-            <AlertDialog.Footer>
-              <Button
-                variant="tertiary"
-                onPress={() => setDeleteTarget(null)}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="danger"
-                isPending={deleting}
-                onPress={confirmDelete}
-              >
-                Delete order
-              </Button>
-            </AlertDialog.Footer>
-          </AlertDialog.Dialog>
-        </AlertDialog.Container>
-      </AlertDialog.Backdrop>
+      <DeleteDialog
+        open={deleteTarget !== null}
+        title={`Delete order #${deleteTarget}?`}
+        description="This removes the order from WooCommerce permanently. This action cannot be undone."
+        confirmLabel="Delete order"
+        busy={deleting}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

@@ -303,6 +303,4 @@ export async function getProductDetail(id: number): Promise<ProductDetail> {
   };
 }
 
-export function getProductCurrencySymbol(): string {
-  return getCurrencyDisplay().currencySymbol;
-}
+

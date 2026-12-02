@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Checkbox, Chip, Pagination, Table } from "@heroui/react";
+import { Button, Checkbox, Chip, Table } from "@heroui/react";
 import type { Selection } from "@heroui/react";
 import {
   ArrowUpDown,
@@ -10,6 +10,7 @@ import {
   PackageSearch,
   Trash2,
 } from "lucide-react";
+import TablePagination from "@/components/ui/TablePagination";
 import { formatMoney } from "@/lib/format";
 import type { ProductListItem } from "@/types";
 
@@ -48,30 +49,6 @@ function stockLabel(product: ProductListItem): string {
   return `${quantity} in stock`;
 }
 
-function pageItems(
-  page: number,
-  totalPages: number,
-): Array<number | "ellipsis"> {
-  if (totalPages <= 7) {
-    return Array.from({ length: totalPages }, (_, index) => index + 1);
-  }
-
-  const items: Array<number | "ellipsis"> = [1];
-  if (page > 3) items.push("ellipsis");
-
-  for (
-    let number = Math.max(2, page - 1);
-    number <= Math.min(totalPages - 1, page + 1);
-    number += 1
-  ) {
-    items.push(number);
-  }
-
-  if (page < totalPages - 2) items.push("ellipsis");
-  items.push(totalPages);
-  return items;
-}
-
 interface ProductsTableProps {
   products: ProductListItem[];
   currencySymbol: string;
@@ -105,9 +82,6 @@ export default function ProductsTable({
   onStock,
   onDelete,
 }: ProductsTableProps) {
-  const firstItem = totalResults === 0 ? 0 : (page - 1) * perPage + 1;
-  const lastItem = Math.min(page * perPage, totalResults);
-
   const handleSelectionChange = (keys: Selection) => {
     if (keys === "all") {
       onSelectionChange(products.map((product) => product.id));
@@ -271,57 +245,15 @@ export default function ProductsTable({
         </div>
       )}
 
-      <div className="flex flex-col gap-3 border-t border-slate-200 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <span className="text-[11px] text-slate-500">
-          {totalResults > 0
-            ? `Showing ${firstItem}–${lastItem} of ${totalResults} products`
-            : "No matching products"}
-        </span>
-
-        {totalPages > 1 && (
-          <Pagination size="sm">
-            <Pagination.Content>
-              <Pagination.Item>
-                <Pagination.Previous
-                  isDisabled={page <= 1 || loading}
-                  onPress={() => onPageChange(page - 1)}
-                >
-                  <Pagination.PreviousIcon />
-                  <span>Prev</span>
-                </Pagination.Previous>
-              </Pagination.Item>
-
-              {pageItems(page, totalPages).map((item, index) =>
-                item === "ellipsis" ? (
-                  <Pagination.Item key={`ellipsis-${index}`}>
-                    <Pagination.Ellipsis />
-                  </Pagination.Item>
-                ) : (
-                  <Pagination.Item key={item}>
-                    <Pagination.Link
-                      isActive={item === page}
-                      isDisabled={loading}
-                      onPress={() => onPageChange(item)}
-                    >
-                      {item}
-                    </Pagination.Link>
-                  </Pagination.Item>
-                ),
-              )}
-
-              <Pagination.Item>
-                <Pagination.Next
-                  isDisabled={page >= totalPages || loading}
-                  onPress={() => onPageChange(page + 1)}
-                >
-                  <span>Next</span>
-                  <Pagination.NextIcon />
-                </Pagination.Next>
-              </Pagination.Item>
-            </Pagination.Content>
-          </Pagination>
-        )}
-      </div>
+      <TablePagination
+        page={page}
+        totalPages={totalPages}
+        totalResults={totalResults}
+        perPage={perPage}
+        loading={loading}
+        itemLabel="products"
+        onPageChange={onPageChange}
+      />
     </div>
   );
 }

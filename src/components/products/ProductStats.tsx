@@ -1,7 +1,7 @@
 "use client";
 
-import { Card } from "@heroui/react";
 import { AlertTriangle, Boxes, CheckCircle2, Package } from "lucide-react";
+import StatCard from "@/components/ui/StatCard";
 import type { ProductStats as ProductStatsData } from "@/types";
 
 export default function ProductStats({
@@ -43,23 +43,14 @@ export default function ProductStats({
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {cards.map(({ label, value, hint, Icon, iconClass }) => (
-        <Card
+        <StatCard
           key={label}
-          className="gap-0 rounded-xl border border-slate-200 p-4 shadow-sm"
-        >
-          <div
-            className={`flex h-10 w-10 items-center justify-center rounded-lg ${iconClass}`}
-          >
-            <Icon className="h-[18px] w-[18px]" />
-          </div>
-          <p className="mt-3.5 text-[22px] font-extrabold leading-none tracking-tight text-slate-900 tabular-nums">
-            {value.toLocaleString("en-US")}
-          </p>
-          <p className="mt-1.5 truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-            {label}
-          </p>
-          <p className="mt-0.5 truncate text-[9px] text-slate-400">{hint}</p>
-        </Card>
+          label={label}
+          value={value.toLocaleString("en-US")}
+          hint={hint}
+          iconClassName={iconClass}
+          icon={<Icon className="h-[18px] w-[18px]" />}
+        />
       ))}
     </div>
   );
