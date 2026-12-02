@@ -13,6 +13,7 @@ import {
   TextField,
 } from "@heroui/react";
 import Button from "@/components/ui/Button";
+import ImageUploadField from "@/components/ui/ImageUploadField";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type { ProductDetail } from "@/types";
 
@@ -47,6 +48,7 @@ export default function ProductEditDialog({
         ? String(product?.lowStockAmount)
         : "2",
     description: product?.description ?? "",
+    imageUrl: product?.image ?? "",
   }));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -77,6 +79,7 @@ export default function ProductEditDialog({
             : {}),
           lowStockAmount: Number(form.lowStockAmount) || 0,
           description: form.description,
+          imageUrl: form.imageUrl,
         }),
       });
       const payload = (await response.json()) as { error?: string };
@@ -194,6 +197,13 @@ export default function ProductEditDialog({
                     <Label>Sale price</Label>
                     <Input min={0} step="0.01" />
                   </TextField>
+
+                  <div className="sm:col-span-2">
+                    <ImageUploadField
+                      value={form.imageUrl}
+                      onChange={(value) => setField("imageUrl", value)}
+                    />
+                  </div>
 
                   <div className="sm:col-span-2">
                     <Checkbox

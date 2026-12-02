@@ -14,6 +14,7 @@ import {
 } from "@heroui/react";
 import { ArrowLeft, Plus } from "lucide-react";
 import Button from "@/components/ui/Button";
+import ImageUploadField from "@/components/ui/ImageUploadField";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type { WooProductAttribute } from "@/types";
 
@@ -46,6 +47,7 @@ export default function ProductCreateForm() {
     stockQuantity: "0",
     lowStockAmount: "2",
     description: "",
+    imageUrl: "",
     sizes: "",
     colors: "",
   });
@@ -136,6 +138,7 @@ export default function ProductCreateForm() {
           stockQuantity: Number(form.stockQuantity) || 0,
           lowStockAmount: Number(form.lowStockAmount) || 0,
           description: form.description,
+          imageUrl: form.imageUrl,
           ...(form.type === "variable" ? { attributes, variants } : {}),
         }),
       });
@@ -256,6 +259,13 @@ export default function ProductCreateForm() {
               </ListBox>
             </Select.Popover>
           </Select>
+
+          <div className="sm:col-span-2">
+            <ImageUploadField
+              value={form.imageUrl}
+              onChange={(value) => setField("imageUrl", value)}
+            />
+          </div>
 
           <TextField
             isRequired

@@ -258,6 +258,11 @@ function productPayload(input: ProductCreateInput | ProductUpdateInput) {
     payload.low_stock_amount = input.lowStockAmount;
   }
   if (input.description !== undefined) payload.description = input.description;
+  if (input.imageUrl !== undefined) {
+    payload.images = input.imageUrl.trim()
+      ? [{ src: input.imageUrl.trim() }]
+      : [];
+  }
   if ("type" in input) payload.type = source.type;
   if ("attributes" in input && input.attributes) {
     payload.attributes = input.attributes;
