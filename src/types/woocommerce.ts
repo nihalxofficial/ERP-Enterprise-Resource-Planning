@@ -292,6 +292,76 @@ export interface ProductBulkStatusInput {
   status: WooProductStatus;
 }
 
+export type CustomerSortKey =
+  | "recent"
+  | "orders-desc"
+  | "spent-desc"
+  | "cancelled-desc";
+
+export interface CustomerListFilters {
+  q: string;
+  page: number;
+  sort: CustomerSortKey;
+}
+
+export interface CustomerListItem {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  city: string;
+  address: string;
+  ordersCount: number;
+  cancelledCount: number;
+  totalSpent: number;
+  lastOrderDate: string;
+  lastOrderId: number | null;
+}
+
+export interface CustomerStats {
+  totalCustomers: number;
+  repeatCustomers: number;
+  totalOrders: number;
+  customersWithCancellations: number;
+}
+
+export interface CustomersPageData {
+  customers: CustomerListItem[];
+  filters: CustomerListFilters;
+  page: number;
+  perPage: number;
+  totalPages: number;
+  totalResults: number;
+  stats: CustomerStats;
+  currencySymbol: string;
+  warnings: string[];
+}
+
+export interface CustomerOrderSummary {
+  id: number;
+  number: string;
+  status: string;
+  dateCreated: string;
+  total: number;
+  itemsCount: number;
+  paymentMethod: string;
+}
+
+export interface CustomerFraudScore {
+  deliveryRatio: number | null;
+  cancellationRatio: number | null;
+  totalReports: number;
+  volumeBand?: string;
+}
+
+export interface CustomerDetail {
+  customer: CustomerListItem;
+  orders: CustomerOrderSummary[];
+  cancelledOrders: CustomerOrderSummary[];
+  fraudScore: CustomerFraudScore | null;
+  currencySymbol: string;
+}
+
 export interface ProductBulkStatusResult {
   updated: number[];
   failed: Array<{ id: number; error: string }>;
