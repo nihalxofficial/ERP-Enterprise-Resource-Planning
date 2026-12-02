@@ -1,18 +1,35 @@
+const icon = {
+  overview:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  dashboard:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M4 13h6V4H4v9Z"/><path d="M14 20h6v-9h-6v9Z"/><path d="M4 20h6v-3H4v3Z"/><path d="M14 7h6V4h-6v3Z"/></svg>',
+  orders:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M4 5h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 8H7"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>',
+  products:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12.1V21"/></svg>',
+  integrations:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M9 7V4M15 7V4M7 7h10v5a5 5 0 0 1-10 0V7ZM12 17v3"/></svg>',
+  faq:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.2 2c-.9.7-1.7 1.2-1.7 2.5M12 17h.01"/></svg>',
+};
+
 const pages = [
-  { id: "index", href: "index.html", label: "Overview" },
-  { id: "dashboard", href: "dashboard.html", label: "Dashboard" },
-  { id: "orders", href: "orders.html", label: "Orders" },
-  { id: "products", href: "products.html", label: "Products" },
-  { id: "integrations", href: "integrations.html", label: "Woo + SteadFast" },
-  { id: "faq", href: "faq.html", label: "Global FAQ" },
+  { id: "index", href: "index.html", label: "Overview", group: "Overview", icon: icon.overview },
+  { id: "dashboard", href: "dashboard.html", label: "Dashboard", group: "Pages", icon: icon.dashboard },
+  { id: "orders", href: "orders.html", label: "Orders", group: "Pages", icon: icon.orders },
+  { id: "products", href: "products.html", label: "Products", group: "Pages", icon: icon.products },
+  { id: "integrations", href: "integrations.html", label: "Woo + SteadFast", group: "Reference", icon: icon.integrations },
+  { id: "faq", href: "faq.html", label: "Global FAQ", group: "Reference", icon: icon.faq },
 ];
 
 const current = document.body.dataset.page || "index";
+const groups = ["Overview", "Pages", "Reference"];
 
 const header = document.getElementById("site-header");
 if (header) {
+  header.className = "sticky top-0 z-40";
   header.innerHTML = `
-    <header class="soft sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header class="soft border-b border-slate-200 bg-white/95 backdrop-blur">
       <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <a href="index.html" class="flex items-center gap-3">
           <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 font-bold text-white">E</span>
@@ -33,38 +50,130 @@ if (header) {
 
 const sidebar = document.getElementById("site-sidebar");
 if (sidebar) {
-  sidebar.innerHTML = `
-    <nav class="soft sticky top-24 space-y-1 rounded-2xl border border-slate-200 bg-white p-3 text-[12px] font-medium">
-      <p class="mb-2 px-2 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400">Documentation</p>
-      ${pages
-        .map(
-          (page) => `
-            <a href="${page.href}" class="nav-link block rounded-lg px-3 py-2 ${
-              page.id === current
-                ? "is-active"
+  sidebar.className = "hidden w-60 shrink-0 lg:block";
+
+  const sections = groups
+    .map((group) => {
+      const links = pages
+        .filter((page) => page.group === group)
+        .map((page) => {
+          const active = page.id === current;
+          return `
+            <a href="${page.href}" class="nav-link flex items-center gap-2.5 rounded-lg px-2.5 py-2 ${
+              active
+                ? "is-active text-white"
                 : "text-slate-600 hover:bg-slate-50 hover:text-indigo-600"
-            }">${page.label}</a>
-          `,
-        )
-        .join("")}
+            }">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${
+                active ? "bg-white/15 text-white" : "bg-slate-100 text-slate-500"
+              }">${page.icon}</span>
+              <span class="flex-1 text-[12px] font-semibold">${page.label}</span>
+              ${active ? '<span class="h-1.5 w-1.5 rounded-full bg-white"></span>' : ""}
+            </a>
+          `;
+        })
+        .join("");
+
+      return `
+        <div>
+          <p class="mb-1.5 px-2.5 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400">${group}</p>
+          <div class="space-y-1">${links}</div>
+        </div>
+      `;
+    })
+    .join("");
+
+  sidebar.innerHTML = `
+    <nav class="soft sticky top-24 rounded-2xl border border-slate-200 bg-white p-3">
+      <div class="mb-4 flex items-center gap-2.5 rounded-xl bg-slate-50 px-2.5 py-2">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+        </span>
+        <span>
+          <span class="block text-[11px] font-bold text-slate-900">Documentation</span>
+          <span class="block text-[9px] font-semibold uppercase tracking-wider text-slate-400">v1 · Dec 2026</span>
+        </span>
+      </div>
+
+      <div class="space-y-4">${sections}</div>
+
+      <a href="faq.html" class="mt-4 block rounded-xl border border-indigo-100 bg-indigo-50 px-3 py-2.5 hover:bg-indigo-100">
+        <span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-600">Need help?</span>
+        <span class="mt-0.5 block text-[11px] font-semibold text-indigo-800">Read the Global FAQ →</span>
+      </a>
     </nav>
   `;
 }
+
+const main = document.querySelector("main");
+if (main) {
+  const index = pages.findIndex((page) => page.id === current);
+  const previous = pages[index - 1];
+  const next = pages[index + 1];
+  const arrowLeft =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>';
+  const arrowRight =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+  const links = [
+    previous
+      ? `<a href="${previous.href}" class="soft flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-[12px] font-semibold text-slate-600 hover:text-indigo-600">
+           <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500">${arrowLeft}</span>
+           <span><span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400">Previous</span>${previous.label}</span>
+         </a>`
+      : "<span></span>",
+    next
+      ? `<a href="${next.href}" class="soft flex items-center justify-end gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-right text-[12px] font-semibold text-slate-600 hover:text-indigo-600">
+           <span><span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400">Next</span>${next.label}</span>
+           <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">${arrowRight}</span>
+         </a>`
+      : "<span></span>",
+  ];
+
+  main.insertAdjacentHTML(
+    "beforeend",
+    `<nav class="grid gap-3 sm:grid-cols-2">${links.join("")}</nav>`,
+  );
+}
+
+const backToTop = document.createElement("button");
+backToTop.type = "button";
+backToTop.setAttribute("aria-label", "Back to top");
+backToTop.className =
+  "soft-lg pointer-events-none fixed bottom-5 right-5 z-50 flex h-11 w-11 translate-y-2 items-center justify-center rounded-full bg-indigo-600 text-white opacity-0 transition-all duration-200 hover:bg-indigo-700";
+backToTop.innerHTML =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+document.body.appendChild(backToTop);
+
+const toggleBackToTop = () => {
+  const visible = window.scrollY > 320;
+  backToTop.classList.toggle("pointer-events-none", !visible);
+  backToTop.classList.toggle("opacity-0", !visible);
+  backToTop.classList.toggle("translate-y-2", !visible);
+};
+
+window.addEventListener("scroll", toggleBackToTop, { passive: true });
+backToTop.addEventListener("click", () =>
+  window.scrollTo({ top: 0, behavior: "smooth" }),
+);
+toggleBackToTop();
 
 const mobile = document.getElementById("site-mobile-nav");
 if (mobile) {
   mobile.innerHTML = `
     <div class="flex gap-1.5 overflow-x-auto pb-1">
       ${pages
-        .map(
-          (page) => `
-            <a href="${page.href}" class="nav-link shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold ${
-              page.id === current
-                ? "bg-indigo-50 text-indigo-700"
-                : "text-slate-600 hover:bg-slate-50"
-            }">${page.label}</a>
-          `,
-        )
+        .map((page) => {
+          const active = page.id === current;
+          return `
+            <a href="${page.href}" class="nav-link flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold ${
+              active ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-50"
+            }">
+              <span class="h-1.5 w-1.5 rounded-full ${active ? "bg-white" : "bg-slate-300"}"></span>
+              ${page.label}
+            </a>
+          `;
+        })
         .join("")}
     </div>
   `;
