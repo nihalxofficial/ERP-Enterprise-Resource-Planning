@@ -335,7 +335,7 @@ function StatusBanner({
             ) : (
               <p className="mt-1 text-[11px] text-slate-500">
                 {data.hasErrors
-                  ? "Review the sources & data notes below."
+                  ? "Check the WooCommerce and SteadFast connections."
                   : "Metrics are calculated server-side from your store."}
                 <span className="mx-1.5 text-slate-300">·</span>
                 Updated {data.updatedAt}
@@ -369,35 +369,6 @@ function StatusBanner({
         </button>
       </div>
 
-      {data.warnings.length + data.notes.length > 0 && (
-        <details className="group mt-3 rounded-xl border border-slate-200/70 bg-white/70 px-3 py-2">
-          <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] font-semibold text-slate-600">
-            <span>
-              Sources &amp; data notes ({data.warnings.length + data.notes.length})
-            </span>
-            <span
-              aria-hidden="true"
-              className="text-[10px] text-slate-400 group-open:rotate-180"
-            >
-              ▼
-            </span>
-          </summary>
-          <ul className="mt-2 space-y-1.5 border-t border-slate-200/60 pt-2 text-[11px] leading-relaxed text-slate-500">
-            {data.warnings.map((warning, index) => (
-              <li key={`warning-${index}`} className="flex gap-2">
-                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-rose-400" />
-                {warning}
-              </li>
-            ))}
-            {data.notes.map((note, index) => (
-              <li key={`note-${index}`} className="flex gap-2">
-                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-amber-400" />
-                {note}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
     </div>
   );
 }
@@ -2018,9 +1989,6 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
         />
       </div>
 
-      <p className="px-1 text-[10px] leading-relaxed text-slate-400">
-        WOO = WooCommerce, SF = SteadFast. Zero (0) means no items yet; a dash (—) means the data source is unavailable or not configured.
-      </p>
     </div>
   );
 }
