@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Chip, Pagination, Table } from "@heroui/react";
+import { Button, Checkbox, Chip, Pagination, Table } from "@heroui/react";
 import { Eye, Pencil, ShoppingBag, Trash2 } from "lucide-react";
 import type { OrderListItem } from "@/types";
 
@@ -67,7 +67,10 @@ interface OrdersTableProps {
   perPage: number;
   totalPages: number;
   totalResults: number;
+  selectedIds: number[];
   onPageChange: (page: number) => void;
+  onToggleSelect: (id: number, selected: boolean) => void;
+  onToggleAll: (selected: boolean) => void;
   onView: (id: number) => void;
   onEdit: (id: number) => void;
   onDelete: (id: number) => void;
@@ -81,7 +84,10 @@ export default function OrdersTable({
   perPage,
   totalPages,
   totalResults,
+  selectedIds,
   onPageChange,
+  onToggleSelect,
+  onToggleAll,
   onView,
   onEdit,
   onDelete,
@@ -89,6 +95,10 @@ export default function OrdersTable({
   const firstItem =
     totalResults === 0 ? 0 : (page - 1) * perPage + 1;
   const lastItem = Math.min(page * perPage, totalResults);
+  const selected = new Set(selectedIds);
+  const selectedOnPage = orders.filter((order) => selected.has(order.id)).length;
+  const allSelected = orders.length > 0 && selectedOnPage === orders.length;
+  const someSelected = selectedOnPage > 0 && !allSelected;
 
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -100,6 +110,20 @@ export default function OrdersTable({
               className="min-w-[760px] rounded-none border-0 shadow-none"
             >
               <Table.Header>
+                <Table.Column className="w-10">
+                  <Checkbox
+                    aria-label="Select all orders on this page"
+                    isSelected={allSelected}
+                    isIndeterminate={someSelected}
+                    onChange={onToggleAll}
+                  >
+                    <Checkbox.Content>
+                      <Checkbox.Control>
+                        <Checkbox.Indicator />
+                      </Checkbox.Control>
+                    </Checkbox.Content>
+                  </Checkbox>
+                </Table.Column>
                 <Table.Column isRowHeader>Order</Table.Column>
                 <Table.Column>Customer</Table.Column>
                 <Table.Column>Status</Table.Column>
@@ -111,6 +135,21 @@ export default function OrdersTable({
               <Table.Body>
                 {orders.map((order) => (
                   <Table.Row key={order.id} id={order.id}>
+                    <Table.Cell>
+                      <Checkbox
+                        aria-label={`Select order ${order.number}`}
+                        isSelected={selected.has(order.id)}
+                        onChange={(isSelected) =>
+                          onToggleSelect(order.id, isSelected)
+                        }
+                      >
+                        <Checkbox.Content>
+                          <Checkbox.Control>
+                            <Checkbox.Indicator />
+                          </Checkbox.Control>
+                        </Checkbox.Content>
+                      </Checkbox>
+                    </Table.Cell>
                     <Table.Cell>
                       <span className="font-mono text-xs font-semibold text-indigo-700">
                         #{order.number}

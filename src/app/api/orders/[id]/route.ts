@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { deleteOrder, updateOrder } from "@/lib/api/woocommerce";
+import { bookSteadfastForOrder } from "@/lib/courier";
 import { getOrderDetail } from "@/lib/orders";
 import type { OrderUpdateInput } from "@/types";
 
@@ -51,7 +52,29 @@ export async function PATCH(
 
   try {
     await updateOrder(id, input);
-    return NextResponse.json(await getOrderDetail(id));
+
+    let steadfastBooking:
+      | { booked: boolean; consignmentId?: string; reason?: string }
+      | undefined;
+
+    if (input.status === "processing") {
+      try {
+        steadfastBooking = await bookSteadfastForOrder(id);
+      } catch (bookingError) {
+        steadfastBooking = {
+          booked: false,
+          reason:
+            bookingError instanceof Error
+              ? bookingError.message
+              : "SteadFast booking failed.",
+        };
+      }
+    }
+
+    return NextResponse.json({
+      ...(await getOrderDetail(id)),
+      steadfastBooking,
+    });
   } catch (error) {
     return NextResponse.json(
       {

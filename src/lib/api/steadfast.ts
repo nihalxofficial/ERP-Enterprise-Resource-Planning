@@ -1,6 +1,8 @@
 import { getSteadfastConfig, type SteadfastConfig } from "@/lib/config/env";
 import { serverFetch } from "@/lib/core/server";
 import type {
+  SteadfastCreateOrderInput,
+  SteadfastCreateOrderResult,
   SteadfastParcelList,
   SteadfastParcelStateKey,
   SteadfastParcelStates,
@@ -14,6 +16,10 @@ function headers(config: SteadfastConfig): HeadersInit {
     "Secret-Key": config.secretKey,
     Accept: "application/json",
   };
+}
+
+function writeHeaders(config: SteadfastConfig): HeadersInit {
+  return { ...headers(config), "Content-Type": "application/json" };
 }
 
 function baseUrl(config: SteadfastConfig): string {
@@ -102,4 +108,48 @@ export async function getSteadfastPayments(
   });
 
   return Array.isArray(data.payments) ? data.payments : [];
+}
+
+// POST /create_order - book one parcel.
+export async function createSteadfastOrder(
+  input: SteadfastCreateOrderInput,
+): Promise<SteadfastCreateOrderResult> {
+  const config = getSteadfastConfig();
+  const payload = {
+    invoice: input.invoice,
+    recipient_name: input.recipientName,
+    recipient_phone: input.recipientPhone,
+    recipient_address: input.recipientAddress,
+    cod_amount: input.codAmount,
+    note: input.note ?? "",
+  };
+
+  const data = await serverFetch<Record<string, unknown>>(
+    `${baseUrl(config)}/create_order`,
+    {
+      method: "POST",
+      headers: writeHeaders(config),
+      body: JSON.stringify(payload),
+    },
+  );
+
+  const consignment = (data.consignment ?? data.data ?? data) as Record<
+    string,
+    unknown
+  >;
+  const consignmentId = String(
+    consignment.consignment_id ?? consignment.consignmentId ?? "",
+  );
+  const trackingCode = String(
+    consignment.tracking_code ?? consignment.trackingCode ?? "",
+  );
+  const status = String(consignment.status ?? "in_review");
+
+  if (!consignmentId) {
+    const message =
+      typeof data.message === "string" ? data.message : "No consignment returned";
+    throw new Error(`SteadFast booking failed: ${message}`);
+  }
+
+  return { consignmentId, trackingCode, status };
 }

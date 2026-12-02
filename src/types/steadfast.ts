@@ -117,6 +117,21 @@ export interface SteadfastParcelList {
   };
 }
 
+export interface SteadfastCreateOrderInput {
+  invoice: string;
+  recipientName: string;
+  recipientPhone: string;
+  recipientAddress: string;
+  codAmount: number;
+  note?: string;
+}
+
+export interface SteadfastCreateOrderResult {
+  consignmentId: string;
+  trackingCode: string;
+  status: string;
+}
+
 export interface SteadfastPaymentItem {
   id?: string | number;
   payment_id?: string | number;

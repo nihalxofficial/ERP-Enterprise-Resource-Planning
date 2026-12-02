@@ -92,6 +92,14 @@ export function getSteadfastConfig(): SteadfastConfig {
   };
 }
 
+export function getWooCommerceWebhookSecret(): string | null {
+  return read("WOOCOMMERCE_WEBHOOK_SECRET") ?? null;
+}
+
+export function isSteadfastAutoBookEnabled(): boolean {
+  return read("STEADFAST_AUTO_BOOK") !== "false";
+}
+
 export function getCurrencyDisplay(): {
   currency: string;
   currencySymbol: string;

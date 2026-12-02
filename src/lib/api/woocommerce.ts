@@ -332,6 +332,19 @@ export async function updateOrder(
   });
 }
 
+// PUT /wp-json/wc/v3/orders/{id} with meta_data only.
+export async function updateOrderMeta(
+  id: number,
+  meta: Array<{ key: string; value: string }>,
+): Promise<WooOrder> {
+  const config = getWooCommerceConfig();
+  return serverFetch<WooOrder>(`${baseUrl(config)}/orders/${id}`, {
+    method: "PUT",
+    headers: writeHeaders(config),
+    body: JSON.stringify({ meta_data: meta }),
+  });
+}
+
 // DELETE /wp-json/wc/v3/orders/{id}?force=true
 export async function deleteOrder(id: number): Promise<WooOrder> {
   const config = getWooCommerceConfig();

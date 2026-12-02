@@ -17,10 +17,12 @@ import OrderDetailDialog from "./OrderDetailDialog";
 import OrderEditDialog from "./OrderEditDialog";
 import type {
   DashboardRangeKey,
+  OrderBulkResult,
   OrderDetail,
   OrderListFilters,
   OrderListPageData,
   OrderSortKey,
+  WooOrderStatus,
 } from "@/types";
 
 const RANGE_OPTIONS: Array<{ key: DashboardRangeKey; label: string }> = [
@@ -49,6 +51,16 @@ const SORT_OPTIONS: Array<{ value: OrderSortKey; label: string }> = [
   { value: "id-desc", label: "Highest order ID" },
   { value: "id-asc", label: "Lowest order ID" },
   { value: "modified-desc", label: "Recently modified" },
+];
+
+const BULK_STATUS_OPTIONS: Array<{
+  value: WooOrderStatus;
+  label: string;
+}> = [
+  { value: "processing", label: "Confirm (Processing)" },
+  { value: "on-hold", label: "Hold" },
+  { value: "completed", label: "Complete" },
+  { value: "cancelled", label: "Cancel" },
 ];
 
 function buildQuery(filters: OrderListFilters): string {
@@ -94,9 +106,15 @@ export default function OrdersView({
   const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkStatus, setBulkStatus] =
+    useState<WooOrderStatus>("processing");
+  const [bulkLoading, setBulkLoading] = useState(false);
+
   const load = async (next: OrderListFilters) => {
     setLoading(true);
     setError("");
+    setSelectedIds([]);
 
     try {
       const response = await fetch(`/api/orders?${buildQuery(next)}`, {
@@ -150,6 +168,76 @@ export default function OrdersView({
       return;
     }
     load({ ...filters, page });
+  };
+
+  const toggleSelect = (id: number, selected: boolean) => {
+    setSelectedIds((current) =>
+      selected
+        ? current.includes(id)
+          ? current
+          : [...current, id]
+        : current.filter((item) => item !== id),
+    );
+  };
+
+  const toggleAll = (selected: boolean) => {
+    setSelectedIds(selected ? data.orders.map((order) => order.id) : []);
+  };
+
+  const applyBulkStatus = async () => {
+    if (selectedIds.length === 0) {
+      return;
+    }
+
+    setBulkLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch("/api/orders/bulk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ids: selectedIds,
+          status: bulkStatus,
+        }),
+      });
+      const payload = (await response.json()) as OrderBulkResult & {
+        error?: string;
+      };
+
+      if (!response.ok) {
+        throw new Error(payload.error ?? "Orders could not be updated.");
+      }
+
+      const problems: string[] = [];
+
+      if (payload.failed.length > 0) {
+        problems.push(
+          `${payload.failed.length} order(s) failed to update.`,
+        );
+      }
+
+      if (payload.bookingErrors.length > 0) {
+        problems.push(
+          `${payload.bookingErrors.length} SteadFast booking(s) failed.`,
+        );
+      }
+
+      if (problems.length > 0) {
+        setError(problems.join(" "));
+      }
+
+      setSelectedIds([]);
+      await load(filters);
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Orders could not be updated.",
+      );
+    } finally {
+      setBulkLoading(false);
+    }
   };
 
   const openDetail = async (id: number) => {
@@ -352,6 +440,63 @@ export default function OrdersView({
           </h2>
         </div>
 
+        {selectedIds.length > 0 && (
+          <div className="flex flex-col gap-2 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 sm:flex-row sm:items-end sm:justify-between">
+            <p className="text-[11px] font-semibold text-indigo-700">
+              {selectedIds.length} order{selectedIds.length > 1 ? "s" : ""}{" "}
+              selected
+            </p>
+            <div className="flex flex-wrap items-end gap-2">
+              <Select
+                className="w-full sm:w-[190px]"
+                aria-label="Bulk order action"
+                placeholder="Action"
+                value={bulkStatus}
+                onChange={(value) =>
+                  setBulkStatus((value as WooOrderStatus) ?? "processing")
+                }
+              >
+                <Label className="text-[10px] font-bold uppercase tracking-wider text-indigo-700">
+                  Bulk action
+                </Label>
+                <Select.Trigger>
+                  <Select.Value />
+                  <Select.Indicator />
+                </Select.Trigger>
+                <Select.Popover>
+                  <ListBox>
+                    {BULK_STATUS_OPTIONS.map((option) => (
+                      <ListBox.Item
+                        key={option.value}
+                        id={option.value}
+                        textValue={option.label}
+                      >
+                        {option.label}
+                        <ListBox.ItemIndicator />
+                      </ListBox.Item>
+                    ))}
+                  </ListBox>
+                </Select.Popover>
+              </Select>
+
+              <Button
+                variant="primary"
+                isPending={bulkLoading}
+                onPress={applyBulkStatus}
+              >
+                Apply to {selectedIds.length}
+              </Button>
+
+              <Button
+                variant="tertiary"
+                onPress={() => setSelectedIds([])}
+              >
+                Clear
+              </Button>
+            </div>
+          </div>
+        )}
+
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div className="w-full sm:max-w-xs">
             <SearchField
@@ -444,7 +589,10 @@ export default function OrdersView({
           perPage={data.perPage}
           totalPages={data.totalPages}
           totalResults={data.totalResults}
+          selectedIds={selectedIds}
           onPageChange={changePage}
+          onToggleSelect={toggleSelect}
+          onToggleAll={toggleAll}
           onView={openDetail}
           onEdit={openEdit}
           onDelete={setDeleteTarget}

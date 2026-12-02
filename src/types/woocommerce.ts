@@ -286,3 +286,15 @@ export interface OrderNoteInput {
   note: string;
   customerNote?: boolean;
 }
+
+export interface OrderBulkUpdateInput {
+  ids: number[];
+  status: WooOrderStatus;
+}
+
+export interface OrderBulkResult {
+  updated: number[];
+  failed: Array<{ id: number; error: string }>;
+  booked: number[];
+  bookingErrors: Array<{ id: number; error: string }>;
+}
