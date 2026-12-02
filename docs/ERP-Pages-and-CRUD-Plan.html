@@ -36,6 +36,7 @@
   <h1>Commerce ERP — Client Requirement Plan</h1>
   <p style="margin:0 0 4px;font-size:13px;"><strong>WooCommerce + SteadFast · API + Next backend + Webhook</strong></p>
   <p class="muted" style="margin:0;">৯টি page। প্রতিটা page-এ ৩টি পয়েন্ট: Client চায় · আমি করব · DB।</p>
+  <p class="muted" style="margin:4px 0 0;">সব কাজের ৩টি ভাগ: API দিয়ে হবে · শুধু ERP DB-তে রাখলেই হবে · DB রাখলেও external change ছাড়া হবে না।</p>
 </div>
 
 <h2>১. এক নজরে ৯টি Page</h2>
@@ -66,28 +67,28 @@
   <h3>২) Orders</h3>
   <p class="row"><span class="label">Client চায়:</span> সব order এক জায়গায়; confirm, edit, cancel, hold, bulk processing।</p>
   <p class="row"><span class="label">আমি করব:</span> Woo orders API দিয়ে list/view/edit/status/bulk; নতুন order webhook দিয়ে auto sync।</p>
-  <p class="row"><span class="label">DB:</span> <span class="badge green">DB ছাড়াই হবে</span>। Employee assignment বা activity history চাইলে DB লাগবে।</p>
+  <p class="row"><span class="label">DB:</span> <span class="badge green">DB ছাড়াই হবে</span>। Employee assignment বা activity history চাইলে DB লাগবে; order status Woo-ই ধরে রাখবে।</p>
 </div>
 
 <div class="card">
   <h3>৩) Products</h3>
   <p class="row"><span class="label">Client চায়:</span> Product, SKU, size, color, stock in/out, auto stock update।</p>
   <p class="row"><span class="label">আমি করব:</span> Woo products/variations/stock API; bulk update; order হলে Woo নিজেই stock কমাবে।</p>
-  <p class="row"><span class="label">DB:</span> <span class="badge green">DB ছাড়াই হবে</span>। Stock history বা low-stock alert চাইলে storage লাগবে।</p>
+  <p class="row"><span class="label">DB:</span> Stock Woo-এরই data। History/log রাখতে <span class="badge green">DB optional</span>, কিন্তু DB-তে আলাদা stock লিখলে <span class="badge red">conflict</span> হবে।</p>
 </div>
 
 <div class="card">
   <h3>৪) Customers</h3>
   <p class="row"><span class="label">Client চায়:</span> Customer info, phone, previous order history, cancel history।</p>
   <p class="row"><span class="label">আমি করব:</span> Woo customers/orders API; multiple store-এর customer phone/email দিয়ে merge।</p>
-  <p class="row"><span class="label">DB:</span> <span class="badge green">DB ছাড়াই হবে</span>। Internal customer note রাখতে চাইলে storage লাগবে।</p>
+  <p class="row"><span class="label">DB:</span> Customer master Woo-এরই data। Internal note/log <span class="badge green">DB-তে নিরাপদ</span>, কিন্তু আলাদা customer/order বানালে <span class="badge red">conflict</span> হবে।</p>
 </div>
 
 <div class="card">
   <h3>৫) Courier</h3>
   <p class="row"><span class="label">Client চায়:</span> Booking, bulk, tracking, note, COD/order/zone change, cancel + resend, exchange/reschedule reminder, cancel/return barcode scan করে received।</p>
   <p class="row"><span class="label">আমি করব:</span> SteadFast API দিয়ে booking/tracking/status; note ও zone booking-এর সময়। Booked parcel-এর change/cancel/reminder/receive — ERP-controlled flow, কারণ API-তে update/cancel endpoint নেই।</p>
-  <p class="row"><span class="label">DB:</span> Booking/tracking <span class="badge green">DB ছাড়াই</span>। Change request, cancel/resend link, reminder, receive scan log রাখতে <span class="badge yellow">DB লাগবে</span>।</p>
+  <p class="row"><span class="label">DB:</span> Booking/tracking <span class="badge green">DB ছাড়াই</span>। Request/reminder/scan log <span class="badge yellow">DB-তে রাখা যাবে</span>। কিন্তু COD/zone/cancel/delivery DB-তে বদলালে SteadFast বদলাবে না — <span class="badge red">conflict</span>।</p>
 </div>
 
 <div class="card">
@@ -115,14 +116,14 @@
   <h3>৯) Settings</h3>
   <p class="row"><span class="label">Client চায়:</span> Multiple store, automation, API security, activity log, automatic backup।</p>
   <p class="row"><span class="label">আমি করব:</span> Store connect ও API test; webhook automation; security; activity log; backup schedule।</p>
-  <p class="row"><span class="label">DB:</span> Fixed store env-এ <span class="badge green">DB ছাড়াই</span>। Store management, activity log, backup-এর জন্য <span class="badge yellow">DB লাগবে</span>।</p>
+  <p class="row"><span class="label">DB:</span> Store management, activity log, backup <span class="badge yellow">DB-তে হবে</span>। কিন্তু Woo/SteadFast-এর নিজের setting DB-তে বদলালে external system বদলাবে না।</p>
 </div>
 
 <div class="page-break"></div>
-<h2>৩. সংক্ষেপে DB ও API</h2>
+<h2>৩. কোনটা কেমনভাবে সম্ভব</h2>
 
 <div class="card">
-  <h3>DB ছাড়াই হবে</h3>
+  <h3>১) API দিয়েই হবে — DB লাগবে না</h3>
   <ul>
     <li>Orders, products, stock, customers — Woo API।</li>
     <li>Courier booking/tracking/status — SteadFast API + webhook।</li>
@@ -131,24 +132,22 @@
 </div>
 
 <div class="card">
-  <h3>DB/storage লাগবে</h3>
+  <h3>২) শুধু ERP DB-তে record রাখলেই হবে</h3>
   <ul>
     <li>Expense, product cost (Woo-তে না থাকলে), return charge।</li>
     <li>Employee, role, permission, attendance।</li>
-    <li>Courier change request, cancel/resend link, reminder, receive scan log।</li>
-    <li>Activity log ও automatic backup।</li>
+    <li>Internal note, activity log, automatic backup।</li>
+    <li>Change request, cancel/resend link, reminder, receive scan log, employee assignment।</li>
   </ul>
+  <p class="muted">এগুলো ERP-এর নিজের data। Woo/SteadFast-এ এর আলাদা record নেই, তাই conflict হয় না।</p>
 </div>
 
 <div class="card">
-  <h3>API দিয়ে হবে না</h3>
-  <ul>
-    <li>Booked parcel-এর COD/address/zone/note update।</li>
-    <li>Parcel cancel, delete বা reschedule।</li>
-    <li>ERP থেকে SteadFast delivery status লেখা।</li>
-    <li>Exchange/reschedule reminder বা barcode receive auto-mark।</li>
-    <li>WooCommerce employee/role API ও cost ছাড়া profit API।</li>
-  </ul>
+  <h3>৩) DB রাখলেও external change ছাড়া হবে না</h3>
+  <p class="row"><span class="label">Conflict হবে:</span> Booked parcel-এর COD/address/zone/note, order status বা stock — ERP DB-তে বদলালে Woo/SteadFast বদলাবে না; দুই জায়গায় দুই data হবে।</p>
+  <p class="row"><span class="label">একদমই হবে না:</span> SteadFast parcel update/cancel/delete/reschedule, delivery/return status write, exchange auto — API-তে write endpoint নেই।</p>
+  <p class="row"><span class="label">তাই করব:</span> ERP-তে request/audit/reminder/log রাখব; আসল পরিবর্তন SteadFast portal/support বা Woo API দিয়ে করতে হবে, তারপর sync হবে।</p>
+  <p class="row"><span class="label">সীমা:</span> <span class="badge red">শুধু server + DB দিয়ে এই কাজগুলো সম্ভব না</span> — external system-এ change না হলে সেটা কার্যকর হবে না।</p>
 </div>
 
 </body>
