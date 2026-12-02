@@ -13,9 +13,10 @@ import {
   TextArea,
   TextField,
 } from "@heroui/react";
-import { Layers } from "lucide-react";
+import { Layers, Plus } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
+import ProductVariationDialog from "@/components/products/ProductVariationDialog";
 import { formatMoney, stripHtml } from "@/lib/format";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type { ProductDetail } from "@/types";
@@ -27,6 +28,7 @@ interface ProductEditDialogProps {
   currencySymbol: string;
   onClose: () => void;
   onSaved: () => void;
+  onVariationsChanged?: () => void;
 }
 
 export default function ProductEditDialog({
@@ -36,12 +38,14 @@ export default function ProductEditDialog({
   currencySymbol,
   onClose,
   onSaved,
+  onVariationsChanged,
 }: ProductEditDialogProps) {
   const router = useRouter();
   const [form, setForm] = useState(() => ({
     name: product?.name ?? "",
     sku: product?.sku ?? "",
     status: (product?.status ?? "publish") as string,
+    type: (product?.type ?? "simple") as string,
     regularPrice: product ? String(product.regularPrice || product.price) : "",
     salePrice:
       product && product.salePrice > 0 ? String(product.salePrice) : "",
@@ -73,6 +77,7 @@ export default function ProductEditDialog({
       : formatMoney(product?.price ?? 0, currencySymbol);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [addVariationOpen, setAddVariationOpen] = useState(false);
 
   const setField = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -92,6 +97,7 @@ export default function ProductEditDialog({
           name: form.name,
           sku: form.sku,
           status: form.status,
+          type: form.type,
           regularPrice: form.regularPrice,
           salePrice: form.salePrice,
           manageStock: form.manageStock,
@@ -122,8 +128,9 @@ export default function ProductEditDialog({
   };
 
   return (
-    <Modal.Backdrop
-      isOpen={open}
+    <>
+      <Modal.Backdrop
+        isOpen={open}
       onOpenChange={(isOpen) => {
         if (!isOpen) onClose();
       }}
@@ -198,6 +205,46 @@ export default function ProductEditDialog({
                       </ListBox>
                     </Select.Popover>
                   </Select>
+
+                  {product.type === "variable" ? (
+                    <Select
+                      fullWidth
+                      aria-label="Product type"
+                      value={form.type}
+                      onChange={(value) =>
+                        setField("type", String(value ?? "variable"))
+                      }
+                    >
+                      <Label>Product type</Label>
+                      <Select.Trigger>
+                        <Select.Value />
+                        <Select.Indicator />
+                      </Select.Trigger>
+                      <Select.Popover>
+                        <ListBox>
+                          <ListBox.Item id="variable" textValue="Variable">
+                            Variable
+                            <ListBox.ItemIndicator />
+                          </ListBox.Item>
+                          <ListBox.Item id="simple" textValue="Simple">
+                            Simple
+                            <ListBox.ItemIndicator />
+                          </ListBox.Item>
+                        </ListBox>
+                      </Select.Popover>
+                    </Select>
+                  ) : (
+                    <div className="flex h-9 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-600">
+                      Simple product
+                    </div>
+                  )}
+
+                  {product.type === "variable" && form.type === "simple" && (
+                    <div className="sm:col-span-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-[11px] text-rose-700">
+                      Changing to Simple will delete all variations. This cannot
+                      be undone.
+                    </div>
+                  )}
 
                   <TextField
                     name="regularPrice"
@@ -278,7 +325,7 @@ export default function ProductEditDialog({
                     </>
                   )}
 
-                  {product.type === "variable" && (
+                  {product.type === "variable" && form.type === "variable" && (
                     <div className="sm:col-span-2 rounded-xl border border-sky-200 bg-sky-50 p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -290,17 +337,27 @@ export default function ProductEditDialog({
                             {totalVariationStock} total stock
                           </p>
                         </div>
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => {
-                            onClose();
-                            router.push(`/products/${product.id}`);
-                          }}
-                        >
-                          <Layers className="h-3.5 w-3.5" />
-                          Manage variations
-                        </Button>
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={() => setAddVariationOpen(true)}
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                            Add variation
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => {
+                              onClose();
+                              router.push(`/products/${product.id}`);
+                            }}
+                          >
+                            <Layers className="h-3.5 w-3.5" />
+                            Manage variations
+                          </Button>
+                        </div>
                       </div>
                       {product.attributes.length > 0 && (
                         <div className="mt-2 flex flex-wrap gap-1.5">
@@ -355,6 +412,20 @@ export default function ProductEditDialog({
           </Modal.Footer>
         </Modal.Dialog>
       </Modal.Container>
-    </Modal.Backdrop>
+      </Modal.Backdrop>
+
+      {addVariationOpen && product && (
+        <ProductVariationDialog
+          open
+          product={product}
+          variation={null}
+          onClose={() => setAddVariationOpen(false)}
+          onSaved={() => {
+            setAddVariationOpen(false);
+            onVariationsChanged?.();
+          }}
+        />
+      )}
+    </>
   );
 }

@@ -540,6 +540,7 @@ const threshold = product.lowStockAmount ?? 2;
         product={product}
         loading={false}
         currencySymbol={currencySymbol}
+        onVariationsChanged={refresh}
         onClose={() => setEditOpen(false)}
         onSaved={() => {
           setEditOpen(false);

@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
-import { deleteProduct, updateProduct } from "@/lib/api/woocommerce";
+import {
+  deleteProduct,
+  deleteProductVariation,
+  getProductById,
+  getProductVariations,
+  updateProduct,
+} from "@/lib/api/woocommerce";
 import { getProductDetail } from "@/lib/products";
 import type { ProductUpdateInput, WooProductStatus } from "@/types";
 
@@ -76,6 +82,20 @@ export async function PUT(
   }
 
   try {
+    if (input.type) {
+      const current = await getProductById(id);
+
+      if (current.type === "variable" && input.type === "simple") {
+        const variations = await getProductVariations(id);
+        await Promise.all(
+          variations.map((variation) =>
+            deleteProductVariation(id, variation.id),
+          ),
+        );
+        input.attributes = [];
+      }
+    }
+
     await updateProduct(id, input);
     return NextResponse.json(await getProductDetail(id));
   } catch (error) {

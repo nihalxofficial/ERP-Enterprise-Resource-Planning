@@ -242,6 +242,7 @@ export interface ProductCreateInput {
 export interface ProductUpdateInput {
   name?: string;
   sku?: string;
+  type?: "simple" | "variable";
   status?: WooProductStatus;
   regularPrice?: string;
   salePrice?: string;

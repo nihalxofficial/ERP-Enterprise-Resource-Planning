@@ -388,6 +388,14 @@ export default function ProductsView({
         product={editProduct}
         loading={editLoading}
         currencySymbol={data.currencySymbol}
+        onVariationsChanged={() => {
+          if (editProduct) {
+            fetchDetail(editProduct.id)
+              .then(setEditProduct)
+              .catch(() => undefined);
+          }
+          load(filters);
+        }}
         onClose={() => {
           setEditOpen(false);
           setEditProduct(null);
