@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   BarChart3,
   BellRing,
@@ -20,9 +21,9 @@ import {
 import { NavItem } from "@/types";
 
 export const SIDEBAR_NAV_ITEMS: NavItem[] = [
-  { id: "dashboard", label: "Dashboard", href: "/dashboard", active: true },
+  { id: "dashboard", label: "Dashboard", href: "/dashboard" },
   { id: "woocommerce", label: "WooCommerce", href: "#" },
-  { id: "orders", label: "Orders", href: "#" },
+  { id: "orders", label: "Orders", href: "/orders" },
   { id: "steadfast", label: "Steadfast", href: "#" },
   { id: "customers", label: "Customers", href: "#" },
   { id: "inventory", label: "Inventory", href: "#" },
@@ -76,6 +77,8 @@ const NAV_GROUPS: { label: string; ids: string[] }[] = [
 ];
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
+  const pathname = usePathname();
+
   return (
     <>
       <div
@@ -134,7 +137,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                     const item = NAV_ITEM_MAP.get(id);
                     if (!item) return null;
 
-                    const isActive = Boolean(item.active);
+                    const isActive =
+                      item.href !== "#" &&
+                      (pathname === item.href ||
+                        pathname.startsWith(`${item.href}/`));
                     const Icon = NAV_ICONS[item.id] ?? Settings;
 
                     return (

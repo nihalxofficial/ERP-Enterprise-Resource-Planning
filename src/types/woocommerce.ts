@@ -1,4 +1,4 @@
-import type { MetricSource, MetricTone } from "./index";
+import type { DashboardRangeKey, MetricSource, MetricTone } from "./index";
 
 export type OrderMetricKey = "total" | "pending" | "confirmed" | "cancelled";
 
@@ -86,6 +86,9 @@ export interface WooOrderLineItem {
 export interface WooProduct {
   id: number;
   name?: string;
+  sku?: string;
+  type?: string;
+  price?: string;
   stock_status?: string;
   stock_quantity?: number | null;
   manage_stock?: boolean;
@@ -101,6 +104,13 @@ export interface WooOrderBilling {
   last_name?: string;
   email?: string;
   company?: string;
+  phone?: string;
+  address_1?: string;
+  address_2?: string;
+  city?: string;
+  state?: string;
+  postcode?: string;
+  country?: string;
 }
 
 export interface WooOrder {
@@ -109,7 +119,167 @@ export interface WooOrder {
   status: string;
   date_created: string;
   total: string;
+  subtotal?: string;
+  discount_total?: string;
+  shipping_total?: string;
+  payment_method?: string;
+  payment_method_title?: string;
+  customer_note?: string;
+  currency?: string;
   billing?: WooOrderBilling;
+  shipping?: WooOrderBilling;
   meta_data?: WooOrderMeta[];
   line_items?: WooOrderLineItem[];
+}
+
+export interface WooOrderNote {
+  id: number;
+  note: string;
+  date_created: string;
+  customer_note: boolean;
+}
+
+export type WooOrderStatus =
+  | "pending"
+  | "processing"
+  | "on-hold"
+  | "completed"
+  | "cancelled"
+  | "refunded"
+  | "failed"
+  | "trash";
+
+export interface OrderListItem {
+  id: number;
+  number: string;
+  customer: string;
+  email: string;
+  phone: string;
+  status: string;
+  total: number;
+  items: number;
+  date: string;
+  dateLabel: string;
+  paymentMethod: string;
+  city: string;
+}
+
+export interface OrderLineItemView {
+  id: number;
+  name: string;
+  quantity: number;
+  total: number;
+}
+
+export interface OrderNoteView {
+  id: number;
+  note: string;
+  dateLabel: string;
+  customerNote: boolean;
+}
+
+export interface OrderDetail {
+  id: number;
+  number: string;
+  status: string;
+  total: number;
+  subtotal: number;
+  shippingTotal: number;
+  discountTotal: number;
+  currencySymbol: string;
+  dateLabel: string;
+  customerName: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  company: string;
+  address: string;
+  address1: string;
+  city: string;
+  state: string;
+  postcode: string;
+  country: string;
+  paymentMethod: string;
+  customerNote: string;
+  items: OrderLineItemView[];
+  notes: OrderNoteView[];
+}
+
+export interface OrderSalesPoint {
+  label: string;
+  orders: number;
+  revenue: number;
+}
+
+export interface OrderStats {
+  totalOrders: number;
+  totalRevenue: number;
+  averageOrderValue: number;
+  statusTotals: OrderStatusTotal[];
+  trend: OrderSalesPoint[];
+  rangeLabel: string;
+  startDate: string;
+  endDate: string;
+  updatedAt: string;
+}
+
+export interface OrderProductOption {
+  id: number;
+  name: string;
+  price: number;
+}
+
+export interface OrderListFilters {
+  status: string;
+  search: string;
+  page: number;
+  range: DashboardRangeKey;
+}
+
+export interface OrderListPageData {
+  orders: OrderListItem[];
+  page: number;
+  perPage: number;
+  hasMore: boolean;
+  stats: OrderStats;
+  currencySymbol: string;
+  filters: OrderListFilters;
+  warnings: string[];
+}
+
+export interface OrderCreateInput {
+  firstName: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  address: string;
+  city?: string;
+  state?: string;
+  postcode?: string;
+  country?: string;
+  productId: number;
+  quantity: number;
+  status?: WooOrderStatus;
+  customerNote?: string;
+  paymentMethod?: string;
+}
+
+export interface OrderUpdateInput {
+  status?: WooOrderStatus;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  postcode?: string;
+  country?: string;
+  customerNote?: string;
+}
+
+export interface OrderNoteInput {
+  note: string;
+  customerNote?: boolean;
 }

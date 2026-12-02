@@ -2,9 +2,13 @@ import { Buffer } from "node:buffer";
 import { getWooCommerceConfig, type WooCommerceConfig } from "@/lib/config/env";
 import { serverFetch } from "@/lib/core/server";
 import type {
+  OrderCreateInput,
+  OrderNoteInput,
   OrderStatusTotal,
+  OrderUpdateInput,
   SalesReport,
   WooOrder,
+  WooOrderNote,
   WooProduct,
 } from "@/types";
 
@@ -166,4 +170,169 @@ export async function getProducts(maxPages = 5): Promise<WooProduct[]> {
   }
 
   return products;
+}
+
+function writeHeaders(config: WooCommerceConfig): HeadersInit {
+  return { ...headers(config), "Content-Type": "application/json" };
+}
+
+function billingPayload(
+  input: OrderCreateInput | OrderUpdateInput,
+): Record<string, string> {
+  const billing: Record<string, string> = {};
+  const set = (key: string, value: string | undefined) => {
+    if (value !== undefined) {
+      billing[key] = value;
+    }
+  };
+
+  set("first_name", input.firstName);
+  set("last_name", input.lastName);
+  set("email", input.email);
+  set("phone", input.phone);
+  set("address_1", input.address);
+  set("city", input.city);
+  set("state", input.state);
+  set("postcode", input.postcode);
+  set("country", input.country);
+
+  return billing;
+}
+
+// GET /wp-json/wc/v3/orders with status, search, date and page filters.
+export async function getOrdersPage(options: {
+  page?: number;
+  perPage?: number;
+  status?: string;
+  search?: string;
+  after?: string;
+  before?: string;
+}): Promise<{ orders: WooOrder[]; hasMore: boolean }> {
+  const config = getWooCommerceConfig();
+  const perPage = Math.min(Math.max(options.perPage ?? 20, 1), 50);
+  const page = Math.max(options.page ?? 1, 1);
+  const query = new URLSearchParams({
+    per_page: String(perPage + 1),
+    page: String(page),
+    orderby: "date",
+    order: "desc",
+  });
+
+  if (options.status && options.status !== "any") {
+    query.set("status", options.status);
+  }
+
+  if (options.search) {
+    query.set("search", options.search);
+  }
+
+  if (options.after) {
+    query.set("after", options.after);
+  }
+
+  if (options.before) {
+    query.set("before", options.before);
+  }
+
+  const data = await serverFetch<WooOrder[]>(
+    `${baseUrl(config)}/orders?${query.toString()}`,
+    { headers: headers(config) },
+  );
+
+  return { orders: data.slice(0, perPage), hasMore: data.length > perPage };
+}
+
+// GET /wp-json/wc/v3/orders/{id}
+export async function getOrderById(id: number): Promise<WooOrder> {
+  const config = getWooCommerceConfig();
+  return serverFetch<WooOrder>(`${baseUrl(config)}/orders/${id}`, {
+    headers: headers(config),
+  });
+}
+
+// POST /wp-json/wc/v3/orders
+export async function createOrder(input: OrderCreateInput): Promise<WooOrder> {
+  const config = getWooCommerceConfig();
+  const billing = billingPayload(input);
+  const paymentMethod = input.paymentMethod ?? "cod";
+
+  const payload = {
+    status: input.status ?? "pending",
+    payment_method: paymentMethod,
+    payment_method_title:
+      paymentMethod === "cod" ? "Cash on delivery" : "Online payment",
+    set_paid: false,
+    billing,
+    shipping: billing,
+    line_items: [{ product_id: input.productId, quantity: input.quantity }],
+    customer_note: input.customerNote ?? "",
+  };
+
+  return serverFetch<WooOrder>(`${baseUrl(config)}/orders`, {
+    method: "POST",
+    headers: writeHeaders(config),
+    body: JSON.stringify(payload),
+  });
+}
+
+// PUT /wp-json/wc/v3/orders/{id}
+export async function updateOrder(
+  id: number,
+  input: OrderUpdateInput,
+): Promise<WooOrder> {
+  const config = getWooCommerceConfig();
+  const payload: Record<string, unknown> = {};
+
+  if (input.status) {
+    payload.status = input.status;
+  }
+
+  const billing = billingPayload(input);
+  if (Object.keys(billing).length > 0) {
+    payload.billing = billing;
+  }
+
+  if (input.customerNote !== undefined) {
+    payload.customer_note = input.customerNote;
+  }
+
+  return serverFetch<WooOrder>(`${baseUrl(config)}/orders/${id}`, {
+    method: "PUT",
+    headers: writeHeaders(config),
+    body: JSON.stringify(payload),
+  });
+}
+
+// DELETE /wp-json/wc/v3/orders/{id}?force=true
+export async function deleteOrder(id: number): Promise<WooOrder> {
+  const config = getWooCommerceConfig();
+  return serverFetch<WooOrder>(
+    `${baseUrl(config)}/orders/${id}?force=true`,
+    { method: "DELETE", headers: headers(config) },
+  );
+}
+
+// GET /wp-json/wc/v3/orders/{id}/notes
+export async function getOrderNotes(id: number): Promise<WooOrderNote[]> {
+  const config = getWooCommerceConfig();
+  return serverFetch<WooOrderNote[]>(
+    `${baseUrl(config)}/orders/${id}/notes`,
+    { headers: headers(config) },
+  );
+}
+
+// POST /wp-json/wc/v3/orders/{id}/notes
+export async function createOrderNote(
+  id: number,
+  input: OrderNoteInput,
+): Promise<WooOrderNote> {
+  const config = getWooCommerceConfig();
+  return serverFetch<WooOrderNote>(`${baseUrl(config)}/orders/${id}/notes`, {
+    method: "POST",
+    headers: writeHeaders(config),
+    body: JSON.stringify({
+      note: input.note,
+      customer_note: input.customerNote ?? false,
+    }),
+  });
 }
