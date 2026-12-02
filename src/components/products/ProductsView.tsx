@@ -13,6 +13,7 @@ import ProductEditDialog from "./ProductEditDialog";
 import ProductStockDialog from "./ProductStockDialog";
 import {
   PRODUCT_SORT_OPTIONS,
+  PRODUCT_STATUS_OPTIONS,
   PRODUCT_STOCK_OPTIONS,
   PRODUCT_TYPE_OPTIONS,
 } from "@/lib/product-options";
@@ -50,6 +51,8 @@ export default function ProductsView({
   const [error, setError] = useState("");
 
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkStatus, setBulkStatus] = useState("publish");
+  const [bulkStatusLoading, setBulkStatusLoading] = useState(false);
 
   const [editOpen, setEditOpen] = useState(false);
   const [editProduct, setEditProduct] = useState<ProductDetail | null>(null);
@@ -132,6 +135,46 @@ export default function ProductsView({
   const openStock = (ids: number[]) => {
     setStockIds(ids);
     setStockOpen(true);
+  };
+
+  const applyBulkStatus = async () => {
+    if (selectedIds.length === 0) return;
+
+    setBulkStatusLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch("/api/products/bulk-status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: selectedIds, status: bulkStatus }),
+      });
+      const payload = (await response.json()) as {
+        error?: string;
+        failed?: Array<{ id: number; error: string }>;
+      };
+
+      if (!response.ok) {
+        throw new Error(payload.error ?? "Products could not be updated.");
+      }
+
+      if ((payload.failed?.length ?? 0) > 0) {
+        setError(
+          `${payload.failed?.length} product(s) could not be updated.`,
+        );
+      }
+
+      setSelectedIds([]);
+      await load(filters);
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Products could not be updated.",
+      );
+    } finally {
+      setBulkStatusLoading(false);
+    }
   };
 
   const confirmDelete = async () => {
@@ -232,9 +275,23 @@ export default function ProductsView({
               {selectedIds.length} product
               {selectedIds.length > 1 ? "s" : ""} selected
             </p>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-end gap-2">
+              <FilterSelect
+                label="Bulk status"
+                className="w-full sm:w-[150px]"
+                value={bulkStatus}
+                options={PRODUCT_STATUS_OPTIONS}
+                onChange={setBulkStatus}
+              />
               <Button
                 variant="primary"
+                onClick={applyBulkStatus}
+                isPending={bulkStatusLoading}
+              >
+                Update status
+              </Button>
+              <Button
+                variant="secondary"
                 onClick={() => openStock(selectedIds)}
               >
                 Adjust stock
@@ -330,6 +387,7 @@ export default function ProductsView({
         open={editOpen}
         product={editProduct}
         loading={editLoading}
+        currencySymbol={data.currencySymbol}
         onClose={() => {
           setEditOpen(false);
           setEditProduct(null);

@@ -259,6 +259,16 @@ export interface ProductBulkStockInput {
   quantity: number;
 }
 
+export interface ProductBulkStatusInput {
+  ids: number[];
+  status: WooProductStatus;
+}
+
+export interface ProductBulkStatusResult {
+  updated: number[];
+  failed: Array<{ id: number; error: string }>;
+}
+
 export interface ProductStockAdjustmentInput {
   direction: "in" | "out";
   quantity: number;
