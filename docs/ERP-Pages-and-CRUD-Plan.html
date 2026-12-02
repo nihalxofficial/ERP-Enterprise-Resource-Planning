@@ -43,7 +43,7 @@
 <table>
   <tr><th style="width:28%">Page</th><th>কী থাকবে</th></tr>
   <tr><td><strong>Dashboard</strong></td><td>Orders, revenue, profit, courier summary</td></tr>
-  <tr><td><strong>Orders</strong></td><td>All orders, status change, edit, cancel, bulk</td></tr>
+  <tr><td><strong>Orders</strong></td><td>All orders, view/edit, status change, hold, cancel, bulk, auto sync, auto-book</td></tr>
   <tr><td><strong>Products</strong></td><td>Product, SKU, variation, stock</td></tr>
   <tr><td><strong>Customers</strong></td><td>Info, order history, cancel history</td></tr>
   <tr><td><strong>Courier</strong></td><td>Booking, tracking, note, COD/zone change, cancel/resend, reminder, receive</td></tr>
@@ -65,8 +65,8 @@
 
 <div class="card">
   <h3>২) Orders</h3>
-  <p class="row"><span class="label">Client চায়:</span> সব order এক জায়গায়; confirm, edit, cancel, hold, bulk processing।</p>
-  <p class="row"><span class="label">আমি করব:</span> Woo orders API দিয়ে list/view/edit/status/bulk; নতুন order webhook দিয়ে auto sync।</p>
+  <p class="row"><span class="label">Client চায়:</span> সব order এক জায়গায়; view, confirm, edit, cancel, hold; bulk processing (একসাথে multiple order status/confirm/cancel); নতুন order auto sync; confirm হলে চাইলে SteadFast-এ auto book।</p>
+  <p class="row"><span class="label">আমি করব:</span> Woo orders API দিয়ে list/view/edit/status; bulk action; Woo webhook দিয়ে নতুন order auto sync; confirm হলে webhook/Next action দিয়ে SteadFast-এ auto book।</p>
   <p class="row"><span class="label">DB:</span> <span class="badge green">DB ছাড়াই হবে</span>। Employee assignment বা activity history চাইলে DB লাগবে; order status Woo-ই ধরে রাখবে।</p>
 </div>
 
