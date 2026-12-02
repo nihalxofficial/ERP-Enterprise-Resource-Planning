@@ -100,10 +100,27 @@ export const CUSTOMER_SUBLINKS: SidebarSublink[] = [
   },
 ];
 
+export const COURIER_SUBLINKS: SidebarSublink[] = [
+  { label: "All Bookings", href: "/courier", path: "/courier" },
+  { label: "Add Booking", href: "/courier/add", path: "/courier/add" },
+  { label: "Tracking", href: "/courier/tracking", path: "/courier/tracking" },
+  {
+    label: "Return Requests",
+    href: "/courier/returns",
+    path: "/courier/returns",
+  },
+  {
+    label: "Pickup Request",
+    href: "/courier/pickups",
+    path: "/courier/pickups",
+  },
+];
+
 export const NAV_SUBLINKS: Record<string, SidebarSublink[]> = {
   orders: ORDER_SUBLINKS,
   products: PRODUCT_SUBLINKS,
   customers: CUSTOMER_SUBLINKS,
+  courier: COURIER_SUBLINKS,
 };
 
 function byHref(
@@ -187,4 +204,25 @@ export function getActiveCustomerSublink(
   }
 
   return byHref(CUSTOMER_SUBLINKS, "/customers");
+}
+
+export function getActiveCourierSublink(
+  pathname: string,
+): SidebarSublink | undefined {
+  if (pathname === "/courier/add") {
+    return byHref(COURIER_SUBLINKS, "/courier/add");
+  }
+  if (pathname === "/courier/tracking") {
+    return byHref(COURIER_SUBLINKS, "/courier/tracking");
+  }
+  if (pathname === "/courier/returns") {
+    return byHref(COURIER_SUBLINKS, "/courier/returns");
+  }
+  if (pathname === "/courier/pickups") {
+    return byHref(COURIER_SUBLINKS, "/courier/pickups");
+  }
+  if (pathname === "/courier") {
+    return byHref(COURIER_SUBLINKS, "/courier");
+  }
+  return undefined;
 }
