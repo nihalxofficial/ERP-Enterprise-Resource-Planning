@@ -485,6 +485,42 @@ export async function createProductCategory(
   );
 }
 
+export async function updateProductCategory(
+  id: number,
+  input: import("@/types").ProductCategoryUpdateInput,
+) {
+  const config = getWooCommerceConfig();
+  const payload: Record<string, unknown> = {};
+
+  if (input.name !== undefined) payload.name = input.name.trim();
+  if (input.parent !== undefined) payload.parent = input.parent;
+  if (input.description !== undefined) {
+    payload.description = input.description.trim();
+  }
+  if (input.imageUrl !== undefined) {
+    payload.image = input.imageUrl.trim()
+      ? { src: input.imageUrl.trim() }
+      : null;
+  }
+
+  return serverFetch<import("@/types").WooProductCategory>(
+    `${baseUrl(config)}/products/categories/${id}`,
+    {
+      method: "PUT",
+      headers: writeHeaders(config),
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export async function deleteProductCategory(id: number) {
+  const config = getWooCommerceConfig();
+  return serverFetch<import("@/types").WooProductCategory>(
+    `${baseUrl(config)}/products/categories/${id}?force=true`,
+    { method: "DELETE", headers: headers(config) },
+  );
+}
+
 export async function deleteProduct(id: number): Promise<WooProduct> {
   const config = getWooCommerceConfig();
   return serverFetch<WooProduct>(

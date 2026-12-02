@@ -194,6 +194,13 @@ export interface ProductCategoryCreateInput {
   imageUrl?: string;
 }
 
+export interface ProductCategoryUpdateInput {
+  name?: string;
+  parent?: number;
+  description?: string;
+  imageUrl?: string;
+}
+
 export interface ProductDetail extends ProductListItem {
   description: string;
   regularPrice: number;
