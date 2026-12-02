@@ -182,7 +182,19 @@ export interface ProductDetail extends ProductListItem {
   regularPrice: number;
   salePrice: number;
   categories: string[];
+  attributeOptions: Array<{ name: string; options: string[] }>;
   variations: WooProductVariation[];
+}
+
+export interface ProductVariationInput {
+  attributes?: WooProductVariationAttribute[];
+  sku?: string;
+  status?: WooProductStatus;
+  regularPrice?: string;
+  salePrice?: string;
+  manageStock?: boolean;
+  stockQuantity?: number;
+  lowStockAmount?: number;
 }
 
 export interface ProductStats {
@@ -236,6 +248,7 @@ export interface ProductUpdateInput {
   stockQuantity?: number;
   lowStockAmount?: number;
   description?: string;
+  attributes?: WooProductAttribute[];
 }
 
 export interface ProductBulkStockInput {

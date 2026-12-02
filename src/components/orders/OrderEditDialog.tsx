@@ -116,6 +116,7 @@ export default function OrderEditDialog({
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Select
                     fullWidth
+                    aria-label="Order status"
                     name="status"
                     placeholder="Select status"
                     value={form.status}

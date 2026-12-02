@@ -49,7 +49,10 @@ export default function TablePagination({
 
   return (
     <div className="w-full border-t border-slate-200 px-4 py-3">
-      <Pagination className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <Pagination
+        aria-label="Pagination"
+        className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+      >
         <Pagination.Summary className="text-[11px] text-slate-500">
           Showing {startItem}-{endItem} of {totalResults} {itemLabel}
         </Pagination.Summary>

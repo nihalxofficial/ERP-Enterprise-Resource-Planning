@@ -228,6 +228,7 @@ export default function OrderCreateForm({
               <Select
                 isRequired
                 fullWidth
+                aria-label="Product"
                 name="productId"
                 placeholder="Select product"
                 value={form.productId}
@@ -272,6 +273,7 @@ export default function OrderCreateForm({
 
             <Select
               fullWidth
+              aria-label="Order status"
               name="status"
               placeholder="Select status"
               value={form.status}

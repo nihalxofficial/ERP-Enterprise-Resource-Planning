@@ -276,6 +276,7 @@ export default function OrderDetailDialog({
                     </TextField>
                     <div className="flex items-center justify-between gap-3">
                       <Checkbox
+                        aria-label="Send to customer"
                         name="customerNote"
                         isSelected={customerNote}
                         onChange={setCustomerNote}

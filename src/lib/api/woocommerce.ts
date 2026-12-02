@@ -11,6 +11,7 @@ import type {
   ProductCreateResult,
   ProductStockAdjustmentInput,
   ProductUpdateInput,
+  ProductVariationInput,
   SalesReport,
   WooOrder,
   WooOrderNote,
@@ -337,20 +338,74 @@ export async function updateProductStock(
   input: ProductStockAdjustmentInput,
 ): Promise<WooProduct> {
   const product = await getProductById(id);
-  if (!product.manage_stock) {
-    throw new Error("Enable stock management for this product before adjusting stock.");
-  }
-
   const current = Number(product.stock_quantity ?? 0);
-  const quantity = input.direction === "in"
-    ? current + input.quantity
-    : current - input.quantity;
+  const quantity =
+    input.direction === "in"
+      ? current + input.quantity
+      : current - input.quantity;
 
   if (quantity < 0) {
     throw new Error("Stock out quantity cannot exceed available stock.");
   }
 
-  return updateProduct(id, { stockQuantity: quantity });
+  return updateProduct(id, { manageStock: true, stockQuantity: quantity });
+}
+
+function variationPayload(input: ProductVariationInput) {
+  const payload: Record<string, unknown> = {};
+
+  if (input.attributes !== undefined) payload.attributes = input.attributes;
+  if (input.sku !== undefined) payload.sku = input.sku.trim();
+  if (input.status !== undefined) payload.status = input.status;
+  if (input.regularPrice !== undefined) payload.regular_price = input.regularPrice;
+  if (input.salePrice !== undefined) payload.sale_price = input.salePrice;
+  if (input.manageStock !== undefined) payload.manage_stock = input.manageStock;
+  if (input.stockQuantity !== undefined) payload.stock_quantity = input.stockQuantity;
+  if (input.lowStockAmount !== undefined) payload.low_stock_amount = input.lowStockAmount;
+
+  return payload;
+}
+
+export async function createProductVariation(
+  productId: number,
+  input: ProductVariationInput,
+): Promise<WooProductVariation> {
+  const config = getWooCommerceConfig();
+  return serverFetch<WooProductVariation>(
+    `${baseUrl(config)}/products/${productId}/variations`,
+    {
+      method: "POST",
+      headers: writeHeaders(config),
+      body: JSON.stringify(variationPayload(input)),
+    },
+  );
+}
+
+export async function updateProductVariation(
+  productId: number,
+  variationId: number,
+  input: ProductVariationInput,
+): Promise<WooProductVariation> {
+  const config = getWooCommerceConfig();
+  return serverFetch<WooProductVariation>(
+    `${baseUrl(config)}/products/${productId}/variations/${variationId}`,
+    {
+      method: "PUT",
+      headers: writeHeaders(config),
+      body: JSON.stringify(variationPayload(input)),
+    },
+  );
+}
+
+export async function deleteProductVariation(
+  productId: number,
+  variationId: number,
+): Promise<WooProductVariation> {
+  const config = getWooCommerceConfig();
+  return serverFetch<WooProductVariation>(
+    `${baseUrl(config)}/products/${productId}/variations/${variationId}?force=true`,
+    { method: "DELETE", headers: headers(config) },
+  );
 }
 
 export async function bulkUpdateProductStock(

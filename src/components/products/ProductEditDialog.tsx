@@ -197,6 +197,7 @@ export default function ProductEditDialog({
 
                   <div className="sm:col-span-2">
                     <Checkbox
+                      aria-label="Manage stock"
                       name="manageStock"
                       isSelected={form.manageStock}
                       onChange={(isSelected) =>

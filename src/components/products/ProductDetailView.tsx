@@ -11,11 +11,15 @@ import {
   Layers,
   PackageCheck,
   Pencil,
+  Plus,
+  Trash2,
   Wallet,
   XCircle,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
+import DeleteDialog from "@/components/ui/DeleteDialog";
 import ProductEditDialog from "@/components/products/ProductEditDialog";
+import ProductVariationDialog from "@/components/products/ProductVariationDialog";
 import { formatMoney } from "@/lib/format";
 import type { ProductDetail, WooProductVariation } from "@/types";
 
@@ -68,6 +72,12 @@ export default function ProductDetailView({
   const [savingId, setSavingId] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [editOpen, setEditOpen] = useState(false);
+  const [variationDialog, setVariationDialog] = useState<{
+    variation: WooProductVariation | null;
+  } | null>(null);
+  const [variationToDelete, setVariationToDelete] =
+    useState<WooProductVariation | null>(null);
+  const [deletingVariation, setDeletingVariation] = useState(false);
 
 const threshold = product.lowStockAmount ?? 2;
   const isVariable = product.type === "variable" && product.variations.length > 0;
@@ -111,6 +121,7 @@ const threshold = product.lowStockAmount ?? 2;
   const hasStockData = isVariable
     ? trackedVariations.length > 0
     : product.manageStock || product.stockQuantity !== null;
+  const parentStockDisabled = product.type === "variable" && !product.manageStock;
 
   const stats = [
     {
@@ -216,6 +227,36 @@ const threshold = product.lowStockAmount ?? 2;
     }
   };
 
+  const deleteVariation = async () => {
+    if (!variationToDelete) return;
+
+    setDeletingVariation(true);
+    setError("");
+
+    try {
+      const response = await fetch(
+        `/api/products/${product.id}/variations/${variationToDelete.id}`,
+        { method: "DELETE" },
+      );
+      const payload = (await response.json()) as { error?: string };
+
+      if (!response.ok) {
+        throw new Error(payload.error ?? "Variation could not be deleted.");
+      }
+
+      setVariationToDelete(null);
+      await refresh();
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Variation could not be deleted.",
+      );
+    } finally {
+      setDeletingVariation(false);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-7xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -317,7 +358,7 @@ const threshold = product.lowStockAmount ?? 2;
               variant="secondary"
               onClick={() => adjust("in")}
               isPending={savingId === product.id}
-              disabled={!product.manageStock}
+              disabled={parentStockDisabled}
             >
               Stock in
             </Button>
@@ -325,16 +366,19 @@ const threshold = product.lowStockAmount ?? 2;
               variant="dangerSoft"
               onClick={() => adjust("out")}
               isPending={savingId === product.id}
-              disabled={!product.manageStock}
+              disabled={parentStockDisabled}
             >
               Stock out
             </Button>
           </div>
-          {!product.manageStock && (
+          {parentStockDisabled && (
             <p className="mt-2 text-[11px] text-slate-500">
-              {product.type === "variable"
-                ? "Parent stock is not managed. Adjust each variation below."
-                : "Stock management is disabled. Enable it in Edit to adjust quantity."}
+              Parent stock is not managed. Adjust each variation below.
+            </p>
+          )}
+          {!product.manageStock && product.type !== "variable" && (
+            <p className="mt-2 text-[11px] text-slate-500">
+              Stock tracking will be enabled on the first adjustment.
             </p>
           )}
           {error && (
@@ -365,8 +409,16 @@ const threshold = product.lowStockAmount ?? 2;
 
       {product.type === "variable" && (
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-100 px-5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
             <h2 className="text-sm font-bold text-slate-900">Variations</h2>
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => setVariationDialog({ variation: null })}
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add variation
+            </Button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
@@ -377,6 +429,7 @@ const threshold = product.lowStockAmount ?? 2;
                   <th className="px-4 py-3 text-right font-bold">Price</th>
                   <th className="px-4 py-3 font-bold">Stock</th>
                   <th className="px-4 py-3 text-right font-bold">Adjust</th>
+                  <th className="px-4 py-3 text-right font-bold">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -418,6 +471,28 @@ const threshold = product.lowStockAmount ?? 2;
                           </Button>
                         </div>
                       </td>
+                      <td className="px-4 py-3">
+                        <div className="flex justify-end gap-1">
+                          <Button
+                            isIconOnly
+                            variant="tertiary"
+                            aria-label="Edit variation"
+                            onClick={() =>
+                              setVariationDialog({ variation })
+                            }
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            isIconOnly
+                            variant="dangerSoft"
+                            aria-label="Delete variation"
+                            onClick={() => setVariationToDelete(variation)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </td>
                     </tr>
                   );
                 })}
@@ -435,6 +510,30 @@ const threshold = product.lowStockAmount ?? 2;
           </p>
         </div>
       )}
+
+      {variationDialog && (
+        <ProductVariationDialog
+          key={variationDialog.variation?.id ?? "new"}
+          open
+          product={product}
+          variation={variationDialog.variation}
+          onClose={() => setVariationDialog(null)}
+          onSaved={() => {
+            setVariationDialog(null);
+            refresh();
+          }}
+        />
+      )}
+
+      <DeleteDialog
+        open={variationToDelete !== null}
+        title="Delete variation?"
+        description="This permanently removes the variation from WooCommerce. Order history is not changed."
+        confirmLabel="Delete variation"
+        busy={deletingVariation}
+        onClose={() => setVariationToDelete(null)}
+        onConfirm={deleteVariation}
+      />
 
       <ProductEditDialog
         open={editOpen}
