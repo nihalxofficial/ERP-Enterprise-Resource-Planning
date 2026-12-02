@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -6,8 +6,6 @@ import { Tabs, Chip } from "@heroui/react";
 import {
   Area,
   AreaChart,
-  Bar,
-  BarChart,
   CartesianGrid,
   Cell,
   Pie,
@@ -38,7 +36,6 @@ import {
   XCircle,
 } from "lucide-react";
 import type {
-  CourierTrendPoint,
   DashboardData,
   DeliveryRatioMetric,
   FinancialMetric,
@@ -49,7 +46,6 @@ import type {
   RecentOrder,
   SalesPeriod,
   SteadfastMetric,
-  SteadfastPaymentRow,
   StockHealth,
   TopCustomer,
   TopProduct,
@@ -165,12 +161,12 @@ const RATIO_BAR_STYLES: Record<
 const DELIVERY_PIE_COLORS = ["#10b981", "#f43f5e", "#f59e0b"];
 
 function formatCount(value: number | null): string {
-  return value === null ? "—" : value.toLocaleString("en-US");
+  return value === null ? "â€”" : value.toLocaleString("en-US");
 }
 
 function formatMoney(value: number | null, symbol: string): string {
   if (value === null) {
-    return "—";
+    return "â€”";
   }
 
   const rounded = Math.round(value);
@@ -337,7 +333,7 @@ function StatusBanner({
                 {data.hasErrors
                   ? "Check the WooCommerce and SteadFast connections."
                   : "Metrics are calculated server-side from your store."}
-                <span className="mx-1.5 text-slate-300">·</span>
+                <span className="mx-1.5 text-slate-300">Â·</span>
                 Updated {data.updatedAt}
               </p>
             )}
@@ -387,7 +383,7 @@ function StoreOverview({
       <div className="flex items-end justify-between gap-3">
         <SectionHeading id="store-overview-heading" title="WooCommerce Overview" />
         <span className="text-right text-[10px] font-medium text-slate-400">
-          WOO · counts &amp; revenue all-time
+          WOO Â· counts &amp; revenue all-time
         </span>
       </div>
 
@@ -612,7 +608,7 @@ function SalesAnalytics({ data }: { data: DashboardData }) {
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                           {String(label ?? "")}
                         </p>
-                        <p className="mt-0.5 text-sm font-bold text-white">
+                        <p className="mt-0.5 text-sm font-bold text-slate-900">
                           {formatMoney(
                             Number(payload[0]?.value ?? 0),
                             data.currencySymbol,
@@ -681,7 +677,7 @@ function DeliveryAnalytics({
               <SourceBadge source="sf" />
             </div>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              SteadFast outcome share · {rangeLabel}
+              SteadFast outcome share Â· {rangeLabel}
             </p>
           </div>
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
@@ -748,7 +744,7 @@ function DeliveryAnalytics({
         ) : (
           <div className="flex h-44 items-center justify-center">
             <div className="flex h-36 w-36 flex-col items-center justify-center rounded-full border-[10px] border-slate-100 bg-white">
-              <span className="text-2xl font-extrabold text-slate-300">—</span>
+              <span className="text-2xl font-extrabold text-slate-300">â€”</span>
               <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">
                 {available.length === 0 ? "No data" : "Partial"}
               </span>
@@ -781,7 +777,7 @@ function DeliveryAnalytics({
                       hasValue ? "text-slate-900" : "text-slate-400"
                     }`}
                   >
-                    {hasValue ? `${ratio.percentage}%` : "—"}
+                    {hasValue ? `${ratio.percentage}%` : "â€”"}
                   </span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/60">
@@ -921,7 +917,7 @@ function RecentOrders({
             <SourceBadge source="woo" />
           </div>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            {rangeLabel} · newest first
+            {rangeLabel} Â· newest first
           </p>
         </div>
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
@@ -1201,7 +1197,7 @@ function StoreActivity({
             disabled={isLoading}
           />
           <span className="text-[10px] text-slate-400">
-            {data.wooRange.label} · orders, products, customers
+            {data.wooRange.label} Â· orders, products, customers
           </span>
         </div>
       </div>
@@ -1229,210 +1225,6 @@ function StoreActivity({
         />
       </div>
     </section>
-  );
-}
-
-function CourierTrend({ points }: { points: CourierTrendPoint[] }) {
-  const hasData = points.some(
-    (point) => point.delivered + point.cancelled + point.partial > 0,
-  );
-
-  return (
-    <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm">
-      <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold tracking-tight text-slate-900">
-              Courier Outcome Trend
-            </h3>
-            <SourceBadge source="sf" />
-          </div>
-          <p className="mt-0.5 text-[11px] text-slate-500">
-            Monthly outcomes · last 6 months
-          </p>
-        </div>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-          <BarChart3 className="h-4 w-4" />
-        </div>
-      </div>
-
-      {hasData ? (
-        <div className="p-3 pt-5 sm:p-5">
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={points} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                <CartesianGrid
-                  strokeDasharray="4 6"
-                  stroke="#e2e8f0"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fill: "#64748b", fontSize: 11, fontWeight: 600 }}
-                  axisLine={false}
-                  tickLine={false}
-                  dy={8}
-                />
-                <YAxis
-                  tick={{ fill: "#94a3b8", fontSize: 10 }}
-                  axisLine={false}
-                  tickLine={false}
-                  allowDecimals={false}
-                />
-                <Tooltip
-                  cursor={{ fill: "rgba(148,163,184,0.08)" }}
-                  content={({ active, payload, label }) => {
-                    if (!active || !payload || payload.length === 0) {
-                      return null;
-                    }
-                    return (
-                      <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                          {String(label ?? "")}
-                        </p>
-                        {payload.map((item) => (
-                          <p
-                            key={String(item.dataKey)}
-                            className="mt-0.5 text-[11px] text-slate-700"
-                          >
-                            {String(item.name)}: {Number(item.value ?? 0)}
-                          </p>
-                        ))}
-                      </div>
-                    );
-                  }}
-                />
-                <Bar
-                  dataKey="delivered"
-                  name="Delivered"
-                  stackId="outcomes"
-                  fill="#10b981"
-                  maxBarSize={34}
-                />
-                <Bar
-                  dataKey="partial"
-                  name="Partial"
-                  stackId="outcomes"
-                  fill="#f59e0b"
-                  maxBarSize={34}
-                />
-                <Bar
-                  dataKey="cancelled"
-                  name="Cancelled"
-                  stackId="outcomes"
-                  fill="#f43f5e"
-                  maxBarSize={34}
-                  radius={[4, 4, 0, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-[9px] font-semibold uppercase tracking-wider text-slate-500">
-            {[
-              { label: "Delivered", color: "bg-emerald-500" },
-              { label: "Partial", color: "bg-amber-500" },
-              { label: "Cancelled", color: "bg-rose-500" },
-            ].map((item) => (
-              <span key={item.label} className="flex items-center gap-1.5">
-                <span className={`h-2 w-2 rounded-full ${item.color}`} />
-                {item.label}
-              </span>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="px-6 py-10 text-center">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
-            <BarChart3 className="h-5 w-5" />
-          </div>
-          <p className="mt-3 text-sm font-semibold text-slate-600">
-            No courier outcomes in the last 6 months
-          </p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function PaymentsTable({
-  payments,
-  note,
-  currencySymbol,
-  balance,
-}: {
-  payments: SteadfastPaymentRow[];
-  note: string;
-  currencySymbol: string;
-  balance: number | null;
-}) {
-  return (
-    <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm">
-      <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold tracking-tight text-slate-900">
-              Payouts
-            </h3>
-            <SourceBadge source="sf" />
-          </div>
-          <p className="mt-0.5 text-[11px] text-slate-500">{note}</p>
-        </div>
-        {balance !== null && (
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[10px] font-bold text-emerald-700">
-            Balance {formatMoney(balance, currencySymbol)}
-          </span>
-        )}
-      </div>
-
-      {payments.length > 0 ? (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-left text-sm">
-            <thead>
-              <tr className="bg-slate-50/70 text-[10px] uppercase tracking-[0.12em] text-slate-500">
-                <th className="px-5 py-3 font-bold">Payout</th>
-                <th className="px-5 py-3 font-bold">Method</th>
-                <th className="px-5 py-3 text-right font-bold">Parcels</th>
-                <th className="px-5 py-3 text-right font-bold">Amount</th>
-                <th className="px-5 py-3 font-bold">Date</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {payments.map((payment) => (
-                <tr key={payment.id} className="hover:bg-slate-50/60">
-                  <td className="px-5 py-4 font-mono text-xs text-slate-600">
-                    {payment.id}
-                  </td>
-                  <td className="px-5 py-4 text-xs capitalize text-slate-600">
-                    {payment.method}
-                  </td>
-                  <td className="px-5 py-4 text-right text-xs text-slate-500 tabular-nums">
-                    {payment.parcels ?? "—"}
-                  </td>
-                  <td className="px-5 py-4 text-right text-xs font-bold text-slate-900 tabular-nums">
-                    {formatMoney(payment.amount, currencySymbol)}
-                  </td>
-                  <td className="px-5 py-4 text-xs text-slate-500">
-                    {payment.dateLabel}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div className="px-6 py-10 text-center">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
-            <Wallet className="h-5 w-5" />
-          </div>
-          <p className="mt-3 text-sm font-semibold text-slate-600">
-            No payouts yet
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Payouts appear here when SteadFast settles them.
-          </p>
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -1735,7 +1527,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
               />
               <div className="flex items-center gap-2 sm:justify-end">
                 <span className="text-[10px] text-slate-400">
-                  {data.steadfastRange.startDate} → {data.steadfastRange.endDate}
+                  {data.steadfastRange.startDate} â†’ {data.steadfastRange.endDate}
                 </span>
                 <Chip size="sm" variant="primary" className="text-[9px]">
                   {data.steadfastRange.label}
@@ -1775,7 +1567,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                       available ? "text-slate-900" : "text-slate-300"
                     }`}
                   >
-                    {available ? metric.value?.toLocaleString() : "—"}
+                    {available ? metric.value?.toLocaleString() : "â€”"}
                   </p>
                   <p className="relative mt-1.5 truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500">
                     {metric.label}
@@ -1838,7 +1630,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                 </div>
                 <p className="mt-0.5 text-[10px] text-slate-500">
                   {data.steadfastRecentParcels.length > 0
-                    ? "From the four live parcel states · newest first"
+                    ? "From the four live parcel states Â· newest first"
                     : "No live parcels in the four states right now"}
                 </p>
               </div>
@@ -1930,7 +1722,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-amber-700">
-                      Range: {data.steadfastRange.startDate} →{" "}
+                      Range: {data.steadfastRange.startDate} â†’{" "}
                       {data.steadfastRange.endDate}
                     </span>
                     {data.steadfastBalance !== null &&
@@ -1951,14 +1743,6 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
             </div>
           )}
 
-          <CourierTrend points={data.courierTrend} />
-
-          <PaymentsTable
-            payments={data.payments}
-            note={data.paymentsNote}
-            currencySymbol={data.currencySymbol}
-            balance={data.steadfastBalance}
-          />
         </section>
       )}
 
