@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Commerce ERP — Page Documentation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .doc-section { scroll-margin-top: 84px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white font-bold">E</div>
+        <div>
+          <p class="text-sm font-extrabold tracking-tight text-slate-900">Commerce ERP</p>
+          <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Page documentation</p>
+        </div>
+      </div>
+      <div class="hidden items-center gap-2 text-[11px] font-semibold text-slate-500 sm:flex">
+        <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-emerald-700">Implemented pages</span>
+        <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Updated 02 Dec 2026</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="mx-auto flex max-w-7xl gap-8 px-4 py-8 sm:px-6">
+
+    <aside class="hidden w-56 shrink-0 lg:block">
+      <nav class="sticky top-24 space-y-1 text-[12px] font-medium">
+        <p class="mb-3 px-3 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400">Completed pages</p>
+        <a class="block rounded-lg px-3 py-2 text-slate-600 hover:bg-white hover:text-indigo-600" href="#dashboard">1. Dashboard</a>
+        <a class="block rounded-lg px-3 py-2 text-slate-600 hover:bg-white hover:text-indigo-600" href="#orders">2. Orders</a>
+        <a class="block rounded-lg px-3 py-2 text-slate-600 hover:bg-white hover:text-indigo-600" href="#add-order">3. Add Order</a>
+        <a class="block rounded-lg px-3 py-2 text-slate-600 hover:bg-white hover:text-indigo-600" href="#products">4. Products</a>
+        <a class="block rounded-lg px-3 py-2 text-slate-600 hover:bg-white hover:text-indigo-600" href="#add-product">5. Add Product</a>
+        <p class="mb-2 mt-5 px-3 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400">Shared systems</p>
+        <a class="block rounded-lg px-3 py-2 text-slate-600 hover:bg-white hover:text-indigo-600" href="#integrations">Woo + SteadFast</a>
+        <a class="block rounded-lg px-3 py-2 text-slate-600 hover:bg-white hover:text-indigo-600" href="#faq">Global FAQ</a>
+      </nav>
+    </aside>
+
+    <main class="min-w-0 flex-1 space-y-10">
+
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-600">How this document works</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Every completed page, explained simply.</h1>
+        <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
+          For each page you will find: what it does, where data comes from, the request flow, the events that trigger
+          actions, common scenarios, and FAQ. Use the sidebar to jump to a page.
+        </p>
+        <div class="mt-5 grid gap-3 text-[12px] sm:grid-cols-3">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <p class="font-bold text-slate-800">Data source</p>
+            <p class="mt-1 text-slate-500">WooCommerce and SteadFast APIs, server-side only.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <p class="font-bold text-slate-800">Storage</p>
+            <p class="mt-1 text-slate-500">No project database for these pages. Woo remains the source of truth.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <p class="font-bold text-slate-800">UI system</p>
+            <p class="mt-1 text-slate-500">HeroUI v3 components in a flat enterprise style.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD -->
+      <section id="dashboard" class="doc-section rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">1. Dashboard</h2>
+          <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Implemented</span>
+        </div>
+        <p class="mt-3 text-sm leading-7 text-slate-600">
+          The control room. It combines WooCommerce order/revenue data and SteadFast parcel data into one overview.
+          Nothing is stored locally; every number is read from the connected APIs.
+        </p>
+
+        <div class="mt-5 grid gap-3 sm:grid-cols-2">
+          <div class="rounded-xl border border-slate-200 p-4">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Page</p>
+            <p class="mt-1 text-sm font-semibold text-slate-900"><code>/dashboard</code></p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Data builders</p>
+            <p class="mt-1 text-sm text-slate-700"><code>src/lib/dashboard.ts</code></p>
+          </div>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">What is on the page</h3>
+        <ul class="mt-2 space-y-1.5 text-sm text-slate-600">
+          <li>• Connection status for WooCommerce and SteadFast, with missing-key details.</li>
+          <li>• Store overview cards: order counts, revenue, profit, courier summary.</li>
+          <li>• Sales analytics with Daily / Weekly / Monthly tabs.</li>
+          <li>• Delivery analytics and ratios from SteadFast.</li>
+          <li>• Top products, recent orders, stock health, top customers, store activity.</li>
+          <li>• Date range switcher: Today, 7 days, 30 days, 6 months, 1 year, all time.</li>
+        </ul>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Flow</h3>
+        <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Open /dashboard</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">getDashboardData()</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Woo + SF calls (parallel)</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Normalize + merge</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Render cards + charts</span>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Events</h3>
+        <div class="mt-2 overflow-x-auto">
+          <table class="w-full min-w-[620px] text-left text-[12px]">
+            <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+              <tr><th class="px-3 py-2 font-bold">User action</th><th class="px-3 py-2 font-bold">What happens</th><th class="px-3 py-2 font-bold">Result</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="px-3 py-2.5">Change date range</td><td class="px-3 py-2.5">Client reloads dashboard data for the selected range</td><td class="px-3 py-2.5">Cards and charts update</td></tr>
+              <tr><td class="px-3 py-2.5">Change sales tab</td><td class="px-3 py-2.5">Switches local chart data</td><td class="px-3 py-2.5">Daily / weekly / monthly view</td></tr>
+              <tr><td class="px-3 py-2.5">Refresh</td><td class="px-3 py-2.5">Re-fetches both integrations</td><td class="px-3 py-2.5">Fresh numbers</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Scenarios</h3>
+        <div class="mt-2 grid gap-3 sm:grid-cols-2">
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]">
+            <p class="font-bold text-slate-800">Woo not configured</p>
+            <p class="mt-1 text-slate-500">Dashboard shows the missing env keys and empty states; it does not crash.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]">
+            <p class="font-bold text-slate-800">SteadFast not configured</p>
+            <p class="mt-1 text-slate-500">Woo sections still render; the SteadFast section shows a setup message.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]">
+            <p class="font-bold text-slate-800">One API fails</p>
+            <p class="mt-1 text-slate-500">Other sections render and warning messages stay available in the data.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]">
+            <p class="font-bold text-slate-800">No parcels in range</p>
+            <p class="mt-1 text-slate-500">A clear empty state explains SteadFast counts by booking date.</p>
+          </div>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">FAQ</h3>
+        <div class="mt-2 space-y-2 text-[12px]">
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold text-slate-800">Why do some numbers show a dash?</summary><p class="mt-2 text-slate-500">A dash means the value is unavailable because a source is not configured or the request failed.</p></details>
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold text-slate-800">Does the dashboard save anything?</summary><p class="mt-2 text-slate-500">No. It reads live data. Only computed values are shown.</p></details>
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold text-slate-800">Why is profit sometimes partial?</summary><p class="mt-2 text-slate-500">Profit needs product cost. If a product has no cost data, the dashboard marks the result as partial instead of pretending it is complete.</p></details>
+        </div>
+      </section>
+
+      <!-- ORDERS -->
+      <section id="orders" class="doc-section rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">2. Orders</h2>
+          <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Implemented</span>
+        </div>
+        <p class="mt-3 text-sm leading-7 text-slate-600">
+          The order workspace. It lists live WooCommerce orders, supports filters and bulk status actions, and lets
+          you view, edit, note, or delete an order. Confirming an order can auto-book a SteadFast parcel.
+        </p>
+
+        <div class="mt-5 grid gap-3 sm:grid-cols-3">
+          <div class="rounded-xl border border-slate-200 p-4"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Page</p><p class="mt-1 text-sm font-semibold"><code>/orders</code></p></div>
+          <div class="rounded-xl border border-slate-200 p-4"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Data builder</p><p class="mt-1 text-sm"><code>src/lib/orders.ts</code></p></div>
+          <div class="rounded-xl border border-slate-200 p-4"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">APIs</p><p class="mt-1 text-sm"><code>/api/orders/*</code></p></div>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Sub-pages</h3>
+        <p class="mt-1 text-[12px] text-slate-500">Shown under Orders in the sidebar only while you are inside an Orders page.</p>
+        <div class="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">All Orders</span>
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Add Order</span>
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Pending</span>
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Processing</span>
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">On hold</span>
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Completed</span>
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Cancelled</span>
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Refunded</span>
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Failed</span>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Page flow</h3>
+        <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">/orders?status=…</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">normalize filters</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Woo orders + totals + report</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">stats + table</span>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Events</h3>
+        <div class="mt-2 overflow-x-auto">
+          <table class="w-full min-w-[720px] text-left text-[12px]">
+            <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500"><tr><th class="px-3 py-2 font-bold">Event</th><th class="px-3 py-2 font-bold">API / behaviour</th><th class="px-3 py-2 font-bold">Outcome</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="px-3 py-2.5">Search / status / sort / range</td><td class="px-3 py-2.5"><code>GET /api/orders</code></td><td class="px-3 py-2.5">Table and stats reload; URL updates</td></tr>
+              <tr><td class="px-3 py-2.5">View order</td><td class="px-3 py-2.5"><code>GET /api/orders/[id]</code></td><td class="px-3 py-2.5">Detail modal with items and notes</td></tr>
+              <tr><td class="px-3 py-2.5">Edit order</td><td class="px-3 py-2.5"><code>PATCH /api/orders/[id]</code></td><td class="px-3 py-2.5">Status/customer fields saved to Woo</td></tr>
+              <tr><td class="px-3 py-2.5">Add note</td><td class="px-3 py-2.5"><code>POST /api/orders/[id]/notes</code></td><td class="px-3 py-2.5">Woo order note created</td></tr>
+              <tr><td class="px-3 py-2.5">Confirm / change status</td><td class="px-3 py-2.5">Woo order update + auto-book check</td><td class="px-3 py-2.5">If Processing, SteadFast parcel may be booked</td></tr>
+              <tr><td class="px-3 py-2.5">Bulk action</td><td class="px-3 py-2.5"><code>POST /api/orders/bulk</code></td><td class="px-3 py-2.5">Selected orders update; booking summary returned</td></tr>
+              <tr><td class="px-3 py-2.5">Delete order</td><td class="px-3 py-2.5"><code>DELETE /api/orders/[id]</code></td><td class="px-3 py-2.5">Order removed from Woo</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Auto-book flow</h3>
+        <div class="mt-2 rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 text-[12px] text-indigo-900">
+          Order status becomes <strong>Processing</strong> → check auto-book flag + SteadFast keys → order must have phone and address →
+          no existing consignment meta → <code>POST /create_order</code> → consignment/tracking saved back to Woo order meta.
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Scenarios</h3>
+        <div class="mt-2 grid gap-3 sm:grid-cols-2">
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]"><p class="font-bold">No orders</p><p class="mt-1 text-slate-500">Empty state with a suggestion to widen the range or clear filters.</p></div>
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]"><p class="font-bold">Auto-book disabled</p><p class="mt-1 text-slate-500">Status still changes; no SteadFast call is made.</p></div>
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]"><p class="font-bold">Missing phone/address</p><p class="mt-1 text-slate-500">Booking is skipped with a reason; order update still succeeds.</p></div>
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]"><p class="font-bold">Bulk partial failure</p><p class="mt-1 text-slate-500">Successful updates stay; a message reports failed or unbooked orders.</p></div>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">FAQ</h3>
+        <div class="mt-2 space-y-2 text-[12px]">
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Which statuses can bulk update?</summary><p class="mt-2 text-slate-500">Pending, Processing, On hold, Completed, Cancelled, Refunded, Failed — the same list as the edit modal.</p></details>
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Does creating an order auto-book?</summary><p class="mt-2 text-slate-500">Only if the order arrives as Processing and the Woo webhook (or the confirm action) runs the booking flow. Pending orders wait for confirmation.</p></details>
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Can I edit a booked parcel?</summary><p class="mt-2 text-slate-500">No. SteadFast has no update endpoint. The ERP keeps the order record; actual parcel changes need SteadFast portal/manual action.</p></details>
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Why did a webhook return 401?</summary><p class="mt-2 text-slate-500">The Woo webhook secret and <code>WOOCOMMERCE_WEBHOOK_SECRET</code> did not match. Both must be identical.</p></details>
+        </div>
+      </section>
+
+      <!-- ADD ORDER -->
+      <section id="add-order" class="doc-section rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">3. Add Order</h2>
+          <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Implemented</span>
+        </div>
+        <p class="mt-3 text-sm leading-7 text-slate-600">A dedicated form that creates one live WooCommerce order with one product line item.</p>
+
+        <div class="mt-5 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">/orders/add</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Fill customer + product</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">POST /api/orders</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Redirect to /orders</span>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Fields</h3>
+        <p class="mt-1 text-[12px] text-slate-500">Customer name, address, phone, email, city, state/zone, postcode, country, product, quantity, status, customer note.</p>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Scenarios</h3>
+        <div class="mt-2 grid gap-3 sm:grid-cols-2">
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]"><p class="font-bold">No products loaded</p><p class="mt-1 text-slate-500">A warning appears and creating is disabled.</p></div>
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]"><p class="font-bold">Woo rejects the order</p><p class="mt-1 text-slate-500">The API message is shown in the form and no redirect happens.</p></div>
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]"><p class="font-bold">Status = Processing</p><p class="mt-1 text-slate-500">If webhook/auto-book is configured, SteadFast booking can follow.</p></div>
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]"><p class="font-bold">Missing phone</p><p class="mt-1 text-slate-500">The Woo order is created, but auto-book is skipped until a phone exists.</p></div>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">FAQ</h3>
+        <div class="mt-2 space-y-2 text-[12px]">
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Can I add more than one product?</summary><p class="mt-2 text-slate-500">Not on this form. It creates one line item; edit the order in Woo for multiple products.</p></details>
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Is payment collected?</summary><p class="mt-2 text-slate-500">No. The order is created unpaid with Cash on Delivery as the default method.</p></details>
+        </div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section id="products" class="doc-section rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">4. Products</h2>
+          <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Implemented</span>
+        </div>
+        <p class="mt-3 text-sm leading-7 text-slate-600">
+          The WooCommerce catalog. Browse products, inspect size/color variations, adjust stock, edit product fields,
+          or delete a product.
+        </p>
+
+        <div class="mt-5 grid gap-3 sm:grid-cols-3">
+          <div class="rounded-xl border border-slate-200 p-4"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Page</p><p class="mt-1 text-sm font-semibold"><code>/products</code></p></div>
+          <div class="rounded-xl border border-slate-200 p-4"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Data builder</p><p class="mt-1 text-sm"><code>src/lib/products.ts</code></p></div>
+          <div class="rounded-xl border border-slate-200 p-4"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">APIs</p><p class="mt-1 text-sm"><code>/api/products/*</code></p></div>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Sub-pages</h3>
+        <div class="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">All Products</span>
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Add Product</span>
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">In Stock</span>
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Low Stock</span>
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Out of Stock</span>
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Simple</span>
+          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Variable</span>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Page flow</h3>
+        <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">/products?stock=…&type=…</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">normalize filters</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Woo products + counts</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">stats + table</span>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Events</h3>
+        <div class="mt-2 overflow-x-auto">
+          <table class="w-full min-w-[720px] text-left text-[12px]">
+            <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500"><tr><th class="px-3 py-2 font-bold">Event</th><th class="px-3 py-2 font-bold">API / behaviour</th><th class="px-3 py-2 font-bold">Outcome</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="px-3 py-2.5">Search / stock / type / sort</td><td class="px-3 py-2.5"><code>GET /api/products</code></td><td class="px-3 py-2.5">Table and stats reload; URL updates</td></tr>
+              <tr><td class="px-3 py-2.5">View product</td><td class="px-3 py-2.5"><code>GET /api/products/[id]</code></td><td class="px-3 py-2.5">Detail modal + variations</td></tr>
+              <tr><td class="px-3 py-2.5">Edit product</td><td class="px-3 py-2.5"><code>PUT /api/products/[id]</code></td><td class="px-3 py-2.5">Woo product fields update</td></tr>
+              <tr><td class="px-3 py-2.5">Stock in/out (product)</td><td class="px-3 py-2.5"><code>POST /api/products/[id]/stock</code></td><td class="px-3 py-2.5">Parent stock changes</td></tr>
+              <tr><td class="px-3 py-2.5">Stock in/out (variation)</td><td class="px-3 py-2.5">Same stock API with <code>variationId</code></td><td class="px-3 py-2.5">Size/color stock changes</td></tr>
+              <tr><td class="px-3 py-2.5">Bulk stock</td><td class="px-3 py-2.5"><code>POST /api/products/bulk-stock</code></td><td class="px-3 py-2.5">Set / add / remove on selected products</td></tr>
+              <tr><td class="px-3 py-2.5">Delete product</td><td class="px-3 py-2.5"><code>DELETE /api/products/[id]</code></td><td class="px-3 py-2.5">Product removed from Woo</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Scenarios</h3>
+        <div class="mt-2 grid gap-3 sm:grid-cols-2">
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]"><p class="font-bold">Low stock filter</p><p class="mt-1 text-slate-500">Scans up to the first 1000 in-stock products and shows a warning if the catalog is larger.</p></div>
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]"><p class="font-bold">Stock management off</p><p class="mt-1 text-slate-500">Stock adjustment is disabled with an explanation; enable it in Edit first.</p></div>
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]"><p class="font-bold">Variable product</p><p class="mt-1 text-slate-500">Open detail to adjust each variation's stock individually.</p></div>
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]"><p class="font-bold">Bulk partial failure</p><p class="mt-1 text-slate-500">Successful products update; failures are counted and reported.</p></div>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">FAQ</h3>
+        <div class="mt-2 space-y-2 text-[12px]">
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Where does stock live?</summary><p class="mt-2 text-slate-500">In WooCommerce. The ERP only reads and writes through the Woo API; it does not keep a second stock value.</p></details>
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Why does a variable product fail bulk stock?</summary><p class="mt-2 text-slate-500">Bulk stock updates the parent. If the parent does not manage stock, adjust each variation from the detail modal.</p></details>
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Does deleting a product remove its orders?</summary><p class="mt-2 text-slate-500">No. It removes the product from Woo; existing order history is kept by WooCommerce.</p></details>
+        </div>
+      </section>
+
+      <!-- ADD PRODUCT -->
+      <section id="add-product" class="doc-section rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">5. Add Product</h2>
+          <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Implemented</span>
+        </div>
+        <p class="mt-3 text-sm leading-7 text-slate-600">Create a simple product, or a variable product with size/color combinations.</p>
+
+        <div class="mt-5 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">/products/add</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Fill fields</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">POST /api/products</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Create variations</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Redirect to /products</span>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Variable product flow</h3>
+        <div class="mt-2 rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 text-[12px] text-indigo-900">
+          Enter sizes and colors as comma-separated values → the form builds combinations (e.g. S/Black, M/Black) →
+          parent product is created with attributes → each variation is created with the same initial price and stock →
+          later adjust each variation from the product detail.
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Scenarios</h3>
+        <div class="mt-2 grid gap-3 sm:grid-cols-2">
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]"><p class="font-bold">No size/color</p><p class="mt-1 text-slate-500">Variable creation is blocked until at least one option is entered.</p></div>
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]"><p class="font-bold">Too many combinations</p><p class="mt-1 text-slate-500">More than 100 variations is blocked.</p></div>
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]"><p class="font-bold">Variation creation fails</p><p class="mt-1 text-slate-500">The parent product still exists; failed variations are reported as warnings by the API.</p></div>
+          <div class="rounded-xl border border-slate-200 p-4 text-[12px]"><p class="font-bold">Stock not managed</p><p class="mt-1 text-slate-500">Products are created without quantity tracking; enable it later in Edit.</p></div>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">FAQ</h3>
+        <div class="mt-2 space-y-2 text-[12px]">
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Can I upload an image?</summary><p class="mt-2 text-slate-500">Not on this form yet. Media upload needs the WordPress media API and a separate flow.</p></details>
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Can I set different prices per size?</summary><p class="mt-2 text-slate-500">Not at creation. Variations start with the same price and can be edited individually in WooCommerce.</p></details>
+        </div>
+      </section>
+
+      <!-- INTEGRATIONS -->
+      <section id="integrations" class="doc-section rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Shared integrations</h2>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+          <div class="rounded-xl border border-slate-200 p-4">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">WooCommerce</p>
+            <p class="mt-1 text-sm leading-6 text-slate-600">Orders, products, customers, reports, webhooks. Credentials stay server-side.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">SteadFast</p>
+            <p class="mt-1 text-sm leading-6 text-slate-600">Booking, tracking, parcel states, payments, stats, return requests.</p>
+          </div>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Environment keys</h3>
+        <div class="mt-2 overflow-x-auto">
+          <table class="w-full min-w-[620px] text-left text-[12px]">
+            <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500"><tr><th class="px-3 py-2 font-bold">Key</th><th class="px-3 py-2 font-bold">Purpose</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="px-3 py-2.5"><code>WOOCOMMERCE_STORE_URL</code></td><td class="px-3 py-2.5">Store base URL</td></tr>
+              <tr><td class="px-3 py-2.5"><code>WOOCOMMERCE_CONSUMER_KEY</code></td><td class="px-3 py-2.5">Woo REST key</td></tr>
+              <tr><td class="px-3 py-2.5"><code>WOOCOMMERCE_CONSUMER_SECRET</code></td><td class="px-3 py-2.5">Woo REST secret</td></tr>
+              <tr><td class="px-3 py-2.5"><code>WOOCOMMERCE_WEBHOOK_SECRET</code></td><td class="px-3 py-2.5">Webhook signature verification</td></tr>
+              <tr><td class="px-3 py-2.5"><code>STEADFAST_API_KEY</code></td><td class="px-3 py-2.5">SteadFast key</td></tr>
+              <tr><td class="px-3 py-2.5"><code>STEADFAST_SECRET_KEY</code></td><td class="px-3 py-2.5">SteadFast secret</td></tr>
+              <tr><td class="px-3 py-2.5"><code>STEADFAST_AUTO_BOOK</code></td><td class="px-3 py-2.5">Enable/disable auto-booking</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="mt-6 text-sm font-bold text-slate-900">Webhook flow</h3>
+        <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Woo order event</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">POST /api/webhooks/woo</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">HMAC verify</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">revalidate pages</span>
+          <span class="text-slate-400">→</span>
+          <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">auto-book if Processing</span>
+        </div>
+      </section>
+
+      <!-- GLOBAL FAQ -->
+      <section id="faq" class="doc-section rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Global FAQ</h2>
+        <div class="mt-3 space-y-2 text-[12px]">
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Why does a Woo/SteadFast request fail?</summary><p class="mt-2 text-slate-500">Usually a missing/invalid key, a wrong store URL, or the API being unreachable. The page shows the API message where possible.</p></details>
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Does the ERP keep its own copy of orders/products?</summary><p class="mt-2 text-slate-500">No. WooCommerce is the source of truth; SteadFast is the courier source. The ERP reads live and writes through their APIs.</p></details>
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Why not change data only in the ERP database?</summary><p class="mt-2 text-slate-500">That would create two different truths. If Woo/SteadFast is not changed, the courier or store will not know about the ERP change.</p></details>
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Where do I set the webhook URL?</summary><p class="mt-2 text-slate-500">WooCommerce → Settings → Advanced → Webhooks → <code>https://your-domain/api/webhooks/woo</code>. Use the same secret as <code>WOOCOMMERCE_WEBHOOK_SECRET</code>.</p></details>
+          <details class="rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">What is not implemented yet?</summary><p class="mt-2 text-slate-500">Customers, Courier, Accounts, Reports, Employees, Settings pages, and database-backed features such as attendance, activity logs, and stock history.</p></details>
+        </div>
+        <p class="mt-6 border-t border-slate-200 pt-4 text-[11px] text-slate-400">Commerce ERP · Page documentation · Last updated 02 Dec 2026</p>
+      </section>
+
+    </main>
+  </div>
+</body>
+</html>
