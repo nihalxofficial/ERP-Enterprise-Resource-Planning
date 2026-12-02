@@ -10,8 +10,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## UI conventions — HeroUI v3
 
-- Use `@heroui/react` v3 components for all interactive UI across the project, including filters, search, selects, sort controls, pagination, tables, modals, alert dialogs, buttons, checkboxes, and form fields.
-- Do not hand-roll equivalents (native `<select>`, custom modal shells, `window.confirm`) when a HeroUI v3 component exists.
+- Use `@heroui/react` v3 for filters, search fields, selects, pagination, modals, alert dialogs, checkboxes, and form fields.
+- **Buttons:** use the custom `src/components/ui/Button.tsx` component. Do not use HeroUI `Button`.
+- **Data tables:** use custom semantic `<table>` markup with the project's flat enterprise styling. Do not use HeroUI `Table`.
+- **Pagination:** use the shared `src/components/ui/TablePagination.tsx` (built on HeroUI `Pagination`).
+- Do not hand-roll controls that HeroUI already provides (native `<select>`, custom modal shells, `window.confirm`).
 - Read the installed component docs in `node_modules/@heroui/react/docs/components/` before using a component; the API differs from HeroUI v1/v2.
 - Keep the flat enterprise visual style: white surfaces, slate borders, soft `shadow-sm`, indigo accents, no decorative animation.
 

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import {
-  Button,
   Card,
   Input,
   Label,
@@ -13,6 +12,7 @@ import {
   TextArea,
   TextField,
 } from "@heroui/react";
+import Button from "@/components/ui/Button";
 import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
 import type { OrderDetail } from "@/types";
 
@@ -252,7 +252,7 @@ export default function OrderEditDialog({
           </Modal.Body>
 
           <Modal.Footer>
-            <Button variant="tertiary" onPress={onClose}>
+            <Button variant="tertiary" onClick={onClose}>
               Cancel
             </Button>
             <Button
@@ -260,7 +260,7 @@ export default function OrderEditDialog({
               form="edit-order-form"
               variant="primary"
               isPending={saving}
-              isDisabled={loading || !order}
+              disabled={loading || !order}
             >
               Save changes
             </Button>

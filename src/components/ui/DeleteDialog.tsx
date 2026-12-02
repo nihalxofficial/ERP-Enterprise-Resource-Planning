@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertDialog, Button } from "@heroui/react";
+import { AlertDialog } from "@heroui/react";
+import Button from "@/components/ui/Button";
 
 interface DeleteDialogProps {
   open: boolean;
@@ -41,10 +42,10 @@ export default function DeleteDialog({
             </p>
           </AlertDialog.Body>
           <AlertDialog.Footer>
-            <Button variant="tertiary" onPress={onClose}>
+            <Button variant="tertiary" onClick={onClose}>
               Cancel
             </Button>
-            <Button variant="danger" isPending={busy} onPress={onConfirm}>
+            <Button variant="danger" isPending={busy} onClick={onConfirm}>
               {confirmLabel}
             </Button>
           </AlertDialog.Footer>

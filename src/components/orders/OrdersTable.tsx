@@ -1,12 +1,9 @@
 "use client";
 
-import { Button, Checkbox, Chip, Table } from "@heroui/react";
-import type { Selection } from "@heroui/react";
 import { Eye, Pencil, ShoppingBag, Trash2 } from "lucide-react";
+import Button from "@/components/ui/Button";
 import TablePagination from "@/components/ui/TablePagination";
 import type { OrderListItem } from "@/types";
-
-type ChipColor = "default" | "accent" | "success" | "warning" | "danger";
 
 function formatMoney(value: number, symbol: string): string {
   const rounded = Math.round(value);
@@ -14,20 +11,12 @@ function formatMoney(value: number, symbol: string): string {
   return `${sign}${symbol}${Math.abs(rounded).toLocaleString("en-US")}`;
 }
 
-function statusColor(status: string): ChipColor {
-  if (status === "completed") {
-    return "success";
-  }
-  if (status === "processing") {
-    return "accent";
-  }
-  if (status === "pending" || status === "on-hold") {
-    return "warning";
-  }
-  if (["cancelled", "refunded", "failed"].includes(status)) {
-    return "danger";
-  }
-  return "default";
+function statusClass(status: string): string {
+  if (status === "completed") return "border-emerald-200 bg-emerald-50 text-emerald-700";
+  if (status === "processing") return "border-sky-200 bg-sky-50 text-sky-700";
+  if (status === "pending" || status === "on-hold") return "border-amber-200 bg-amber-50 text-amber-700";
+  if (["cancelled", "refunded", "failed"].includes(status)) return "border-rose-200 bg-rose-50 text-rose-700";
+  return "border-slate-200 bg-slate-50 text-slate-600";
 }
 
 interface OrdersTableProps {
@@ -61,135 +50,101 @@ export default function OrdersTable({
   onEdit,
   onDelete,
 }: OrdersTableProps) {
-  const handleSelectionChange = (keys: Selection) => {
-    if (keys === "all") {
-      onSelectionChange(orders.map((order) => order.id));
-      return;
-    }
+  const allSelected =
+    orders.length > 0 && orders.every((order) => selectedIds.includes(order.id));
 
+  const toggleOne = (id: number, checked: boolean) => {
     onSelectionChange(
-      Array.from(keys)
-        .map((key) => Number(key))
-        .filter((id) => Number.isInteger(id) && id > 0),
+      checked ? [...selectedIds, id] : selectedIds.filter((item) => item !== id),
     );
   };
 
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       {orders.length > 0 ? (
-        <Table>
-          <Table.ScrollContainer>
-            <Table.Content
-              aria-label="Orders"
-              className="min-w-[760px] rounded-none border-0 shadow-none"
-              selectionMode="multiple"
-              selectedKeys={new Set(selectedIds)}
-              onSelectionChange={handleSelectionChange}
-            >
-              <Table.Header>
-                <Table.Column className="w-10">
-                  <Checkbox aria-label="Select all orders on this page" slot="selection">
-                    <Checkbox.Content>
-                      <Checkbox.Control>
-                        <Checkbox.Indicator />
-                      </Checkbox.Control>
-                    </Checkbox.Content>
-                  </Checkbox>
-                </Table.Column>
-                <Table.Column isRowHeader>Order</Table.Column>
-                <Table.Column>Customer</Table.Column>
-                <Table.Column>Status</Table.Column>
-                <Table.Column className="text-right">Items</Table.Column>
-                <Table.Column className="text-right">Total</Table.Column>
-                <Table.Column>Date</Table.Column>
-                <Table.Column className="text-right">Actions</Table.Column>
-              </Table.Header>
-              <Table.Body>
-                {orders.map((order) => (
-                  <Table.Row key={order.id} id={order.id}>
-                    <Table.Cell>
-                      <Checkbox
-                        aria-label={`Select order ${order.number}`}
-                        slot="selection"
-                        variant="secondary"
-                      >
-                        <Checkbox.Content>
-                          <Checkbox.Control>
-                            <Checkbox.Indicator />
-                          </Checkbox.Control>
-                        </Checkbox.Content>
-                      </Checkbox>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <span className="font-mono text-xs font-semibold text-indigo-700">
-                        #{order.number}
-                      </span>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <span className="block max-w-[220px] truncate text-xs font-semibold text-slate-800">
-                        {order.customer}
-                      </span>
-                      <span className="block max-w-[220px] truncate text-[10px] text-slate-400">
-                        {order.email || order.phone || order.city || "—"}
-                      </span>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Chip
-                        color={statusColor(order.status)}
-                        size="sm"
-                        variant="soft"
-                      >
-                        <Chip.Label>
-                          {order.status.replace(/-/g, " ")}
-                        </Chip.Label>
-                      </Chip>
-                    </Table.Cell>
-                    <Table.Cell className="text-right text-xs text-slate-600 tabular-nums">
-                      {order.items}
-                    </Table.Cell>
-                    <Table.Cell className="text-right text-xs font-bold text-slate-900 tabular-nums">
-                      {formatMoney(order.total, currencySymbol)}
-                    </Table.Cell>
-                    <Table.Cell className="text-xs text-slate-500">
-                      {order.dateLabel}
-                    </Table.Cell>
-                    <Table.Cell>
-                      <div className="flex items-center justify-end gap-1">
-                        <Button
-                          isIconOnly
-                          size="sm"
-                          variant="tertiary"
-                          aria-label={`View order ${order.number}`}
-                          onPress={() => onView(order.id)}
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          isIconOnly
-                          size="sm"
-                          variant="tertiary"
-                          aria-label={`Edit order ${order.number}`}
-                          onPress={() => onEdit(order.id)}
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          isIconOnly
-                          size="sm"
-                          variant="danger-soft"
-                          aria-label={`Delete order ${order.number}`}
-                          onPress={() => onDelete(order.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table.Content>
-          </Table.ScrollContainer>
-        </Table>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[820px] text-left text-sm">
+            <thead>
+              <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
+                <th className="w-10 px-4 py-3">
+                  <input
+                    type="checkbox"
+                    checked={allSelected}
+                    onChange={(event) =>
+                      onSelectionChange(
+                        event.target.checked ? orders.map((order) => order.id) : [],
+                      )
+                    }
+                    aria-label="Select all orders on this page"
+                    className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                  />
+                </th>
+                <th className="px-4 py-3 font-bold">Order</th>
+                <th className="px-4 py-3 font-bold">Customer</th>
+                <th className="px-4 py-3 font-bold">Status</th>
+                <th className="px-4 py-3 text-right font-bold">Items</th>
+                <th className="px-4 py-3 text-right font-bold">Total</th>
+                <th className="px-4 py-3 font-bold">Date</th>
+                <th className="px-4 py-3 text-right font-bold">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {orders.map((order) => (
+                <tr key={order.id} className="hover:bg-slate-50">
+                  <td className="px-4 py-3">
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.includes(order.id)}
+                      onChange={(event) => toggleOne(order.id, event.target.checked)}
+                      aria-label={`Select order ${order.number}`}
+                      className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                    />
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className="font-mono text-xs font-semibold text-indigo-700">
+                      #{order.number}
+                    </span>
+                  </td>
+                  <td className="max-w-[220px] px-4 py-3">
+                    <p className="truncate text-xs font-semibold text-slate-800">
+                      {order.customer}
+                    </p>
+                    <p className="truncate text-[10px] text-slate-400">
+                      {order.email || order.phone || order.city || "—"}
+                    </p>
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${statusClass(order.status)}`}>
+                      {order.status.replace(/-/g, " ")}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right text-xs text-slate-600 tabular-nums">
+                    {order.items}
+                  </td>
+                  <td className="px-4 py-3 text-right text-xs font-bold text-slate-900 tabular-nums">
+                    {formatMoney(order.total, currencySymbol)}
+                  </td>
+                  <td className="px-4 py-3 text-xs text-slate-500">
+                    {order.dateLabel}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center justify-end gap-1">
+                      <Button isIconOnly variant="tertiary" aria-label={`View order ${order.number}`} onClick={() => onView(order.id)}>
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button isIconOnly variant="tertiary" aria-label={`Edit order ${order.number}`} onClick={() => onEdit(order.id)}>
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button isIconOnly variant="dangerSoft" aria-label={`Delete order ${order.number}`} onClick={() => onDelete(order.id)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : (
         <div className="px-6 py-12 text-center">
           <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100 text-slate-400">

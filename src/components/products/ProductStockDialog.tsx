@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-  Button,
   Card,
   Input,
   Label,
@@ -11,6 +10,7 @@ import {
   Select,
   TextField,
 } from "@heroui/react";
+import Button from "@/components/ui/Button";
 
 const ACTIONS = [
   { value: "add", label: "Stock in (add)" },
@@ -155,14 +155,14 @@ export default function ProductStockDialog({
           </Modal.Body>
 
           <Modal.Footer>
-            <Button variant="tertiary" onPress={onClose}>
+            <Button variant="tertiary" onClick={onClose}>
               Cancel
             </Button>
             <Button
               variant="primary"
               isPending={saving}
-              isDisabled={quantityValue < 0 || !Number.isFinite(quantityValue)}
-              onPress={submit}
+              disabled={quantityValue < 0 || !Number.isFinite(quantityValue)}
+              onClick={submit}
             >
               Update stock
             </Button>

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-  Button,
   Card,
   Checkbox,
   Input,
@@ -13,6 +12,7 @@ import {
   TextArea,
   TextField,
 } from "@heroui/react";
+import Button from "@/components/ui/Button";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type { ProductDetail } from "@/types";
 
@@ -265,14 +265,14 @@ export default function ProductEditDialog({
           </Modal.Body>
 
           <Modal.Footer>
-            <Button variant="tertiary" onPress={onClose}>
+            <Button variant="tertiary" onClick={onClose}>
               Cancel
             </Button>
             <Button
               variant="primary"
               isPending={saving}
-              isDisabled={loading || !product}
-              onPress={submit}
+              disabled={loading || !product}
+              onClick={submit}
             >
               Save changes
             </Button>

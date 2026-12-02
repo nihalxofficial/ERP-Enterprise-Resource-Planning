@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, SearchField } from "@heroui/react";
+import { SearchField } from "@heroui/react";
 import { Plus, RefreshCw } from "lucide-react";
+import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import OrderStats from "./OrderStats";
@@ -333,8 +334,8 @@ export default function OrdersView({
 
           <Button
             variant="secondary"
-            isDisabled={loading}
-            onPress={() => load(filters)}
+            disabled={loading}
+            onClick={() => load(filters)}
           >
             <RefreshCw className="h-3.5 w-3.5" />
             {loading ? "Loading" : "Refresh"}
@@ -342,7 +343,7 @@ export default function OrdersView({
 
           <Button
             variant="primary"
-            onPress={() => router.push("/orders/add")}
+            onClick={() => router.push("/orders/add")}
           >
             <Plus className="h-3.5 w-3.5" />
             New order
@@ -400,14 +401,14 @@ export default function OrdersView({
               <Button
                 variant="primary"
                 isPending={bulkLoading}
-                onPress={applyBulkStatus}
+                onClick={applyBulkStatus}
               >
                 Apply to {selectedIds.length}
               </Button>
 
               <Button
                 variant="tertiary"
-                onPress={() => setSelectedIds([])}
+                onClick={() => setSelectedIds([])}
               >
                 Clear
               </Button>

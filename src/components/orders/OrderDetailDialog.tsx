@@ -3,16 +3,15 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import {
-  Button,
   Card,
   Checkbox,
   Chip,
   Label,
   Modal,
-  Table,
   TextArea,
   TextField,
 } from "@heroui/react";
+import Button from "@/components/ui/Button";
 import type { OrderDetail } from "@/types";
 
 type ChipColor = "default" | "accent" | "success" | "warning" | "danger";
@@ -205,43 +204,31 @@ export default function OrderDetailDialog({
                   <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
                     Items
                   </h3>
-                  <div className="overflow-hidden rounded-lg border border-slate-200">
-                    <Table>
-                      <Table.ScrollContainer>
-                        <Table.Content
-                          aria-label="Order items"
-                          className="min-w-[420px] rounded-none border-0 shadow-none"
-                        >
-                          <Table.Header>
-                            <Table.Column isRowHeader>Product</Table.Column>
-                            <Table.Column className="text-right">
-                              Qty
-                            </Table.Column>
-                            <Table.Column className="text-right">
-                              Total
-                            </Table.Column>
-                          </Table.Header>
-                          <Table.Body>
-                            {order.items.map((item, index) => (
-                              <Table.Row key={index} id={index}>
-                                <Table.Cell className="text-xs text-slate-700">
-                                  {item.name}
-                                </Table.Cell>
-                                <Table.Cell className="text-right text-xs text-slate-600 tabular-nums">
-                                  {item.quantity}
-                                </Table.Cell>
-                                <Table.Cell className="text-right text-xs font-semibold text-slate-900 tabular-nums">
-                                  {formatMoney(
-                                    item.total,
-                                    order.currencySymbol,
-                                  )}
-                                </Table.Cell>
-                              </Table.Row>
-                            ))}
-                          </Table.Body>
-                        </Table.Content>
-                      </Table.ScrollContainer>
-                    </Table>
+                  <div className="overflow-x-auto rounded-lg border border-slate-200">
+                    <table className="w-full min-w-[420px] text-left text-sm">
+                      <thead>
+                        <tr className="bg-slate-50 text-[9px] uppercase tracking-wider text-slate-500">
+                          <th className="px-3 py-2 font-bold">Product</th>
+                          <th className="px-3 py-2 text-right font-bold">Qty</th>
+                          <th className="px-3 py-2 text-right font-bold">Total</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {order.items.map((item, index) => (
+                          <tr key={index}>
+                            <td className="px-3 py-2 text-xs text-slate-700">
+                              {item.name}
+                            </td>
+                            <td className="px-3 py-2 text-right text-xs text-slate-600 tabular-nums">
+                              {item.quantity}
+                            </td>
+                            <td className="px-3 py-2 text-right text-xs font-semibold text-slate-900 tabular-nums">
+                              {formatMoney(item.total, order.currencySymbol)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
 
@@ -306,7 +293,7 @@ export default function OrderDetailDialog({
                         variant="secondary"
                         size="sm"
                         isPending={saving}
-                        isDisabled={!note.trim()}
+                        disabled={!note.trim()}
                       >
                         Add note
                       </Button>

@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, SearchField } from "@heroui/react";
+import { SearchField } from "@heroui/react";
 import { Plus, RefreshCw } from "lucide-react";
+import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import ProductStats from "./ProductStats";
 import ProductsTable from "./ProductsTable";
-import ProductDetailDialog from "./ProductDetailDialog";
 import ProductEditDialog from "./ProductEditDialog";
 import ProductStockDialog from "./ProductStockDialog";
 import {
@@ -50,10 +50,6 @@ export default function ProductsView({
   const [error, setError] = useState("");
 
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
-
-  const [detailOpen, setDetailOpen] = useState(false);
-  const [detail, setDetail] = useState<ProductDetail | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
 
   const [editOpen, setEditOpen] = useState(false);
   const [editProduct, setEditProduct] = useState<ProductDetail | null>(null);
@@ -114,33 +110,6 @@ export default function ProductsView({
     return payload;
   };
 
-  const openDetail = async (id: number) => {
-    setDetailOpen(true);
-    setDetailLoading(true);
-    setDetail(null);
-
-    try {
-      setDetail(await fetchDetail(id));
-    } catch (requestError) {
-      setDetailOpen(false);
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Product could not be loaded.",
-      );
-    } finally {
-      setDetailLoading(false);
-    }
-  };
-
-  const refreshDetail = async (id: number) => {
-    try {
-      setDetail(await fetchDetail(id));
-    } catch {
-      // Keep the last detail view if the refresh fails.
-    }
-  };
-
   const openEdit = async (id: number) => {
     setEditOpen(true);
     setEditLoading(true);
@@ -181,10 +150,6 @@ export default function ProductsView({
         throw new Error(payload.error ?? "Product could not be deleted.");
       }
 
-      if (detail?.id === deleteTarget) {
-        setDetailOpen(false);
-        setDetail(null);
-      }
       setDeleteTarget(null);
       await load(filters);
     } catch (requestError) {
@@ -213,15 +178,15 @@ export default function ProductsView({
         <div className="flex flex-wrap items-end gap-2">
           <Button
             variant="secondary"
-            isDisabled={loading}
-            onPress={() => load(filters)}
+            disabled={loading}
+            onClick={() => load(filters)}
           >
             <RefreshCw className="h-3.5 w-3.5" />
             {loading ? "Loading" : "Refresh"}
           </Button>
           <Button
             variant="primary"
-            onPress={() => router.push("/products/add")}
+            onClick={() => router.push("/products/add")}
           >
             <Plus className="h-3.5 w-3.5" />
             Add product
@@ -270,11 +235,11 @@ export default function ProductsView({
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="primary"
-                onPress={() => openStock(selectedIds)}
+                onClick={() => openStock(selectedIds)}
               >
                 Adjust stock
               </Button>
-              <Button variant="tertiary" onPress={() => setSelectedIds([])}>
+              <Button variant="tertiary" onClick={() => setSelectedIds([])}>
                 Clear
               </Button>
             </div>
@@ -346,30 +311,12 @@ export default function ProductsView({
           onPageChange={(page) => {
             if (page >= 1) load({ ...filters, page });
           }}
-          onView={openDetail}
+          onView={(id) => router.push(`/products/${id}`)}
           onEdit={openEdit}
           onStock={(id) => openStock([id])}
           onDelete={setDeleteTarget}
         />
       </section>
-
-      <ProductDetailDialog
-        key={detail?.id ?? "detail-empty"}
-        open={detailOpen}
-        product={detail}
-        loading={detailLoading}
-        currencySymbol={data.currencySymbol}
-        onClose={() => {
-          setDetailOpen(false);
-          setDetail(null);
-        }}
-        onReload={refreshDetail}
-        onEdit={(id) => {
-          setDetailOpen(false);
-          setDetail(null);
-          openEdit(id);
-        }}
-      />
 
       <ProductEditDialog
         key={editProduct?.id ?? "edit-empty"}

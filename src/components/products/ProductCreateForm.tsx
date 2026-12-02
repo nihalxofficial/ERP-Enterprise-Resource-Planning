@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Button,
   Card,
   Checkbox,
   Input,
@@ -14,6 +13,7 @@ import {
   TextField,
 } from "@heroui/react";
 import { ArrowLeft, Plus } from "lucide-react";
+import Button from "@/components/ui/Button";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type { WooProductAttribute } from "@/types";
 
@@ -164,7 +164,7 @@ export default function ProductCreateForm() {
         <Button
           variant="ghost"
           size="sm"
-          onPress={() => router.push("/products")}
+          onClick={() => router.push("/products")}
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to products
@@ -379,14 +379,14 @@ export default function ProductCreateForm() {
         )}
 
         <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-4">
-          <Button variant="tertiary" onPress={() => router.push("/products")}>
+          <Button variant="tertiary" onClick={() => router.push("/products")}>
             Cancel
           </Button>
           <Button
             variant="primary"
             isPending={saving}
-            onPress={submit}
-            isDisabled={!form.name.trim() || !form.regularPrice.trim()}
+            onClick={submit}
+            disabled={!form.name.trim() || !form.regularPrice.trim()}
           >
             <Plus className="h-3.5 w-3.5" />
             {saving ? "Creating…" : "Create product"}

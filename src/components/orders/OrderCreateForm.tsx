@@ -4,7 +4,6 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Button,
   Card,
   Input,
   Label,
@@ -14,6 +13,7 @@ import {
   TextField,
 } from "@heroui/react";
 import { ArrowLeft, Plus } from "lucide-react";
+import Button from "@/components/ui/Button";
 import type { OrderProductOption, WooOrderStatus } from "@/types";
 
 const STATUS_OPTIONS: WooOrderStatus[] = [
@@ -113,7 +113,7 @@ export default function OrderCreateForm({
         <Button
           variant="ghost"
           size="sm"
-          onPress={() => router.push("/orders")}
+          onClick={() => router.push("/orders")}
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to orders
@@ -328,7 +328,7 @@ export default function OrderCreateForm({
           <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-4">
             <Button
               variant="tertiary"
-              onPress={() => router.push("/orders")}
+              onClick={() => router.push("/orders")}
             >
               Cancel
             </Button>
@@ -336,7 +336,7 @@ export default function OrderCreateForm({
               type="submit"
               variant="primary"
               isPending={saving}
-              isDisabled={products.length === 0}
+              disabled={products.length === 0}
             >
               <Plus className="h-3.5 w-3.5" />
               {saving ? "Creating…" : "Create order"}

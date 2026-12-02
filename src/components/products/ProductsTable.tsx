@@ -1,7 +1,5 @@
 "use client";
 
-import { Button, Checkbox, Chip, Table } from "@heroui/react";
-import type { Selection } from "@heroui/react";
 import {
   ArrowUpDown,
   Boxes,
@@ -10,29 +8,28 @@ import {
   PackageSearch,
   Trash2,
 } from "lucide-react";
+import Button from "@/components/ui/Button";
 import TablePagination from "@/components/ui/TablePagination";
 import { formatMoney } from "@/lib/format";
 import type { ProductListItem } from "@/types";
 
-type ChipColor = "default" | "accent" | "success" | "warning" | "danger";
-
-function statusColor(status: string): ChipColor {
-  if (status === "publish") return "success";
-  if (status === "pending") return "warning";
-  if (status === "private") return "accent";
-  return "default";
+function statusClass(status: string): string {
+  if (status === "publish") return "border-emerald-200 bg-emerald-50 text-emerald-700";
+  if (status === "pending") return "border-amber-200 bg-amber-50 text-amber-700";
+  if (status === "private") return "border-sky-200 bg-sky-50 text-sky-700";
+  return "border-slate-200 bg-slate-50 text-slate-600";
 }
 
-function stockColor(product: ProductListItem): ChipColor {
-  if (product.stockStatus === "outofstock") return "danger";
-  if (product.stockStatus === "onbackorder") return "warning";
+function stockClass(product: ProductListItem): string {
+  if (product.stockStatus === "outofstock") return "border-rose-200 bg-rose-50 text-rose-700";
+  if (product.stockStatus === "onbackorder") return "border-amber-200 bg-amber-50 text-amber-700";
   if (product.manageStock) {
     const quantity = product.stockQuantity ?? 0;
     const threshold = product.lowStockAmount ?? 2;
-    if (quantity <= 0) return "danger";
-    if (quantity <= threshold) return "warning";
+    if (quantity <= 0) return "border-rose-200 bg-rose-50 text-rose-700";
+    if (quantity <= threshold) return "border-amber-200 bg-amber-50 text-amber-700";
   }
-  return "success";
+  return "border-emerald-200 bg-emerald-50 text-emerald-700";
 }
 
 function stockLabel(product: ProductListItem): string {
@@ -45,8 +42,7 @@ function stockLabel(product: ProductListItem): string {
   }
 
   const quantity = product.stockQuantity ?? 0;
-  if (quantity <= 0) return "Out of stock";
-  return `${quantity} in stock`;
+  return quantity <= 0 ? "Out of stock" : `${quantity} in stock`;
 }
 
 interface ProductsTableProps {
@@ -82,155 +78,114 @@ export default function ProductsTable({
   onStock,
   onDelete,
 }: ProductsTableProps) {
-  const handleSelectionChange = (keys: Selection) => {
-    if (keys === "all") {
-      onSelectionChange(products.map((product) => product.id));
-      return;
-    }
+  const allSelected =
+    products.length > 0 &&
+    products.every((product) => selectedIds.includes(product.id));
 
+  const toggleOne = (id: number, checked: boolean) => {
     onSelectionChange(
-      Array.from(keys)
-        .map((key) => Number(key))
-        .filter((id) => Number.isInteger(id) && id > 0),
+      checked ? [...selectedIds, id] : selectedIds.filter((item) => item !== id),
     );
   };
 
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       {products.length > 0 ? (
-        <Table>
-          <Table.ScrollContainer>
-            <Table.Content
-              aria-label="Products"
-              className="min-w-[860px] rounded-none border-0 shadow-none"
-              selectionMode="multiple"
-              selectedKeys={new Set(selectedIds)}
-              onSelectionChange={handleSelectionChange}
-            >
-              <Table.Header>
-                <Table.Column className="w-10">
-                  <Checkbox aria-label="Select all products on this page" slot="selection">
-                    <Checkbox.Content>
-                      <Checkbox.Control>
-                        <Checkbox.Indicator />
-                      </Checkbox.Control>
-                    </Checkbox.Content>
-                  </Checkbox>
-                </Table.Column>
-                <Table.Column isRowHeader>Product</Table.Column>
-                <Table.Column>Type</Table.Column>
-                <Table.Column>Status</Table.Column>
-                <Table.Column>Stock</Table.Column>
-                <Table.Column className="text-right">Price</Table.Column>
-                <Table.Column className="text-right">Variants</Table.Column>
-                <Table.Column className="text-right">Actions</Table.Column>
-              </Table.Header>
-              <Table.Body>
-                {products.map((product) => (
-                  <Table.Row key={product.id} id={product.id}>
-                    <Table.Cell>
-                      <Checkbox
-                        aria-label={`Select ${product.name}`}
-                        slot="selection"
-                        variant="secondary"
-                      >
-                        <Checkbox.Content>
-                          <Checkbox.Control>
-                            <Checkbox.Indicator />
-                          </Checkbox.Control>
-                        </Checkbox.Content>
-                      </Checkbox>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
-                          <Boxes className="h-4 w-4" />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block max-w-[260px] truncate text-xs font-semibold text-slate-800">
-                            {product.name}
-                          </span>
-                          <span className="block max-w-[260px] truncate text-[10px] text-slate-400">
-                            {product.sku || product.attributes[0] || "No SKU"}
-                          </span>
-                        </span>
-                      </div>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                        {product.type}
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[900px] text-left text-sm">
+            <thead>
+              <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
+                <th className="w-10 px-4 py-3">
+                  <input
+                    type="checkbox"
+                    checked={allSelected}
+                    onChange={(event) =>
+                      onSelectionChange(
+                        event.target.checked
+                          ? products.map((product) => product.id)
+                          : [],
+                      )
+                    }
+                    aria-label="Select all products on this page"
+                    className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                  />
+                </th>
+                <th className="px-4 py-3 font-bold">Product</th>
+                <th className="px-4 py-3 font-bold">Type</th>
+                <th className="px-4 py-3 font-bold">Status</th>
+                <th className="px-4 py-3 font-bold">Stock</th>
+                <th className="px-4 py-3 text-right font-bold">Price</th>
+                <th className="px-4 py-3 text-right font-bold">Variants</th>
+                <th className="px-4 py-3 text-right font-bold">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {products.map((product) => (
+                <tr key={product.id} className="hover:bg-slate-50">
+                  <td className="px-4 py-3">
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.includes(product.id)}
+                      onChange={(event) => toggleOne(product.id, event.target.checked)}
+                      aria-label={`Select ${product.name}`}
+                      className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                    />
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+                        <Boxes className="h-4 w-4" />
                       </span>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Chip
-                        color={statusColor(product.status)}
-                        size="sm"
-                        variant="soft"
-                      >
-                        <Chip.Label>{product.status}</Chip.Label>
-                      </Chip>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Chip
-                        color={stockColor(product)}
-                        size="sm"
-                        variant="soft"
-                      >
-                        <Chip.Label>{stockLabel(product)}</Chip.Label>
-                      </Chip>
-                    </Table.Cell>
-                    <Table.Cell className="text-right text-xs font-bold text-slate-900 tabular-nums">
-                      {formatMoney(product.price, currencySymbol)}
-                    </Table.Cell>
-                    <Table.Cell className="text-right text-xs text-slate-600 tabular-nums">
-                      {product.type === "variable" ? product.variationCount : "—"}
-                    </Table.Cell>
-                    <Table.Cell>
-                      <div className="flex items-center justify-end gap-1">
-                        <Button
-                          isIconOnly
-                          size="sm"
-                          variant="tertiary"
-                          aria-label={`View ${product.name}`}
-                          onPress={() => onView(product.id)}
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          isIconOnly
-                          size="sm"
-                          variant="tertiary"
-                          aria-label={`Edit ${product.name}`}
-                          onPress={() => onEdit(product.id)}
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          isIconOnly
-                          size="sm"
-                          variant="tertiary"
-                          aria-label={`Adjust stock for ${product.name}`}
-                          onPress={() => onStock(product.id)}
-                        >
-                          <ArrowUpDown className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          isIconOnly
-                          size="sm"
-                          variant="danger-soft"
-                          aria-label={`Delete ${product.name}`}
-                          onPress={() => onDelete(product.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table.Content>
-          </Table.ScrollContainer>
-        </Table>
+                      <span className="min-w-0">
+                        <span className="block max-w-[260px] truncate text-xs font-semibold text-slate-800">
+                          {product.name}
+                        </span>
+                        <span className="block max-w-[260px] truncate text-[10px] text-slate-400">
+                          {product.sku || product.attributes[0] || "No SKU"}
+                        </span>
+                      </span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    {product.type}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${statusClass(product.status)}`}>
+                      {product.status}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${stockClass(product)}`}>
+                      {stockLabel(product)}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right text-xs font-bold text-slate-900 tabular-nums">
+                    {formatMoney(product.price, currencySymbol)}
+                  </td>
+                  <td className="px-4 py-3 text-right text-xs text-slate-600 tabular-nums">
+                    {product.type === "variable" ? product.variationCount : "—"}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center justify-end gap-1">
+                      <Button isIconOnly variant="tertiary" aria-label={`View ${product.name}`} onClick={() => onView(product.id)}>
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button isIconOnly variant="tertiary" aria-label={`Edit ${product.name}`} onClick={() => onEdit(product.id)}>
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button isIconOnly variant="tertiary" aria-label={`Adjust stock for ${product.name}`} onClick={() => onStock(product.id)}>
+                        <ArrowUpDown className="h-4 w-4" />
+                      </Button>
+                      <Button isIconOnly variant="dangerSoft" aria-label={`Delete ${product.name}`} onClick={() => onDelete(product.id)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : (
         <div className="px-6 py-12 text-center">
           <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
