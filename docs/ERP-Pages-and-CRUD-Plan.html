@@ -48,7 +48,7 @@
   <tr><td><strong>Products &amp; Inventory</strong></td><td>product, SKU, size, color, stock in/out</td></tr>
   <tr><td><strong>Customers</strong></td><td>info, order history, phone, cancel history</td></tr>
   <tr><td><strong>Employees</strong></td><td>Admin role, কাজ/permission, attendance</td></tr>
-  <tr><td><strong>Courier</strong></td><td>booking, bulk, tracking, delivery status, reschedule reminder</td></tr>
+  <tr><td><strong>Courier</strong></td><td>booking, bulk, tracking, delivery status, note, COD/order/zone change, cancel/resend, exchange/reschedule reminder, barcode receive</td></tr>
   <tr><td><strong>Accounts</strong></td><td>sales, revenue, cost, courier/return charge, expense, net profit</td></tr>
   <tr><td><strong>Reports</strong></td><td>sales, delivery success, cancel/return ratio, employee performance</td></tr>
   <tr><td><strong>Settings</strong></td><td>multiple store, automation, security, backup</td></tr>
@@ -87,10 +87,10 @@
 
 <div class="card">
   <h3>৫) Courier</h3>
-  <p class="row"><span class="label">Client চায়:</span> SteadFast parcel booking, bulk booking, tracking, delivery status update; reschedule reminder।</p>
-  <p class="row"><span class="label">আমি করব:</span> SteadFast API + Next backend দিয়ে single/bulk booking ও tracking; SteadFast webhook দিয়ে status ERP-তে auto আসবে, চাইলে Woo order status-ও update হবে। Tracking timeline দেখাবে।</p>
-  <p class="row"><span class="label">DB কেন লাগবে:</span> Booking/tracking-এর জন্য <span class="badge green">DB ছাড়াই হবে</span>। Reschedule reminder-এর জন্য <span class="badge yellow">DB/storage লাগবে</span> — কারণ SteadFast API-তে reschedule endpoint নেই; manual date/time/parcel info রাখতে হবে।</p>
-  <p class="row"><span class="label">সীমাবদ্ধতা:</span> SteadFast parcel cancel/update/delete/reschedule API নেই; ERP থেকে delivery status লেখা যাবে না, শুধু পড়া যাবে।</p>
+  <p class="row"><span class="label">Client চায়:</span> SteadFast parcel booking, bulk booking, tracking, delivery status; exchange reminder, cancel request + parcel resend, note, COD amount change, order edit, zone change, cancel/return parcel barcode scan করে received দেখানো; reschedule reminder।</p>
+  <p class="row"><span class="label">আমি করব:</span> SteadFast API + Next backend দিয়ে single/bulk booking ও tracking; webhook দিয়ে status auto sync। Note booking-এর সময় `create_order`-এ যাবে, zone `police_stations` list থেকে। Booked parcel-এর COD/order/zone edit, cancel request, exchange reminder ও barcode receive — API-তে write endpoint নেই, তাই ERP DB-তে request/reminder/scan record রেখে controlled flow বানাব (বিস্তারিত পরের section-এ)।</p>
+  <p class="row"><span class="label">DB কেন লাগবে:</span> Booking/tracking/status <span class="badge green">DB ছাড়াই</span>। কিন্তু <span class="badge yellow">cancel request + resend link, exchange/reschedule reminder, barcode receive scan log, COD/order/zone change request ও audit</span> রাখতে DB/storage লাগবে।</p>
+  <p class="row"><span class="label">সীমাবদ্ধতা:</span> SteadFast API-তে parcel cancel/update/delete/reschedule endpoint নেই; ERP থেকে delivery status লেখা যাবে না, শুধু পড়া যাবে।</p>
 </div>
 
 <div class="card">
@@ -123,7 +123,31 @@
 </div>
 
 <div class="page-break"></div>
-<h2>৩. ১৩টি client requirement — coverage checklist</h2>
+<h2>৩. Courier নতুন requirement — API না DB?</h2>
+<p class="muted">SteadFast API-তে booking, tracking, return, payment read আছে। কিন্তু booked parcel-এর data update বা cancel করার endpoint নেই। তাই কিছু কাজ API দিয়ে হবে, বাকিগুলো ERP DB/storage দিয়ে controlled করতে হবে।</p>
+<table>
+  <tr><th style="width:24%">Requirement</th><th style="width:15%">API দিয়ে</th><th style="width:18%">DB/storage</th><th>কীভাবে করব</th></tr>
+  <tr><td>Courier note প্রদান</td><td><span class="badge green">হবে</span></td><td><span class="badge green">লাগবে না</span> (booking time)</td><td><code>create_order</code>-এর <code>note</code> field (max 480 char)। Booking-এর পরে note বদলাতে চাইলে SF-এ update endpoint নেই — rebook করতে হবে।</td></tr>
+  <tr><td>Zone / thana change</td><td><span class="badge yellow">Booking-এ হবে</span></td><td><span class="badge yellow">Change log রাখতে</span></td><td><code>police_stations</code> থেকে thana ও district list এনে booking-এ zone/address দেব। Parcel booked হলে zone বদলানোর API নেই — cancel/rebook।</td></tr>
+  <tr><td>COD amount change</td><td><span class="badge red">হবে না</span></td><td><span class="badge yellow">লাগবে</span></td><td><code>cod_amount</code> শুধু <code>create_order</code>-এ সেট হয়। Booked parcel-এ বদলানো যায় না — portal/support দিয়ে cancel করে নতুন invoice-এ rebook; ERP-তে request ও audit রাখতে হবে।</td></tr>
+  <tr><td>Order edit (courier)</td><td><span class="badge red">হবে না</span></td><td><span class="badge yellow">লাগবে</span></td><td>SteadFast-এ parcel edit API নেই। ERP-তে edit request রাখব, cancel/rebook flow চালাব। Woo order edit Woo API দিয়ে হবে, SteadFast parcel নয়।</td></tr>
+  <tr><td>Cancel request + parcel resend</td><td><span class="badge yellow">আংশিক</span></td><td><span class="badge yellow">লাগবে</span></td><td>SF-এ cancel API নেই (portal/support)। Resend = নতুন invoice দিয়ে <code>create_order</code>। পুরোনো-নতুন parcel link, cancel reason ও resend status DB-তে রাখব।</td></tr>
+  <tr><td>Exchange reminder</td><td><span class="badge red">হবে না</span></td><td><span class="badge yellow">লাগবে</span></td><td>SF-এ exchange concept বা API নেই। ERP-তে reminder date, order/parcel link ও notification (email/SMS/WhatsApp) রাখতে হবে।</td></tr>
+  <tr><td>Cancel/return parcel barcode scan → received</td><td><span class="badge yellow">আংশিক</span></td><td><span class="badge yellow">লাগবে</span></td><td><code>status_with_return_status_by_cid</code> দিয়ে <code>..._return_received</code> verify করব। Barcode scanner দিয়ে receive action ERP-তে নেব, scan time/user DB-তে রাখব। SF-এ receive write করা যাবে না।</td></tr>
+</table>
+
+<h3>SteadFast API যা দিতে পারে</h3>
+<p class="muted">Single/bulk booking, status by CID/invoice/tracking code, full tracking timeline, parcel states, stats, pickup request, return request/list, balance/payments, police stations (zone list), fraud check, webhook updates। Status 60 second cached, তাই বারবার polling নয় — webhook ব্যবহার করব।</p>
+<h3>যা API দিয়ে হবে না</h3>
+<ul>
+  <li>Booked parcel-এর COD, address, zone বা note update।</li>
+  <li>Parcel cancel, delete বা reschedule।</li>
+  <li>ERP থেকে delivery status লেখা (read-only)।</li>
+  <li>Exchange reminder বা barcode receive auto-mark।</li>
+</ul>
+
+<div class="page-break"></div>
+<h2>৪. ২০টি client requirement — coverage checklist</h2>
 <table>
   <tr><th style="width:42%">Client requirement</th><th style="width:20%">Page</th><th style="width:18%">Status</th><th>নোট</th></tr>
   <tr><td>WooCommerce connect + auto order sync</td><td>Orders / Settings</td><td><span class="badge green">হবে</span></td><td>Woo API + webhook + Next backend; DB ছাড়াই।</td></tr>
@@ -140,9 +164,16 @@
   <tr><td>Multiple store support</td><td>Settings</td><td><span class="badge green">হবে</span></td><td>কয়েক store config/env-এ DB ছাড়াই; management চাইলে DB।</td></tr>
   <tr><td>Security/activity log/backup</td><td>Settings</td><td><span class="badge yellow">আংশিক</span></td><td>Permission server-side; activity log/backup DB/storage।</td></tr>
   <tr><td>Reschedule reminder</td><td>Courier</td><td><span class="badge red">Auto হবে না</span></td><td>SF API-তে reschedule নেই; manual reminder + DB/meta + notification।</td></tr>
+  <tr><td>Exchange reminder</td><td>Courier</td><td><span class="badge yellow">DB লাগবে</span></td><td>SF-এ exchange API নেই; ERP reminder + notification storage।</td></tr>
+  <tr><td>Cancel request + parcel resend</td><td>Courier</td><td><span class="badge yellow">আংশিক</span></td><td>Cancel API নেই; resend নতুন invoice-এ API booking; link/audit DB।</td></tr>
+  <tr><td>Courier note</td><td>Courier</td><td><span class="badge green">হবে</span></td><td>Booking-এ <code>note</code> field; পরে edit করতে rebook/DB।</td></tr>
+  <tr><td>COD amount change</td><td>Courier</td><td><span class="badge red">হবে না</span></td><td>Booked parcel-এ update নেই; cancel/rebook + request DB।</td></tr>
+  <tr><td>Courier order edit</td><td>Courier</td><td><span class="badge red">হবে না</span></td><td>SF parcel edit API নেই; rebook flow + audit DB।</td></tr>
+  <tr><td>Zone / thana change</td><td>Courier</td><td><span class="badge yellow">আংশিক</span></td><td>Booking-এ police_stations list; booked হলে rebook।</td></tr>
+  <tr><td>Cancel/return barcode scan receive</td><td>Courier</td><td><span class="badge yellow">আংশিক</span></td><td>Return status API read; scan receive action ও log DB।</td></tr>
 </table>
 
-<h2>৪. DB আসলে কেন লাগবে</h2>
+<h2>৫. DB আসলে কেন লাগবে</h2>
 <p><strong>DB লাগবে না</strong> যখন data API থেকেই live পাওয়া যায়: orders, products, stock, customers, courier booking/tracking, sales/revenue, dashboard/report calculation.</p>
 <p><strong>DB/storage লাগবে</strong> শুধু তখন, যখন তথ্য API-তে নেই বা স্থায়ীভাবে রাখতে হবে:</p>
 <ul>
@@ -151,20 +182,25 @@
   <li>Return charge (payout-এ না থাকলে)।</li>
   <li>Employee add/edit, role/permission assign, Admin থেকে কাজ assign, attendance।</li>
   <li>Activity log ও automatic backup।</li>
-  <li>Reschedule reminder ও notification history।</li>
+  <li>Reschedule ও exchange reminder, notification history।</li>
+  <li>Cancel request, resend parcel link ও cancel reason।</li>
+  <li>COD/order/zone change request ও audit trail।</li>
+  <li>Cancel/return parcel barcode receive scan log (time, user)।</li>
 </ul>
 
-<h2>৫. যেগুলো API দিয়ে হবে না</h2>
+<h2>৬. যেগুলো API দিয়ে হবে না</h2>
 <ul>
+  <li>Booked parcel-এর COD, address, zone বা note update।</li>
   <li>SteadFast parcel cancel/update/delete/reschedule।</li>
   <li>ERP থেকে SteadFast delivery status লেখা।</li>
   <li>SteadFast-এর পুরোনো সব parcel-এর full list।</li>
-  <li>SteadFast reschedule automatic reminder।</li>
+  <li>SteadFast reschedule ও exchange automatic reminder।</li>
+  <li>Barcode scan করে SF-side auto receive।</li>
   <li>WooCommerce employee/role API।</li>
   <li>WooCommerce profit API (cost data ছাড়া)।</li>
 </ul>
 
-<h2>৬. Server + DB যোগ করলে client-এর জন্য বাড়তি সুবিধা</h2>
+<h2>৭. Server + DB যোগ করলে client-এর জন্য বাড়তি সুবিধা</h2>
 <p class="muted">এগুলো নতুন requirement নয়; client-এর একই চাওয়াগুলো আরও দ্রুত, নির্ভরযোগ্য ও হিস্ট্রি-সহ করার জন্য।</p>
 <table>
   <tr><th style="width:32%">Feature</th><th>Client-এর কী কাজে আসবে</th></tr>
