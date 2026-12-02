@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Checkbox, Chip, Pagination, Table } from "@heroui/react";
+import type { Selection } from "@heroui/react";
 import { Eye, Pencil, ShoppingBag, Trash2 } from "lucide-react";
 import type { OrderListItem } from "@/types";
 
@@ -69,8 +70,7 @@ interface OrdersTableProps {
   totalResults: number;
   selectedIds: number[];
   onPageChange: (page: number) => void;
-  onToggleSelect: (id: number, selected: boolean) => void;
-  onToggleAll: (selected: boolean) => void;
+  onSelectionChange: (ids: number[]) => void;
   onView: (id: number) => void;
   onEdit: (id: number) => void;
   onDelete: (id: number) => void;
@@ -86,8 +86,7 @@ export default function OrdersTable({
   totalResults,
   selectedIds,
   onPageChange,
-  onToggleSelect,
-  onToggleAll,
+  onSelectionChange,
   onView,
   onEdit,
   onDelete,
@@ -95,10 +94,19 @@ export default function OrdersTable({
   const firstItem =
     totalResults === 0 ? 0 : (page - 1) * perPage + 1;
   const lastItem = Math.min(page * perPage, totalResults);
-  const selected = new Set(selectedIds);
-  const selectedOnPage = orders.filter((order) => selected.has(order.id)).length;
-  const allSelected = orders.length > 0 && selectedOnPage === orders.length;
-  const someSelected = selectedOnPage > 0 && !allSelected;
+
+  const handleSelectionChange = (keys: Selection) => {
+    if (keys === "all") {
+      onSelectionChange(orders.map((order) => order.id));
+      return;
+    }
+
+    onSelectionChange(
+      Array.from(keys)
+        .map((key) => Number(key))
+        .filter((id) => Number.isInteger(id) && id > 0),
+    );
+  };
 
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -108,15 +116,13 @@ export default function OrdersTable({
             <Table.Content
               aria-label="Orders"
               className="min-w-[760px] rounded-none border-0 shadow-none"
+              selectionMode="multiple"
+              selectedKeys={new Set(selectedIds)}
+              onSelectionChange={handleSelectionChange}
             >
               <Table.Header>
                 <Table.Column className="w-10">
-                  <Checkbox
-                    aria-label="Select all orders on this page"
-                    isSelected={allSelected}
-                    isIndeterminate={someSelected}
-                    onChange={onToggleAll}
-                  >
+                  <Checkbox aria-label="Select all orders on this page" slot="selection">
                     <Checkbox.Content>
                       <Checkbox.Control>
                         <Checkbox.Indicator />
@@ -138,10 +144,8 @@ export default function OrdersTable({
                     <Table.Cell>
                       <Checkbox
                         aria-label={`Select order ${order.number}`}
-                        isSelected={selected.has(order.id)}
-                        onChange={(isSelected) =>
-                          onToggleSelect(order.id, isSelected)
-                        }
+                        slot="selection"
+                        variant="secondary"
                       >
                         <Checkbox.Content>
                           <Checkbox.Control>

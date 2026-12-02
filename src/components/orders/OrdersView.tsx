@@ -170,20 +170,6 @@ export default function OrdersView({
     load({ ...filters, page });
   };
 
-  const toggleSelect = (id: number, selected: boolean) => {
-    setSelectedIds((current) =>
-      selected
-        ? current.includes(id)
-          ? current
-          : [...current, id]
-        : current.filter((item) => item !== id),
-    );
-  };
-
-  const toggleAll = (selected: boolean) => {
-    setSelectedIds(selected ? data.orders.map((order) => order.id) : []);
-  };
-
   const applyBulkStatus = async () => {
     if (selectedIds.length === 0) {
       return;
@@ -591,8 +577,7 @@ export default function OrdersView({
           totalResults={data.totalResults}
           selectedIds={selectedIds}
           onPageChange={changePage}
-          onToggleSelect={toggleSelect}
-          onToggleAll={toggleAll}
+          onSelectionChange={setSelectedIds}
           onView={openDetail}
           onEdit={openEdit}
           onDelete={setDeleteTarget}
