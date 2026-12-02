@@ -3,6 +3,7 @@ import { getSteadfastFraudScore } from "@/lib/api/steadfast";
 import { getCurrencyDisplay } from "@/lib/config/env";
 import type {
   CustomerDetail,
+  CustomerFilterKey,
   CustomerListFilters,
   CustomerListItem,
   CustomerOrderSummary,
@@ -16,6 +17,7 @@ const PER_PAGE = 20;
 const SCAN_PAGES = 5;
 const SCAN_PER_PAGE = 100;
 
+const FILTERS: CustomerFilterKey[] = ["all", "repeat", "cancelled", "single"];
 const SORTS: CustomerSortKey[] = [
   "recent",
   "orders-desc",
@@ -175,6 +177,7 @@ export function normalizeCustomerFilters(
   const first = (value: string | string[] | undefined) =>
     Array.isArray(value) ? value[0] : value;
   const pageRaw = Number(first(params.page));
+  const filterRaw = first(params.filter);
   const sortRaw = first(params.sort);
 
   return {
@@ -183,6 +186,9 @@ export function normalizeCustomerFilters(
       Number.isFinite(pageRaw) && pageRaw > 0
         ? Math.min(Math.floor(pageRaw), 999)
         : 1,
+    filter: FILTERS.includes(filterRaw as CustomerFilterKey)
+      ? (filterRaw as CustomerFilterKey)
+      : "all",
     sort: SORTS.includes(sortRaw as CustomerSortKey)
       ? (sortRaw as CustomerSortKey)
       : "recent",
@@ -213,15 +219,21 @@ export async function getCustomersPageData(
   };
 
   const q = filters.q.toLowerCase();
-  const filtered = q
-    ? grouped.filter(
-        (item) =>
-          item.name.toLowerCase().includes(q) ||
-          item.phone.toLowerCase().includes(q) ||
-          item.email.toLowerCase().includes(q) ||
-          item.city.toLowerCase().includes(q),
-      )
-    : grouped;
+  const filtered = grouped.filter((item) => {
+    if (filters.filter === "repeat" && item.ordersCount <= 1) return false;
+    if (filters.filter === "cancelled" && item.cancelledCount <= 0) {
+      return false;
+    }
+    if (filters.filter === "single" && item.ordersCount !== 1) return false;
+
+    if (!q) return true;
+    return (
+      item.name.toLowerCase().includes(q) ||
+      item.phone.toLowerCase().includes(q) ||
+      item.email.toLowerCase().includes(q) ||
+      item.city.toLowerCase().includes(q)
+    );
+  });
 
   filtered.sort((a, b) => {
     if (filters.sort === "orders-desc") return b.ordersCount - a.ordersCount;
@@ -273,9 +285,10 @@ export async function getCustomerDetail(
   const cancelledOrders = sortedOrders.filter(
     (order) => order.status === "cancelled",
   );
-  const fraudScore = match.customer.phone
-    ? await getSteadfastFraudScore(match.customer.phone)
-    : null;
+  const fraudScore =
+    match.customer.phone && typeof getSteadfastFraudScore === "function"
+      ? await getSteadfastFraudScore(match.customer.phone)
+      : null;
 
   return {
     customer: match.customer,

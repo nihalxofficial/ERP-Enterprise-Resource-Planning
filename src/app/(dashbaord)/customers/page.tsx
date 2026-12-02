@@ -11,6 +11,7 @@ import type { CustomersPageData } from "@/types";
 type SearchParams = Promise<{
   q?: string | string[];
   page?: string | string[];
+  filter?: string | string[];
   sort?: string | string[];
 }>;
 
@@ -48,7 +49,7 @@ async function CustomersContent({
     );
   }
 
-  const viewKey = [filters.q, filters.page, filters.sort].join("|");
+  const viewKey = [filters.q, filters.page, filters.filter, filters.sort].join("|");
   return <CustomersView key={viewKey} initialData={data} />;
 }
 

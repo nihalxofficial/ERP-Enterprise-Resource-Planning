@@ -78,6 +78,25 @@ export const CUSTOMER_SUBLINKS: SidebarSublink[] = [
     label: "All Customers",
     href: "/customers",
     path: "/customers",
+    match: { filter: "all" },
+  },
+  {
+    label: "Repeat Buyers",
+    href: "/customers?filter=repeat",
+    path: "/customers",
+    match: { filter: "repeat" },
+  },
+  {
+    label: "With Cancellations",
+    href: "/customers?filter=cancelled",
+    path: "/customers",
+    match: { filter: "cancelled" },
+  },
+  {
+    label: "Single Order",
+    href: "/customers?filter=single",
+    path: "/customers",
+    match: { filter: "single" },
   },
 ];
 
@@ -152,10 +171,20 @@ export function getActiveProductSublink(
 
 export function getActiveCustomerSublink(
   pathname: string,
+  searchParams: { get(name: string): string | null },
 ): SidebarSublink | undefined {
-  if (pathname === "/customers" || pathname.startsWith("/customers/")) {
+  if (pathname.startsWith("/customers/")) {
     return byHref(CUSTOMER_SUBLINKS, "/customers");
   }
 
-  return undefined;
+  if (pathname !== "/customers") {
+    return undefined;
+  }
+
+  const filter = searchParams.get("filter") ?? "all";
+  if (["repeat", "cancelled", "single"].includes(filter)) {
+    return byHref(CUSTOMER_SUBLINKS, `/customers?filter=${filter}`);
+  }
+
+  return byHref(CUSTOMER_SUBLINKS, "/customers");
 }

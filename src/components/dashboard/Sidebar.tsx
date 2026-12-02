@@ -76,7 +76,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const searchParams = useSearchParams();
   const activeOrderSublink = getActiveOrderSublink(pathname, searchParams);
   const activeProductSublink = getActiveProductSublink(pathname, searchParams);
-  const activeCustomerSublink = getActiveCustomerSublink(pathname);
+  const activeCustomerSublink = getActiveCustomerSublink(pathname, searchParams);
 
   return (
     <>

@@ -9,10 +9,18 @@ import FilterSelect from "@/components/ui/FilterSelect";
 import CustomerStats from "./CustomerStats";
 import CustomersTable from "./CustomersTable";
 import type {
+  CustomerFilterKey,
   CustomerListFilters,
   CustomerSortKey,
   CustomersPageData,
 } from "@/types";
+
+const FILTER_OPTIONS = [
+  { value: "all", label: "All customers" },
+  { value: "repeat", label: "Repeat buyers" },
+  { value: "cancelled", label: "With cancellations" },
+  { value: "single", label: "Single order" },
+];
 
 const SORT_OPTIONS = [
   { value: "recent", label: "Most recent" },
@@ -25,6 +33,7 @@ function buildQuery(filters: CustomerListFilters): string {
   const params = new URLSearchParams();
   if (filters.q) params.set("q", filters.q);
   if (filters.page > 1) params.set("page", String(filters.page));
+  if (filters.filter !== "all") params.set("filter", filters.filter);
   if (filters.sort !== "recent") params.set("sort", filters.sort);
   return params.toString();
 }
@@ -139,6 +148,17 @@ export default function CustomersView({
             </SearchField>
 
             <FilterSelect
+              hideLabel
+              label="Filter customers"
+              value={filters.filter}
+              options={FILTER_OPTIONS}
+              onChange={(value) =>
+                load({ ...filters, filter: value as CustomerFilterKey, page: 1 })
+              }
+            />
+
+            <FilterSelect
+              hideLabel
               label="Sort"
               value={filters.sort}
               options={SORT_OPTIONS}

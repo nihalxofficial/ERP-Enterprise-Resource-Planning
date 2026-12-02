@@ -9,6 +9,7 @@ export async function GET(request: Request) {
   const filters = normalizeCustomerFilters({
     q: params.get("q") ?? undefined,
     page: params.get("page") ?? undefined,
+    filter: params.get("filter") ?? undefined,
     sort: params.get("sort") ?? undefined,
   });
 

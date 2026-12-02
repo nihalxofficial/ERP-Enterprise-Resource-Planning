@@ -292,6 +292,8 @@ export interface ProductBulkStatusInput {
   status: WooProductStatus;
 }
 
+export type CustomerFilterKey = "all" | "repeat" | "cancelled" | "single";
+
 export type CustomerSortKey =
   | "recent"
   | "orders-desc"
@@ -301,6 +303,7 @@ export type CustomerSortKey =
 export interface CustomerListFilters {
   q: string;
   page: number;
+  filter: CustomerFilterKey;
   sort: CustomerSortKey;
 }
 

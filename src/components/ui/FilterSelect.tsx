@@ -13,6 +13,7 @@ interface FilterSelectProps {
   options: FilterOption[];
   onChange: (value: string) => void;
   className?: string;
+  hideLabel?: boolean;
 }
 
 export default function FilterSelect({
@@ -21,6 +22,7 @@ export default function FilterSelect({
   options,
   onChange,
   className = "w-full sm:w-[160px]",
+  hideLabel = false,
 }: FilterSelectProps) {
   return (
     <Select
@@ -30,9 +32,11 @@ export default function FilterSelect({
       value={value}
       onChange={(next) => onChange(String(next ?? options[0]?.value ?? ""))}
     >
-      <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-        {label}
-      </Label>
+      {!hideLabel && (
+        <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          {label}
+        </Label>
+      )}
       <Select.Trigger>
         <Select.Value />
         <Select.Indicator />
