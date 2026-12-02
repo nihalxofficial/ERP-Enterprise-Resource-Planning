@@ -8,7 +8,12 @@ export interface SidebarSublink {
 }
 
 export const ORDER_SUBLINKS: SidebarSublink[] = [
-  { label: "All Orders", href: "/orders", path: "/orders", match: { status: "any" } },
+  {
+    label: "All Orders",
+    href: "/orders",
+    path: "/orders",
+    match: { status: "any" },
+  },
   { label: "Add Order", href: "/orders/add", path: "/orders/add" },
   ...ORDER_STATUS_OPTIONS.map((status) => ({
     label: status.label,
@@ -30,31 +35,31 @@ export const PRODUCT_SUBLINKS: SidebarSublink[] = [
     label: "In Stock",
     href: "/products?stock=instock",
     path: "/products",
-    match: { stock: "instock", type: "all" },
+    match: { stock: "instock" },
   },
   {
     label: "Low Stock",
     href: "/products?stock=low",
     path: "/products",
-    match: { stock: "low", type: "all" },
+    match: { stock: "low" },
   },
   {
     label: "Out of Stock",
     href: "/products?stock=outofstock",
     path: "/products",
-    match: { stock: "outofstock", type: "all" },
+    match: { stock: "outofstock" },
   },
   {
     label: "Simple",
     href: "/products?type=simple",
     path: "/products",
-    match: { stock: "all", type: "simple" },
+    match: { type: "simple" },
   },
   {
     label: "Variable",
     href: "/products?type=variable",
     path: "/products",
-    match: { stock: "all", type: "variable" },
+    match: { type: "variable" },
   },
 ];
 
@@ -63,20 +68,57 @@ export const NAV_SUBLINKS: Record<string, SidebarSublink[]> = {
   products: PRODUCT_SUBLINKS,
 };
 
-export function isSublinkActive(
-  sublink: SidebarSublink,
+function byHref(
+  links: SidebarSublink[],
+  href: string,
+): SidebarSublink | undefined {
+  return links.find((link) => link.href === href);
+}
+
+export function getActiveOrderSublink(
   pathname: string,
   searchParams: { get(name: string): string | null },
-): boolean {
-  if (pathname !== sublink.path) {
-    return false;
+): SidebarSublink | undefined {
+  if (pathname === "/orders/add") {
+    return byHref(ORDER_SUBLINKS, "/orders/add");
   }
 
-  if (!sublink.match) {
-    return true;
+  if (pathname !== "/orders") {
+    return undefined;
   }
 
-  return Object.entries(sublink.match).every(
-    ([key, value]) => (searchParams.get(key) ?? value) === value,
+  const status = searchParams.get("status") ?? "any";
+
+  return (
+    byHref(
+      ORDER_SUBLINKS,
+      status === "any" ? "/orders" : `/orders?status=${status}`,
+    ) ?? byHref(ORDER_SUBLINKS, "/orders")
   );
+}
+
+export function getActiveProductSublink(
+  pathname: string,
+  searchParams: { get(name: string): string | null },
+): SidebarSublink | undefined {
+  if (pathname === "/products/add") {
+    return byHref(PRODUCT_SUBLINKS, "/products/add");
+  }
+
+  if (pathname !== "/products") {
+    return undefined;
+  }
+
+  const stock = searchParams.get("stock") ?? "all";
+  const type = searchParams.get("type") ?? "all";
+
+  if (["instock", "low", "outofstock"].includes(stock)) {
+    return byHref(PRODUCT_SUBLINKS, `/products?stock=${stock}`);
+  }
+
+  if (type === "simple" || type === "variable") {
+    return byHref(PRODUCT_SUBLINKS, `/products?type=${type}`);
+  }
+
+  return byHref(PRODUCT_SUBLINKS, "/products");
 }

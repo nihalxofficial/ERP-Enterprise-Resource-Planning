@@ -16,7 +16,11 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { isSublinkActive, NAV_SUBLINKS } from "@/lib/sidebar-sublinks";
+import {
+  getActiveOrderSublink,
+  getActiveProductSublink,
+  NAV_SUBLINKS,
+} from "@/lib/sidebar-sublinks";
 import { NavItem } from "@/types";
 
 export const SIDEBAR_NAV_ITEMS: NavItem[] = [
@@ -69,6 +73,8 @@ const NAV_GROUPS: { label: string; ids: string[] }[] = [
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const activeOrderSublink = getActiveOrderSublink(pathname, searchParams);
+  const activeProductSublink = getActiveProductSublink(pathname, searchParams);
 
   return (
     <>
@@ -133,6 +139,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                       (pathname === item.href ||
                         pathname.startsWith(`${item.href}/`));
                     const Icon = NAV_ICONS[item.id] ?? Settings;
+                    const activeSublink =
+                      item.id === "orders"
+                        ? activeOrderSublink
+                        : item.id === "products"
+                          ? activeProductSublink
+                          : undefined;
 
                     return (
                       <Fragment key={item.id}>
@@ -168,11 +180,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                                 href={sublink.href}
                                 onClick={onClose}
                                 className={`block rounded-md px-2 py-1.5 text-[11px] font-medium ${
-                                  isSublinkActive(
-                                    sublink,
-                                    pathname,
-                                    searchParams,
-                                  )
+                                  activeSublink?.href === sublink.href
                                     ? "bg-indigo-50 text-indigo-700"
                                     : "text-slate-500 hover:bg-slate-50 hover:text-indigo-600"
                                 }`}
