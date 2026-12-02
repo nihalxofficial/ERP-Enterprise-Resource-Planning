@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 import { NextResponse } from "next/server";
-import { getImgBBKey } from "@/lib/config/env";
+import { getImageUploadKey } from "@/lib/config/env";
 
 const MAX_SIZE = 5 * 1024 * 1024;
 const ALLOWED_TYPES = new Set([
@@ -11,11 +11,11 @@ const ALLOWED_TYPES = new Set([
 ]);
 
 export async function POST(request: Request) {
-  const key = getImgBBKey();
+  const key = getImageUploadKey();
 
   if (!key) {
     return NextResponse.json(
-      { error: "IMGBB_API_KEY is not configured." },
+      { error: "Image upload is not configured." },
       { status: 503 },
     );
   }
@@ -50,13 +50,13 @@ export async function POST(request: Request) {
 
   try {
     const image = Buffer.from(await file.arrayBuffer()).toString("base64");
-    const upload = new FormData();
-    upload.set("image", image);
-    upload.set("name", file.name.replace(/\.[^.]+$/, "").slice(0, 60));
+    const body = new FormData();
+    body.set("image", image);
+    body.set("name", file.name.replace(/\.[^.]+$/, "").slice(0, 60));
 
     const response = await fetch(
       `https://api.imgbb.com/1/upload?key=${encodeURIComponent(key)}`,
-      { method: "POST", body: upload },
+      { method: "POST", body },
     );
     const payload = (await response.json()) as {
       data?: { display_url?: string; url?: string };
@@ -64,13 +64,13 @@ export async function POST(request: Request) {
     };
 
     if (!response.ok || !payload.data) {
-      throw new Error(payload.error?.message ?? "ImgBB upload failed.");
+      throw new Error(payload.error?.message ?? "Image upload failed.");
     }
 
     const url = payload.data.display_url ?? payload.data.url ?? "";
 
     if (!url) {
-      throw new Error("ImgBB did not return an image URL.");
+      throw new Error("The image service did not return a URL.");
     }
 
     return NextResponse.json({ url });

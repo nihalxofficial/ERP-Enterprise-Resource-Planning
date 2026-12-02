@@ -26,7 +26,7 @@ export default function ImageUploadField({
       const body = new FormData();
       body.append("image", file);
 
-      const response = await fetch("/api/uploads/imgbb", {
+      const response = await fetch("/api/uploads/image", {
         method: "POST",
         body,
       });
@@ -65,7 +65,7 @@ export default function ImageUploadField({
       <div className="flex flex-wrap items-center gap-2">
         <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-600 shadow-sm hover:bg-slate-50">
           <Upload className="h-3.5 w-3.5" />
-          {uploading ? "Uploading..." : "Upload to ImgBB"}
+          {uploading ? "Uploading..." : "Upload image"}
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp,image/gif"
