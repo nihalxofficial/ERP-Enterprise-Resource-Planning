@@ -110,7 +110,7 @@ function RangeSelector({
           type="button"
           onClick={() => onChange(option.key)}
           disabled={disabled}
-          className={`rounded-lg px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-all duration-200 ${
+          className={`rounded-lg px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider ${
             disabled
               ? "cursor-wait opacity-60"
               : "cursor-pointer hover:text-slate-800"
@@ -143,61 +143,23 @@ function statusChipClass(status: string): string {
   return "border-slate-200 bg-slate-50 text-slate-600";
 }
 
-const TONE_STYLES: Record<
-  MetricTone,
-  { iconBg: string; topBar: string; glow: string; shadow: string }
-> = {
-  slate: {
-    iconBg: "from-slate-600 to-slate-900",
-    topBar: "from-slate-400 via-slate-600 to-slate-900",
-    glow: "from-slate-300 to-slate-500",
-    shadow: "shadow-slate-900/25",
-  },
-  amber: {
-    iconBg: "from-amber-400 to-orange-500",
-    topBar: "from-amber-300 via-amber-400 to-orange-500",
-    glow: "from-amber-300 to-orange-400",
-    shadow: "shadow-amber-500/30",
-  },
-  blue: {
-    iconBg: "from-sky-400 to-blue-600",
-    topBar: "from-sky-300 via-blue-400 to-blue-600",
-    glow: "from-sky-300 to-blue-400",
-    shadow: "shadow-blue-500/30",
-  },
-  indigo: {
-    iconBg: "from-indigo-500 to-violet-600",
-    topBar: "from-indigo-400 via-violet-500 to-violet-600",
-    glow: "from-indigo-300 to-violet-400",
-    shadow: "shadow-indigo-500/30",
-  },
-  emerald: {
-    iconBg: "from-emerald-400 to-teal-600",
-    topBar: "from-emerald-300 via-emerald-400 to-teal-600",
-    glow: "from-emerald-300 to-teal-400",
-    shadow: "shadow-emerald-500/30",
-  },
-  rose: {
-    iconBg: "from-rose-400 to-pink-600",
-    topBar: "from-rose-300 via-rose-400 to-pink-600",
-    glow: "from-rose-300 to-pink-400",
-    shadow: "shadow-rose-500/30",
-  },
-  orange: {
-    iconBg: "from-orange-400 to-red-500",
-    topBar: "from-orange-300 via-orange-400 to-red-500",
-    glow: "from-orange-300 to-red-400",
-    shadow: "shadow-orange-500/30",
-  },
+const TONE_STYLES: Record<MetricTone, { iconBg: string }> = {
+  slate: { iconBg: "bg-slate-100 text-slate-700" },
+  amber: { iconBg: "bg-amber-50 text-amber-600" },
+  blue: { iconBg: "bg-sky-50 text-sky-600" },
+  indigo: { iconBg: "bg-indigo-50 text-indigo-600" },
+  emerald: { iconBg: "bg-emerald-50 text-emerald-600" },
+  rose: { iconBg: "bg-rose-50 text-rose-600" },
+  orange: { iconBg: "bg-orange-50 text-orange-600" },
 };
 
 const RATIO_BAR_STYLES: Record<
   DeliveryRatioMetric["tone"],
   { bar: string; dot: string }
 > = {
-  emerald: { bar: "from-emerald-400 to-teal-500", dot: "bg-emerald-500" },
-  rose: { bar: "from-rose-400 to-pink-500", dot: "bg-rose-500" },
-  amber: { bar: "from-amber-400 to-orange-500", dot: "bg-amber-500" },
+  emerald: { bar: "bg-emerald-500", dot: "bg-emerald-500" },
+  rose: { bar: "bg-rose-500", dot: "bg-rose-500" },
+  amber: { bar: "bg-amber-500", dot: "bg-amber-500" },
 };
 
 const DELIVERY_PIE_COLORS = ["#10b981", "#f43f5e", "#f59e0b"];
@@ -236,7 +198,7 @@ function SourceBadge({ source }: { source: MetricSource }) {
 function SectionHeading({ id, title }: { id: string; title: string }) {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="h-4 w-1 rounded-full bg-gradient-to-b from-indigo-500 to-violet-500 shadow-sm shadow-indigo-500/40" />
+      <span className="h-4 w-1 rounded-full bg-indigo-500" />
       <h2
         id={id}
         className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500"
@@ -315,12 +277,10 @@ function StatusBanner({
       : "Live";
 
   const bannerClass = {
-    amber:
-      "border-amber-200/70 bg-gradient-to-r from-amber-50/80 via-white to-white",
-    sky: "border-sky-200/70 bg-gradient-to-r from-sky-50/80 via-white to-white",
-    rose: "border-rose-200/70 bg-gradient-to-r from-rose-50/80 via-white to-white",
-    emerald:
-      "border-emerald-200/60 bg-gradient-to-r from-emerald-50/70 via-white to-white",
+    amber: "border-amber-200 bg-white",
+    sky: "border-sky-200 bg-white",
+    rose: "border-rose-200 bg-white",
+    emerald: "border-emerald-200 bg-white",
   }[tone];
   const iconClass = {
     amber: "bg-amber-100 text-amber-600 ring-amber-200/70",
@@ -337,7 +297,7 @@ function StatusBanner({
 
   return (
     <div
-      className={`animate-fade-in-up relative overflow-hidden rounded-2xl border p-4 shadow-sm sm:p-5 ${bannerClass}`}
+      className={`relative overflow-hidden rounded-2xl border p-4 shadow-sm sm:p-5 ${bannerClass}`}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 gap-3.5">
@@ -399,15 +359,11 @@ function StatusBanner({
           type="button"
           onClick={onRefresh}
           disabled={isRefreshing}
-          className="group flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-600 shadow-sm transition-all duration-200 hover:border-indigo-200 hover:text-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-600 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
           aria-label="Refresh dashboard data"
         >
           <RefreshCw
-            className={`h-3.5 w-3.5 ${
-              isRefreshing
-                ? "animate-spin"
-                : "transition-transform duration-300 group-hover:rotate-45"
-            }`}
+            className="h-3.5 w-3.5"
           />
           {isRefreshing ? "Refreshing" : "Refresh"}
         </button>
@@ -421,7 +377,7 @@ function StatusBanner({
             </span>
             <span
               aria-hidden="true"
-              className="text-[10px] text-slate-400 transition-transform duration-200 group-open:rotate-180"
+              className="text-[10px] text-slate-400 group-open:rotate-180"
             >
               ▼
             </span>
@@ -475,25 +431,19 @@ function StoreOverview({
               key={stat.key}
               title={stat.note}
               style={{ animationDelay: `${index * 50}ms` }}
-              className="animate-fade-in-up group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-200/80 hover:shadow-[0_24px_44px_-24px_rgba(79,70,229,0.45)]"
+              className="group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm hover:shadow-md"
             >
-              <div
-                className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${style.topBar} opacity-80 transition-opacity duration-300 group-hover:opacity-100`}
-              />
-              <div
-                className={`pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br ${style.glow} opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-70`}
-              />
 
               <div className="relative flex items-start justify-between">
                 <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${style.iconBg} text-white shadow-lg ${style.shadow} ring-1 ring-white/20 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg ${style.iconBg}`}
                 >
                   <Icon className="h-[18px] w-[18px]" />
                 </div>
                 <div className="flex flex-col items-end gap-1.5">
                   <SourceBadge source={stat.source} />
                   {available ? (
-                    <ArrowUpRight className="h-3.5 w-3.5 text-slate-300 opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100" />
+                    <ArrowUpRight className="h-3.5 w-3.5 text-slate-300" />
                   ) : (
                     <span className="rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-amber-600">
                       N/A
@@ -530,18 +480,12 @@ function StoreOverview({
               style={{
                 animationDelay: `${(orderOverview.length + index) * 50}ms`,
               }}
-              className="animate-fade-in-up group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-200/80 hover:shadow-[0_24px_44px_-24px_rgba(79,70,229,0.45)]"
+              className="group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm hover:shadow-md"
             >
-              <div
-                className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${style.topBar} opacity-80 transition-opacity duration-300 group-hover:opacity-100`}
-              />
-              <div
-                className={`pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br ${style.glow} opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-70`}
-              />
 
               <div className="relative flex items-start justify-between">
                 <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${style.iconBg} text-white shadow-lg ${style.shadow} ring-1 ring-white/20 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg ${style.iconBg}`}
                 >
                   <Icon className="h-[18px] w-[18px]" />
                 </div>
@@ -552,7 +496,7 @@ function StoreOverview({
                       Partial
                     </span>
                   ) : available ? (
-                    <ArrowUpRight className="h-3.5 w-3.5 text-slate-300 opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100" />
+                    <ArrowUpRight className="h-3.5 w-3.5 text-slate-300" />
                   ) : (
                     <span className="rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-amber-600">
                       N/A
@@ -584,7 +528,7 @@ function SalesAnalytics({ data }: { data: DashboardData }) {
   const activeSales = data.sales[period];
 
   return (
-    <div className="animate-fade-in-up relative overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:col-span-2">
+    <div className="relative overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm lg:col-span-2">
       <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
@@ -693,7 +637,7 @@ function SalesAnalytics({ data }: { data: DashboardData }) {
                       return null;
                     }
                     return (
-                      <div className="rounded-xl border border-white/10 bg-slate-950/95 px-3.5 py-2.5 shadow-xl backdrop-blur">
+                      <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm">
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                           {String(label ?? "")}
                         </p>
@@ -721,7 +665,6 @@ function SalesAnalytics({ data }: { data: DashboardData }) {
                     stroke: "#ffffff",
                     fill: "#6366f1",
                   }}
-                  animationDuration={800}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -756,7 +699,7 @@ function DeliveryAnalytics({
   const success = delivery[0]?.percentage ?? 0;
 
   return (
-    <div className="animate-fade-in-up relative overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="relative overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm">
       <div className="border-b border-slate-100 p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -770,7 +713,7 @@ function DeliveryAnalytics({
               SteadFast outcome share · {rangeLabel}
             </p>
           </div>
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-600 ring-1 ring-emerald-100">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
             <ShieldCheck className="h-4 w-4" />
           </div>
         </div>
@@ -795,7 +738,6 @@ function DeliveryAnalytics({
                   paddingAngle={5}
                   cornerRadius={6}
                   stroke="none"
-                  animationDuration={750}
                 >
                   {delivery.map((item, index) => (
                     <Cell
@@ -810,11 +752,11 @@ function DeliveryAnalytics({
                       return null;
                     }
                     return (
-                      <div className="rounded-lg border border-white/10 bg-slate-950/95 px-3 py-2 shadow-xl backdrop-blur">
+                      <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm">
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                           {String(payload[0]?.name ?? "")}
                         </p>
-                        <p className="text-sm font-bold text-white">
+                        <p className="text-sm font-bold text-slate-900">
                           {Number(payload[0]?.value ?? 0)}%
                         </p>
                       </div>
@@ -874,7 +816,7 @@ function DeliveryAnalytics({
                 <div className="h-2 overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/60">
                   {hasValue && (
                     <div
-                      className={`bar-fill h-full rounded-full bg-gradient-to-r ${barStyle.bar}`}
+                      className={`h-full rounded-full ${barStyle.bar}`}
                       style={{ width: `${ratio.percentage}%` }}
                     />
                   )}
@@ -904,7 +846,7 @@ function TopProducts({
   const maxQuantity = Math.max(...products.map((product) => product.quantity), 1);
 
   return (
-    <div className="animate-fade-in-up overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm">
       <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -915,7 +857,7 @@ function TopProducts({
           </div>
           <p className="mt-0.5 text-[11px] text-slate-500">{note}</p>
         </div>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-50 to-violet-50 text-indigo-600 ring-1 ring-indigo-100">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
           <ShoppingBag className="h-4 w-4" />
         </div>
       </div>
@@ -925,9 +867,9 @@ function TopProducts({
           {products.map((product, index) => (
             <div
               key={product.id}
-              className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-5 py-4 transition-colors duration-150 hover:bg-indigo-50/30"
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-5 py-4 hover:bg-slate-50"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-50 to-violet-50 text-[10px] font-bold text-indigo-600 ring-1 ring-indigo-100">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-[10px] font-bold text-indigo-600">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <div className="min-w-0">
@@ -941,7 +883,7 @@ function TopProducts({
                 </div>
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className="bar-fill h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500"
+                    className="h-full rounded-full bg-indigo-500"
                     style={{
                       width: `${Math.max(
                         (product.quantity / maxQuantity) * 100,
@@ -998,7 +940,7 @@ function RecentOrders({
   rangeLabel: string;
 }) {
   return (
-    <div className="animate-fade-in-up overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm">
       <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -1011,7 +953,7 @@ function RecentOrders({
             {rangeLabel} · newest first
           </p>
         </div>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-50 to-violet-50 text-indigo-600 ring-1 ring-indigo-100">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
           <ShoppingBag className="h-4 w-4" />
         </div>
       </div>
@@ -1032,7 +974,7 @@ function RecentOrders({
               {orders.map((order) => (
                 <tr
                   key={order.id}
-                  className="transition-colors duration-150 hover:bg-indigo-50/30"
+                  className="hover:bg-slate-50"
                 >
                   <td className="px-5 py-4">
                     <span className="font-mono text-xs font-semibold text-indigo-700">
@@ -1093,7 +1035,7 @@ function StockHealthCard({ health }: { health: StockHealth }) {
   ];
 
   return (
-    <div className="animate-fade-in-up overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm">
       <div className="flex items-start justify-between gap-3 border-b border-slate-100 p-5">
         <div>
           <div className="flex items-center gap-2">
@@ -1106,7 +1048,7 @@ function StockHealthCard({ health }: { health: StockHealth }) {
             Current catalog
           </p>
         </div>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 text-amber-600 ring-1 ring-amber-100">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
           <Boxes className="h-4 w-4" />
         </div>
       </div>
@@ -1125,7 +1067,6 @@ function StockHealthCard({ health }: { health: StockHealth }) {
                   paddingAngle={4}
                   cornerRadius={6}
                   stroke="none"
-                  animationDuration={700}
                 >
                   {segments.map((segment) => (
                     <Cell key={segment.name} fill={segment.color} />
@@ -1137,11 +1078,11 @@ function StockHealthCard({ health }: { health: StockHealth }) {
                       return null;
                     }
                     return (
-                      <div className="rounded-lg border border-white/10 bg-slate-950/95 px-3 py-2 shadow-xl backdrop-blur">
+                      <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm">
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                           {String(payload[0]?.name ?? "")}
                         </p>
-                        <p className="text-sm font-bold text-white">
+                        <p className="text-sm font-bold text-slate-900">
                           {Number(payload[0]?.value ?? 0)} products
                         </p>
                       </div>
@@ -1212,7 +1153,7 @@ function TopCustomers({
   rangeLabel: string;
 }) {
   return (
-    <div className="animate-fade-in-up overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm">
       <div className="flex items-start justify-between gap-3 border-b border-slate-100 p-5">
         <div>
           <div className="flex items-center gap-2">
@@ -1223,7 +1164,7 @@ function TopCustomers({
           </div>
           <p className="mt-0.5 text-[11px] text-slate-500">{rangeLabel}</p>
         </div>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-50 to-blue-50 text-sky-600 ring-1 ring-sky-100">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
           <Users className="h-4 w-4" />
         </div>
       </div>
@@ -1235,7 +1176,7 @@ function TopCustomers({
               key={customer.key}
               className="flex items-center gap-3 px-5 py-3.5"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-sky-50 to-indigo-50 text-[9px] font-bold text-indigo-600 ring-1 ring-indigo-100">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[9px] font-bold text-indigo-600">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <div className="min-w-0 flex-1">
@@ -1326,7 +1267,7 @@ function CourierTrend({ points }: { points: CourierTrendPoint[] }) {
   );
 
   return (
-    <div className="animate-fade-in-up overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm">
       <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -1339,7 +1280,7 @@ function CourierTrend({ points }: { points: CourierTrendPoint[] }) {
             Monthly outcomes · last 6 months
           </p>
         </div>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-600 ring-1 ring-emerald-100">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
           <BarChart3 className="h-4 w-4" />
         </div>
       </div>
@@ -1374,14 +1315,14 @@ function CourierTrend({ points }: { points: CourierTrendPoint[] }) {
                       return null;
                     }
                     return (
-                      <div className="rounded-xl border border-white/10 bg-slate-950/95 px-3.5 py-2.5 shadow-xl backdrop-blur">
+                      <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm">
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                           {String(label ?? "")}
                         </p>
                         {payload.map((item) => (
                           <p
                             key={String(item.dataKey)}
-                            className="mt-0.5 text-[11px] text-white"
+                            className="mt-0.5 text-[11px] text-slate-700"
                           >
                             {String(item.name)}: {Number(item.value ?? 0)}
                           </p>
@@ -1454,7 +1395,7 @@ function PaymentsTable({
   balance: number | null;
 }) {
   return (
-    <div className="animate-fade-in-up overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm">
       <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -1844,14 +1785,11 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                   key={metric.label}
                   title={metric.note}
                   style={{ animationDelay: `${index * 50}ms` }}
-                  className="animate-fade-in-up group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-teal-200/80 hover:shadow-[0_24px_44px_-24px_rgba(20,184,166,0.45)]"
+                  className="group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm hover:shadow-md"
                 >
-                  <div
-                    className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${style.topBar} opacity-80`}
-                  />
                   <div className="relative flex items-start justify-between">
                     <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${style.iconBg} text-white shadow-lg ${style.shadow} ring-1 ring-white/20`}
+                      className={`flex h-10 w-10 items-center justify-center rounded-lg ${style.iconBg}`}
                     >
                       <Icon className="h-[18px] w-[18px]" />
                     </div>
@@ -1884,7 +1822,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
 <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           {/* Parcel States Table */}
           {data.steadfastParcelStates.length > 0 && (
-            <div className="animate-fade-in-up rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm">
+            <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm">
               <h3 className="mb-3 text-sm font-bold text-slate-900">
                 Parcel States Summary
               </h3>
@@ -1899,7 +1837,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                   </thead>
                   <tbody className="divide-y divide-slate-50">
                     {data.steadfastParcelStates.map((state) => (
-                      <tr key={state.state} className="transition-colors hover:bg-slate-50/50">
+                      <tr key={state.state} className="hover:bg-slate-50">
                         <td className="py-3 pr-4 font-medium text-slate-700">
                           {state.label}
                         </td>
@@ -1918,7 +1856,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
           )}
           
           {/* Latest Parcels Table */}
-          <div className="animate-fade-in-up rounded-2xl border border-slate-200/70 bg-white shadow-sm overflow-hidden">
+          <div className="rounded-2xl border border-slate-200/70 bg-white shadow-sm overflow-hidden">
             <div className="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div className="flex items-center gap-2">
@@ -1955,7 +1893,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {data.steadfastRecentParcels.map((parcel) => (
-                      <tr key={`${parcel.consignmentId}-${parcel.invoice}`} className="group transition-colors hover:bg-indigo-50/40">
+                      <tr key={`${parcel.consignmentId}-${parcel.invoice}`} className="hover:bg-slate-50">
                         <td className="px-5 py-4">
                           <span className="font-medium text-slate-700">
                             {parcel.recipientName}
@@ -2007,7 +1945,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
           
           {/* Empty State / No Data Message */}
           {!data.steadfastHasData && data.steadfastEmptyReason && (
-            <div className="animate-fade-in-up rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50/50 to-orange-50/30 p-6 shadow-sm">
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 shadow-sm">
               <div className="flex items-start gap-4">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 ring-1 ring-amber-200/70">
                   <PackageCheck className="h-6 w-6" />
