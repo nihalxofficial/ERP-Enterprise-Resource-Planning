@@ -1,50 +1,31 @@
-﻿"use client";
+"use client";
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Tabs, Chip } from "@heroui/react";
+import { Chip } from "@heroui/react";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import {
-  AlertTriangle,
   ArrowUpRight,
-  BarChart3,
   Boxes,
   CheckCircle2,
   Clock,
   PackageCheck,
-  RefreshCw,
   RotateCcw,
-  ShieldCheck,
   ShoppingBag,
   TrendingUp,
   Truck,
   Users,
   Wallet,
-  Wifi,
-  WifiOff,
   XCircle,
 } from "lucide-react";
 import type {
   DashboardData,
   DeliveryRatioMetric,
   FinancialMetric,
-  MetricSource,
   MetricTone,
   OrderMetric,
   OrderMetricKey,
   RecentOrder,
-  SalesPeriod,
   SteadfastMetric,
   StockHealth,
   TopCustomer,
@@ -55,6 +36,18 @@ import type {
   SteadfastRangeSnapshot,
   WooRangeSnapshot,
 } from "@/lib/dashboard";
+import {
+  orderStatusClass,
+  formatCount,
+  formatMoney,
+  RangeSelector,
+  SectionHeading,
+  SourceBadge,
+  StatusBanner,
+  statusChipClass,
+  TONE_STYLES,
+} from "./dashboard-shared";
+import { DeliveryAnalytics, SalesAnalytics } from "./DashboardAnalytics";
 
 const ORDER_ICONS: Record<
   OrderMetricKey,
@@ -65,15 +58,6 @@ const ORDER_ICONS: Record<
   confirmed: CheckCircle2,
   cancelled: XCircle,
 };
-
-const RANGE_OPTIONS: Array<{ key: string; label: string }> = [
-  { key: "today", label: "Today" },
-  { key: "7days", label: "7D" },
-  { key: "30days", label: "30D" },
-  { key: "6months", label: "6M" },
-  { key: "1year", label: "1Y" },
-  { key: "all", label: "All" },
-];
 
 const SF_METRIC_ICONS: Record<
   string,
@@ -88,286 +72,6 @@ const SF_METRIC_ICONS: Record<
   "Current Balance": Wallet,
   "In Transit": Truck,
 };
-
-function RangeSelector({
-  activeKey,
-  onChange,
-  disabled = false,
-}: {
-  activeKey: string;
-  onChange: (key: string) => void;
-  disabled?: boolean;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200/70 bg-slate-50 p-1">
-      {RANGE_OPTIONS.map((option) => (
-        <button
-          key={option.key}
-          type="button"
-          onClick={() => onChange(option.key)}
-          disabled={disabled}
-          className={`rounded-lg px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider ${
-            disabled
-              ? "cursor-wait opacity-60"
-              : "cursor-pointer hover:text-slate-800"
-          } ${
-            activeKey === option.key
-              ? "bg-white text-indigo-600 shadow-sm ring-1 ring-slate-200/70"
-              : "text-slate-500"
-          }`}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function statusChipClass(status: string): string {
-  if (status.includes("approval")) {
-    return "border-sky-200 bg-sky-50 text-sky-700";
-  }
-  if (status.includes("partial")) {
-    return "border-amber-200 bg-amber-50 text-amber-700";
-  }
-  if (status.includes("cancel")) {
-    return "border-rose-200 bg-rose-50 text-rose-700";
-  }
-  if (status.includes("delivered")) {
-    return "border-emerald-200 bg-emerald-50 text-emerald-700";
-  }
-  return "border-slate-200 bg-slate-50 text-slate-600";
-}
-
-const TONE_STYLES: Record<MetricTone, { iconBg: string }> = {
-  slate: { iconBg: "bg-slate-100 text-slate-700" },
-  amber: { iconBg: "bg-amber-50 text-amber-600" },
-  blue: { iconBg: "bg-sky-50 text-sky-600" },
-  indigo: { iconBg: "bg-indigo-50 text-indigo-600" },
-  emerald: { iconBg: "bg-emerald-50 text-emerald-600" },
-  rose: { iconBg: "bg-rose-50 text-rose-600" },
-  orange: { iconBg: "bg-orange-50 text-orange-600" },
-};
-
-const RATIO_BAR_STYLES: Record<
-  DeliveryRatioMetric["tone"],
-  { bar: string; dot: string }
-> = {
-  emerald: { bar: "bg-emerald-500", dot: "bg-emerald-500" },
-  rose: { bar: "bg-rose-500", dot: "bg-rose-500" },
-  amber: { bar: "bg-amber-500", dot: "bg-amber-500" },
-};
-
-const DELIVERY_PIE_COLORS = ["#10b981", "#f43f5e", "#f59e0b"];
-
-function formatCount(value: number | null): string {
-  return value === null ? "â€”" : value.toLocaleString("en-US");
-}
-
-function formatMoney(value: number | null, symbol: string): string {
-  if (value === null) {
-    return "â€”";
-  }
-
-  const rounded = Math.round(value);
-  const sign = rounded < 0 ? "-" : "";
-  return `${sign}${symbol}${Math.abs(rounded).toLocaleString("en-US")}`;
-}
-
-function SourceBadge({ source }: { source: MetricSource }) {
-  const isWoo = source === "woo";
-
-  return (
-    <span
-      title={isWoo ? "WooCommerce" : "SteadFast"}
-      className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider ${
-        isWoo
-          ? "border-indigo-200 bg-indigo-50 text-indigo-600"
-          : "border-teal-200 bg-teal-50 text-teal-700"
-      }`}
-    >
-      {isWoo ? "WOO" : "SF"}
-    </span>
-  );
-}
-
-function SectionHeading({ id, title }: { id: string; title: string }) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <span className="h-4 w-1 rounded-full bg-indigo-500" />
-      <h2
-        id={id}
-        className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500"
-      >
-        {title}
-      </h2>
-    </div>
-  );
-}
-
-function IntegrationBadge({
-  label,
-  configured,
-}: {
-  label: string;
-  configured: boolean;
-}) {
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
-        configured
-          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-          : "border-slate-200 bg-slate-50 text-slate-500"
-      }`}
-    >
-      <span
-        className={`h-1.5 w-1.5 rounded-full ${
-          configured ? "bg-emerald-500" : "bg-slate-400"
-        }`}
-      />
-      {label}
-    </span>
-  );
-}
-
-function StatusBanner({
-  data,
-  isRefreshing,
-  onRefresh,
-}: {
-  data: DashboardData;
-  isRefreshing: boolean;
-  onRefresh: () => void;
-}) {
-  const wooConfigured = data.integrations.woocommerce.configured;
-  const sfConfigured = data.integrations.steadfast.configured;
-  const missingSources = [
-    !wooConfigured ? "WooCommerce" : null,
-    !sfConfigured ? "SteadFast API" : null,
-  ].filter((value): value is string => Boolean(value));
-
-  const tone = data.hasErrors
-    ? "rose"
-    : missingSources.length === 2
-      ? "amber"
-      : missingSources.length === 1
-        ? "sky"
-        : "emerald";
-  const Icon = data.hasErrors
-    ? AlertTriangle
-    : missingSources.length > 0
-      ? WifiOff
-      : Wifi;
-
-  const title = data.hasErrors
-    ? "Some live data could not be loaded"
-    : missingSources.length === 2
-      ? "Integrations are not configured"
-      : missingSources.length === 1
-        ? `${missingSources[0]} is not configured`
-        : "Live store data";
-  const badge = data.hasErrors
-    ? "Partial data"
-    : missingSources.length > 0
-      ? "Partial setup"
-      : "Live";
-
-  const bannerClass = {
-    amber: "border-amber-200 bg-white",
-    sky: "border-sky-200 bg-white",
-    rose: "border-rose-200 bg-white",
-    emerald: "border-emerald-200 bg-white",
-  }[tone];
-  const iconClass = {
-    amber: "bg-amber-100 text-amber-600 ring-amber-200/70",
-    sky: "bg-sky-100 text-sky-600 ring-sky-200/70",
-    rose: "bg-rose-100 text-rose-600 ring-rose-200/70",
-    emerald: "bg-emerald-100 text-emerald-600 ring-emerald-200/70",
-  }[tone];
-  const badgeClass = {
-    amber: "border-amber-200 bg-amber-50 text-amber-700",
-    sky: "border-sky-200 bg-sky-50 text-sky-700",
-    rose: "border-rose-200 bg-rose-50 text-rose-700",
-    emerald: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  }[tone];
-
-  return (
-    <div
-      className={`relative overflow-hidden rounded-2xl border p-4 shadow-sm sm:p-5 ${bannerClass}`}
-    >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 gap-3.5">
-          <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ${iconClass}`}
-          >
-            <Icon className="h-4 w-4" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm font-semibold tracking-tight text-slate-900">
-                {title}
-              </p>
-              <span
-                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${badgeClass}`}
-              >
-                {badge}
-              </span>
-            </div>
-
-            {missingSources.length > 0 ? (
-              <p className="mt-1 text-[11px] text-slate-500">
-                Missing keys:{" "}
-                <span className="font-mono text-[10px]">
-                  {[
-                    ...(!wooConfigured
-                      ? data.integrations.woocommerce.missing
-                      : []),
-                    ...(!sfConfigured
-                      ? data.integrations.steadfast.missing
-                      : []),
-                  ].join(", ")}
-                </span>
-              </p>
-            ) : (
-              <p className="mt-1 text-[11px] text-slate-500">
-                {data.hasErrors
-                  ? "Check the WooCommerce and SteadFast connections."
-                  : "Metrics are calculated server-side from your store."}
-                <span className="mx-1.5 text-slate-300">Â·</span>
-                Updated {data.updatedAt}
-              </p>
-            )}
-
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <IntegrationBadge
-                label="WOO API"
-                configured={data.integrations.woocommerce.configured}
-              />
-              <IntegrationBadge
-                label="SF API"
-                configured={data.integrations.steadfast.configured}
-              />
-            </div>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={isRefreshing}
-          className="flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-600 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-          aria-label="Refresh dashboard data"
-        >
-          <RefreshCw
-            className="h-3.5 w-3.5"
-          />
-          {isRefreshing ? "Refreshing" : "Refresh"}
-        </button>
-      </div>
-
-    </div>
-  );
-}
 
 function StoreOverview({
   orderOverview,
@@ -490,317 +194,6 @@ function StoreOverview({
   );
 }
 
-function SalesAnalytics({ data }: { data: DashboardData }) {
-  const [period, setPeriod] = useState<SalesPeriod>("daily");
-  const activeSales = data.sales[period];
-
-  return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm lg:col-span-2">
-      <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold tracking-tight text-slate-900">
-              Sales Analytics
-            </h3>
-            <SourceBadge source="woo" />
-          </div>
-          <p className="mt-0.5 text-[11px] text-slate-500">
-            Daily, Weekly, and Monthly sales performance in {data.currencySymbol}
-          </p>
-        </div>
-        <Tabs
-          selectedKey={period}
-          onSelectionChange={(key) => setPeriod(key as SalesPeriod)}
-          variant="secondary"
-        >
-          <Tabs.ListContainer>
-            <Tabs.List
-              aria-label="Sales Period"
-              className="rounded-xl bg-slate-100/80 p-1 ring-1 ring-slate-200/60"
-            >
-              <Tabs.Tab
-                id="daily"
-                className="cursor-pointer rounded-lg px-3.5 text-[11px] font-semibold"
-              >
-                Daily
-                <Tabs.Indicator />
-              </Tabs.Tab>
-              <Tabs.Tab
-                id="weekly"
-                className="cursor-pointer rounded-lg px-3.5 text-[11px] font-semibold"
-              >
-                Weekly
-                <Tabs.Indicator />
-              </Tabs.Tab>
-              <Tabs.Tab
-                id="monthly"
-                className="cursor-pointer rounded-lg px-3.5 text-[11px] font-semibold"
-              >
-                Monthly
-                <Tabs.Indicator />
-              </Tabs.Tab>
-            </Tabs.List>
-          </Tabs.ListContainer>
-        </Tabs>
-      </div>
-
-      <div className="p-3 pt-5 sm:p-5 sm:pt-6">
-        {data.salesAvailable ? (
-          <div className="h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={activeSales}
-                margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
-              >
-                <defs>
-                  <linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#6366f1" stopOpacity={0.32} />
-                    <stop offset="55%" stopColor="#8b5cf6" stopOpacity={0.12} />
-                    <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient
-                    id="salesStroke"
-                    x1="0"
-                    y1="0"
-                    x2="1"
-                    y2="0"
-                  >
-                    <stop offset="0%" stopColor="#4f46e5" />
-                    <stop offset="50%" stopColor="#7c3aed" />
-                    <stop offset="100%" stopColor="#a855f7" />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid
-                  strokeDasharray="4 6"
-                  stroke="#e2e8f0"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fill: "#64748b", fontSize: 11, fontWeight: 600 }}
-                  axisLine={false}
-                  tickLine={false}
-                  dy={8}
-                />
-                <YAxis
-                  tick={{ fill: "#94a3b8", fontSize: 10 }}
-                  axisLine={false}
-                  tickLine={false}
-                  width={58}
-                  tickFormatter={(value: number) =>
-                    value >= 100000
-                      ? `${data.currencySymbol}${(value / 100000).toFixed(1)}L`
-                      : `${data.currencySymbol}${Math.round(value / 1000)}k`
-                  }
-                />
-                <Tooltip
-                  cursor={{
-                    stroke: "#a5b4fc",
-                    strokeWidth: 1,
-                    strokeDasharray: "4 4",
-                  }}
-                  content={({ active, payload, label }) => {
-                    if (!active || !payload || payload.length === 0) {
-                      return null;
-                    }
-                    return (
-                      <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                          {String(label ?? "")}
-                        </p>
-                        <p className="mt-0.5 text-sm font-bold text-slate-900">
-                          {formatMoney(
-                            Number(payload[0]?.value ?? 0),
-                            data.currencySymbol,
-                          )}
-                        </p>
-                      </div>
-                    );
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="amount"
-                  stroke="url(#salesStroke)"
-                  strokeWidth={3}
-                  fillOpacity={1}
-                  fill="url(#salesFill)"
-                  dot={false}
-                  activeDot={{
-                    r: 5,
-                    strokeWidth: 3,
-                    stroke: "#ffffff",
-                    fill: "#6366f1",
-                  }}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        ) : (
-          <div className="flex h-72 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-6 text-center">
-            <BarChart3 className="h-8 w-8 text-slate-300" />
-            <p className="text-sm font-semibold text-slate-600">
-              Sales data unavailable
-            </p>
-            <p className="max-w-sm text-xs leading-relaxed text-slate-500">
-              {data.salesNote}
-            </p>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function DeliveryAnalytics({
-  delivery,
-  note,
-  rangeLabel,
-}: {
-  delivery: DeliveryRatioMetric[];
-  note: string;
-  rangeLabel: string;
-}) {
-  const available = delivery.filter((item) => item.percentage !== null);
-  const allAvailable = available.length === delivery.length;
-  const success = delivery[0]?.percentage ?? 0;
-
-  return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm">
-      <div className="border-b border-slate-100 p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold tracking-tight text-slate-900">
-                Delivery &amp; Order Analytics
-              </h3>
-              <SourceBadge source="sf" />
-            </div>
-            <p className="mt-0.5 text-[11px] text-slate-500">
-              SteadFast outcome share Â· {rangeLabel}
-            </p>
-          </div>
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-            <ShieldCheck className="h-4 w-4" />
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-5 p-5 pt-4">
-        {allAvailable ? (
-          <div className="relative h-44 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={delivery.map((item) => ({
-                    label: item.label,
-                    percentage: item.percentage ?? 0,
-                  }))}
-                  dataKey="percentage"
-                  nameKey="label"
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={52}
-                  outerRadius={72}
-                  paddingAngle={5}
-                  cornerRadius={6}
-                  stroke="none"
-                >
-                  {delivery.map((item, index) => (
-                    <Cell
-                      key={item.label}
-                      fill={DELIVERY_PIE_COLORS[index]}
-                    />
-                  ))}
-                </Pie>
-                <Tooltip
-                  content={({ active, payload }) => {
-                    if (!active || !payload || payload.length === 0) {
-                      return null;
-                    }
-                    return (
-                      <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                          {String(payload[0]?.name ?? "")}
-                        </p>
-                        <p className="text-sm font-bold text-slate-900">
-                          {Number(payload[0]?.value ?? 0)}%
-                        </p>
-                      </div>
-                    );
-                  }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-xl font-extrabold tracking-tight text-slate-900 tabular-nums">
-                {success}%
-              </span>
-              <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                Success
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div className="flex h-44 items-center justify-center">
-            <div className="flex h-36 w-36 flex-col items-center justify-center rounded-full border-[10px] border-slate-100 bg-white">
-              <span className="text-2xl font-extrabold text-slate-300">â€”</span>
-              <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                {available.length === 0 ? "No data" : "Partial"}
-              </span>
-            </div>
-          </div>
-        )}
-
-        <div className="space-y-4">
-          {delivery.map((ratio) => {
-            const barStyle = RATIO_BAR_STYLES[ratio.tone];
-            const hasValue = ratio.percentage !== null;
-
-            return (
-              <div
-                key={ratio.label}
-                className="space-y-2"
-                title={ratio.note}
-              >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="flex items-center gap-2 font-semibold text-slate-600">
-                    <span
-                      className={`h-2 w-2 rounded-full ${
-                        hasValue ? barStyle.dot : "bg-slate-300"
-                      }`}
-                    />
-                    {ratio.label}
-                  </span>
-                  <span
-                    className={`font-bold tabular-nums ${
-                      hasValue ? "text-slate-900" : "text-slate-400"
-                    }`}
-                  >
-                    {hasValue ? `${ratio.percentage}%` : "â€”"}
-                  </span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/60">
-                  {hasValue && (
-                    <div
-                      className={`h-full rounded-full ${barStyle.bar}`}
-                      style={{ width: `${ratio.percentage}%` }}
-                    />
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <p className="text-[10px] leading-relaxed text-slate-400">{note}</p>
-      </div>
-    </div>
-  );
-}
-
-
-
 function TopProducts({
   products,
   note,
@@ -879,22 +272,6 @@ function TopProducts({
       )}
     </div>
   );
-}
-
-function orderStatusClass(status: string): string {
-  if (status === "completed") {
-    return "border-emerald-200 bg-emerald-50 text-emerald-700";
-  }
-  if (status === "processing") {
-    return "border-sky-200 bg-sky-50 text-sky-700";
-  }
-  if (status === "pending" || status === "on-hold") {
-    return "border-amber-200 bg-amber-50 text-amber-700";
-  }
-  if (["cancelled", "refunded", "failed"].includes(status)) {
-    return "border-rose-200 bg-rose-50 text-rose-700";
-  }
-  return "border-slate-200 bg-slate-50 text-slate-600";
 }
 
 function RecentOrders({
