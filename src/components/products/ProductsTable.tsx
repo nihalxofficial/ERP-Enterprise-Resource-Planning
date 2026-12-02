@@ -140,9 +140,20 @@ export default function ProductsTable({
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
-                        <Boxes className="h-4 w-4" />
-                      </span>
+                      {product.image ? (
+                        <span
+                          className="h-9 w-9 shrink-0 rounded-lg border border-slate-200 bg-slate-100 bg-cover bg-center"
+                          style={{
+                            backgroundImage: `url("${product.image}")`,
+                          }}
+                          role="img"
+                          aria-label={product.name}
+                        />
+                      ) : (
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+                          <Boxes className="h-4 w-4" />
+                        </span>
+                      )}
                       <span className="min-w-0">
                         <span className="block max-w-[260px] truncate text-xs font-semibold text-slate-800">
                           {product.name}
