@@ -121,13 +121,28 @@ const threshold = product.lowStockAmount ?? 2;
   const hasStockData = isVariable
     ? trackedVariations.length > 0
     : product.manageStock || product.stockQuantity !== null;
-  const parentStockDisabled = product.type === "variable" && !product.manageStock;
+  const parentStockDisabled = product.type === "variable";
+
+  const minVariationPrice =
+    variationPrices.length > 0 ? Math.min(...variationPrices) : 0;
+  const maxVariationPrice =
+    variationPrices.length > 0 ? Math.max(...variationPrices) : 0;
+  const priceDisplay =
+    isVariable && variationPrices.length > 0
+      ? minVariationPrice === maxVariationPrice
+        ? formatMoney(minVariationPrice, currencySymbol)
+        : `${formatMoney(minVariationPrice, currencySymbol)} – ${formatMoney(maxVariationPrice, currencySymbol)}`
+      : formatMoney(product.price || product.regularPrice, currencySymbol);
 
   const stats = [
     {
       label: "Price",
-      value: formatMoney(product.price || product.regularPrice, currencySymbol),
-      hint: product.salePrice > 0 ? "On sale" : "Regular price",
+      value: priceDisplay,
+      hint: isVariable && variationPrices.length > 0
+        ? "Variation range"
+        : product.salePrice > 0
+          ? "On sale"
+          : "Regular price",
       Icon: Wallet,
       className: "bg-indigo-50 text-indigo-600",
     },
@@ -189,6 +204,7 @@ const threshold = product.lowStockAmount ?? 2;
       });
       if (response.ok) {
         setProduct((await response.json()) as ProductDetail);
+        router.refresh();
       }
     } catch {
       // Keep the current view if refresh fails.
@@ -196,6 +212,12 @@ const threshold = product.lowStockAmount ?? 2;
   };
 
   const adjust = async (direction: "in" | "out", variationId?: number) => {
+    const qty = Number(quantity);
+    if (!Number.isInteger(qty) || qty <= 0) {
+      setError("Quantity must be a whole number greater than zero.");
+      return;
+    }
+
     setSavingId(variationId ?? product.id);
     setError("");
 
@@ -205,7 +227,7 @@ const threshold = product.lowStockAmount ?? 2;
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           direction,
-          quantity: Number(quantity) || 1,
+          quantity: qty,
           ...(variationId ? { variationId } : {}),
         }),
       });
@@ -438,7 +460,14 @@ const threshold = product.lowStockAmount ?? 2;
                   return (
                     <tr key={variation.id} className="hover:bg-slate-50">
                       <td className="px-4 py-3 text-xs text-slate-700">
-                        {variationLabel(variation) || `#${variation.id}`}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span>{variationLabel(variation) || `#${variation.id}`}</span>
+                          {variation.status && variation.status !== "publish" && (
+                            <Chip color={statusColor(variation.status)} size="sm" variant="soft">
+                              <Chip.Label>{variation.status}</Chip.Label>
+                            </Chip>
+                          )}
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-[11px] text-slate-500">
                         {variation.sku || "—"}
@@ -465,6 +494,7 @@ const threshold = product.lowStockAmount ?? 2;
                             size="sm"
                             variant="dangerSoft"
                             isPending={savingId === variation.id}
+                            disabled={(variation.stock_quantity ?? 0) <= 0}
                             onClick={() => adjust("out", variation.id)}
                           >
                             Out
@@ -545,6 +575,11 @@ const threshold = product.lowStockAmount ?? 2;
       />
 
       <ProductEditDialog
+        key={
+          editOpen
+            ? `edit-${product.id}-${product.name}-${product.price}-${product.stockQuantity}`
+            : "edit-closed"
+        }
         open={editOpen}
         product={product}
         loading={false}

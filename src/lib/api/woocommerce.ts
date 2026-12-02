@@ -420,8 +420,8 @@ export async function bulkUpdateProductStock(
     input.ids.map(async (id) => {
       try {
         const product = await getProductById(id);
-        if (!product.manage_stock) {
-          throw new Error("Stock management is disabled.");
+        if (product.type === "variable") {
+          throw new Error("Variable products manage stock per variation.");
         }
         const current = Number(product.stock_quantity ?? 0);
         const next =
@@ -431,7 +431,7 @@ export async function bulkUpdateProductStock(
               ? current + input.quantity
               : current - input.quantity;
         if (next < 0) throw new Error("Stock cannot become negative.");
-        await updateProduct(id, { stockQuantity: next });
+        await updateProduct(id, { manageStock: true, stockQuantity: next });
         return { id };
       } catch (error) {
         return {

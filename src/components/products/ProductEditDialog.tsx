@@ -72,8 +72,25 @@ export default function ProductEditDialog({
     setForm((current) => ({ ...current, [key]: value }));
   };
 
+  const isVariableMode = form.type === "variable";
+
   const submit = async () => {
     if (!product) return;
+
+    if (!isVariableMode) {
+      const reg = Number(form.regularPrice);
+      const sale = form.salePrice.trim() !== "" ? Number(form.salePrice) : null;
+
+      if (!form.regularPrice.trim() || !Number.isFinite(reg) || reg < 0) {
+        setError("Enter a valid regular price.");
+        return;
+      }
+
+      if (sale !== null && (!Number.isFinite(sale) || sale < 0 || sale >= reg)) {
+        setError("Sale price must be zero or more and less than regular price.");
+        return;
+      }
+    }
 
     setSaving(true);
     setError("");
@@ -87,15 +104,21 @@ export default function ProductEditDialog({
           sku: form.sku,
           status: form.status,
           type: form.type,
-          regularPrice: form.regularPrice,
-          salePrice: form.salePrice,
+          ...(!isVariableMode
+            ? {
+                regularPrice: form.regularPrice.trim(),
+                salePrice: form.salePrice.trim(),
+              }
+            : {}),
           manageStock: form.manageStock,
           ...(form.manageStock
             ? { stockQuantity: Number(form.stockQuantity) || 0 }
             : {}),
           lowStockAmount: Number(form.lowStockAmount) || 0,
           description: form.description,
-          imageUrl: form.imageUrl,
+          ...(form.imageUrl !== (product.image ?? "")
+            ? { imageUrl: form.imageUrl }
+            : {}),
         }),
       });
       const payload = (await response.json()) as { error?: string };
@@ -235,25 +258,34 @@ export default function ProductEditDialog({
                     </div>
                   )}
 
-                  <TextField
-                    name="regularPrice"
-                    type="number"
-                    value={form.regularPrice}
-                    onChange={(value) => setField("regularPrice", value)}
-                  >
-                    <Label>Regular price</Label>
-                    <Input min={0} step="0.01" />
-                  </TextField>
+                  {isVariableMode ? (
+                    <div className="sm:col-span-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[11px] text-amber-800">
+                      Variable product prices are set per variation in WooCommerce. Use{" "}
+                      <span className="font-semibold">Manage variations</span> below to update prices.
+                    </div>
+                  ) : (
+                    <>
+                      <TextField
+                        name="regularPrice"
+                        type="number"
+                        value={form.regularPrice}
+                        onChange={(value) => setField("regularPrice", value)}
+                      >
+                        <Label>Regular price</Label>
+                        <Input min={0} step="0.01" />
+                      </TextField>
 
-                  <TextField
-                    name="salePrice"
-                    type="number"
-                    value={form.salePrice}
-                    onChange={(value) => setField("salePrice", value)}
-                  >
-                    <Label>Sale price</Label>
-                    <Input min={0} step="0.01" />
-                  </TextField>
+                      <TextField
+                        name="salePrice"
+                        type="number"
+                        value={form.salePrice}
+                        onChange={(value) => setField("salePrice", value)}
+                      >
+                        <Label>Sale price</Label>
+                        <Input min={0} step="0.01" />
+                      </TextField>
+                    </>
+                  )}
 
                   
 

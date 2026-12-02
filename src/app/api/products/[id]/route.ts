@@ -5,6 +5,7 @@ import {
   getProductById,
   getProductVariations,
   updateProduct,
+  updateProductVariation,
 } from "@/lib/api/woocommerce";
 import { getProductDetail } from "@/lib/products";
 import type { ProductUpdateInput, WooProductStatus } from "@/types";
@@ -97,6 +98,21 @@ export async function PUT(
     }
 
     await updateProduct(id, input);
+
+    if (input.status === "publish" && input.type !== "simple") {
+      const variations = await getProductVariations(id).catch(() => []);
+      const unpublished = variations.filter(
+        (variation) => variation.status !== "publish",
+      );
+      if (unpublished.length > 0) {
+        await Promise.all(
+          unpublished.map((variation) =>
+            updateProductVariation(id, variation.id, { status: "publish" }),
+          ),
+        );
+      }
+    }
+
     return NextResponse.json(await getProductDetail(id));
   } catch (error) {
     return NextResponse.json(

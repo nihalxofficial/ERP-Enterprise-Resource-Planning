@@ -90,6 +90,7 @@ export default function ProductVariationDialog({
   );
   const [form, setForm] = useState(() => ({
     sku: variation?.sku ?? "",
+    status: (variation?.status ?? "publish") as string,
     regularPrice:
       variation?.regular_price ||
       variation?.price ||
@@ -113,7 +114,7 @@ export default function ProductVariationDialog({
 
     try {
       const shared = {
-        status: product.status,
+        status: form.status,
         salePrice: form.salePrice,
         manageStock: form.manageStock,
         stockQuantity: Number(form.stockQuantity) || 0,
@@ -317,6 +318,42 @@ export default function ProductVariationDialog({
                     </div>
                   </>
                 )}
+
+                <div className="sm:col-span-2">
+                  <Select
+                    fullWidth
+                    aria-label="Variation status"
+                    value={form.status}
+                    onChange={(value) =>
+                      setForm((current) => ({
+                        ...current,
+                        status: String(value ?? "publish"),
+                      }))
+                    }
+                  >
+                    <Label>Variation status</Label>
+                    <Select.Trigger>
+                      <Select.Value />
+                      <Select.Indicator />
+                    </Select.Trigger>
+                    <Select.Popover>
+                      <ListBox>
+                        <ListBox.Item id="publish" textValue="Published">
+                          Published
+                          <ListBox.ItemIndicator />
+                        </ListBox.Item>
+                        <ListBox.Item id="pending" textValue="Pending">
+                          Pending
+                          <ListBox.ItemIndicator />
+                        </ListBox.Item>
+                        <ListBox.Item id="private" textValue="Private">
+                          Private
+                          <ListBox.ItemIndicator />
+                        </ListBox.Item>
+                      </ListBox>
+                    </Select.Popover>
+                  </Select>
+                </div>
 
                 <div className="sm:col-span-2">
                   <Checkbox

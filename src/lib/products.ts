@@ -73,8 +73,12 @@ function productAttributes(product: WooProduct): string[] {
     .map((attribute) => `${attribute.name}: ${attribute.options.join(", ")}`);
 }
 
-function mapProductListItem(product: WooProduct): ProductListItem {
+function mapProductListItem(
+  product: WooProduct,
+  fallbackPrice = 0,
+): ProductListItem {
   const type: WooProductType = product.type ?? "simple";
+  const rawPrice = toNumber(product.price || product.regular_price);
 
   return {
     id: product.id,
@@ -82,7 +86,7 @@ function mapProductListItem(product: WooProduct): ProductListItem {
     sku: product.sku ?? "",
     type,
     status: (product.status ?? "publish") as WooProductStatus,
-    price: toNumber(product.price || product.regular_price),
+    price: rawPrice > 0 ? rawPrice : fallbackPrice,
     stockQuantity:
       product.stock_quantity === null || product.stock_quantity === undefined
         ? null
@@ -197,6 +201,37 @@ async function getLowStockProducts(
   return { products: products.filter(isLowStock), truncated };
 }
 
+async function resolveVariableFallbackPrices(
+  products: WooProduct[],
+): Promise<Map<number, number>> {
+  const targets = products.filter(
+    (product) =>
+      product.type === "variable" &&
+      toNumber(product.price || product.regular_price) === 0,
+  );
+
+  const map = new Map<number, number>();
+  if (targets.length === 0) return map;
+
+  await Promise.all(
+    targets.map(async (product) => {
+      try {
+        const variations = await getProductVariations(product.id);
+        const prices = variations
+          .map((variation) => toNumber(variation.price || variation.regular_price))
+          .filter((price) => price > 0);
+        if (prices.length > 0) {
+          map.set(product.id, Math.min(...prices));
+        }
+      } catch {
+        // Keep 0 if variations cannot be loaded.
+      }
+    }),
+  );
+
+  return map;
+}
+
 export async function getProductsPageData(
   filters: ProductListFilters,
 ): Promise<ProductsPageData> {
@@ -240,8 +275,11 @@ export async function getProductsPageData(
       );
     }
 
+    const fallbackPrices = await resolveVariableFallbackPrices(result.products);
     const items = sortItems(
-      result.products.map(mapProductListItem),
+      result.products.map((product) =>
+        mapProductListItem(product, fallbackPrices.get(product.id) ?? 0),
+      ),
       filters.sort,
     );
     const totalResults = items.length;
@@ -277,8 +315,12 @@ export async function getProductsPageData(
     order: sort.order,
   });
 
+  const fallbackPrices = await resolveVariableFallbackPrices(result.products);
+
   return {
-    products: result.products.map(mapProductListItem),
+    products: result.products.map((product) =>
+      mapProductListItem(product, fallbackPrices.get(product.id) ?? 0),
+    ),
     filters,
     page: filters.page,
     perPage: PER_PAGE,
