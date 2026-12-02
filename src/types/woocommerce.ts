@@ -179,6 +179,9 @@ export interface ProductListItem {
 
 export interface ProductDetail extends ProductListItem {
   description: string;
+  regularPrice: number;
+  salePrice: number;
+  categories: string[];
   variations: WooProductVariation[];
 }
 

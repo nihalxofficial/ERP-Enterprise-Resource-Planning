@@ -364,6 +364,11 @@ export default function ProductsView({
           setDetail(null);
         }}
         onReload={refreshDetail}
+        onEdit={(id) => {
+          setDetailOpen(false);
+          setDetail(null);
+          openEdit(id);
+        }}
       />
 
       <ProductEditDialog

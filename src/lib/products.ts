@@ -299,6 +299,11 @@ export async function getProductDetail(id: number): Promise<ProductDetail> {
   return {
     ...mapProductListItem(product),
     description: product.description ?? "",
+    regularPrice: toNumber(product.regular_price),
+    salePrice: toNumber(product.sale_price),
+    categories: (product.categories ?? [])
+      .map((category) => category.name)
+      .filter((name): name is string => Boolean(name)),
     variations,
   };
 }
