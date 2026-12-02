@@ -313,7 +313,14 @@ export default function ProductsView({
           }}
           onView={(id) => router.push(`/products/${id}`)}
           onEdit={openEdit}
-          onStock={(id) => openStock([id])}
+          onStock={(id) => {
+            const product = data.products.find((item) => item.id === id);
+            if (product?.type === "variable") {
+              router.push(`/products/${id}`);
+              return;
+            }
+            openStock([id]);
+          }}
           onDelete={setDeleteTarget}
         />
       </section>

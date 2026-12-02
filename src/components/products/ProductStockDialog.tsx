@@ -71,7 +71,7 @@ export default function ProductStockDialog({
 
       if ((payload.failed ?? 0) > 0) {
         setError(
-          `${payload.failed} product(s) could not be updated. Check that stock management is enabled.`,
+          `${payload.failed} product(s) could not be updated. Variable products are managed per variation — use the product details page.`,
         );
         return;
       }

@@ -21,6 +21,9 @@ function statusClass(status: string): string {
 }
 
 function stockClass(product: ProductListItem): string {
+  if (product.type === "variable" && !product.manageStock) {
+    return "border-sky-200 bg-sky-50 text-sky-700";
+  }
   if (product.stockStatus === "outofstock") return "border-rose-200 bg-rose-50 text-rose-700";
   if (product.stockStatus === "onbackorder") return "border-amber-200 bg-amber-50 text-amber-700";
   if (product.manageStock) {
@@ -33,6 +36,10 @@ function stockClass(product: ProductListItem): string {
 }
 
 function stockLabel(product: ProductListItem): string {
+  if (product.type === "variable" && !product.manageStock) {
+    return `${product.variationCount} variants`;
+  }
+
   if (!product.manageStock) {
     return product.stockStatus === "outofstock"
       ? "Out of stock"

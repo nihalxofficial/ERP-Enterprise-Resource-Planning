@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Card,
   Checkbox,
@@ -12,8 +13,10 @@ import {
   TextArea,
   TextField,
 } from "@heroui/react";
+import { Layers } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
+import { stripHtml } from "@/lib/format";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type { ProductDetail } from "@/types";
 
@@ -32,12 +35,14 @@ export default function ProductEditDialog({
   onClose,
   onSaved,
 }: ProductEditDialogProps) {
+  const router = useRouter();
   const [form, setForm] = useState(() => ({
     name: product?.name ?? "",
     sku: product?.sku ?? "",
     status: (product?.status ?? "publish") as string,
-    regularPrice: product ? String(product.price) : "",
-    salePrice: "",
+    regularPrice: product ? String(product.regularPrice) : "",
+    salePrice:
+      product && product.salePrice > 0 ? String(product.salePrice) : "",
     manageStock: product?.manageStock ?? true,
     stockQuantity:
       product?.stockQuantity !== null && product?.stockQuantity !== undefined
@@ -47,9 +52,13 @@ export default function ProductEditDialog({
       product?.lowStockAmount !== null && product?.lowStockAmount !== undefined
         ? String(product?.lowStockAmount)
         : "2",
-    description: product?.description ?? "",
+    description: stripHtml(product?.description ?? ""),
     imageUrl: product?.image ?? "",
   }));
+  const totalVariationStock = (product?.variations ?? []).reduce(
+    (sum, variation) => sum + (variation.stock_quantity ?? 0),
+    0,
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -73,13 +82,17 @@ export default function ProductEditDialog({
           status: form.status,
           regularPrice: form.regularPrice,
           salePrice: form.salePrice,
-          manageStock: form.manageStock,
-          ...(form.manageStock
-            ? { stockQuantity: Number(form.stockQuantity) || 0 }
-            : {}),
-          lowStockAmount: Number(form.lowStockAmount) || 0,
           description: form.description,
           imageUrl: form.imageUrl,
+          ...(product.type === "variable"
+            ? {}
+            : {
+                manageStock: form.manageStock,
+                ...(form.manageStock
+                  ? { stockQuantity: Number(form.stockQuantity) || 0 }
+                  : {}),
+                lowStockAmount: Number(form.lowStockAmount) || 0,
+              }),
         }),
       });
       const payload = (await response.json()) as { error?: string };
@@ -205,45 +218,90 @@ export default function ProductEditDialog({
                     />
                   </div>
 
-                  <div className="sm:col-span-2">
-                    <Checkbox
-                      aria-label="Manage stock"
-                      name="manageStock"
-                      isSelected={form.manageStock}
-                      onChange={(isSelected) =>
-                        setField("manageStock", isSelected)
-                      }
-                    >
-                      <Checkbox.Content>
-                        <Checkbox.Control>
-                          <Checkbox.Indicator />
-                        </Checkbox.Control>
-                        Manage stock
-                      </Checkbox.Content>
-                    </Checkbox>
-                  </div>
-
-                  {form.manageStock && (
+                  {product.type === "variable" ? (
+                    <div className="sm:col-span-2 rounded-xl border border-sky-200 bg-sky-50 p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-sky-800">
+                            Variations
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-sky-700">
+                            {product.variations.length} variations ·{" "}
+                            {totalVariationStock} total stock
+                          </p>
+                        </div>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => {
+                            onClose();
+                            router.push(`/products/${product.id}`);
+                          }}
+                        >
+                          <Layers className="h-3.5 w-3.5" />
+                          Manage variations
+                        </Button>
+                      </div>
+                      {product.attributes.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {product.attributes.map((attribute) => (
+                            <span
+                              key={attribute}
+                              className="rounded-md border border-sky-200 bg-white px-2 py-0.5 text-[10px] text-sky-700"
+                            >
+                              {attribute}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
                     <>
-                      <TextField
-                        name="stockQuantity"
-                        type="number"
-                        value={form.stockQuantity}
-                        onChange={(value) => setField("stockQuantity", value)}
-                      >
-                        <Label>Stock quantity</Label>
-                        <Input min={0} />
-                      </TextField>
+                      <div className="sm:col-span-2">
+                        <Checkbox
+                          aria-label="Manage stock"
+                          name="manageStock"
+                          isSelected={form.manageStock}
+                          onChange={(isSelected) =>
+                            setField("manageStock", isSelected)
+                          }
+                        >
+                          <Checkbox.Content>
+                            <Checkbox.Control>
+                              <Checkbox.Indicator />
+                            </Checkbox.Control>
+                            Manage stock
+                          </Checkbox.Content>
+                        </Checkbox>
+                      </div>
 
-                      <TextField
-                        name="lowStockAmount"
-                        type="number"
-                        value={form.lowStockAmount}
-                        onChange={(value) => setField("lowStockAmount", value)}
-                      >
-                        <Label>Low stock threshold</Label>
-                        <Input min={0} />
-                      </TextField>
+                      {form.manageStock && (
+                        <>
+                          <TextField
+                            name="stockQuantity"
+                            type="number"
+                            value={form.stockQuantity}
+                            onChange={(value) =>
+                              setField("stockQuantity", value)
+                            }
+                          >
+                            <Label>Stock quantity</Label>
+                            <Input min={0} />
+                          </TextField>
+
+                          <TextField
+                            name="lowStockAmount"
+                            type="number"
+                            value={form.lowStockAmount}
+                            onChange={(value) =>
+                              setField("lowStockAmount", value)
+                            }
+                          >
+                            <Label>Low stock threshold</Label>
+                            <Input min={0} />
+                          </TextField>
+                        </>
+                      )}
                     </>
                   )}
 
@@ -259,12 +317,7 @@ export default function ProductEditDialog({
                   </div>
                 </div>
 
-                {product.type === "variable" && (
-                  <Card className="rounded-lg border border-sky-200 bg-sky-50 p-3 text-[11px] leading-relaxed text-sky-700 shadow-none">
-                    Variable product: variation stock is managed per size/color.
-                    Open the product detail to adjust a variation.
-                  </Card>
-                )}
+                
 
                 {error && (
                   <Card className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-[11px] text-rose-700 shadow-none">

@@ -20,7 +20,7 @@ import Button from "@/components/ui/Button";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import ProductEditDialog from "@/components/products/ProductEditDialog";
 import ProductVariationDialog from "@/components/products/ProductVariationDialog";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, stripHtml } from "@/lib/format";
 import type { ProductDetail, WooProductVariation } from "@/types";
 
 function statusColor(status: string): "success" | "warning" | "accent" | "default" {
@@ -506,7 +506,7 @@ const threshold = product.lowStockAmount ?? 2;
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="text-sm font-bold text-slate-900">Description</h2>
           <p className="mt-2 whitespace-pre-line text-[12px] leading-relaxed text-slate-600">
-            {product.description.replace(/<[^>]*>/g, " ").trim()}
+            {stripHtml(product.description)}
           </p>
         </div>
       )}
