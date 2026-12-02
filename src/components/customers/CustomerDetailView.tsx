@@ -1,0 +1,246 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { Card, Chip } from "@heroui/react";
+import {
+  ArrowLeft,
+  Mail,
+  MapPin,
+  Phone,
+  ShieldAlert,
+  ShoppingBag,
+  User,
+  Wallet,
+  XCircle,
+} from "lucide-react";
+import Button from "@/components/ui/Button";
+import StatCard from "@/components/ui/StatCard";
+import { formatMoney } from "@/lib/format";
+import type { CustomerDetail, CustomerOrderSummary } from "@/types";
+
+function formatDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("en-US", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function statusColor(
+  status: string,
+): "success" | "warning" | "danger" | "accent" | "default" {
+  if (status === "completed") return "success";
+  if (status === "processing") return "accent";
+  if (status === "pending" || status === "on-hold") return "warning";
+  if (status === "cancelled" || status === "failed" || status === "refunded") {
+    return "danger";
+  }
+  return "default";
+}
+
+function OrderHistoryTable({
+  orders,
+  currencySymbol,
+  emptyText,
+  onOpenOrder,
+}: {
+  orders: CustomerOrderSummary[];
+  currencySymbol: string;
+  emptyText: string;
+  onOpenOrder: (id: number) => void;
+}) {
+  if (orders.length === 0) {
+    return (
+      <p className="px-5 py-8 text-center text-xs text-slate-500">
+        {emptyText}
+      </p>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[600px] text-left text-sm">
+        <thead>
+          <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
+            <th className="px-4 py-3 font-bold">Order</th>
+            <th className="px-4 py-3 font-bold">Date</th>
+            <th className="px-4 py-3 font-bold">Status</th>
+            <th className="px-4 py-3 text-right font-bold">Items</th>
+            <th className="px-4 py-3 font-bold">Payment</th>
+            <th className="px-4 py-3 text-right font-bold">Total</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {orders.map((order) => (
+            <tr
+              key={order.id}
+              className="cursor-pointer hover:bg-slate-50"
+              onClick={() => onOpenOrder(order.id)}
+            >
+              <td className="px-4 py-3 text-xs font-semibold text-indigo-600">
+                #{order.number}
+              </td>
+              <td className="px-4 py-3 text-[11px] text-slate-500">
+                {formatDate(order.dateCreated)}
+              </td>
+              <td className="px-4 py-3">
+                <Chip color={statusColor(order.status)} size="sm" variant="soft">
+                  <Chip.Label>{order.status}</Chip.Label>
+                </Chip>
+              </td>
+              <td className="px-4 py-3 text-right text-xs text-slate-700 tabular-nums">
+                {order.itemsCount}
+              </td>
+              <td className="px-4 py-3 text-[11px] text-slate-500">
+                {order.paymentMethod}
+              </td>
+              <td className="px-4 py-3 text-right text-xs font-semibold text-slate-800 tabular-nums">
+                {formatMoney(order.total, currencySymbol)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default function CustomerDetailView({
+  detail,
+}: {
+  detail: CustomerDetail;
+}) {
+  const router = useRouter();
+  const { customer, orders, cancelledOrders, fraudScore, currencySymbol } =
+    detail;
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-5">
+      <div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => router.push("/customers")}
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to customers
+        </Button>
+      </div>
+
+      {/* Customer Info */}
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+              <User className="h-6 w-6" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+                {customer.name}
+              </h1>
+              <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-slate-600">
+                <span className="inline-flex items-center gap-1.5 font-mono">
+                  <Phone className="h-3.5 w-3.5 text-slate-400" />
+                  {customer.phone || "No phone"}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Mail className="h-3.5 w-3.5 text-slate-400" />
+                  {customer.email || "No email"}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                  {customer.address || customer.city || "No address"}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {fraudScore && (
+            <Card className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 shadow-none">
+              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <ShieldAlert className="h-3.5 w-3.5 text-amber-600" />
+                SteadFast Courier Record
+              </div>
+              <p className="mt-1 text-xs text-slate-700">
+                Delivery:{" "}
+                <strong>
+                  {fraudScore.deliveryRatio !== null
+                    ? `${fraudScore.deliveryRatio}%`
+                    : "—"}
+                </strong>{" "}
+                · Cancel:{" "}
+                <strong className="text-rose-600">
+                  {fraudScore.cancellationRatio !== null
+                    ? `${fraudScore.cancellationRatio}%`
+                    : "—"}
+                </strong>{" "}
+                · Reports: <strong>{fraudScore.totalReports}</strong>
+              </p>
+            </Card>
+          )}
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <StatCard
+          label="Total Orders"
+          value={customer.ordersCount.toLocaleString("en-US")}
+          hint="All WooCommerce orders"
+          iconClassName="bg-indigo-50 text-indigo-600"
+          icon={<ShoppingBag className="h-[18px] w-[18px]" />}
+        />
+        <StatCard
+          label="Total Spent"
+          value={formatMoney(customer.totalSpent, currencySymbol)}
+          hint="Excludes cancelled orders"
+          iconClassName="bg-emerald-50 text-emerald-600"
+          icon={<Wallet className="h-[18px] w-[18px]" />}
+        />
+        <StatCard
+          label="Cancelled Orders"
+          value={customer.cancelledCount.toLocaleString("en-US")}
+          hint="WooCommerce cancel history"
+          iconClassName="bg-rose-50 text-rose-600"
+          icon={<XCircle className="h-[18px] w-[18px]" />}
+        />
+      </div>
+
+      {/* Previous Order History */}
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <h2 className="text-sm font-bold text-slate-900">
+            Previous Order History
+          </h2>
+          <Chip size="sm" variant="soft">
+            <Chip.Label>{orders.length} orders</Chip.Label>
+          </Chip>
+        </div>
+        <OrderHistoryTable
+          orders={orders}
+          currencySymbol={currencySymbol}
+          emptyText="No orders found for this customer."
+          onOpenOrder={(id) => router.push(`/orders?q=${id}`)}
+        />
+      </div>
+
+      {/* Cancel History */}
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <h2 className="text-sm font-bold text-slate-900">Cancel History</h2>
+          <Chip size="sm" color="danger" variant="soft">
+            <Chip.Label>{cancelledOrders.length} cancelled</Chip.Label>
+          </Chip>
+        </div>
+        <OrderHistoryTable
+          orders={cancelledOrders}
+          currencySymbol={currencySymbol}
+          emptyText="No cancelled orders for this customer."
+          onOpenOrder={(id) => router.push(`/orders?q=${id}`)}
+        />
+      </div>
+    </div>
+  );
+}

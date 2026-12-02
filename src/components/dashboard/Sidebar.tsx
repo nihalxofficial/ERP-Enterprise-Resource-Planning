@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  getActiveCustomerSublink,
   getActiveOrderSublink,
   getActiveProductSublink,
   NAV_SUBLINKS,
@@ -27,7 +28,7 @@ export const SIDEBAR_NAV_ITEMS: NavItem[] = [
   { id: "dashboard", label: "Dashboard", href: "/dashboard" },
   { id: "orders", label: "Orders", href: "/orders" },
   { id: "products", label: "Inventory", href: "/products" },
-  { id: "customers", label: "Customers", href: "#" },
+  { id: "customers", label: "Customers", href: "/customers" },
   { id: "courier", label: "Courier", href: "#" },
   { id: "accounts", label: "Accounts", href: "#" },
   { id: "reports", label: "Reports", href: "#" },
@@ -75,6 +76,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const searchParams = useSearchParams();
   const activeOrderSublink = getActiveOrderSublink(pathname, searchParams);
   const activeProductSublink = getActiveProductSublink(pathname, searchParams);
+  const activeCustomerSublink = getActiveCustomerSublink(pathname);
 
   return (
     <>
@@ -144,7 +146,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                         ? activeOrderSublink
                         : item.id === "products"
                           ? activeProductSublink
-                          : undefined;
+                          : item.id === "customers"
+                            ? activeCustomerSublink
+                            : undefined;
 
                     return (
                       <Fragment key={item.id}>

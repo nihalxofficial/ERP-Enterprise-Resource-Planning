@@ -73,9 +73,18 @@ export const PRODUCT_SUBLINKS: SidebarSublink[] = [
   },
 ];
 
+export const CUSTOMER_SUBLINKS: SidebarSublink[] = [
+  {
+    label: "All Customers",
+    href: "/customers",
+    path: "/customers",
+  },
+];
+
 export const NAV_SUBLINKS: Record<string, SidebarSublink[]> = {
   orders: ORDER_SUBLINKS,
   products: PRODUCT_SUBLINKS,
+  customers: CUSTOMER_SUBLINKS,
 };
 
 function byHref(
@@ -139,4 +148,14 @@ export function getActiveProductSublink(
   }
 
   return byHref(PRODUCT_SUBLINKS, "/products");
+}
+
+export function getActiveCustomerSublink(
+  pathname: string,
+): SidebarSublink | undefined {
+  if (pathname === "/customers" || pathname.startsWith("/customers/")) {
+    return byHref(CUSTOMER_SUBLINKS, "/customers");
+  }
+
+  return undefined;
 }
