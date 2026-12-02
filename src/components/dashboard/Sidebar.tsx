@@ -16,13 +16,13 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
+import { isSublinkActive, NAV_SUBLINKS } from "@/lib/sidebar-sublinks";
 import { NavItem } from "@/types";
 
 export const SIDEBAR_NAV_ITEMS: NavItem[] = [
   { id: "dashboard", label: "Dashboard", href: "/dashboard" },
   { id: "orders", label: "Orders", href: "/orders" },
-  { id: "products", label: "Products", href: "#" },
+  { id: "products", label: "Products", href: "/products" },
   { id: "customers", label: "Customers", href: "#" },
   { id: "courier", label: "Courier", href: "#" },
   { id: "accounts", label: "Accounts", href: "#" },
@@ -50,16 +50,6 @@ const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 
 const NAV_ITEM_MAP = new Map(SIDEBAR_NAV_ITEMS.map((item) => [item.id, item]));
 
-const ORDER_SUBLINKS = [
-  { label: "All Orders", href: "/orders", status: "any" },
-  { label: "Add Order", href: "/orders/add", status: null },
-  ...ORDER_STATUS_OPTIONS.map((status) => ({
-    label: status.label,
-    href: `/orders?status=${status.value}`,
-    status: status.value as string | null,
-  })),
-];
-
 const NAV_GROUPS: { label: string; ids: string[] }[] = [
   { label: "Overview", ids: ["dashboard"] },
   {
@@ -79,15 +69,6 @@ const NAV_GROUPS: { label: string; ids: string[] }[] = [
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const activeStatus = searchParams.get("status") ?? "any";
-
-  const isOrderSublinkActive = (sublink: (typeof ORDER_SUBLINKS)[number]) => {
-    if (sublink.href === "/orders/add") {
-      return pathname === "/orders/add";
-    }
-
-    return pathname === "/orders" && sublink.status === activeStatus;
-  };
 
   return (
     <>
@@ -179,15 +160,19 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                           )}
                         </Link>
 
-                        {item.id === "orders" && isActive && (
+                        {NAV_SUBLINKS[item.id] && isActive && (
                           <div className="ml-11 mt-1 space-y-0.5 border-l border-slate-200 pl-3">
-                            {ORDER_SUBLINKS.map((sublink) => (
+                            {NAV_SUBLINKS[item.id].map((sublink) => (
                               <Link
                                 key={sublink.href}
                                 href={sublink.href}
                                 onClick={onClose}
                                 className={`block rounded-md px-2 py-1.5 text-[11px] font-medium ${
-                                  isOrderSublinkActive(sublink)
+                                  isSublinkActive(
+                                    sublink,
+                                    pathname,
+                                    searchParams,
+                                  )
                                     ? "bg-indigo-50 text-indigo-700"
                                     : "text-slate-500 hover:bg-slate-50 hover:text-indigo-600"
                                 }`}

@@ -83,20 +83,174 @@ export interface WooOrderLineItem {
   meta_data?: WooOrderMeta[];
 }
 
+export type WooProductType = "simple" | "variable" | "grouped" | "external";
+export type WooProductStatus = "draft" | "pending" | "private" | "publish";
+
+export interface WooProductAttribute {
+  id?: number;
+  name: string;
+  position?: number;
+  visible?: boolean;
+  variation?: boolean;
+  options: string[];
+}
+
+export interface WooProductVariationAttribute {
+  id?: number;
+  name: string;
+  option: string;
+}
+
 export interface WooProduct {
   id: number;
   name?: string;
   sku?: string;
-  type?: string;
+  type?: WooProductType;
+  status?: WooProductStatus;
+  description?: string;
+  short_description?: string;
   price?: string;
+  regular_price?: string;
+  sale_price?: string;
   stock_status?: string;
   stock_quantity?: number | null;
   manage_stock?: boolean;
   low_stock_amount?: number | null;
+  date_created?: string;
+  parent_id?: number;
+  attributes?: WooProductAttribute[];
+  categories?: Array<{ id: number; name?: string }>;
+  variations?: number[];
+  images?: Array<{ id?: number; src: string; name?: string; alt?: string }>;
   meta_data?: WooOrderMeta[];
   cost_of_goods_sold?: {
     values?: Array<{ defined_value?: number | string }>;
   };
+}
+
+export interface WooProductVariation {
+  id: number;
+  parent_id: number;
+  sku?: string;
+  status?: WooProductStatus;
+  price?: string;
+  regular_price?: string;
+  sale_price?: string;
+  manage_stock?: boolean;
+  stock_quantity?: number | null;
+  stock_status?: string;
+  attributes: WooProductVariationAttribute[];
+}
+
+export type ProductStockFilter = "all" | "low" | "outofstock" | "instock";
+export type ProductTypeFilter = "all" | "simple" | "variable";
+export type ProductSortKey =
+  | "date-desc"
+  | "date-asc"
+  | "name-asc"
+  | "name-desc"
+  | "price-asc"
+  | "price-desc";
+
+export interface ProductListFilters {
+  q: string;
+  page: number;
+  stock: ProductStockFilter;
+  type: ProductTypeFilter;
+  sort: ProductSortKey;
+}
+
+export interface ProductListItem {
+  id: number;
+  name: string;
+  sku: string;
+  type: WooProductType;
+  status: WooProductStatus;
+  price: number;
+  stockQuantity: number | null;
+  stockStatus: string;
+  manageStock: boolean;
+  lowStockAmount: number | null;
+  attributes: string[];
+  variationCount: number;
+  image: string;
+  dateCreated: string;
+}
+
+export interface ProductDetail extends ProductListItem {
+  description: string;
+  variations: WooProductVariation[];
+}
+
+export interface ProductStats {
+  total: number;
+  inStock: number;
+  outOfStock: number;
+  variable: number;
+}
+
+export interface ProductsPageData {
+  products: ProductListItem[];
+  filters: ProductListFilters;
+  page: number;
+  perPage: number;
+  totalPages: number;
+  totalResults: number;
+  stats: ProductStats;
+  currencySymbol: string;
+  warnings: string[];
+}
+
+export interface ProductVariantCreateInput {
+  attributes: WooProductVariationAttribute[];
+  regularPrice?: string;
+  salePrice?: string;
+  stockQuantity: number;
+}
+
+export interface ProductCreateInput {
+  name: string;
+  sku?: string;
+  type: "simple" | "variable";
+  status: WooProductStatus;
+  regularPrice: string;
+  salePrice?: string;
+  manageStock: boolean;
+  stockQuantity?: number;
+  lowStockAmount?: number;
+  description?: string;
+  attributes?: WooProductAttribute[];
+  variants?: ProductVariantCreateInput[];
+}
+
+export interface ProductUpdateInput {
+  name?: string;
+  sku?: string;
+  status?: WooProductStatus;
+  regularPrice?: string;
+  salePrice?: string;
+  manageStock?: boolean;
+  stockQuantity?: number;
+  lowStockAmount?: number;
+  description?: string;
+}
+
+export interface ProductBulkStockInput {
+  ids: number[];
+  action: "set" | "add" | "remove";
+  quantity: number;
+}
+
+export interface ProductStockAdjustmentInput {
+  direction: "in" | "out";
+  quantity: number;
+  variationId?: number;
+}
+
+export interface ProductCreateResult {
+  product: WooProduct;
+  variationsCreated: number;
+  warnings: string[];
 }
 
 export interface WooOrderBilling {

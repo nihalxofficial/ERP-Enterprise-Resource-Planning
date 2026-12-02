@@ -1,0 +1,308 @@
+import {
+  getProductById,
+  getProductsPage,
+  getProductVariations,
+} from "@/lib/api/woocommerce";
+import { getCurrencyDisplay } from "@/lib/config/env";
+import { LOW_STOCK_FALLBACK } from "@/lib/product-options";
+import type {
+  ProductDetail,
+  ProductListItem,
+  ProductListFilters,
+  ProductSortKey,
+  ProductStats,
+  ProductsPageData,
+  ProductStockFilter,
+  ProductTypeFilter,
+  WooProduct,
+  WooProductStatus,
+  WooProductType,
+} from "@/types";
+
+const PER_PAGE = 20;
+const LOW_STOCK_SCAN_PAGES = 10;
+const LOW_STOCK_SCAN_MAX = LOW_STOCK_SCAN_PAGES * 100;
+
+const SORT_MAP: Record<
+  ProductSortKey,
+  { orderby: "date" | "title" | "price"; order: "asc" | "desc" }
+> = {
+  "date-desc": { orderby: "date", order: "desc" },
+  "date-asc": { orderby: "date", order: "asc" },
+  "name-asc": { orderby: "title", order: "asc" },
+  "name-desc": { orderby: "title", order: "desc" },
+  "price-asc": { orderby: "price", order: "asc" },
+  "price-desc": { orderby: "price", order: "desc" },
+};
+
+const STOCK_FILTERS: ProductStockFilter[] = [
+  "all",
+  "instock",
+  "low",
+  "outofstock",
+];
+const TYPE_FILTERS: ProductTypeFilter[] = ["all", "simple", "variable"];
+
+function toNumber(value: unknown): number {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function isLowStock(product: WooProduct): boolean {
+  if (!product.manage_stock) {
+    return false;
+  }
+
+  const quantity = toNumber(product.stock_quantity);
+  if (quantity <= 0) {
+    return false;
+  }
+
+  const parsedThreshold = Number(product.low_stock_amount);
+  const threshold =
+    Number.isFinite(parsedThreshold) && parsedThreshold > 0
+      ? parsedThreshold
+      : LOW_STOCK_FALLBACK;
+
+  return quantity <= threshold;
+}
+
+function productAttributes(product: WooProduct): string[] {
+  return (product.attributes ?? [])
+    .filter((attribute) => (attribute.options ?? []).length > 0)
+    .map((attribute) => `${attribute.name}: ${attribute.options.join(", ")}`);
+}
+
+function mapProductListItem(product: WooProduct): ProductListItem {
+  const type: WooProductType = product.type ?? "simple";
+
+  return {
+    id: product.id,
+    name: product.name ?? `Product #${product.id}`,
+    sku: product.sku ?? "",
+    type,
+    status: (product.status ?? "publish") as WooProductStatus,
+    price: toNumber(product.price || product.regular_price),
+    stockQuantity:
+      product.stock_quantity === null || product.stock_quantity === undefined
+        ? null
+        : toNumber(product.stock_quantity),
+    stockStatus: product.stock_status ?? "instock",
+    manageStock: Boolean(product.manage_stock),
+    lowStockAmount:
+      product.low_stock_amount === null ||
+      product.low_stock_amount === undefined
+        ? null
+        : toNumber(product.low_stock_amount),
+    attributes: productAttributes(product),
+    variationCount: product.variations?.length ?? 0,
+    image: product.images?.[0]?.src ?? "",
+    dateCreated: product.date_created ?? "",
+  };
+}
+
+function sortItems(
+  items: ProductListItem[],
+  sort: ProductSortKey,
+): ProductListItem[] {
+  const sorted = [...items];
+
+  sorted.sort((a, b) => {
+    if (sort === "name-asc") return a.name.localeCompare(b.name);
+    if (sort === "name-desc") return b.name.localeCompare(a.name);
+    if (sort === "price-asc") return a.price - b.price;
+    if (sort === "price-desc") return b.price - a.price;
+
+    const aTime = new Date(a.dateCreated).getTime();
+    const bTime = new Date(b.dateCreated).getTime();
+    return sort === "date-asc" ? aTime - bTime : bTime - aTime;
+  });
+
+  return sorted;
+}
+
+export function normalizeProductFilters(
+  params: Record<string, string | string[] | undefined>,
+): ProductListFilters {
+  const first = (value: string | string[] | undefined) =>
+    Array.isArray(value) ? value[0] : value;
+  const pageRaw = Number(first(params.page));
+  const sortRaw = first(params.sort);
+
+  return {
+    q: (first(params.q) ?? "").trim().slice(0, 100),
+    page:
+      Number.isFinite(pageRaw) && pageRaw > 0
+        ? Math.min(Math.floor(pageRaw), 999)
+        : 1,
+    stock: STOCK_FILTERS.includes(first(params.stock) as ProductStockFilter)
+      ? (first(params.stock) as ProductStockFilter)
+      : "all",
+    type: TYPE_FILTERS.includes(first(params.type) as ProductTypeFilter)
+      ? (first(params.type) as ProductTypeFilter)
+      : "all",
+    sort:
+      sortRaw && sortRaw in SORT_MAP
+        ? (sortRaw as ProductSortKey)
+        : "date-desc",
+  };
+}
+
+async function countProducts(
+  stockStatus?: "instock" | "outofstock",
+  productType?: "simple" | "variable",
+): Promise<number> {
+  const result = await getProductsPage({
+    page: 1,
+    perPage: 1,
+    stockStatus,
+    productType,
+    orderby: "date",
+    order: "desc",
+  });
+
+  return result.total;
+}
+
+async function getLowStockProducts(
+  search: string,
+  productType?: "simple" | "variable",
+): Promise<{ products: WooProduct[]; truncated: boolean }> {
+  const perPage = 100;
+  const products: WooProduct[] = [];
+  let truncated = false;
+
+  for (let page = 1; page <= LOW_STOCK_SCAN_PAGES; page += 1) {
+    const result = await getProductsPage({
+      page,
+      perPage,
+      search: search || undefined,
+      stockStatus: "instock",
+      productType,
+      orderby: "date",
+      order: "desc",
+    });
+
+    products.push(...result.products);
+
+    if (result.products.length < perPage) {
+      break;
+    }
+
+    if (page === LOW_STOCK_SCAN_PAGES && result.total > LOW_STOCK_SCAN_MAX) {
+      truncated = true;
+    }
+  }
+
+  return { products: products.filter(isLowStock), truncated };
+}
+
+export async function getProductsPageData(
+  filters: ProductListFilters,
+): Promise<ProductsPageData> {
+  const warnings: string[] = [];
+  const sort = SORT_MAP[filters.sort];
+  const { currencySymbol } = getCurrencyDisplay();
+
+  const [totalResult, inStockResult, outOfStockResult, variableResult] =
+    await Promise.allSettled([
+      countProducts(),
+      countProducts("instock"),
+      countProducts("outofstock"),
+      countProducts(undefined, "variable"),
+    ]);
+
+  if (
+    [totalResult, inStockResult, outOfStockResult, variableResult].some(
+      (result) => result.status === "rejected",
+    )
+  ) {
+    warnings.push("Some product counts could not be loaded.");
+  }
+
+  const stats: ProductStats = {
+    total: totalResult.status === "fulfilled" ? totalResult.value : 0,
+    inStock: inStockResult.status === "fulfilled" ? inStockResult.value : 0,
+    outOfStock:
+      outOfStockResult.status === "fulfilled" ? outOfStockResult.value : 0,
+    variable: variableResult.status === "fulfilled" ? variableResult.value : 0,
+  };
+
+  if (filters.stock === "low") {
+    const result = await getLowStockProducts(
+      filters.q,
+      filters.type === "all" ? undefined : filters.type,
+    );
+
+    if (result.truncated) {
+      warnings.push(
+        `Low stock results cover the first ${LOW_STOCK_SCAN_MAX} in-stock products only.`,
+      );
+    }
+
+    const items = sortItems(
+      result.products.map(mapProductListItem),
+      filters.sort,
+    );
+    const totalResults = items.length;
+    const totalPages = Math.max(1, Math.ceil(totalResults / PER_PAGE));
+    const page = Math.min(filters.page, totalPages);
+    const start = (page - 1) * PER_PAGE;
+
+    return {
+      products: items.slice(start, start + PER_PAGE),
+      filters: { ...filters, page },
+      page,
+      perPage: PER_PAGE,
+      totalPages,
+      totalResults,
+      stats,
+      currencySymbol,
+      warnings,
+    };
+  }
+
+  const result = await getProductsPage({
+    page: filters.page,
+    perPage: PER_PAGE,
+    search: filters.q || undefined,
+    stockStatus:
+      filters.stock === "instock"
+        ? "instock"
+        : filters.stock === "outofstock"
+          ? "outofstock"
+          : undefined,
+    productType: filters.type === "all" ? undefined : filters.type,
+    orderby: sort.orderby,
+    order: sort.order,
+  });
+
+  return {
+    products: result.products.map(mapProductListItem),
+    filters,
+    page: filters.page,
+    perPage: PER_PAGE,
+    totalPages: result.totalPages,
+    totalResults: result.total,
+    stats,
+    currencySymbol,
+    warnings,
+  };
+}
+
+export async function getProductDetail(id: number): Promise<ProductDetail> {
+  const [product, variations] = await Promise.all([
+    getProductById(id),
+    getProductVariations(id).catch(() => []),
+  ]);
+
+  return {
+    ...mapProductListItem(product),
+    description: product.description ?? "",
+    variations,
+  };
+}
+
+export function getProductCurrencySymbol(): string {
+  return getCurrencyDisplay().currencySymbol;
+}
