@@ -1,6 +1,6 @@
 import { getOrdersPage } from "@/lib/api/woocommerce";
-import { getSteadfastFraudScore } from "@/lib/api/steadfast";
-import { getCurrencyDisplay } from "@/lib/config/env";
+import { getCurrencyDisplay, getSteadfastConfig } from "@/lib/config/env";
+import { serverFetch } from "@/lib/core/server";
 import type {
   CustomerDetail,
   CustomerFilterKey,
@@ -264,6 +264,40 @@ export async function getCustomersPageData(
   };
 }
 
+async function fetchSteadfastFraudScore(phone: string) {
+  const digits = normalizePhone(phone);
+  if (digits.length < 10) return null;
+
+  try {
+    const config = getSteadfastConfig();
+    const data = await serverFetch<{
+      delivery_ratio?: number | null;
+      cancellation_ratio?: number | null;
+      total_reports?: number;
+      volume_band?: string;
+    }>(`${config.baseUrl}/fraud_check/score/${encodeURIComponent(digits)}`, {
+      headers: {
+        "Api-Key": config.apiKey,
+        "Secret-Key": config.secretKey,
+        Accept: "application/json",
+      },
+    });
+
+    return {
+      deliveryRatio:
+        typeof data.delivery_ratio === "number" ? data.delivery_ratio : null,
+      cancellationRatio:
+        typeof data.cancellation_ratio === "number"
+          ? data.cancellation_ratio
+          : null,
+      totalReports: Number(data.total_reports) || 0,
+      volumeBand: data.volume_band,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function getCustomerDetail(
   rawId: string,
 ): Promise<CustomerDetail | null> {
@@ -285,10 +319,9 @@ export async function getCustomerDetail(
   const cancelledOrders = sortedOrders.filter(
     (order) => order.status === "cancelled",
   );
-  const fraudScore =
-    match.customer.phone && typeof getSteadfastFraudScore === "function"
-      ? await getSteadfastFraudScore(match.customer.phone)
-      : null;
+  const fraudScore = match.customer.phone
+    ? await fetchSteadfastFraudScore(match.customer.phone)
+    : null;
 
   return {
     customer: match.customer,
