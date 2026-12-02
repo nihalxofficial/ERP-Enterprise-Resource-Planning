@@ -16,6 +16,7 @@ import {
 import { Layers, Plus } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
+import ProductCategoryPicker from "@/components/products/ProductCategoryPicker";
 import ProductVariationDialog from "@/components/products/ProductVariationDialog";
 import { stripHtml } from "@/lib/format";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
@@ -58,6 +59,7 @@ export default function ProductEditDialog({
         : "2",
     description: stripHtml(product?.description ?? ""),
     imageUrl: product?.image ?? "",
+    categoryIds: product?.categoryIds ?? ([] as number[]),
   }));
   const totalVariationStock = (product?.variations ?? []).reduce(
     (sum, variation) => sum + (variation.stock_quantity ?? 0),
@@ -116,6 +118,7 @@ export default function ProductEditDialog({
             : {}),
           lowStockAmount: Number(form.lowStockAmount) || 0,
           description: form.description,
+          categoryIds: form.categoryIds,
           ...(form.imageUrl !== (product.image ?? "")
             ? { imageUrl: form.imageUrl }
             : {}),
@@ -293,6 +296,13 @@ export default function ProductEditDialog({
                     <ImageUploadField
                       value={form.imageUrl}
                       onChange={(value) => setField("imageUrl", value)}
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <ProductCategoryPicker
+                      selectedIds={form.categoryIds}
+                      onChange={(ids) => setField("categoryIds", ids)}
                     />
                   </div>
 

@@ -15,6 +15,7 @@ import {
 import { ArrowLeft, Plus } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
+import ProductCategoryPicker from "@/components/products/ProductCategoryPicker";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type { WooProductAttribute } from "@/types";
 
@@ -48,6 +49,7 @@ export default function ProductCreateForm() {
     lowStockAmount: "2",
     description: "",
     imageUrl: "",
+    categoryIds: [] as number[],
     sizes: "",
     colors: "",
   });
@@ -139,6 +141,7 @@ export default function ProductCreateForm() {
           lowStockAmount: Number(form.lowStockAmount) || 0,
           description: form.description,
           imageUrl: form.imageUrl,
+          categoryIds: form.categoryIds,
           ...(form.type === "variable" ? { attributes, variants } : {}),
         }),
       });
@@ -326,6 +329,13 @@ export default function ProductCreateForm() {
               </div>
             </>
           )}
+
+          <div className="sm:col-span-2">
+            <ProductCategoryPicker
+              selectedIds={form.categoryIds}
+              onChange={(ids) => setField("categoryIds", ids)}
+            />
+          </div>
 
           <div className="sm:col-span-2">
             <Checkbox
