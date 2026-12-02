@@ -57,10 +57,13 @@ const BULK_STATUS_OPTIONS: Array<{
   value: WooOrderStatus;
   label: string;
 }> = [
+  { value: "pending", label: "Pending" },
   { value: "processing", label: "Confirm (Processing)" },
   { value: "on-hold", label: "Hold" },
   { value: "completed", label: "Complete" },
   { value: "cancelled", label: "Cancel" },
+  { value: "refunded", label: "Refund" },
+  { value: "failed", label: "Failed" },
 ];
 
 function buildQuery(filters: OrderListFilters): string {
