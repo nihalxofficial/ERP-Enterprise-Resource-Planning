@@ -262,10 +262,32 @@ export default function CourierAddView({
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-slate-900">
-              Unbooked Woo orders
-            </h2>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-sm font-bold text-slate-900">
+                Unbooked Woo orders
+              </h2>
+              {unbookedOrders.length > 0 && (
+                <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-slate-600">
+                  <input
+                    type="checkbox"
+                    checked={
+                      selectedIds.length > 0 &&
+                      selectedIds.length === unbookedOrders.length
+                    }
+                    onChange={(event) =>
+                      setSelectedIds(
+                        event.target.checked
+                          ? unbookedOrders.map((order) => order.id)
+                          : [],
+                      )
+                    }
+                    className="h-3.5 w-3.5 rounded border-slate-300 accent-indigo-600"
+                  />
+                  Select all
+                </label>
+              )}
+            </div>
             {selectedIds.length > 0 && (
               <Button
                 size="sm"

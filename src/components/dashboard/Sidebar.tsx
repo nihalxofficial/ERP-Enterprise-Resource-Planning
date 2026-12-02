@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
@@ -75,6 +75,7 @@ const NAV_GROUPS: { label: string; ids: string[] }[] = [
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
   const activeOrderSublink = getActiveOrderSublink(pathname, searchParams);
   const activeProductSublink = getActiveProductSublink(pathname, searchParams);
   const activeCustomerSublink = getActiveCustomerSublink(pathname, searchParams);
@@ -154,11 +155,29 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                               ? activeCourierSublink
                               : undefined;
 
+                    const hasSublinks = Boolean(NAV_SUBLINKS[item.id]);
+                    const showSublinks =
+                      hasSublinks && isActive && !collapsedIds[item.id];
+
                     return (
                       <Fragment key={item.id}>
                         <Link
                           href={item.href}
-                          onClick={onClose}
+                          onClick={(event) => {
+                            if (isActive && hasSublinks) {
+                              event.preventDefault();
+                              setCollapsedIds((current) => ({
+                                ...current,
+                                [item.id]: !current[item.id],
+                              }));
+                              return;
+                            }
+                            setCollapsedIds((current) => ({
+                              ...current,
+                              [item.id]: false,
+                            }));
+                            onClose();
+                          }}
                           className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium ${
                             isActive
                               ? "bg-indigo-50 text-indigo-700"
@@ -176,11 +195,15 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                           </span>
                           <span className="truncate">{item.label}</span>
                           {isActive && (
-                            <ChevronRight className="ml-auto h-3.5 w-3.5 shrink-0 text-indigo-600" />
+                            <ChevronRight
+                              className={`ml-auto h-3.5 w-3.5 shrink-0 text-indigo-600 transition-transform ${
+                                showSublinks ? "rotate-90" : ""
+                              }`}
+                            />
                           )}
                         </Link>
 
-                        {NAV_SUBLINKS[item.id] && isActive && (
+                        {showSublinks && (
                           <div className="ml-11 mt-1 space-y-0.5 border-l border-slate-200 pl-3">
                             {NAV_SUBLINKS[item.id].map((sublink) => (
                               <Link
