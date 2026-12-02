@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Integrations — Commerce ERP Docs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body data-page="integrations" class="bg-slate-50 text-slate-800">
+
+  <div id="site-header"></div>
+
+  <div class="mx-auto flex max-w-7xl gap-8 px-4 py-8 sm:px-6">
+    <div id="site-sidebar" class="hidden w-56 shrink-0 lg:block"></div>
+
+    <main class="min-w-0 flex-1 space-y-6">
+      <section class="soft-lg rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Shared systems</h1>
+        <p class="mt-2 text-sm leading-7 text-slate-600">WooCommerce is the store source of truth. SteadFast is the courier source of truth. The ERP reads and writes through their APIs only.</p>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-4"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">WooCommerce</p><p class="mt-1 text-sm leading-6 text-slate-600">Orders, products, customers, reports, and webhooks. Keys stay on the server.</p></div>
+          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-4"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">SteadFast</p><p class="mt-1 text-sm leading-6 text-slate-600">Booking, tracking, parcel states, payments, stats, and return requests.</p></div>
+        </div>
+      </section>
+
+      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <h2 class="text-lg font-bold text-slate-900">Environment keys</h2>
+        <div class="mt-3 overflow-x-auto">
+          <table class="w-full min-w-[600px] text-left text-[12px]">
+            <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500"><tr><th class="px-3 py-2 font-bold">Key</th><th class="px-3 py-2 font-bold">Purpose</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="px-3 py-2.5"><code>WOOCOMMERCE_STORE_URL</code></td><td class="px-3 py-2.5">Store base URL</td></tr>
+              <tr><td class="px-3 py-2.5"><code>WOOCOMMERCE_CONSUMER_KEY</code></td><td class="px-3 py-2.5">Woo REST key</td></tr>
+              <tr><td class="px-3 py-2.5"><code>WOOCOMMERCE_CONSUMER_SECRET</code></td><td class="px-3 py-2.5">Woo REST secret</td></tr>
+              <tr><td class="px-3 py-2.5"><code>WOOCOMMERCE_WEBHOOK_SECRET</code></td><td class="px-3 py-2.5">Webhook signature verification</td></tr>
+              <tr><td class="px-3 py-2.5"><code>STEADFAST_API_KEY</code></td><td class="px-3 py-2.5">SteadFast key</td></tr>
+              <tr><td class="px-3 py-2.5"><code>STEADFAST_SECRET_KEY</code></td><td class="px-3 py-2.5">SteadFast secret</td></tr>
+              <tr><td class="px-3 py-2.5"><code>STEADFAST_AUTO_BOOK</code></td><td class="px-3 py-2.5">Enable/disable auto-booking</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-[11px] text-slate-500">Set the same values in `.env.local` and in the Vercel project settings. Redeploy after changing env values.</p>
+      </section>
+
+      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <h2 class="text-lg font-bold text-slate-900">Webhook flow</h2>
+        <div class="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Woo order event</span>
+          <span class="text-slate-400">→</span>
+          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">POST /api/webhooks/woo</span>
+          <span class="text-slate-400">→</span>
+          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">HMAC verify</span>
+          <span class="text-slate-400">→</span>
+          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Revalidate</span>
+          <span class="text-slate-400">→</span>
+          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Auto-book if Processing</span>
+        </div>
+        <p class="mt-3 text-[12px] leading-6 text-slate-500">Recommended Woo webhooks: <strong>Order created</strong> and <strong>Order updated</strong>. Order deleted is optional. All use the same secret. A 401 means the secret does not match.</p>
+      </section>
+
+      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <h2 class="text-lg font-bold text-slate-900">Security notes</h2>
+        <ul class="mt-3 space-y-2 text-[12px] text-slate-600">
+          <li class="soft rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">API keys never reach the browser.</li>
+          <li class="soft rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">Webhook signatures are verified with HMAC SHA-256.</li>
+          <li class="soft rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">Do not loop retries on 401; fix the keys/secret first.</li>
+          <li class="soft rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">Duplicates are prevented by Woo order meta for the consignment id.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Global FAQ — Commerce ERP Docs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body data-page="faq" class="bg-slate-50 text-slate-800">
+
+  <div id="site-header"></div>
+
+  <div class="mx-auto flex max-w-7xl gap-8 px-4 py-8 sm:px-6">
+    <div id="site-sidebar" class="hidden w-56 shrink-0 lg:block"></div>
+
+    <main class="min-w-0 flex-1 space-y-6">
+      <section class="soft-lg rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Global FAQ</h1>
+        <p class="mt-2 text-sm leading-7 text-slate-600">Troubleshooting and project-wide questions.</p>
+
+        <div class="mt-4 space-y-2 text-[12px]">
+          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Why does a Woo/SteadFast request fail?</summary><p class="mt-2 text-slate-500">Usually a missing/invalid key, a wrong store URL, or the API being unreachable. The page shows the API message where possible.</p></details>
+          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Does the ERP keep its own copy of orders/products?</summary><p class="mt-2 text-slate-500">No. WooCommerce is the store source of truth; SteadFast is the courier source. The ERP reads live and writes through their APIs.</p></details>
+          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Why not change data only in the ERP database?</summary><p class="mt-2 text-slate-500">That creates two different truths. If Woo/SteadFast is not changed, the store or courier will not know about the ERP change.</p></details>
+          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Where do I set the webhook URL?</summary><p class="mt-2 text-slate-500">WooCommerce → Settings → Advanced → Webhooks → <code>https://your-domain/api/webhooks/woo</code>. Use the same secret as <code>WOOCOMMERCE_WEBHOOK_SECRET</code>.</p></details>
+          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Why does auto-book skip an order?</summary><p class="mt-2 text-slate-500">Auto-book needs a Processing order, enabled flag, valid SteadFast keys, phone + address, and no existing consignment meta.</p></details>
+          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">What is not implemented yet?</summary><p class="mt-2 text-slate-500">Customers, Courier, Accounts, Reports, Employees, Settings pages, and database-backed features such as attendance, activity logs, and stock history.</p></details>
+          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Why do some cards show dashes or warnings?</summary><p class="mt-2 text-slate-500">A source is not configured or a request failed. The rest of the page keeps working.</p></details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

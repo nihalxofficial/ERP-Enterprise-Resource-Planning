@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Products — Commerce ERP Docs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body data-page="products" class="bg-slate-50 text-slate-800">
+
+  <div id="site-header"></div>
+
+  <div class="mx-auto flex max-w-7xl gap-8 px-4 py-8 sm:px-6">
+    <div id="site-sidebar" class="hidden w-56 shrink-0 lg:block"></div>
+
+    <main class="min-w-0 flex-1 space-y-6">
+      <section class="soft-lg rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="pill rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-700">Page</span>
+          <span class="pill rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Implemented</span>
+        </div>
+        <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Products</h1>
+        <p class="mt-2 text-sm leading-7 text-slate-600">
+          The WooCommerce catalog. Browse products, inspect size/color variations, adjust stock, edit product fields,
+          or delete a product.
+        </p>
+        <div class="mt-4 grid gap-3 sm:grid-cols-3">
+          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Route</p><p class="mt-1"><code>/products</code></p></div>
+          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Data builder</p><p class="mt-1"><code>src/lib/products.ts</code></p></div>
+          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">APIs</p><p class="mt-1"><code>/api/products/*</code></p></div>
+        </div>
+      </section>
+
+      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <h2 class="text-lg font-bold text-slate-900">Flow</h2>
+        <div class="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">/products?stock=…&type=…</span>
+          <span class="text-slate-400">→</span>
+          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Normalize filters</span>
+          <span class="text-slate-400">→</span>
+          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Woo products + counts</span>
+          <span class="text-slate-400">→</span>
+          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Stats + table</span>
+        </div>
+        <p class="mt-3 text-[12px] text-slate-500">Stats: total products, in stock, out of stock, variable products. The table supports search, stock, type, sort, pagination, selection, and row actions.</p>
+      </section>
+
+      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <h2 class="text-lg font-bold text-slate-900">Events</h2>
+        <div class="mt-3 overflow-x-auto">
+          <table class="w-full min-w-[700px] text-left text-[12px]">
+            <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500"><tr><th class="px-3 py-2 font-bold">Event</th><th class="px-3 py-2 font-bold">API / behaviour</th><th class="px-3 py-2 font-bold">Outcome</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="px-3 py-2.5">Search / filter / sort / page</td><td class="px-3 py-2.5"><code>GET /api/products</code></td><td class="px-3 py-2.5">Table and stats reload</td></tr>
+              <tr><td class="px-3 py-2.5">View product</td><td class="px-3 py-2.5"><code>GET /api/products/[id]</code></td><td class="px-3 py-2.5">Detail + variations</td></tr>
+              <tr><td class="px-3 py-2.5">Edit product</td><td class="px-3 py-2.5"><code>PUT /api/products/[id]</code></td><td class="px-3 py-2.5">Woo fields update</td></tr>
+              <tr><td class="px-3 py-2.5">Stock in/out</td><td class="px-3 py-2.5"><code>POST /api/products/[id]/stock</code></td><td class="px-3 py-2.5">Parent or variation stock changes</td></tr>
+              <tr><td class="px-3 py-2.5">Bulk stock</td><td class="px-3 py-2.5"><code>POST /api/products/bulk-stock</code></td><td class="px-3 py-2.5">Set / add / remove on selected products</td></tr>
+              <tr><td class="px-3 py-2.5">Delete product</td><td class="px-3 py-2.5"><code>DELETE /api/products/[id]</code></td><td class="px-3 py-2.5">Product removed from Woo</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <h2 class="text-lg font-bold text-slate-900">Subpage: Add Product</h2>
+        <p class="mt-1 text-[11px] font-semibold uppercase tracking-wider text-amber-600">/products/add · inside Products</p>
+        <p class="mt-2 text-[12px] leading-6 text-slate-600">
+          Create a simple product or a variable product with size/color combinations. The form sends the parent product
+          first, then creates each variation with the initial price and stock.
+        </p>
+        <div class="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Fill form</span>
+          <span class="text-slate-400">→</span>
+          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">POST /api/products</span>
+          <span class="text-slate-400">→</span>
+          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Create variations</span>
+          <span class="text-slate-400">→</span>
+          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Redirect to /products</span>
+        </div>
+        <div class="mt-3 grid gap-2 text-[12px] sm:grid-cols-2">
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Variable:</strong> sizes/colors are comma-separated; combinations become variations.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Limit:</strong> more than 100 variations is blocked.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Variation fails:</strong> parent remains; failures are returned as warnings.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Stock off:</strong> product is created without quantity tracking.</p>
+        </div>
+      </section>
+
+      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <h2 class="text-lg font-bold text-slate-900">Subpage: Product filters</h2>
+        <p class="mt-1 text-[11px] font-semibold uppercase tracking-wider text-amber-600">/products?stock=…&type=… · inside Products</p>
+        <p class="mt-2 text-[12px] leading-6 text-slate-600">
+          These links reuse the same Products table: All Products, In Stock, Low Stock, Out of Stock, Simple, Variable,
+          plus Add Product. Filters live in the URL and the matching sidebar sublink is highlighted.
+        </p>
+        <div class="mt-3 grid gap-2 text-[12px] sm:grid-cols-2">
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Low stock:</strong> scans the first 1000 in-stock products; a warning appears if the catalog is larger.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Stock off:</strong> stock adjustment is disabled until enabled in Edit.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Variable:</strong> open detail to adjust each variation's stock.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Bulk stock:</strong> set, add, or remove quantity on selected products.</p>
+        </div>
+      </section>
+
+      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <h2 class="text-lg font-bold text-slate-900">FAQ</h2>
+        <div class="mt-3 space-y-2 text-[12px]">
+          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Where does stock live?</summary><p class="mt-2 text-slate-500">In WooCommerce. The ERP reads/writes via the Woo API only.</p></details>
+          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Why does a variable product fail bulk stock?</summary><p class="mt-2 text-slate-500">Bulk stock updates the parent. If the parent does not manage stock, use the variation rows in detail.</p></details>
+          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Does deleting a product remove its orders?</summary><p class="mt-2 text-slate-500">No. Order history remains in WooCommerce.</p></details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
