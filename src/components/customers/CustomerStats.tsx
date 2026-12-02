@@ -32,7 +32,7 @@ export default function CustomerStats({
       iconClass: "bg-sky-50 text-sky-600",
     },
     {
-      label: "With Cancellations",
+      label: "Cancellations",
       value: stats.customersWithCancellations.toLocaleString("en-US"),
       hint: "1+ cancelled orders",
       Icon: XCircle,

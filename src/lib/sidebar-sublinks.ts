@@ -87,7 +87,7 @@ export const CUSTOMER_SUBLINKS: SidebarSublink[] = [
     match: { filter: "repeat" },
   },
   {
-    label: "With Cancellations",
+    label: "Cancellations",
     href: "/customers?filter=cancelled",
     path: "/customers",
     match: { filter: "cancelled" },

@@ -18,7 +18,7 @@ import type {
 const FILTER_OPTIONS = [
   { value: "all", label: "All customers" },
   { value: "repeat", label: "Repeat buyers" },
-  { value: "cancelled", label: "With cancellations" },
+  { value: "cancelled", label: "Cancellations" },
   { value: "single", label: "Single order" },
 ];
 
