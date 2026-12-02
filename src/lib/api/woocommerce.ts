@@ -1,6 +1,12 @@
 import { Buffer } from "node:buffer";
 import { getWooCommerceConfig, type WooCommerceConfig } from "@/lib/config/env";
 import { serverFetch } from "@/lib/core/server";
+import type {
+  OrderStatusTotal,
+  SalesReport,
+  WooOrder,
+  WooProduct,
+} from "@/types";
 
 interface OrderTotalResponse {
   slug: string;
@@ -8,67 +14,10 @@ interface OrderTotalResponse {
   total: number | string;
 }
 
-export interface OrderStatusTotal {
-  slug: string;
-  name: string;
-  total: number;
-}
-
 interface SalesReportResponse {
   total_sales?: number | string;
   total_orders: number;
   totals: Record<string, { sales: string; orders: number }>;
-}
-
-export interface SalesReport {
-  totalSales: number;
-  totalOrders: number;
-  totals: Record<string, { sales: number; orders: number }>;
-}
-
-export interface WooOrderMeta {
-  key: string;
-  value: unknown;
-}
-
-export interface WooOrderLineItem {
-  product_id: number;
-  variation_id?: number;
-  name?: string;
-  quantity: number;
-  total: string;
-  meta_data?: WooOrderMeta[];
-}
-
-export interface WooProduct {
-  id: number;
-  name?: string;
-  stock_status?: string;
-  stock_quantity?: number | null;
-  manage_stock?: boolean;
-  low_stock_amount?: number | null;
-  meta_data?: WooOrderMeta[];
-  cost_of_goods_sold?: {
-    values?: Array<{ defined_value?: number | string }>;
-  };
-}
-
-export interface WooOrderBilling {
-  first_name?: string;
-  last_name?: string;
-  email?: string;
-  company?: string;
-}
-
-export interface WooOrder {
-  id: number;
-  number?: string;
-  status: string;
-  date_created: string;
-  total: string;
-  billing?: WooOrderBilling;
-  meta_data?: WooOrderMeta[];
-  line_items?: WooOrderLineItem[];
 }
 
 function headers(config: WooCommerceConfig): HeadersInit {

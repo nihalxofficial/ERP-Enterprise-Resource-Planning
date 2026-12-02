@@ -53,8 +53,8 @@ import type {
   StockHealth,
   TopCustomer,
   TopProduct,
+  SteadfastStats,
 } from "@/types";
-import type { SteadfastStats } from "@/lib/api/steadfast";
 import type {
   SteadfastRangeSnapshot,
   WooRangeSnapshot,

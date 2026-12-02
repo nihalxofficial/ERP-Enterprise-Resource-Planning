@@ -1,84 +1,12 @@
 import { getSteadfastConfig, type SteadfastConfig } from "@/lib/config/env";
 import { serverFetch } from "@/lib/core/server";
-
-export type SteadfastParcelStateKey =
-  | "in_review"
-  | "delivery_processing"
-  | "cod_processing"
-  | "return_requests";
-
-export interface SteadfastParcelStateCount {
-  count: number;
-  cod_amount: number;
-}
-
-export interface SteadfastParcelStates {
-  in_review: SteadfastParcelStateCount;
-  delivery_processing: SteadfastParcelStateCount;
-  cod_processing: SteadfastParcelStateCount;
-  return_requests: { count: number };
-}
-
-export interface SteadfastOutcome {
-  count: number;
-  cod_amount: number;
-  share: number;
-}
-
-export interface SteadfastStats {
-  status: number;
-  from: string;
-  to: string;
-  total: { count: number; cod_amount: number };
-  success_rate: number;
-  cancel_rate: number;
-  delivered: SteadfastOutcome;
-  partial: SteadfastOutcome;
-  cancelled: SteadfastOutcome;
-  pending: SteadfastOutcome;
-  approval: SteadfastOutcome;
-}
-
-export interface SteadfastParcelItem {
-  consignment_id?: string | number;
-  tracking_code?: string;
-  invoice?: string;
-  recipient_name?: string;
-  recipient_phone?: string;
-  recipient_address?: string;
-  cod_amount?: string | number;
-  delivery_status?: string;
-  status?: string;
-  created_at?: string;
-  updated_at?: string;
-}
-
-export interface SteadfastParcelList {
-  status: number;
-  state: string;
-  data: SteadfastParcelItem[];
-  meta: {
-    total: number;
-    per_page: number;
-    current_page: number;
-    last_page: number;
-    sort: string;
-  };
-}
-
-export interface SteadfastPaymentItem {
-  id?: string | number;
-  payment_id?: string | number;
-  amount?: string | number;
-  paid_amount?: string | number;
-  method?: string;
-  payment_method?: string;
-  paid_at?: string;
-  created_at?: string;
-  date?: string;
-  parcel_count?: number;
-  parcels_count?: number;
-}
+import type {
+  SteadfastParcelList,
+  SteadfastParcelStateKey,
+  SteadfastParcelStates,
+  SteadfastPaymentItem,
+  SteadfastStats,
+} from "@/types";
 
 function headers(config: SteadfastConfig): HeadersInit {
   return {

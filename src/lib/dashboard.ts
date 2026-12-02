@@ -3,10 +3,6 @@ import {
   getProducts,
   getRecentOrders,
   getSalesReport,
-  type OrderStatusTotal,
-  type SalesReport,
-  type WooOrder,
-  type WooProduct,
 } from "@/lib/api/woocommerce";
 import {
   getSteadfastBalance,
@@ -14,11 +10,6 @@ import {
   getSteadfastParcelsByState,
   getSteadfastPayments,
   getSteadfastStats,
-  type SteadfastParcelItem,
-  type SteadfastParcelStateKey,
-  type SteadfastParcelStates,
-  type SteadfastPaymentItem,
-  type SteadfastStats,
 } from "@/lib/api/steadfast";
 import {
   getCurrencyDisplay,
@@ -35,16 +26,25 @@ import type {
   FinancialMetric,
   OrderMetric,
   OrderMetricKey,
+  OrderStatusTotal,
   RecentOrder,
   SalesPeriod,
   SalesPoint,
+  SalesReport,
   SteadfastMetric,
+  SteadfastParcelItem,
   SteadfastParcelState,
+  SteadfastParcelStateKey,
+  SteadfastParcelStates,
+  SteadfastPaymentItem,
   SteadfastPaymentRow,
   SteadfastRecentParcel,
+  SteadfastStats,
   StockHealth,
   TopCustomer,
   TopProduct,
+  WooOrder,
+  WooProduct,
 } from "@/types";
 
 const WOO_REVENUE_DAYS = 30;

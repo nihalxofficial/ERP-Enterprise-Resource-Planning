@@ -1,4 +1,25 @@
 import { ReactNode } from "react";
+import type {
+  FinancialMetric,
+  OrderMetric,
+  RecentOrder,
+  SalesPeriod,
+  SalesPoint,
+  StockHealth,
+  TopCustomer,
+  TopProduct,
+} from "./woocommerce";
+import type {
+  CourierTrendPoint,
+  DeliveryRatioMetric,
+  SteadfastMetric,
+  SteadfastParcelState,
+  SteadfastPaymentRow,
+  SteadfastRecentParcel,
+} from "./steadfast";
+
+export * from "./woocommerce";
+export * from "./steadfast";
 
 export interface ChildrenProps {
   children: ReactNode;
@@ -22,115 +43,9 @@ export type MetricTone =
 
 export type MetricSource = "woo" | "sf";
 
-export type OrderMetricKey = "total" | "pending" | "confirmed" | "cancelled";
-
-export interface OrderMetric {
-  key: OrderMetricKey;
-  label: string;
-  tone: MetricTone;
-  source: MetricSource;
-  value: number | null;
-  note: string;
-}
-
-export interface FinancialMetric {
-  label: "Revenue" | "Gross Profit";
-  amount: number | null;
-  subtitle: string;
-  note: string;
-  source: MetricSource;
-  partial?: boolean;
-}
-
-export interface SalesPoint {
-  label: string;
-  amount: number;
-}
-
-export type SalesPeriod = "daily" | "weekly" | "monthly";
-
-export interface DeliveryRatioMetric {
-  label: "Delivery Success Rate" | "Cancel Ratio" | "Partial Delivery Rate";
-  percentage: number | null;
-  tone: "emerald" | "rose" | "amber";
-  source: MetricSource;
-  note: string;
-}
-
 export interface IntegrationStatus {
   configured: boolean;
   missing: string[];
-}
-
-export interface SteadfastMetric {
-  label: string;
-  value: number | null;
-  subtitle?: string;
-  note: string;
-  tone: MetricTone;
-}
-
-export interface SteadfastParcelState {
-  state: string;
-  label: string;
-  count: number;
-  codAmount: number;
-}
-
-export interface SteadfastRecentParcel {
-  consignmentId: string;
-  invoice: string;
-  recipientName: string;
-  codAmount: number;
-  status: string;
-  createdAt: string;
-  createdAtLabel: string;
-}
-
-export interface TopProduct {
-  id: number;
-  name: string;
-  quantity: number;
-  revenue: number;
-}
-
-export interface RecentOrder {
-  id: number;
-  number: string;
-  customer: string;
-  status: string;
-  total: number;
-  date: string;
-  dateLabel: string;
-}
-
-export interface TopCustomer {
-  key: string;
-  name: string;
-  orders: number;
-  spend: number;
-}
-
-export interface StockHealth {
-  totalProducts: number;
-  lowStock: number;
-  outOfStock: number;
-}
-
-export interface CourierTrendPoint {
-  label: string;
-  delivered: number;
-  cancelled: number;
-  partial: number;
-}
-
-export interface SteadfastPaymentRow {
-  id: string;
-  amount: number;
-  method: string;
-  parcels: number | null;
-  date: string;
-  dateLabel: string;
 }
 
 export type DashboardRangeKey =
