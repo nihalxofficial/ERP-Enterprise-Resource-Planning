@@ -2,7 +2,17 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
-import Modal from "./Modal";
+import {
+  Button,
+  Card,
+  Input,
+  Label,
+  ListBox,
+  Modal,
+  Select,
+  TextArea,
+  TextField,
+} from "@heroui/react";
 import type { OrderDetail, WooOrderStatus } from "@/types";
 
 const STATUS_OPTIONS: WooOrderStatus[] = [
@@ -14,12 +24,6 @@ const STATUS_OPTIONS: WooOrderStatus[] = [
   "refunded",
   "failed",
 ];
-
-const INPUT_CLASS =
-  "h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-800 outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-500/10";
-
-const LABEL_CLASS =
-  "mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500";
 
 interface OrderEditDialogProps {
   open: boolean;
@@ -91,175 +95,187 @@ export default function OrderEditDialog({
   };
 
   return (
-    <Modal
-      open={open}
-      title={order ? `Edit order #${order.number}` : "Edit order"}
-      description="Update status and customer details through WooCommerce."
-      onClose={onClose}
+    <Modal.Backdrop
+      isOpen={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          onClose();
+        }
+      }}
     >
-      {loading || !order ? (
-        <p className="py-8 text-center text-sm text-slate-500">Loading order…</p>
-      ) : (
-        <form className="space-y-4" onSubmit={submit}>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className={LABEL_CLASS} htmlFor="edit-status">
-                Status
-              </label>
-              <select
-                id="edit-status"
-                value={form.status}
-                onChange={(event) => setField("status", event.target.value)}
-                className={INPUT_CLASS}
-              >
-                {STATUS_OPTIONS.map((status) => (
-                  <option key={status} value={status}>
-                    {status}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className={LABEL_CLASS} htmlFor="edit-phone">
-                Phone
-              </label>
-              <input
-                id="edit-phone"
-                value={form.phone}
-                onChange={(event) => setField("phone", event.target.value)}
-                className={INPUT_CLASS}
-                placeholder="01XXXXXXXXX"
-              />
-            </div>
-            <div>
-              <label className={LABEL_CLASS} htmlFor="edit-first">
-                First name
-              </label>
-              <input
-                id="edit-first"
-                value={form.firstName}
-                onChange={(event) => setField("firstName", event.target.value)}
-                className={INPUT_CLASS}
-              />
-            </div>
-            <div>
-              <label className={LABEL_CLASS} htmlFor="edit-last">
-                Last name
-              </label>
-              <input
-                id="edit-last"
-                value={form.lastName}
-                onChange={(event) => setField("lastName", event.target.value)}
-                className={INPUT_CLASS}
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label className={LABEL_CLASS} htmlFor="edit-email">
-                Email
-              </label>
-              <input
-                id="edit-email"
-                type="email"
-                value={form.email}
-                onChange={(event) => setField("email", event.target.value)}
-                className={INPUT_CLASS}
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label className={LABEL_CLASS} htmlFor="edit-address">
-                Address
-              </label>
-              <input
-                id="edit-address"
-                value={form.address}
-                onChange={(event) => setField("address", event.target.value)}
-                className={INPUT_CLASS}
-              />
-            </div>
-            <div>
-              <label className={LABEL_CLASS} htmlFor="edit-city">
-                City
-              </label>
-              <input
-                id="edit-city"
-                value={form.city}
-                onChange={(event) => setField("city", event.target.value)}
-                className={INPUT_CLASS}
-              />
-            </div>
-            <div>
-              <label className={LABEL_CLASS} htmlFor="edit-state">
-                State / zone
-              </label>
-              <input
-                id="edit-state"
-                value={form.state}
-                onChange={(event) => setField("state", event.target.value)}
-                className={INPUT_CLASS}
-              />
-            </div>
-            <div>
-              <label className={LABEL_CLASS} htmlFor="edit-postcode">
-                Postcode
-              </label>
-              <input
-                id="edit-postcode"
-                value={form.postcode}
-                onChange={(event) => setField("postcode", event.target.value)}
-                className={INPUT_CLASS}
-              />
-            </div>
-            <div>
-              <label className={LABEL_CLASS} htmlFor="edit-country">
-                Country
-              </label>
-              <input
-                id="edit-country"
-                value={form.country}
-                onChange={(event) => setField("country", event.target.value)}
-                className={INPUT_CLASS}
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label className={LABEL_CLASS} htmlFor="edit-note">
-                Customer note
-              </label>
-              <textarea
-                id="edit-note"
-                value={form.customerNote}
-                onChange={(event) =>
-                  setField("customerNote", event.target.value)
-                }
-                rows={3}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-800 outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-500/10"
-              />
-            </div>
-          </div>
-
-          {error && (
-            <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] text-rose-700">
-              {error}
+      <Modal.Container>
+        <Modal.Dialog className="sm:max-w-[640px]">
+          <Modal.CloseTrigger />
+          <Modal.Header>
+            <Modal.Heading>
+              {order ? `Edit order #${order.number}` : "Edit order"}
+            </Modal.Heading>
+            <p className="text-[11px] text-slate-500">
+              Update status and customer details through WooCommerce.
             </p>
-          )}
+          </Modal.Header>
 
-          <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="cursor-pointer rounded-lg border border-slate-200 bg-white px-4 py-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
-            >
+          <Modal.Body>
+            {loading || !order ? (
+              <p className="py-8 text-center text-sm text-slate-500">
+                Loading order…
+              </p>
+            ) : (
+              <form id="edit-order-form" className="space-y-4" onSubmit={submit}>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Select
+                    fullWidth
+                    name="status"
+                    placeholder="Select status"
+                    value={form.status}
+                    onChange={(value) =>
+                      setField("status", String(value ?? "pending"))
+                    }
+                  >
+                    <Label>Status</Label>
+                    <Select.Trigger>
+                      <Select.Value />
+                      <Select.Indicator />
+                    </Select.Trigger>
+                    <Select.Popover>
+                      <ListBox>
+                        {STATUS_OPTIONS.map((status) => (
+                          <ListBox.Item
+                            key={status}
+                            id={status}
+                            textValue={status}
+                          >
+                            {status}
+                            <ListBox.ItemIndicator />
+                          </ListBox.Item>
+                        ))}
+                      </ListBox>
+                    </Select.Popover>
+                  </Select>
+
+                  <TextField
+                    name="phone"
+                    value={form.phone}
+                    onChange={(value) => setField("phone", value)}
+                  >
+                    <Label>Phone</Label>
+                    <Input placeholder="01XXXXXXXXX" />
+                  </TextField>
+
+                  <TextField
+                    name="firstName"
+                    value={form.firstName}
+                    onChange={(value) => setField("firstName", value)}
+                  >
+                    <Label>First name</Label>
+                    <Input />
+                  </TextField>
+
+                  <TextField
+                    name="lastName"
+                    value={form.lastName}
+                    onChange={(value) => setField("lastName", value)}
+                  >
+                    <Label>Last name</Label>
+                    <Input />
+                  </TextField>
+
+                  <div className="sm:col-span-2">
+                    <TextField
+                      name="email"
+                      type="email"
+                      value={form.email}
+                      onChange={(value) => setField("email", value)}
+                    >
+                      <Label>Email</Label>
+                      <Input />
+                    </TextField>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <TextField
+                      name="address"
+                      value={form.address}
+                      onChange={(value) => setField("address", value)}
+                    >
+                      <Label>Address</Label>
+                      <Input />
+                    </TextField>
+                  </div>
+
+                  <TextField
+                    name="city"
+                    value={form.city}
+                    onChange={(value) => setField("city", value)}
+                  >
+                    <Label>City</Label>
+                    <Input />
+                  </TextField>
+
+                  <TextField
+                    name="state"
+                    value={form.state}
+                    onChange={(value) => setField("state", value)}
+                  >
+                    <Label>State / zone</Label>
+                    <Input />
+                  </TextField>
+
+                  <TextField
+                    name="postcode"
+                    value={form.postcode}
+                    onChange={(value) => setField("postcode", value)}
+                  >
+                    <Label>Postcode</Label>
+                    <Input />
+                  </TextField>
+
+                  <TextField
+                    name="country"
+                    value={form.country}
+                    onChange={(value) => setField("country", value)}
+                  >
+                    <Label>Country</Label>
+                    <Input />
+                  </TextField>
+
+                  <div className="sm:col-span-2">
+                    <TextField
+                      name="customerNote"
+                      value={form.customerNote}
+                      onChange={(value) => setField("customerNote", value)}
+                    >
+                      <Label>Customer note</Label>
+                      <TextArea rows={3} />
+                    </TextField>
+                  </div>
+                </div>
+
+                {error && (
+                  <Card className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-[11px] text-rose-700 shadow-none">
+                    {error}
+                  </Card>
+                )}
+              </form>
+            )}
+          </Modal.Body>
+
+          <Modal.Footer>
+            <Button variant="tertiary" onPress={onClose}>
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              disabled={saving}
-              className="cursor-pointer rounded-lg bg-indigo-600 px-4 py-2 text-[11px] font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              form="edit-order-form"
+              variant="primary"
+              isPending={saving}
+              isDisabled={loading || !order}
             >
-              {saving ? "Saving…" : "Save changes"}
-            </button>
-          </div>
-        </form>
-      )}
-    </Modal>
+              Save changes
+            </Button>
+          </Modal.Footer>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }

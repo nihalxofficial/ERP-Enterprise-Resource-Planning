@@ -1,9 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import type { FormEvent } from "react";
-import Link from "next/link";
-import { Plus, RefreshCw, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  AlertDialog,
+  Button,
+  Label,
+  ListBox,
+  SearchField,
+  Select,
+} from "@heroui/react";
+import { Plus, RefreshCw } from "lucide-react";
 import OrderStats from "./OrderStats";
 import OrdersTable from "./OrdersTable";
 import OrderDetailDialog from "./OrderDetailDialog";
@@ -13,18 +20,19 @@ import type {
   OrderDetail,
   OrderListFilters,
   OrderListPageData,
+  OrderSortKey,
 } from "@/types";
 
 const RANGE_OPTIONS: Array<{ key: DashboardRangeKey; label: string }> = [
   { key: "today", label: "Today" },
-  { key: "7days", label: "7D" },
-  { key: "30days", label: "30D" },
-  { key: "6months", label: "6M" },
-  { key: "1year", label: "1Y" },
-  { key: "all", label: "All" },
+  { key: "7days", label: "Last 7 days" },
+  { key: "30days", label: "Last 30 days" },
+  { key: "6months", label: "Last 6 months" },
+  { key: "1year", label: "Last 12 months" },
+  { key: "all", label: "All time" },
 ];
 
-const STATUS_FILTERS = [
+const STATUS_OPTIONS = [
   { value: "any", label: "All statuses" },
   { value: "pending", label: "Pending" },
   { value: "processing", label: "Processing" },
@@ -33,6 +41,14 @@ const STATUS_FILTERS = [
   { value: "cancelled", label: "Cancelled" },
   { value: "refunded", label: "Refunded" },
   { value: "failed", label: "Failed" },
+];
+
+const SORT_OPTIONS: Array<{ value: OrderSortKey; label: string }> = [
+  { value: "date-desc", label: "Newest first" },
+  { value: "date-asc", label: "Oldest first" },
+  { value: "id-desc", label: "Highest order ID" },
+  { value: "id-asc", label: "Lowest order ID" },
+  { value: "modified-desc", label: "Recently modified" },
 ];
 
 function buildQuery(filters: OrderListFilters): string {
@@ -47,41 +63,12 @@ function buildQuery(filters: OrderListFilters): string {
   if (filters.page > 1) {
     params.set("page", String(filters.page));
   }
+  if (filters.sort !== "date-desc") {
+    params.set("sort", filters.sort);
+  }
   params.set("range", filters.range);
 
   return params.toString();
-}
-
-function RangeSelector({
-  activeKey,
-  onChange,
-  disabled,
-}: {
-  activeKey: DashboardRangeKey;
-  onChange: (key: DashboardRangeKey) => void;
-  disabled: boolean;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1">
-      {RANGE_OPTIONS.map((option) => (
-        <button
-          key={option.key}
-          type="button"
-          onClick={() => onChange(option.key)}
-          disabled={disabled}
-          className={`rounded-md px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider ${
-            disabled ? "cursor-wait opacity-60" : "cursor-pointer"
-          } ${
-            activeKey === option.key
-              ? "bg-white text-indigo-600 shadow-sm ring-1 ring-slate-200"
-              : "text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  );
 }
 
 export default function OrdersView({
@@ -89,6 +76,7 @@ export default function OrdersView({
 }: {
   initialData: OrderListPageData;
 }) {
+  const router = useRouter();
   const [data, setData] = useState(initialData);
   const [filters, setFilters] = useState(initialData.filters);
   const [search, setSearch] = useState(initialData.filters.search);
@@ -102,6 +90,9 @@ export default function OrdersView({
   const [editOpen, setEditOpen] = useState(false);
   const [editOrder, setEditOrder] = useState<OrderDetail | null>(null);
   const [editLoading, setEditLoading] = useState(false);
+
+  const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = async (next: OrderListFilters) => {
     setLoading(true);
@@ -146,9 +137,12 @@ export default function OrdersView({
     load({ ...filters, status, page: 1 });
   };
 
-  const submitSearch = (event: FormEvent) => {
-    event.preventDefault();
-    load({ ...filters, search: search.trim(), page: 1 });
+  const changeSort = (sort: OrderSortKey) => {
+    load({ ...filters, sort, page: 1 });
+  };
+
+  const submitSearch = (value: string) => {
+    load({ ...filters, search: value.trim(), page: 1 });
   };
 
   const changePage = (page: number) => {
@@ -214,29 +208,30 @@ export default function OrdersView({
     }
   };
 
-  const deleteOrder = async (id: number) => {
-    const confirmed = window.confirm(
-      `Delete order #${id}? This removes it from WooCommerce.`,
-    );
-
-    if (!confirmed) {
+  const confirmDelete = async () => {
+    if (deleteTarget === null) {
       return;
     }
 
+    setDeleting(true);
     setError("");
 
     try {
-      const response = await fetch(`/api/orders/${id}`, { method: "DELETE" });
+      const response = await fetch(`/api/orders/${deleteTarget}`, {
+        method: "DELETE",
+      });
       const payload = (await response.json()) as { error?: string };
 
       if (!response.ok) {
         throw new Error(payload.error ?? "Order could not be deleted.");
       }
 
-      if (detail?.id === id) {
+      if (detail?.id === deleteTarget) {
         setDetailOpen(false);
         setDetail(null);
       }
+
+      setDeleteTarget(null);
       await load(filters);
     } catch (requestError) {
       setError(
@@ -244,6 +239,8 @@ export default function OrdersView({
           ? requestError.message
           : "Order could not be deleted.",
       );
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -271,28 +268,55 @@ export default function OrdersView({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <RangeSelector
-            activeKey={filters.range}
-            onChange={changeRange}
-            disabled={loading}
-          />
-          <button
-            type="button"
-            onClick={() => load(filters)}
-            disabled={loading}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-600 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+        <div className="flex flex-wrap items-end gap-2">
+          <Select
+            className="w-full sm:w-[150px]"
+            aria-label="Date range"
+            placeholder="Range"
+            value={filters.range}
+            onChange={(value) =>
+              changeRange((value as DashboardRangeKey) ?? "30days")
+            }
+          >
+            <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              Range
+            </Label>
+            <Select.Trigger>
+              <Select.Value />
+              <Select.Indicator />
+            </Select.Trigger>
+            <Select.Popover>
+              <ListBox>
+                {RANGE_OPTIONS.map((option) => (
+                  <ListBox.Item
+                    key={option.key}
+                    id={option.key}
+                    textValue={option.label}
+                  >
+                    {option.label}
+                    <ListBox.ItemIndicator />
+                  </ListBox.Item>
+                ))}
+              </ListBox>
+            </Select.Popover>
+          </Select>
+
+          <Button
+            variant="secondary"
+            isDisabled={loading}
+            onPress={() => load(filters)}
           >
             <RefreshCw className="h-3.5 w-3.5" />
             {loading ? "Loading" : "Refresh"}
-          </button>
-          <Link
-            href="/orders/add"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700"
+          </Button>
+
+          <Button
+            variant="primary"
+            onPress={() => router.push("/orders/add")}
           >
             <Plus className="h-3.5 w-3.5" />
             New order
-          </Link>
+          </Button>
         </div>
       </div>
 
@@ -318,49 +342,97 @@ export default function OrdersView({
       <OrderStats stats={data.stats} currencySymbol={data.currencySymbol} />
 
       <section className="space-y-3" aria-labelledby="all-orders-heading">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
-            <span className="h-4 w-1 rounded-full bg-indigo-500" />
-            <h2
-              id="all-orders-heading"
-              className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500"
+        <div className="flex items-center gap-2">
+          <span className="h-4 w-1 rounded-full bg-indigo-500" />
+          <h2
+            id="all-orders-heading"
+            className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500"
+          >
+            All Orders
+          </h2>
+        </div>
+
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div className="w-full sm:max-w-xs">
+            <SearchField
+              name="search"
+              value={search}
+              onChange={setSearch}
+              onSubmit={submitSearch}
+              aria-label="Search orders"
             >
-              All Orders
-            </h2>
+              <SearchField.Group>
+                <SearchField.SearchIcon />
+                <SearchField.Input placeholder="Search order or customer…" />
+                <SearchField.ClearButton />
+              </SearchField.Group>
+            </SearchField>
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <form onSubmit={submitSearch} className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search order or customer…"
-                className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-16 text-[12px] text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-500/10 sm:w-64"
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                className="absolute right-1 top-1/2 -translate-y-1/2 cursor-pointer rounded-md bg-slate-900 px-2 py-1 text-[10px] font-bold text-white hover:bg-slate-800 disabled:opacity-60"
-              >
-                Search
-              </button>
-            </form>
-
-            <select
-              value={filters.status}
-              onChange={(event) => changeStatus(event.target.value)}
-              disabled={loading}
-              className="h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[12px] font-medium text-slate-700 shadow-sm outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-500/10"
+          <div className="flex flex-wrap items-end gap-2">
+            <Select
+              className="w-full sm:w-[170px]"
               aria-label="Filter by status"
+              placeholder="Status"
+              value={filters.status}
+              onChange={(value) =>
+                changeStatus(String(value ?? "any"))
+              }
             >
-              {STATUS_FILTERS.map((status) => (
-                <option key={status.value} value={status.value}>
-                  {status.label}
-                </option>
-              ))}
-            </select>
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                Status
+              </Label>
+              <Select.Trigger>
+                <Select.Value />
+                <Select.Indicator />
+              </Select.Trigger>
+              <Select.Popover>
+                <ListBox>
+                  {STATUS_OPTIONS.map((status) => (
+                    <ListBox.Item
+                      key={status.value}
+                      id={status.value}
+                      textValue={status.label}
+                    >
+                      {status.label}
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
+            </Select>
+
+            <Select
+              className="w-full sm:w-[180px]"
+              aria-label="Sort orders"
+              placeholder="Sort"
+              value={filters.sort}
+              onChange={(value) =>
+                changeSort((value as OrderSortKey) ?? "date-desc")
+              }
+            >
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                Sort
+              </Label>
+              <Select.Trigger>
+                <Select.Value />
+                <Select.Indicator />
+              </Select.Trigger>
+              <Select.Popover>
+                <ListBox>
+                  {SORT_OPTIONS.map((option) => (
+                    <ListBox.Item
+                      key={option.value}
+                      id={option.value}
+                      textValue={option.label}
+                    >
+                      {option.label}
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
+            </Select>
           </div>
         </div>
 
@@ -369,11 +441,13 @@ export default function OrdersView({
           currencySymbol={data.currencySymbol}
           loading={loading}
           page={data.page}
-          hasMore={data.hasMore}
+          perPage={data.perPage}
+          totalPages={data.totalPages}
+          totalResults={data.totalResults}
           onPageChange={changePage}
           onView={openDetail}
           onEdit={openEdit}
-          onDelete={deleteOrder}
+          onDelete={setDeleteTarget}
         />
       </section>
 
@@ -409,6 +483,48 @@ export default function OrdersView({
           load(filters);
         }}
       />
+
+      <AlertDialog.Backdrop
+        isOpen={deleteTarget !== null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            setDeleteTarget(null);
+          }
+        }}
+      >
+        <AlertDialog.Container>
+          <AlertDialog.Dialog className="sm:max-w-[420px]">
+            <AlertDialog.CloseTrigger />
+            <AlertDialog.Header>
+              <AlertDialog.Icon status="danger" />
+              <AlertDialog.Heading>
+                Delete order #{deleteTarget}?
+              </AlertDialog.Heading>
+            </AlertDialog.Header>
+            <AlertDialog.Body>
+              <p className="text-sm leading-relaxed text-slate-600">
+                This removes the order from WooCommerce permanently. This action
+                cannot be undone.
+              </p>
+            </AlertDialog.Body>
+            <AlertDialog.Footer>
+              <Button
+                variant="tertiary"
+                onPress={() => setDeleteTarget(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                isPending={deleting}
+                onPress={confirmDelete}
+              >
+                Delete order
+              </Button>
+            </AlertDialog.Footer>
+          </AlertDialog.Dialog>
+        </AlertDialog.Container>
+      </AlertDialog.Backdrop>
     </div>
   );
 }

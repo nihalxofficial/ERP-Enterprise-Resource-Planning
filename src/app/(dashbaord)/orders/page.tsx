@@ -10,6 +10,7 @@ type SearchParams = Promise<{
   q?: string | string[];
   page?: string | string[];
   range?: string | string[];
+  sort?: string | string[];
 }>;
 
 async function OrdersContent({

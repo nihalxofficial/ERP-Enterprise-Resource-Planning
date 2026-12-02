@@ -16,10 +16,9 @@ import type {
   OrderListPageData,
   OrderNoteView,
   OrderProductOption,
-  OrderSalesPoint,
+  OrderSortKey,
   OrderStats,
   OrderStatusTotal,
-  SalesReport,
   WooOrder,
   WooOrderNote,
 } from "@/types";
@@ -46,6 +45,17 @@ const ORDER_STATUSES = [
   "failed",
 ] as const;
 
+const SORT_OPTIONS: Record<
+  OrderSortKey,
+  { orderby: string; order: "asc" | "desc" }
+> = {
+  "date-desc": { orderby: "date", order: "desc" },
+  "date-asc": { orderby: "date", order: "asc" },
+  "id-desc": { orderby: "id", order: "desc" },
+  "id-asc": { orderby: "id", order: "asc" },
+  "modified-desc": { orderby: "modified", order: "desc" },
+};
+
 function dateKeyInTimeZone(timeZone: string, date = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
@@ -70,20 +80,6 @@ function firstDayMonthsAgo(todayKey: string, monthsAgo: number): string {
   return new Date(Date.UTC(year, month - 1 - monthsAgo, 1))
     .toISOString()
     .slice(0, 10);
-}
-
-function shortWeekday(dateKey: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    timeZone: "UTC",
-  }).format(new Date(`${dateKey}T00:00:00.000Z`));
-}
-
-function shortMonth(monthKey: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    timeZone: "UTC",
-  }).format(new Date(`${monthKey}-01T00:00:00.000Z`));
 }
 
 function resolveOrderRange(key: DashboardRangeKey, todayKey: string) {
@@ -133,6 +129,7 @@ export function normalizeOrderFilters(
     : params.status;
   const searchRaw = Array.isArray(params.q) ? params.q[0] : params.q;
   const pageRaw = Array.isArray(params.page) ? params.page[0] : params.page;
+  const sortRaw = Array.isArray(params.sort) ? params.sort[0] : params.sort;
   const parsedPage = Number(pageRaw);
 
   return {
@@ -146,6 +143,10 @@ export function normalizeOrderFilters(
         ? Math.min(Math.floor(parsedPage), 999)
         : 1,
     range: normalizeRange(params.range),
+    sort:
+      sortRaw && sortRaw in SORT_OPTIONS
+        ? (sortRaw as OrderSortKey)
+        : "date-desc",
   };
 }
 
@@ -199,51 +200,6 @@ function customerName(order: WooOrder): string {
     .trim();
 
   return name || billing?.email || "Guest";
-}
-
-function buildTrend(
-  rangeKey: DashboardRangeKey,
-  report: SalesReport | null,
-  todayKey: string,
-): OrderSalesPoint[] {
-  const totals = report?.totals ?? {};
-
-  if (rangeKey === "6months" || rangeKey === "1year" || rangeKey === "all") {
-    const [year, month] = todayKey.split("-").map(Number);
-
-    return Array.from({ length: 6 }, (_, index) => {
-      const monthKey = new Date(Date.UTC(year, month - 6 + index, 1))
-        .toISOString()
-        .slice(0, 7);
-      const entry = Object.entries(totals).reduce(
-        (sum, [date, value]) =>
-          date.startsWith(`${monthKey}-`)
-            ? {
-                orders: sum.orders + value.orders,
-                revenue: sum.revenue + value.sales,
-              }
-            : sum,
-        { orders: 0, revenue: 0 },
-      );
-
-      return {
-        label: shortMonth(monthKey),
-        orders: entry.orders,
-        revenue: entry.revenue,
-      };
-    });
-  }
-
-  return Array.from({ length: 14 }, (_, index) => {
-    const date = addDays(todayKey, index - 13);
-    const entry = totals[date];
-
-    return {
-      label: shortWeekday(date),
-      orders: entry?.orders ?? 0,
-      revenue: entry?.sales ?? 0,
-    };
-  });
 }
 
 function mapOrderListItem(
@@ -366,6 +322,8 @@ export async function getOrdersPageData(
       search: filters.search,
       after: `${range.startDate}T00:00:00`,
       before: `${range.endDate}T23:59:59`,
+      orderby: SORT_OPTIONS[filters.sort].orderby,
+      order: SORT_OPTIONS[filters.sort].order,
     }),
   ]);
 
@@ -389,6 +347,10 @@ export async function getOrdersPageData(
     ordersResult.status === "fulfilled" ? ordersResult.value.orders : [];
   const hasMore =
     ordersResult.status === "fulfilled" ? ordersResult.value.hasMore : false;
+  const totalResults =
+    ordersResult.status === "fulfilled" ? ordersResult.value.total : 0;
+  const totalPages =
+    ordersResult.status === "fulfilled" ? ordersResult.value.totalPages : 0;
 
   const totalOrders = report?.totalOrders ?? 0;
   const totalRevenue = report?.totalSales ?? 0;
@@ -398,7 +360,6 @@ export async function getOrdersPageData(
     totalRevenue,
     averageOrderValue: totalOrders > 0 ? totalRevenue / totalOrders : 0,
     statusTotals,
-    trend: buildTrend(filters.range, report, todayKey),
     rangeLabel: range.label,
     startDate: range.startDate,
     endDate: range.endDate,
@@ -410,6 +371,8 @@ export async function getOrdersPageData(
     page: filters.page,
     perPage: PER_PAGE,
     hasMore,
+    totalPages,
+    totalResults,
     stats,
     currencySymbol,
     filters,

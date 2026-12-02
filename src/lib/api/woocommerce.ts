@@ -207,15 +207,22 @@ export async function getOrdersPage(options: {
   search?: string;
   after?: string;
   before?: string;
-}): Promise<{ orders: WooOrder[]; hasMore: boolean }> {
+  orderby?: string;
+  order?: "asc" | "desc";
+}): Promise<{
+  orders: WooOrder[];
+  hasMore: boolean;
+  total: number;
+  totalPages: number;
+}> {
   const config = getWooCommerceConfig();
   const perPage = Math.min(Math.max(options.perPage ?? 20, 1), 50);
   const page = Math.max(options.page ?? 1, 1);
   const query = new URLSearchParams({
-    per_page: String(perPage + 1),
+    per_page: String(perPage),
     page: String(page),
-    orderby: "date",
-    order: "desc",
+    orderby: options.orderby ?? "date",
+    order: options.order ?? "desc",
   });
 
   if (options.status && options.status !== "any") {
@@ -234,12 +241,34 @@ export async function getOrdersPage(options: {
     query.set("before", options.before);
   }
 
-  const data = await serverFetch<WooOrder[]>(
+  const response = await fetch(
     `${baseUrl(config)}/orders?${query.toString()}`,
-    { headers: headers(config) },
+    {
+      headers: headers(config),
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+    },
   );
 
-  return { orders: data.slice(0, perPage), hasMore: data.length > perPage };
+  if (!response.ok) {
+    const message = await response.text();
+    throw new Error(
+      `WooCommerce orders request failed (${response.status}): ${message.slice(0, 200)}`,
+    );
+  }
+
+  const data = (await response.json()) as WooOrder[];
+  const total = Number(response.headers.get("x-wp-total") ?? data.length);
+  const totalPages = Number(
+    response.headers.get("x-wp-totalpages") ?? (data.length > 0 ? 1 : 0),
+  );
+
+  return {
+    orders: data,
+    hasMore: page < totalPages,
+    total,
+    totalPages,
+  };
 }
 
 // GET /wp-json/wc/v3/orders/{id}

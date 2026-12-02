@@ -10,6 +10,7 @@ export async function GET(request: Request) {
     q: params.get("q") ?? undefined,
     page: params.get("page") ?? undefined,
     range: params.get("range") ?? undefined,
+    sort: params.get("sort") ?? undefined,
   });
 
   try {

@@ -206,18 +206,11 @@ export interface OrderDetail {
   notes: OrderNoteView[];
 }
 
-export interface OrderSalesPoint {
-  label: string;
-  orders: number;
-  revenue: number;
-}
-
 export interface OrderStats {
   totalOrders: number;
   totalRevenue: number;
   averageOrderValue: number;
   statusTotals: OrderStatusTotal[];
-  trend: OrderSalesPoint[];
   rangeLabel: string;
   startDate: string;
   endDate: string;
@@ -230,11 +223,19 @@ export interface OrderProductOption {
   price: number;
 }
 
+export type OrderSortKey =
+  | "date-desc"
+  | "date-asc"
+  | "id-desc"
+  | "id-asc"
+  | "modified-desc";
+
 export interface OrderListFilters {
   status: string;
   search: string;
   page: number;
   range: DashboardRangeKey;
+  sort: OrderSortKey;
 }
 
 export interface OrderListPageData {
@@ -242,6 +243,8 @@ export interface OrderListPageData {
   page: number;
   perPage: number;
   hasMore: boolean;
+  totalPages: number;
+  totalResults: number;
   stats: OrderStats;
   currencySymbol: string;
   filters: OrderListFilters;
