@@ -263,6 +263,9 @@ function productPayload(input: ProductCreateInput | ProductUpdateInput) {
       ? [{ src: input.imageUrl.trim() }]
       : [];
   }
+  if (input.categoryIds !== undefined) {
+    payload.categories = input.categoryIds.map((id) => ({ id }));
+  }
   if ("type" in input) payload.type = source.type;
   if ("attributes" in input && input.attributes) {
     payload.attributes = input.attributes;
@@ -444,6 +447,42 @@ export async function bulkUpdateProductStock(
   );
 
   return results;
+}
+
+export async function getProductCategories() {
+  const config = getWooCommerceConfig();
+  const query = new URLSearchParams({
+    per_page: "100",
+    orderby: "name",
+    order: "asc",
+  });
+
+  return serverFetch<import("@/types").WooProductCategory[]>(
+    `${baseUrl(config)}/products/categories?${query.toString()}`,
+    { headers: headers(config) },
+  );
+}
+
+export async function createProductCategory(
+  input: import("@/types").ProductCategoryCreateInput,
+) {
+  const config = getWooCommerceConfig();
+  const payload: Record<string, unknown> = {
+    name: input.name.trim(),
+  };
+
+  if (input.parent && input.parent > 0) payload.parent = input.parent;
+  if (input.description?.trim()) payload.description = input.description.trim();
+  if (input.imageUrl?.trim()) payload.image = { src: input.imageUrl.trim() };
+
+  return serverFetch<import("@/types").WooProductCategory>(
+    `${baseUrl(config)}/products/categories`,
+    {
+      method: "POST",
+      headers: writeHeaders(config),
+      body: JSON.stringify(payload),
+    },
+  );
 }
 
 export async function deleteProduct(id: number): Promise<WooProduct> {

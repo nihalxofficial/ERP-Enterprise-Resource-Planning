@@ -346,6 +346,7 @@ export async function getProductDetail(id: number): Promise<ProductDetail> {
     categories: (product.categories ?? [])
       .map((category) => category.name)
       .filter((name): name is string => Boolean(name)),
+    categoryIds: (product.categories ?? []).map((category) => category.id),
     attributeOptions: (product.attributes ?? [])
       .filter((attribute) => (attribute.options ?? []).length > 0)
       .map((attribute) => ({

@@ -177,11 +177,29 @@ export interface ProductListItem {
   dateCreated: string;
 }
 
+export interface WooProductCategory {
+  id: number;
+  name: string;
+  slug: string;
+  parent: number;
+  description: string;
+  count: number;
+  image?: { src: string } | null;
+}
+
+export interface ProductCategoryCreateInput {
+  name: string;
+  parent?: number;
+  description?: string;
+  imageUrl?: string;
+}
+
 export interface ProductDetail extends ProductListItem {
   description: string;
   regularPrice: number;
   salePrice: number;
   categories: string[];
+  categoryIds: number[];
   attributeOptions: Array<{ name: string; options: string[] }>;
   variations: WooProductVariation[];
 }
@@ -235,6 +253,7 @@ export interface ProductCreateInput {
   lowStockAmount?: number;
   description?: string;
   imageUrl?: string;
+  categoryIds?: number[];
   attributes?: WooProductAttribute[];
   variants?: ProductVariantCreateInput[];
 }
@@ -251,6 +270,7 @@ export interface ProductUpdateInput {
   lowStockAmount?: number;
   description?: string;
   imageUrl?: string;
+  categoryIds?: number[];
   attributes?: WooProductAttribute[];
 }
 
