@@ -4,14 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
-  BellRing,
   Boxes,
   ChevronRight,
   LayoutDashboard,
-  RefreshCw,
   Settings,
   ShoppingCart,
-  Store,
   Truck,
   UserCog,
   Users,
@@ -22,16 +19,13 @@ import { NavItem } from "@/types";
 
 export const SIDEBAR_NAV_ITEMS: NavItem[] = [
   { id: "dashboard", label: "Dashboard", href: "/dashboard" },
-  { id: "woocommerce", label: "WooCommerce", href: "#" },
   { id: "orders", label: "Orders", href: "/orders" },
-  { id: "steadfast", label: "Steadfast", href: "#" },
+  { id: "products", label: "Products", href: "#" },
   { id: "customers", label: "Customers", href: "#" },
-  { id: "inventory", label: "Inventory", href: "#" },
+  { id: "courier", label: "Courier", href: "#" },
   { id: "accounts", label: "Accounts", href: "#" },
-  { id: "employees", label: "Employees", href: "#" },
   { id: "reports", label: "Reports", href: "#" },
-  { id: "automation", label: "Automation", href: "#" },
-  { id: "notifications", label: "Notifications", href: "#" },
+  { id: "employees", label: "Employees", href: "#" },
   { id: "settings", label: "Settings", href: "#" },
 ];
 
@@ -42,16 +36,13 @@ interface SidebarProps {
 
 const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   dashboard: LayoutDashboard,
-  woocommerce: Store,
   orders: ShoppingCart,
-  steadfast: Truck,
+  products: Boxes,
   customers: Users,
-  inventory: Boxes,
+  courier: Truck,
   accounts: Wallet,
-  employees: UserCog,
   reports: BarChart3,
-  automation: RefreshCw,
-  notifications: BellRing,
+  employees: UserCog,
   settings: Settings,
 };
 
@@ -61,18 +52,15 @@ const NAV_GROUPS: { label: string; ids: string[] }[] = [
   { label: "Overview", ids: ["dashboard"] },
   {
     label: "Commerce",
-    ids: ["woocommerce", "orders", "steadfast", "customers", "inventory"],
+    ids: ["orders", "products", "customers", "courier"],
+  },
+  {
+    label: "Finance",
+    ids: ["accounts", "reports"],
   },
   {
     label: "Workspace",
-    ids: [
-      "accounts",
-      "employees",
-      "reports",
-      "automation",
-      "notifications",
-      "settings",
-    ],
+    ids: ["employees", "settings"],
   },
 ];
 
