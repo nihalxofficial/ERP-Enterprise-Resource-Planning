@@ -2,7 +2,7 @@
 
 import { Fragment } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   BarChart3,
   Boxes,
@@ -51,11 +51,12 @@ const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 const NAV_ITEM_MAP = new Map(SIDEBAR_NAV_ITEMS.map((item) => [item.id, item]));
 
 const ORDER_SUBLINKS = [
-  { label: "All Orders", href: "/orders" },
-  { label: "Add Order", href: "/orders/add" },
+  { label: "All Orders", href: "/orders", status: "any" },
+  { label: "Add Order", href: "/orders/add", status: null },
   ...ORDER_STATUS_OPTIONS.map((status) => ({
     label: status.label,
     href: `/orders?status=${status.value}`,
+    status: status.value as string | null,
   })),
 ];
 
@@ -77,6 +78,16 @@ const NAV_GROUPS: { label: string; ids: string[] }[] = [
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const activeStatus = searchParams.get("status") ?? "any";
+
+  const isOrderSublinkActive = (sublink: (typeof ORDER_SUBLINKS)[number]) => {
+    if (sublink.href === "/orders/add") {
+      return pathname === "/orders/add";
+    }
+
+    return pathname === "/orders" && sublink.status === activeStatus;
+  };
 
   return (
     <>
@@ -175,7 +186,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                                 key={sublink.href}
                                 href={sublink.href}
                                 onClick={onClose}
-                                className="block rounded-md px-2 py-1.5 text-[11px] font-medium text-slate-500 hover:bg-slate-50 hover:text-indigo-600"
+                                className={`block rounded-md px-2 py-1.5 text-[11px] font-medium ${
+                                  isOrderSublinkActive(sublink)
+                                    ? "bg-indigo-50 text-indigo-700"
+                                    : "text-slate-500 hover:bg-slate-50 hover:text-indigo-600"
+                                }`}
                               >
                                 {sublink.label}
                               </Link>
