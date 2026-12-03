@@ -14,6 +14,8 @@ import {
   XCircle,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
+import DbNotice from "@/components/ui/DbNotice";
+import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
 import { formatMoney } from "@/lib/format";
 import type { CustomerDetail, CustomerOrderSummary } from "@/types";
@@ -162,6 +164,10 @@ export default function CustomerDetailView({
               <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <ShieldAlert className="h-3.5 w-3.5 text-amber-600" />
                 SteadFast Courier Record
+                <FormulaHint
+                  label="SteadFast Courier Record"
+                  formula="Live delivery & cancellation ratio across SteadFast merchants for this phone number."
+                />
               </div>
               <p className="mt-1 text-xs text-slate-700">
                 Delivery:{" "}
@@ -189,6 +195,7 @@ export default function CustomerDetailView({
           label="Total Orders"
           value={customer.ordersCount.toLocaleString("en-US")}
           hint="All WooCommerce orders"
+          formula="Total WooCommerce orders placed by this customer."
           iconClassName="bg-indigo-50 text-indigo-600"
           icon={<ShoppingBag className="h-[18px] w-[18px]" />}
         />
@@ -196,6 +203,7 @@ export default function CustomerDetailView({
           label="Total Spent"
           value={formatMoney(customer.totalSpent, currencySymbol)}
           hint="Excludes cancelled orders"
+          formula="Sum of non-cancelled WooCommerce order totals."
           iconClassName="bg-emerald-50 text-emerald-600"
           icon={<Wallet className="h-[18px] w-[18px]" />}
         />
@@ -203,9 +211,18 @@ export default function CustomerDetailView({
           label="Cancelled Orders"
           value={customer.cancelledCount.toLocaleString("en-US")}
           hint="WooCommerce cancel history"
+          formula="Count of WooCommerce orders with status cancelled."
           iconClassName="bg-rose-50 text-rose-600"
           icon={<XCircle className="h-[18px] w-[18px]" />}
         />
+      </div>
+
+      {/* Internal Customer Notes (DB Required) */}
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 className="mb-3 text-sm font-bold text-slate-900">
+          Internal Customer Notes
+        </h2>
+        <DbNotice message="Saving internal staff notes per customer requires a database." />
       </div>
 
       {/* Previous Order History */}

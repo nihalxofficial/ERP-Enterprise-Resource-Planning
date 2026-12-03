@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { SearchField } from "@heroui/react";
 import { Plus, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/Button";
+import DbNotice from "@/components/ui/DbNotice";
 import FilterSelect from "@/components/ui/FilterSelect";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import ProductStats from "./ProductStats";
@@ -257,6 +258,8 @@ export default function ProductsView({
       )}
 
       <ProductStats stats={data.stats} />
+
+      <DbNotice message="Stock movement history & automatic low-stock alert logs require a database. Return barcode-scan stock restoration is available on Courier → Barcode Scan." />
 
       <section className="space-y-3" aria-labelledby="all-products-heading">
         <div className="flex items-center gap-2">
