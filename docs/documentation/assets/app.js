@@ -7,6 +7,10 @@ const icon = {
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M4 5h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 8H7"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>',
   products:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12.1V21"/></svg>',
+  customers:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
+  courier:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>',
   integrations:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M9 7V4M15 7V4M7 7h10v5a5 5 0 0 1-10 0V7ZM12 17v3"/></svg>',
   faq:
@@ -17,7 +21,9 @@ const pages = [
   { id: "index", href: "index.html", label: "Overview", group: "Overview", icon: icon.overview },
   { id: "dashboard", href: "dashboard.html", label: "Dashboard", group: "Pages", icon: icon.dashboard },
   { id: "orders", href: "orders.html", label: "Orders", group: "Pages", icon: icon.orders },
-  { id: "products", href: "products.html", label: "Inventory", group: "Pages", icon: icon.products },
+  { id: "products", href: "products.html", label: "Products", group: "Pages", icon: icon.products },
+  { id: "customers", href: "customers.html", label: "Customers", group: "Pages", icon: icon.customers },
+  { id: "courier", href: "courier.html", label: "Courier", group: "Pages", icon: icon.courier },
   { id: "integrations", href: "integrations.html", label: "Woo + SteadFast", group: "Reference", icon: icon.integrations },
   { id: "faq", href: "faq.html", label: "Global FAQ", group: "Reference", icon: icon.faq },
 ];
@@ -40,7 +46,7 @@ if (header) {
         </a>
         <div class="hidden items-center gap-2 text-[11px] font-semibold text-slate-500 sm:flex">
           <span class="pill rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-emerald-700">Implemented pages</span>
-          <span class="pill rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Updated 02 Dec 2026</span>
+          <span class="pill rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Updated 03 Dec 2026</span>
         </div>
       </div>
       <div id="site-mobile-nav" class="border-t border-slate-100 px-4 py-2 lg:hidden"></div>
