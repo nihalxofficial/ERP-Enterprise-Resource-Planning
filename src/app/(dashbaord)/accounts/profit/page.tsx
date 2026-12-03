@@ -128,7 +128,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       </div>
 
       <p className="text-[11px] text-slate-500">
-        Estimated net profit is {formatMoney(data.estimatedNetProfit, data.currencySymbol)} before expenses, return charges, and courier charges.
+        Net profit is not shown because expenses, return charges, and courier charges need extra data. Only gross profit is displayed.
       </p>
     </div>
   );

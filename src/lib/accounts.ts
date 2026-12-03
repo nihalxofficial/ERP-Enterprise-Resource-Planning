@@ -319,7 +319,6 @@ export async function getAccountsData(
     costedRevenue,
     grossProfit,
     coverage,
-    estimatedNetProfit: grossProfit,
     monthly: monthlyRows,
     productRows: rows,
     missingCostProducts: rows.filter((row) => !row.costKnown).length,

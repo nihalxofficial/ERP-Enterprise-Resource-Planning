@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import Link from "next/link";
 import {
   BarChart3,
-  Percent,
+  PackageCheck,
   TrendingUp,
   Truck,
   Wallet,
@@ -41,11 +41,11 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
       iconClass: "bg-emerald-50 text-emerald-600",
     },
     {
-      label: "Estimated Net",
-      value: formatMoney(data.estimatedNetProfit, data.currencySymbol),
-      hint: "Before expenses & courier charge",
-      formula: "Gross profit for now. Expenses, return charges, and courier charges are not deducted yet.",
-      Icon: Percent,
+      label: "COD in Transit",
+      value: formatMoney(data.codInTransit, data.currencySymbol),
+      hint: "Active parcel states",
+      formula: "In review + Delivery processing + COD processing COD amounts.",
+      Icon: PackageCheck,
       iconClass: "bg-sky-50 text-sky-600",
     },
     {

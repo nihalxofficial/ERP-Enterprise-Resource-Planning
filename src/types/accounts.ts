@@ -50,7 +50,6 @@ export interface AccountsData {
   costedRevenue: number;
   grossProfit: number;
   coverage: number;
-  estimatedNetProfit: number;
   monthly: AccountsMonthRow[];
   productRows: ProductProfitRow[];
   missingCostProducts: number;
