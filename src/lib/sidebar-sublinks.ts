@@ -114,6 +114,21 @@ export const COURIER_SUBLINKS: SidebarSublink[] = [
     href: "/courier/pickups",
     path: "/courier/pickups",
   },
+  {
+    label: "Order Edit & Resend",
+    href: "/courier/manage",
+    path: "/courier/manage",
+  },
+  {
+    label: "Reminders",
+    href: "/courier/reminders",
+    path: "/courier/reminders",
+  },
+  {
+    label: "Barcode Scan",
+    href: "/courier/scan",
+    path: "/courier/scan",
+  },
 ];
 
 export const ACCOUNTS_SUBLINKS: SidebarSublink[] = [
@@ -250,6 +265,15 @@ export function getActiveCourierSublink(
   }
   if (pathname === "/courier/pickups") {
     return byHref(COURIER_SUBLINKS, "/courier/pickups");
+  }
+  if (pathname === "/courier/manage") {
+    return byHref(COURIER_SUBLINKS, "/courier/manage");
+  }
+  if (pathname === "/courier/reminders") {
+    return byHref(COURIER_SUBLINKS, "/courier/reminders");
+  }
+  if (pathname === "/courier/scan") {
+    return byHref(COURIER_SUBLINKS, "/courier/scan");
   }
   if (pathname === "/courier") {
     return byHref(COURIER_SUBLINKS, "/courier");
