@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createOrder } from "@/lib/api/woocommerce";
+import { createOrder } from "@/lib/action/orders";
 import { isEditableOrderStatus } from "@/lib/order-status";
 import { getOrdersPageData, normalizeOrderFilters } from "@/lib/orders";
 import type { OrderCreateInput } from "@/types";

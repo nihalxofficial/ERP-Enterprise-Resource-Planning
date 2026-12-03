@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { bulkUpdateProductStock } from "@/lib/api/woocommerce";
+import { bulkUpdateProductStock } from "@/lib/action/products";
 import type { ProductBulkStockInput } from "@/types";
 
 const ACTIONS = new Set(["set", "add", "remove"]);

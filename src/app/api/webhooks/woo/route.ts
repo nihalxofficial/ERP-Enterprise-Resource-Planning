@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
-import { bookSteadfastForOrder } from "@/lib/courier";
+import { bookSteadfastForOrder } from "@/lib/action/courier";
 import { getWooCommerceWebhookSecret } from "@/lib/config/env";
 import type { WooOrder } from "@/types";
 

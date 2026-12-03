@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { deleteOrder, updateOrder } from "@/lib/api/woocommerce";
-import { bookSteadfastForOrder } from "@/lib/courier";
+import { deleteOrder, updateOrder } from "@/lib/action/orders";
+import { bookSteadfastForOrder } from "@/lib/action/courier";
 import { isEditableOrderStatus } from "@/lib/order-status";
 import { getOrderDetail } from "@/lib/orders";
 import type { OrderUpdateInput } from "@/types";

@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server";
-import { updateProduct } from "@/lib/api/woocommerce";
-import type {
-  ProductBulkStatusInput,
-  ProductBulkStatusResult,
-  WooProductStatus,
-} from "@/types";
+import { bulkUpdateProductStatus } from "@/lib/action/products";
+import type { ProductBulkStatusInput, WooProductStatus } from "@/types";
 
 const STATUSES = new Set<WooProductStatus>([
   "publish",
@@ -44,27 +40,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const result: ProductBulkStatusResult = { updated: [], failed: [] };
-
-  await Promise.all(
-    ids.map(async (id) => {
-      try {
-        await updateProduct(id, { status: input.status });
-        result.updated.push(id);
-      } catch (error) {
-        result.failed.push({
-          id,
-          error:
-            error instanceof Error
-              ? error.message
-              : "Product could not be updated.",
-        });
-      }
-    }),
+  return NextResponse.json(
+    await bulkUpdateProductStatus(ids, input.status),
   );
-
-  result.updated.sort((a, b) => a - b);
-  result.failed.sort((a, b) => a.id - b.id);
-
-  return NextResponse.json(result);
 }

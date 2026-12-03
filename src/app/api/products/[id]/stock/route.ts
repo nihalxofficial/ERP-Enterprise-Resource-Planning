@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import {
   updateProductStock,
   updateProductVariationStock,
-} from "@/lib/api/woocommerce";
+} from "@/lib/action/products";
 import type { ProductStockAdjustmentInput } from "@/types";
 
 export async function POST(

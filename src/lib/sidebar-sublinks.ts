@@ -60,18 +60,6 @@ export const PRODUCT_SUBLINKS: SidebarSublink[] = [
     match: { stock: "outofstock" },
   },
   {
-    label: "Simple",
-    href: "/products?type=simple",
-    path: "/products",
-    match: { type: "simple" },
-  },
-  {
-    label: "Variable",
-    href: "/products?type=variable",
-    path: "/products",
-    match: { type: "variable" },
-  },
-  {
     label: "Return Restock",
     href: "/products/returns",
     path: "/products/returns",
@@ -209,14 +197,9 @@ export function getActiveProductSublink(
   }
 
   const stock = searchParams.get("stock") ?? "all";
-  const type = searchParams.get("type") ?? "all";
 
   if (["instock", "low", "outofstock"].includes(stock)) {
     return byHref(PRODUCT_SUBLINKS, `/products?stock=${stock}`);
-  }
-
-  if (type === "simple" || type === "variable") {
-    return byHref(PRODUCT_SUBLINKS, `/products?type=${type}`);
   }
 
   return byHref(PRODUCT_SUBLINKS, "/products");

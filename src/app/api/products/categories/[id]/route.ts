@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import {
   deleteProductCategory,
   updateProductCategory,
-} from "@/lib/api/woocommerce";
+} from "@/lib/action/products";
 import type { ProductCategoryUpdateInput } from "@/types";
 
 function parseId(value: string): number | null {

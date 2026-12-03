@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createSteadfastPickupRequest } from "@/lib/api/steadfast";
+import { createSteadfastPickupRequest } from "@/lib/action/courier";
 import type { SteadfastPickupRequestInput } from "@/types";
 
 export async function POST(request: Request) {

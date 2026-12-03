@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createOrderNote } from "@/lib/api/woocommerce";
+import { createOrderNote } from "@/lib/action/orders";
 import type { OrderNoteInput } from "@/types";
 
 export async function POST(

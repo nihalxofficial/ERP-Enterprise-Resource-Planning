@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import {
   deleteProductVariation,
   updateProductVariation,
-} from "@/lib/api/woocommerce";
+} from "@/lib/action/products";
 import type { ProductVariationInput } from "@/types";
 
 function parseId(value: string): number | null {

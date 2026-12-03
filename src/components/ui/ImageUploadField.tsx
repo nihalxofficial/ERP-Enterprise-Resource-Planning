@@ -68,6 +68,7 @@ export default function ImageUploadField({
           {uploading ? "Uploading..." : "Upload image"}
           <input
             type="file"
+            aria-label="Upload product image"
             accept="image/jpeg,image/png,image/webp,image/gif"
             className="sr-only"
             disabled={uploading}

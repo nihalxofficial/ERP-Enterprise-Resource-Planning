@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, Chip } from "@heroui/react";
+import { Card, Checkbox, Chip } from "@heroui/react";
 import { ArrowLeft, Boxes, PackageCheck, RotateCcw } from "lucide-react";
 import Button from "@/components/ui/Button";
 import DbNotice from "@/components/ui/DbNotice";
@@ -148,18 +148,18 @@ export default function ProductReturnRestockView({
       </div>
 
       {error && (
-        <Card className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 shadow-none">
+        <Card className="soft-inset rounded-2xl border border-rose-200/80 bg-rose-50/80 p-3 text-xs text-rose-700 shadow-none">
           {error}
         </Card>
       )}
 
       {success && (
-        <Card className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 shadow-none">
+        <Card className="soft-inset rounded-2xl border border-emerald-200/80 bg-emerald-50/80 p-3 text-xs text-emerald-700 shadow-none">
           {success}
         </Card>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">
         {initialRows.length === 0 ? (
           <p className="p-12 text-center text-xs text-slate-500">
             No cancelled orders found in recent WooCommerce orders.
@@ -173,19 +173,23 @@ export default function ProductReturnRestockView({
               <thead>
                 <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
                   <th className="w-10 px-4 py-3">
-                    <input
-                      type="checkbox"
-                      checked={allSelected}
+                    <Checkbox
                       aria-label="Select all cancelled orders"
-                      onChange={(event) =>
+                      isSelected={allSelected}
+                      onChange={(isSelected) =>
                         setSelectedOrderIds(
-                          event.target.checked
+                          isSelected
                             ? initialRows.map((row) => row.orderId)
                             : [],
                         )
                       }
-                      className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
-                    />
+                    >
+                      <Checkbox.Content>
+                        <Checkbox.Control>
+                          <Checkbox.Indicator />
+                        </Checkbox.Control>
+                      </Checkbox.Content>
+                    </Checkbox>
                   </th>
                   <th className="px-4 py-3 font-bold">Order</th>
                   <th className="px-4 py-3 font-bold">Customer</th>
@@ -199,19 +203,23 @@ export default function ProductReturnRestockView({
                 {initialRows.map((row) => (
                   <tr key={row.orderId} className="hover:bg-slate-50">
                     <td className="px-4 py-3">
-                      <input
-                        type="checkbox"
-                        checked={selectedOrderIds.includes(row.orderId)}
+                      <Checkbox
                         aria-label={`Select order #${row.orderNumber}`}
-                        onChange={(event) =>
+                        isSelected={selectedOrderIds.includes(row.orderId)}
+                        onChange={(isSelected) =>
                           setSelectedOrderIds((current) =>
-                            event.target.checked
+                            isSelected
                               ? [...current, row.orderId]
                               : current.filter((id) => id !== row.orderId),
                           )
                         }
-                        className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
-                      />
+                      >
+                        <Checkbox.Content>
+                          <Checkbox.Control>
+                            <Checkbox.Indicator />
+                          </Checkbox.Control>
+                        </Checkbox.Content>
+                      </Checkbox>
                     </td>
                     <td className="px-4 py-3 text-xs font-semibold text-indigo-600">
                       #{row.orderNumber}

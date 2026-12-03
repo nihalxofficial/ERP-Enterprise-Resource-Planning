@@ -2,10 +2,12 @@ import { NextResponse } from "next/server";
 import {
   deleteProduct,
   deleteProductVariation,
-  getProductById,
-  getProductVariations,
   updateProduct,
   updateProductVariation,
+} from "@/lib/action/products";
+import {
+  getProductById,
+  getProductVariations,
 } from "@/lib/api/woocommerce";
 import { getProductDetail } from "@/lib/products";
 import type { ProductUpdateInput, WooProductStatus } from "@/types";

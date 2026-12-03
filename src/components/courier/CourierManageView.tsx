@@ -140,7 +140,7 @@ export default function CourierManageView() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          invoice: `${order.number}-R`,
+          invoice: `${order.number}-R-${Date.now().toString().slice(-6)}`,
           recipientName:
             `${order.firstName} ${order.lastName}`.trim() || "Customer",
           recipientPhone: order.phone,
@@ -196,7 +196,7 @@ export default function CourierManageView() {
 
       <DbNotice message="Saving Cancel Request logs, COD/Zone change logs, Internal Parcel Notes, and Resend history links requires a database. SteadFast does not allow editing or cancelling booked parcels via API." />
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1">
             <TextField
@@ -216,19 +216,19 @@ export default function CourierManageView() {
       </div>
 
       {error && (
-        <Card className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 shadow-none">
+        <Card className="soft-inset rounded-2xl border border-rose-200/80 bg-rose-50/80 p-3 text-xs text-rose-700 shadow-none">
           {error}
         </Card>
       )}
 
       {success && (
-        <Card className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 shadow-none">
+        <Card className="soft-inset rounded-2xl border border-emerald-200/80 bg-emerald-50/80 p-3 text-xs text-emerald-700 shadow-none">
           {success}
         </Card>
       )}
 
       {order && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
               <Pencil className="h-4 w-4 text-indigo-600" />

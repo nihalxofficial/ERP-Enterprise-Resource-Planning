@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createProductVariation } from "@/lib/api/woocommerce";
+import { createProductVariation } from "@/lib/action/products";
 import type { ProductVariationInput } from "@/types";
 
 export async function POST(

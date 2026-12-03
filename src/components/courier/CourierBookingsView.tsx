@@ -117,7 +117,7 @@ export default function CourierBookingsView({
       )}
 
       {data.warnings.length > 0 && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+        <div className="soft-inset rounded-2xl border border-amber-200/80 bg-amber-50/80 px-4 py-3 text-xs text-amber-800">
           {data.warnings.join(" ")}
         </div>
       )}
@@ -130,28 +130,32 @@ export default function CourierBookingsView({
 
       <DbNotice message="SteadFast API only lists active states (In Review, Delivery Processing, COD Processing, Return Requests). Saving old delivered booking history permanently requires a database + webhook sync." />
 
-      <section className="space-y-3" aria-labelledby="all-bookings-heading">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="all-bookings-heading" className="text-sm font-bold text-slate-900">
-            All Bookings
-          </h2>
+      <section aria-labelledby="all-bookings-heading">
+        <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+            <div>
+              <h2 id="all-bookings-heading" className="text-sm font-bold text-slate-900">
+                All Bookings
+              </h2>
+              <p className="mt-0.5 text-[11px] text-slate-500">
+                Active SteadFast parcels by state
+              </p>
+            </div>
 
-          <FilterSelect
-            hideLabel
-            label="Parcel state"
-            value={data.filter}
-            options={STATE_OPTIONS}
-            className="w-52"
-            onChange={(value) => load(value as CourierStateFilter, 1)}
-          />
-        </div>
-
-        <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
+            <FilterSelect
+              hideLabel
+              label="Parcel state"
+              value={data.filter}
+              options={STATE_OPTIONS}
+              className="w-52"
+              onChange={(value) => load(value as CourierStateFilter, 1)}
+            />
+          </div>
           {data.bookings.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-left text-sm">
                 <thead>
-                  <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
+                  <tr className="bg-slate-50/80 text-[10px] uppercase tracking-[0.12em] text-slate-500">
                     <th className="px-4 py-3 font-bold">Consignment</th>
                     <th className="px-4 py-3 font-bold">Invoice</th>
                     <th className="px-4 py-3 font-bold">Recipient</th>

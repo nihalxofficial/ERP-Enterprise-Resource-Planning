@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createProduct } from "@/lib/api/woocommerce";
+import { createProduct } from "@/lib/action/products";
 import {
   getProductsPageData,
   normalizeProductFilters,

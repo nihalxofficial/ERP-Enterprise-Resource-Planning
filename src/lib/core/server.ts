@@ -24,7 +24,6 @@ export async function serverFetch<T>(
 }
 
 // Same reusable mutation helper as the reference pattern.
-// Phase 2 only performs reads, so this is not used by the dashboard yet.
 export async function serverMutation<T>(
   url: string,
   data: unknown = null,
