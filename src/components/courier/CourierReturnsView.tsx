@@ -93,7 +93,7 @@ export default function CourierReturnsView({
       </div>
 
       <div className="grid gap-5 lg:grid-cols-5">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card lg:col-span-2">
           <div className="mb-4 flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
               <RotateCcw className="h-4 w-4" />
@@ -154,7 +154,7 @@ export default function CourierReturnsView({
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm lg:col-span-3">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card lg:col-span-3">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <h2 className="text-sm font-bold text-slate-900">
               SteadFast return queue

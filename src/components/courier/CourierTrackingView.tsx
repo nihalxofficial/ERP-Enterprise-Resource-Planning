@@ -91,7 +91,7 @@ export default function CourierTrackingView({
         </p>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <FilterSelect
             label="Lookup by"
@@ -124,7 +124,7 @@ export default function CourierTrackingView({
       )}
 
       {result && (
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="space-y-4 rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
@@ -161,7 +161,7 @@ export default function CourierTrackingView({
                 {result.steps.map((step, index) => (
                   <div
                     key={`${step.createdAt}-${index}`}
-                    className="flex items-start justify-between gap-4 rounded-lg border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-xs"
+                    className="flex items-start justify-between gap-4 soft-inset rounded-xl border border-slate-200/70 bg-white/70 px-3.5 py-2.5 text-xs"
                   >
                     <span className="font-medium text-slate-800">
                       {step.text}

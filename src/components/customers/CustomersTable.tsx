@@ -40,7 +40,7 @@ export default function CustomersTable({
   onView,
 }: CustomersTableProps) {
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
       {customers.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] text-left text-sm">

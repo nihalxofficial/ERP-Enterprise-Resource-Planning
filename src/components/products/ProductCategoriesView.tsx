@@ -101,7 +101,7 @@ export default function ProductCategoriesView({
         </Card>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <div className="flex items-center gap-2">
             <FolderOpen className="h-4 w-4 text-indigo-600" />

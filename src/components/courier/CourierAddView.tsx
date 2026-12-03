@@ -179,7 +179,7 @@ export default function CourierAddView({
       )}
 
       <div className="grid gap-5 lg:grid-cols-5">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-3">
+        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card lg:col-span-3">
           <div className="mb-4 flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
               <PackagePlus className="h-4 w-4" />
@@ -261,7 +261,7 @@ export default function CourierAddView({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card lg:col-span-2">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <h2 className="text-sm font-bold text-slate-900">
@@ -309,7 +309,7 @@ export default function CourierAddView({
               {unbookedOrders.map((order) => (
                 <div
                   key={order.id}
-                  className="flex items-start justify-between gap-2 rounded-lg border border-slate-200 p-3 text-xs hover:bg-slate-50"
+                  className="flex items-start justify-between gap-2 soft-inset rounded-xl border border-slate-200/70 bg-white/70 p-3 text-xs hover:bg-slate-50"
                 >
                   <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5">
                     <input

@@ -6,11 +6,11 @@ export default function CourierSkeleton() {
         {Array.from({ length: 5 }, (_, index) => (
           <div
             key={index}
-            className="h-28 animate-pulse rounded-xl border border-slate-200 bg-white"
+            className="h-28 animate-pulse rounded-2xl border border-slate-200/70 bg-white/80 soft-inset"
           />
         ))}
       </div>
-      <div className="h-96 animate-pulse rounded-xl border border-slate-200 bg-white" />
+      <div className="h-96 animate-pulse rounded-2xl border border-slate-200/70 bg-white/80 soft-inset" />
     </div>
   );
 }

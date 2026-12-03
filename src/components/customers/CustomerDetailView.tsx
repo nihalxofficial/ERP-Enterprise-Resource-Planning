@@ -130,7 +130,7 @@ export default function CustomerDetailView({
       </div>
 
       {/* Customer Info */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
@@ -158,7 +158,7 @@ export default function CustomerDetailView({
           </div>
 
           {fraudScore && (
-            <Card className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 shadow-none">
+            <Card className="rounded-2xl border border-slate-200/70 bg-slate-50/80 px-4 py-3 shadow-none">
               <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <ShieldAlert className="h-3.5 w-3.5 text-amber-600" />
                 SteadFast Courier Record
@@ -209,7 +209,7 @@ export default function CustomerDetailView({
       </div>
 
       {/* Previous Order History */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <h2 className="text-sm font-bold text-slate-900">
             Previous Order History
@@ -227,7 +227,7 @@ export default function CustomerDetailView({
       </div>
 
       {/* Cancel History */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <h2 className="text-sm font-bold text-slate-900">Cancel History</h2>
           <Chip size="sm" color="danger" variant="soft">

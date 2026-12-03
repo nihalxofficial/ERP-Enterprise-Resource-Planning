@@ -292,7 +292,7 @@ const threshold = product.lowStockAmount ?? 2;
         </Button>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card sm:p-6">
         <div className="flex flex-col gap-5 sm:flex-row">
           {product.image ? (
             <div
@@ -367,7 +367,7 @@ const threshold = product.lowStockAmount ?? 2;
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card lg:col-span-2">
           <h2 className="text-sm font-bold text-slate-900">Stock adjustment</h2>
           <div className="mt-3 flex flex-wrap items-end gap-2">
             <TextField name="quantity" type="number" value={quantity} onChange={setQuantity}>
@@ -410,7 +410,7 @@ const threshold = product.lowStockAmount ?? 2;
           )}
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
           <h2 className="text-sm font-bold text-slate-900">Attributes</h2>
           <div className="mt-3 space-y-1.5">
             {product.attributes.length > 0 ? (
@@ -430,7 +430,7 @@ const threshold = product.lowStockAmount ?? 2;
       </div>
 
       {product.type === "variable" && (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
             <h2 className="text-sm font-bold text-slate-900">Variations</h2>
             <Button
@@ -533,7 +533,7 @@ const threshold = product.lowStockAmount ?? 2;
       )}
 
       {product.description && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
           <h2 className="text-sm font-bold text-slate-900">Description</h2>
           <p className="mt-2 whitespace-pre-line text-[12px] leading-relaxed text-slate-600">
             {stripHtml(product.description)}
