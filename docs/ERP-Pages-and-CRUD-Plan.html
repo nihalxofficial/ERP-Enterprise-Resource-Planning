@@ -22,6 +22,7 @@
   .green { background: #dcfce7; color: #166534; }
   .yellow { background: #fef3c7; color: #92400e; }
   .red { background: #fee2e2; color: #991b1b; }
+  .hl { background: #fef9c3; color: #713f12; padding: 1px 5px; border-radius: 4px; font-weight: 600; }
   table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; }
   th, td { border: 1px solid #cbd5e1; padding: 7px 8px; vertical-align: top; text-align: left; font-size: 11.5px; }
   th { background: #eef2ff; font-size: 11px; }
@@ -58,9 +59,9 @@
 
 <div class="card">
   <h3>১) Dashboard</h3>
-  <p class="row"><span class="label">Client চায়:</span> Total, pending, confirmed, shipped, delivered, cancelled, returned, revenue, profit — এক নজরে; সাথে আজকের exchange/reschedule reminder।</p>
-  <p class="row"><span class="label">আমি করব:</span> Woo API (<code>/reports/orders/totals</code>, <code>/reports/sales</code>, <code>/orders</code>, <code>/products</code>) + SteadFast API (<code>/parcel_states</code>, <code>/stats</code>, <code>/get_balance</code>) merge করে live dashboard; Woo/SteadFast webhook এলে auto refresh; আজকের exchange/reschedule reminder তালিকা দেখাবে।</p>
-  <p class="row"><span class="label">DB:</span> <span class="badge green">DB ছাড়াই হবে</span> — count/revenue API থেকেই। Profit-এর জন্য Woo product/order COGS meta (uncosted product excluded) অথবা DB cost/expense storage লাগবে। Reminder-এর জন্য DB storage লাগবে।</p>
+  <p class="row"><span class="label">Client চায়:</span> Total, pending, confirmed, shipped, delivered, cancelled, returned, revenue, profit — এক নজরে; <span class="hl">নতুন: আজকের exchange ও reschedule reminder তালিকা</span>।</p>
+  <p class="row"><span class="label">আমি করব:</span> Woo API (<code>/reports/orders/totals</code>, <code>/reports/sales</code>, <code>/orders</code>, <code>/products</code>) + SteadFast API (<code>/parcel_states</code>, <code>/stats</code>, <code>/get_balance</code>) merge করে live dashboard; Woo/SteadFast webhook এলে auto refresh; <span class="hl">আজকের exchange/reschedule reminder তালিকা দেখাবে</span>।</p>
+  <p class="row"><span class="label">DB:</span> <span class="badge green">DB ছাড়াই হবে</span> — count/revenue API থেকেই। Profit-এর জন্য Woo product/order COGS meta (uncosted product excluded) অথবা DB cost/expense storage লাগবে। <span class="hl">Reminder storage-এর জন্য DB লাগবে।</span></p>
 </div>
 
 <div class="card">
@@ -72,101 +73,53 @@
 
 <div class="card">
   <h3>৩) Products &amp; Inventory</h3>
-  <p class="row"><span class="label">Client চায়:</span> Product, SKU, size, color, categories, stock in/out, auto stock update।</p>
-  <p class="row"><span class="label">আমি করব:</span> Woo products/variations/categories API (<code>/products</code>, <code>/variations</code>, <code>/products/categories</code>); SKU; stock in/out; bulk stock update; order হলে Woo নিজেই stock কমাবে। Webhook দিয়ে multi-store stock sync। <strong>Cancel/return parcel barcode scan-এ receive হলে stock ফেরত দেওয়ার অপশন (Courier দেখুন)।</strong></p>
+  <p class="row"><span class="label">Client চায়:</span> Product, SKU, size, color, <span class="hl">categories</span>, stock in/out, auto stock update।</p>
+  <p class="row"><span class="label">আমি করব:</span> Woo products/variations/categories API (<code>/products</code>, <code>/variations</code>, <code>/products/categories</code>); SKU; stock in/out; bulk stock update; order হলে Woo নিজেই stock কমাবে। Webhook দিয়ে multi-store stock sync। <span class="hl">নতুন: Cancel/return parcel barcode scan-এ receive হলে stock ফেরত দেওয়ার অপশন (Courier দেখুন)।</span></p>
   <p class="row"><span class="label">DB:</span> Stock Woo-এরই data (<span class="badge green">DB ছাড়াই হবে</span>)। Stock movement history বা low-stock alert চাইলে <span class="badge yellow">DB optional</span>, কিন্তু DB-তে আলাদা stock লিখলে <span class="badge red">conflict</span> হবে।</p>
 </div>
 
 <div class="card">
   <h3>৪) Customers</h3>
   <p class="row"><span class="label">Client চায়:</span> Customer info, phone, previous order history, cancel history।</p>
-  <p class="row"><span class="label">আমি করব:</span> Woo orders/customers API থেকে phone/email দিয়ে customer merge (registered + guest); order history ও cancel history দেখাবে; ফোন নম্বর দিয়ে SteadFast <code>GET /fraud_check/score/{phone}</code> থেকে কুরিয়ার delivery/cancel ratio ও merchant reports দেখাবে।</p>
+  <p class="row"><span class="label">আমি করব:</span> Woo orders/customers API থেকে phone/email দিয়ে customer merge (registered + guest); order history ও cancel history দেখাবে; <span class="hl">নতুন: SteadFast <code>GET /fraud_check/score/{phone}</code> থেকে কাস্টমারের delivery/cancel ratio ও merchant reports দেখাবে</span>।</p>
   <p class="row"><span class="label">DB:</span> Customer master Woo-এরই data (<span class="badge green">DB ছাড়াই হবে</span>)। Internal customer note রাখতে চাইলে <span class="badge yellow">DB-তে নিরাপদ</span>, কিন্তু আলাদা customer/order বানালে <span class="badge red">conflict</span> হবে।</p>
 </div>
 
 <div class="card">
   <h3>৫) Courier (UPDATED)</h3>
-  <p class="row"><span class="label">Client চায় (আগের):</span> SteadFast parcel booking, bulk booking, tracking, delivery status update, pickup/return request; reschedule reminder।</p>
-  <p class="row"><span class="label">Client চায় (নতুন যোগ):</span> Exchange reminder · Cancel request · Parcel resend system · Note প্রদান · COD amount change · Order edit · Zone change · Cancel parcel barcode scan করে Received দেখানো।</p>
-  <p class="row"><span class="label">আমি করব (API অংশ — ইতিমধ্যে সম্ভব):</span> SteadFast API দিয়ে single/bulk booking (<code>POST /create_order</code>, <code>/create_order/bulk-order/extended</code>), live parcel states (<code>GET /parcel_states</code>, <code>/parcel_states/{state}</code>), tracking + timeline (<code>GET /status_with_return_status_by_cid/{id}</code>, <code>/status_by_invoice/{invoice}</code>, <code>/trackings_by_invoice/{invoice}</code>, <code>/status_by_trackingcode/{code}</code>), return request (<code>POST /create_return_request</code>, <code>GET /get_return_requests</code>), pickup request (<code>POST /create_pickup_request</code>), এবং thana/district lookup (<code>GET /police_stations</code>)। SteadFast webhook দিয়ে status ERP-তে auto আসবে।</p>
-
-  <table>
-    <tr><th style="width:20%">নতুন / আপডেট ফিচার</th><th style="width:45%">আমি কী করব</th><th>DB / সীমাবদ্ধতা</th></tr>
-    <tr>
-      <td><strong>Exchange Reminder</strong></td>
-      <td>Exchange parcel-এর জন্য তারিখ/সময়/parcel info দিয়ে reminder সেট; Dashboard ও Courier page-এ আজকের reminder; follow-up status (Pending / Done); email/SMS/WhatsApp notification (পরবর্তী ধাপে)।</td>
-      <td><span class="badge yellow">DB লাগবে</span> — reminder স্থায়ীভাবে রাখতে হবে। SteadFast-এ এই ফিচার নেই।</td>
-    </tr>
-    <tr>
-      <td><strong>Cancel Request</strong></td>
-      <td>Parcel-এ "Cancel Request" বাটন; কারণ লিখে request log তৈরি; status: Requested → Approved → Cancelled/Rejected। Cancel হলে Woo order status-ও update করা যাবে। *(প্রি-ডেলিভারি রিটার্নের জন্য SteadFast <code>POST /create_return_request</code> ব্যবহার করা যাবে।)*</td>
-      <td><span class="badge yellow">DB লাগবে</span> (request log)। সীমাবদ্ধতা: SteadFast-এ parcel cancel API নেই — চূড়ান্ত cancel manual/support follow-up হবে।</td>
-    </tr>
-    <tr>
-      <td><strong>Parcel Resend System</strong></td>
-      <td>Failed/returned/cancelled parcel আগের order ও customer info দিয়ে এক ক্লিকে নতুন consignment হিসেবে আবার SteadFast-এ book (<code>POST /create_order</code>); পুরোনো ও নতুন parcel link করা থাকবে; resend count ও কারণ দেখাবে।</td>
-      <td>Booking API দিয়ে হবে। Resend history/link-এর জন্য <span class="badge yellow">DB লাগবে</span>।</td>
-    </tr>
-    <tr>
-      <td><strong>Note প্রদান</strong></td>
-      <td>প্রতিটা parcel/order-এ internal note (কে, কখন, কী লিখেছে)। Booking-এর সময় courier-এর জন্য note পাঠানো যাবে।</td>
-      <td>Internal note-এর জন্য <span class="badge yellow">DB লাগবে</span>। Booking-এর পরে SteadFast-এ note update API নেই।</td>
-    </tr>
-    <tr>
-      <td><strong>COD Amount Change</strong></td>
-      <td>COD amount বদলানোর form: পুরোনো ও নতুন amount, কারণ, কে বদলাল — সব log। Woo order total সংশ্লিষ্ট order edit-এর সাথে sync; প্রয়োজনে সঠিক amount দিয়ে resend।</td>
-      <td><span class="badge yellow">DB লাগবে</span> (change log)। সীমাবদ্ধতা: booking হয়ে গেলে SteadFast-এ COD update API নেই — resend বা SteadFast-এ জানানো লাগবে।</td>
-    </tr>
-    <tr>
-      <td><strong>Order Edit (Courier থেকে)</strong></td>
-      <td>Courier page থেকেই order edit (customer name, phone, address, item, amount) — Woo orders API (<code>PUT /orders/{id}</code>) দিয়ে। Edit-এর পর নতুন তথ্য দিয়ে resend অপশন।</td>
-      <td>Edit Woo API দিয়ে (<span class="badge green">DB ছাড়াই</span>)। Edit history চাইলে DB। Booked parcel-এর তথ্য SteadFast-এ নিজে থেকে বদলাবে না।</td>
-    </tr>
-    <tr>
-      <td><strong>Zone Change</strong></td>
-      <td>Parcel-এর delivery zone/area/district বদলানো (<code>GET /police_stations</code> থেকে district/thana লিস্ট): ERP-তে নতুন zone সেট, Woo order address update, এবং প্রয়োজনে নতুন zone দিয়ে resend।</td>
-      <td><span class="badge yellow">DB লাগবে</span> (zone change log)। সীমাবদ্ধতা: SteadFast-এ booked parcel-এর zone update API নেই।</td>
-    </tr>
-    <tr>
-      <td><strong>Cancel Parcel Barcode Scan → Received</strong></td>
-      <td>Cancel/return হয়ে আসা parcel-এর barcode/consignment ID scan (camera বা scanner) করলে ERP-তে সাথে সাথে "Received" দেখাবে; scan-এর সময়, কে receive করল, bulk scan; ঐ order-এর stock ফেরত (optional) ও return charge entry।</td>
-      <td><span class="badge yellow">DB লাগবে</span> — received status, scan log ও receiver স্থায়ীভাবে রাখতে। Received status ERP-তেই থাকবে, SteadFast-এ লেখা যাবে না।</td>
-    </tr>
-    <tr>
-      <td><strong>Reschedule Reminder (আগের)</strong></td>
-      <td>Manual date/time/parcel info দিয়ে reminder; Courier ও Dashboard-এ দেখাবে।</td>
-      <td><span class="badge yellow">DB লাগবে</span> — SteadFast API-তে reschedule endpoint নেই।</td>
-    </tr>
-  </table>
-
-  <p class="row"><span class="label">DB ও সীমাবদ্ধতা (সারসংক্ষেপ):</span> Active booking/tracking <span class="badge green">DB ছাড়াই</span>। তবে SteadFast API শুধু চলমান ৪টি স্টেট (<code>in_review</code>, <code>delivery_processing</code>, <code>cod_processing</code>, <code>return_requests</code>) লিস্ট দেয় — তাই ডেলিভার্ড হওয়ার পরও পুরোনো বুকিং হিস্ট্রি স্থায়ীভাবে রাখতে <strong>booking log (webhook sync সহ)</strong> ও request/reminder/scan log <span class="badge yellow">DB-তে রাখা যাবে</span>। কিন্তু booked parcel-এর COD/zone/cancel/delivery DB-তে বদলালে SteadFast বদলাবে না — <span class="badge red">conflict</span>।</p>
+  <p class="row"><span class="label">Client চায়:</span> SteadFast booking, bulk, tracking, delivery status, pickup/return request, reschedule reminder — <span class="hl">নতুন যোগ: Exchange reminder · Cancel request · Parcel resend · Note প্রদান · COD amount change · Order edit · Zone change · Cancel parcel barcode scan → Received</span>।</p>
+  <p class="row"><span class="label">আমি করব:</span>
+    <strong>(API-তে সরাসরি):</strong> Single/bulk booking (<code>POST /create_order</code>, <code>/create_order/bulk-order/extended</code>), live states (<code>GET /parcel_states</code>), tracking + timeline (<code>GET /status_with_return_status_by_cid</code>, <code>/trackings_by_invoice</code>), pickup/return request (<code>POST /create_pickup_request</code>, <code>/create_return_request</code>), thana lookup (<code>GET /police_stations</code>), Courier থেকে Order Edit (Woo <code>PUT /orders/{id}</code>), ও Parcel Resend (<code>POST /create_order</code>)।<br/>
+    <strong>(ERP-controlled flow):</strong> <span class="hl">Exchange/Reschedule reminder</span> (তারিখ/সময় + Pending/Done), <span class="hl">Cancel Request</span> (Requested → Approved → Cancelled/Rejected + Woo sync), <span class="hl">Internal Note</span>, <span class="hl">COD/Zone Change</span> (Woo sync + প্রয়োজনে resend), এবং <span class="hl">Barcode Scan → Received</span> (camera/scanner scan, receiver, optional stock ফেরত ও return charge)।
+  </p>
+  <p class="row"><span class="label">DB:</span> Active booking/tracking <span class="badge green">DB ছাড়াই হবে</span>। <span class="badge yellow">DB লাগবে</span> শুধু: <strong>delivered booking history (webhook sync)</strong>, exchange/reschedule reminder, cancel request log, resend history, internal note, COD/zone change log, ও barcode scan/received log রাখতে। কিন্তু booked parcel-এর COD/zone/cancel/delivery DB-তে বদলালে SteadFast-এ বদলাবে না (<span class="badge red">conflict</span> — তাই SteadFast-এ পরিবর্তন manual বা resend দিয়ে করতে হবে)।</p>
 </div>
 
 <div class="card">
   <h3>৬) Accounts</h3>
   <p class="row"><span class="label">Client চায়:</span> Total sales, revenue, product cost, courier charge, return charge, expense, net profit।</p>
-  <p class="row"><span class="label">আমি করব:</span> Woo sales/revenue; SteadFast <code>/get_balance</code> ও <code>/payments/{payment_id}</code> payout/COD; Next backend profit হিসাব করবে। Product cost Woo meta-তে থাকলে সেখান থেকেই (না থাকলে DB)। Expense/return charge entry UI দেবে। Barcode scan-এ receive হওয়া parcel-এর return charge entry এখানে যাবে; COD amount change-এর পরের amount দিয়ে হিসাব হবে।</p>
+  <p class="row"><span class="label">আমি করব:</span> Woo sales/revenue; SteadFast <code>/get_balance</code> ও <code>/payments/{payment_id}</code> payout/COD; Next backend profit হিসাব করবে। Product cost Woo meta-তে থাকলে সেখান থেকেই (না থাকলে DB)। Expense/return charge entry UI দেবে। <span class="hl">নতুন: Barcode scan-এ receive হওয়া parcel-এর return charge entry এখানে যাবে; COD amount change-এর পরের amount দিয়ে হিসাব হবে।</span></p>
   <p class="row"><span class="label">DB:</span> Expense, product cost (Woo-তে না থাকলে), return charge স্থায়ীভাবে রাখতে <span class="badge yellow">DB লাগবে</span>।</p>
 </div>
 
 <div class="card">
   <h3>৭) Reports</h3>
   <p class="row"><span class="label">Client চায়:</span> Daily/weekly/monthly sales, delivery success rate, cancel ratio, return ratio, employee performance।</p>
-  <p class="row"><span class="label">আমি করব:</span> Next backend Woo + SteadFast API merge করে date-filtered report ও export। Resend ও exchange সংখ্যা, cancel request report যোগ হবে।</p>
-  <p class="row"><span class="label">DB:</span> Sales/delivery/cancel report <span class="badge green">DB ছাড়াই</span>। Employee performance-এর জন্য assignee তথ্য; return ratio-এর জন্য barcode scan-এর received data (ও SteadFast return status) কাজে লাগবে — <span class="badge yellow">DB লাগবে</span>।</p>
+  <p class="row"><span class="label">আমি করব:</span> Next backend Woo + SteadFast API merge করে date-filtered report ও export। <span class="hl">নতুন: Resend ও exchange সংখ্যা, এবং cancel request report যোগ হবে।</span></p>
+  <p class="row"><span class="label">DB:</span> Sales/delivery/cancel report <span class="badge green">DB ছাড়াই</span>। Employee performance-এর জন্য assignee তথ্য; <span class="hl">return ratio-এর জন্য barcode scan-এর received data (ও SteadFast return status) কাজে লাগবে</span> — <span class="badge yellow">DB লাগবে</span>।</p>
 </div>
 
 <div class="card">
   <h3>৮) Employees</h3>
   <p class="row"><span class="label">Client চায়:</span> Admin role, employee permission, কাজ assign, attendance।</p>
-  <p class="row"><span class="label">আমি করব:</span> Better Auth দিয়ে login; employee add/edit; role/permission; কাজ assign; attendance check-in/out। Courier ফিচারের আলাদা permission (cancel approve, COD change, barcode receive) role অনুযায়ী।</p>
+  <p class="row"><span class="label">আমি করব:</span> Better Auth দিয়ে login; employee add/edit; role/permission; কাজ assign; attendance check-in/out। <span class="hl">নতুন: Courier ফিচারের আলাদা permission (cancel approve, COD change, barcode receive) role অনুযায়ী।</span></p>
   <p class="row"><span class="label">DB:</span> <span class="badge yellow">DB লাগবে</span> — employee, role, permission, attendance (Woo/SteadFast-এ employee API নেই)।</p>
 </div>
 
 <div class="card">
   <h3>৯) Settings</h3>
   <p class="row"><span class="label">Client চায়:</span> Multiple store, automation, API security, activity log, automatic database backup।</p>
-  <p class="row"><span class="label">আমি করব:</span> Store connect ও API test (<code>/ping</code> সহ); Woo/SteadFast webhook automation; API security; activity log; backup schedule।</p>
+  <p class="row"><span class="label">আমি করব:</span> Store connect ও API test (<span class="hl"><code>/ping</code> সহ</span>); Woo/SteadFast webhook automation; API security; activity log; backup schedule।</p>
   <p class="row"><span class="label">DB:</span> কয়েকটি fixed store env/config-এ <span class="badge green">DB ছাড়াই</span> চলে। কিন্তু store management, activity log, automatic backup <span class="badge yellow">DB-তে হবে</span>। Woo/SteadFast-এর নিজের setting DB-তে বদলালে external system বদলাবে না।</p>
 </div>
 
