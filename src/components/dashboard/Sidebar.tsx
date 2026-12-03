@@ -33,7 +33,7 @@ export const SIDEBAR_NAV_ITEMS: NavItem[] = [
   { id: "customers", label: "Customers", href: "/customers" },
   { id: "courier", label: "Courier", href: "/courier" },
   { id: "accounts", label: "Accounts", href: "/accounts" },
-  { id: "reports", label: "Reports", href: "#" },
+  { id: "reports", label: "Reports", href: "/reports" },
   { id: "employees", label: "Employees", href: "#" },
   { id: "settings", label: "Settings", href: "#" },
 ];
