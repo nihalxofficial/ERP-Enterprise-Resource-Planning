@@ -18,6 +18,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       label: "SteadFast Balance",
       value: data.balance !== null ? formatMoney(data.balance, data.currencySymbol) : "—",
       hint: "Current payable",
+      formula: "Current balance returned by SteadFast /get_balance.",
       Icon: Wallet,
       iconClass: "bg-emerald-50 text-emerald-600",
     },
@@ -25,6 +26,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       label: "COD in Transit",
       value: formatMoney(data.codInTransit, data.currencySymbol),
       hint: "Active parcel states",
+      formula: "In review + Delivery processing + COD processing COD amounts.",
       Icon: Truck,
       iconClass: "bg-indigo-50 text-indigo-600",
     },
@@ -32,6 +34,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       label: "Payouts Received",
       value: formatMoney(data.payoutsTotal, data.currencySymbol),
       hint: "Latest payout page",
+      formula: "Sum of amounts from SteadFast /payments.",
       Icon: Banknote,
       iconClass: "bg-sky-50 text-sky-600",
     },
@@ -39,6 +42,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       label: "Payout Count",
       value: data.payouts.length.toLocaleString("en-US"),
       hint: "Rows returned by the API",
+      formula: "Number of payout rows on the latest /payments page.",
       Icon: Receipt,
       iconClass: "bg-amber-50 text-amber-600",
     },
@@ -69,6 +73,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
             label={stat.label}
             value={stat.value}
             hint={stat.hint}
+            formula={stat.formula}
             iconClassName={stat.iconClass}
             icon={<stat.Icon className="h-[18px] w-[18px]" />}
           />
@@ -79,7 +84,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
         <div className="border-b border-slate-100 px-5 py-4">
           <h2 className="text-sm font-bold text-slate-900">Recent payouts</h2>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            The SteadFast API returns the latest payout page; date filtering is not exposed.
+            The SteadFast API returns the latest payout page; date filtering is not exposed. Hover a column header for the formula.
           </p>
         </div>
         <div className="overflow-x-auto">
@@ -89,8 +94,8 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
                 <th className="px-4 py-3 font-bold">Payment</th>
                 <th className="px-4 py-3 font-bold">Date</th>
                 <th className="px-4 py-3 font-bold">Method</th>
-                <th className="px-4 py-3 text-right font-bold">Parcels</th>
-                <th className="px-4 py-3 text-right font-bold">Amount</th>
+                <th className="px-4 py-3 text-right font-bold" title="Number of parcels settled in this payout.">Parcels</th>
+                <th className="px-4 py-3 text-right font-bold" title="Payout amount returned by SteadFast.">Amount</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

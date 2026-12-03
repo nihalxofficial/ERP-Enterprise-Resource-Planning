@@ -18,6 +18,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       label: "Product Revenue",
       value: formatMoney(data.productRevenue, data.currencySymbol),
       hint: data.range.label,
+      formula: "Sum of scanned order line-item totals.",
       Icon: Wallet,
       iconClass: "bg-indigo-50 text-indigo-600",
     },
@@ -25,13 +26,15 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       label: "Known COGS",
       value: formatMoney(data.cogs, data.currencySymbol),
       hint: "Products with cost data",
+      formula: "Sum(quantity x product cost) for products with cost data.",
       Icon: TrendingUp,
       iconClass: "bg-sky-50 text-sky-600",
     },
     {
       label: "Gross Profit",
       value: formatMoney(data.grossProfit, data.currencySymbol),
-      hint: "Revenue − COGS",
+      hint: "Revenue ? COGS",
+      formula: "Costed product revenue ? known COGS.",
       Icon: TrendingUp,
       iconClass: "bg-emerald-50 text-emerald-600",
     },
@@ -39,6 +42,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       label: "COGS Coverage",
       value: `${Math.round(data.coverage * 100)}%`,
       hint: "Known cost share",
+      formula: "Costed revenue / total product revenue x 100.",
       Icon: Percent,
       iconClass: "bg-amber-50 text-amber-600",
     },
@@ -69,6 +73,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
             label={stat.label}
             value={stat.value}
             hint={stat.hint}
+            formula={stat.formula}
             iconClassName={stat.iconClass}
             icon={<stat.Icon className="h-[18px] w-[18px]" />}
           />
@@ -79,7 +84,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
         <div className="border-b border-slate-100 px-5 py-4">
           <h2 className="text-sm font-bold text-slate-900">Product profit</h2>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            Scanned {data.ordersScanned} orders{data.ordersTruncated ? " (first 1000 orders only)" : ""}
+            Scanned {data.ordersScanned} orders{data.ordersTruncated ? " (first 1000 orders only)" : ""}. Hover a column header for the formula.
           </p>
         </div>
         <div className="overflow-x-auto">
@@ -89,8 +94,8 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
                 <th className="px-4 py-3 font-bold">Product</th>
                 <th className="px-4 py-3 text-right font-bold">Qty</th>
                 <th className="px-4 py-3 text-right font-bold">Revenue</th>
-                <th className="px-4 py-3 text-right font-bold">Cost</th>
-                <th className="px-4 py-3 text-right font-bold">Profit</th>
+                <th className="px-4 py-3 text-right font-bold" title="Quantity x product cost. Blank when cost is missing.">Cost</th>
+                <th className="px-4 py-3 text-right font-bold" title="Revenue ? cost. Blank when cost is missing.">Profit</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

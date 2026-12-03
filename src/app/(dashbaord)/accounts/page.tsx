@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import AccountsRangeTabs from "@/components/accounts/AccountsRangeTabs";
 import AccountsSkeleton from "@/components/accounts/AccountsSkeleton";
+import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
 import { getAccountsData } from "@/lib/accounts";
 import { formatMoney } from "@/lib/format";
@@ -27,6 +28,7 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
       label: "Order Revenue",
       value: formatMoney(data.revenue, data.currencySymbol),
       hint: data.range.label,
+      formula: "WooCommerce sales report total_sales for the selected range.",
       Icon: Wallet,
       iconClass: "bg-indigo-50 text-indigo-600",
     },
@@ -34,6 +36,7 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
       label: "Gross Profit",
       value: formatMoney(data.grossProfit, data.currencySymbol),
       hint: `${Math.round(data.coverage * 100)}% COGS coverage`,
+      formula: "Costed product revenue minus known COGS. Products without cost data are excluded.",
       Icon: TrendingUp,
       iconClass: "bg-emerald-50 text-emerald-600",
     },
@@ -41,6 +44,7 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
       label: "Estimated Net",
       value: formatMoney(data.estimatedNetProfit, data.currencySymbol),
       hint: "Before expenses & courier charge",
+      formula: "Gross profit for now. Expenses, return charges, and courier charges are not deducted yet.",
       Icon: Percent,
       iconClass: "bg-sky-50 text-sky-600",
     },
@@ -51,6 +55,7 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
           ? formatMoney(data.balance, data.currencySymbol)
           : "—",
       hint: "Current payable",
+      formula: "Current balance returned by SteadFast /get_balance.",
       Icon: Truck,
       iconClass: "bg-amber-50 text-amber-600",
     },
@@ -83,6 +88,7 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
             label={stat.label}
             value={stat.value}
             hint={stat.hint}
+            formula={stat.formula}
             iconClassName={stat.iconClass}
             icon={<stat.Icon className="h-[18px] w-[18px]" />}
           />
@@ -94,7 +100,7 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
           <div className="border-b border-slate-100 px-5 py-4">
             <h2 className="text-sm font-bold text-slate-900">Monthly performance</h2>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              Product revenue, known COGS, and profit
+              Product revenue, known COGS, and profit. Hover a column header for the formula.
             </p>
           </div>
           <div className="overflow-x-auto">
@@ -103,9 +109,9 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
                 <tr>
                   <th className="px-4 py-3 font-bold">Month</th>
                   <th className="px-4 py-3 text-right font-bold">Orders</th>
-                  <th className="px-4 py-3 text-right font-bold">Revenue</th>
-                  <th className="px-4 py-3 text-right font-bold">COGS</th>
-                  <th className="px-4 py-3 text-right font-bold">Profit</th>
+                  <th className="px-4 py-3 text-right font-bold" title="Sum of line-item totals for the month.">Revenue</th>
+                  <th className="px-4 py-3 text-right font-bold" title="Σ(quantity × product cost) for products with cost data.">COGS</th>
+                  <th className="px-4 py-3 text-right font-bold" title="Costed revenue − COGS.">Profit</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -140,16 +146,47 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
           <h2 className="text-sm font-bold text-slate-900">Breakdown</h2>
           <div className="mt-3 space-y-2.5 text-[12px]">
             {[
-              ["Order revenue", formatMoney(data.revenue, data.currencySymbol)],
-              ["Product revenue", formatMoney(data.productRevenue, data.currencySymbol)],
-              ["Known COGS", formatMoney(data.cogs, data.currencySymbol)],
-              ["Gross profit", formatMoney(data.grossProfit, data.currencySymbol)],
-              ["COD in transit", formatMoney(data.codInTransit, data.currencySymbol)],
-              ["Payouts received", formatMoney(data.payoutsTotal, data.currencySymbol)],
-              ["COGS coverage", `${Math.round(data.coverage * 100)}%`],
-            ].map(([label, value]) => (
+              {
+                label: "Order revenue",
+                value: formatMoney(data.revenue, data.currencySymbol),
+                formula: "WooCommerce sales report total_sales.",
+              },
+              {
+                label: "Product revenue",
+                value: formatMoney(data.productRevenue, data.currencySymbol),
+                formula: "Sum of scanned order line-item totals.",
+              },
+              {
+                label: "Known COGS",
+                value: formatMoney(data.cogs, data.currencySymbol),
+                formula: "Σ(quantity × product cost) for products with cost data.",
+              },
+              {
+                label: "Gross profit",
+                value: formatMoney(data.grossProfit, data.currencySymbol),
+                formula: "Costed product revenue − known COGS.",
+              },
+              {
+                label: "COD in transit",
+                value: formatMoney(data.codInTransit, data.currencySymbol),
+                formula: "In review + Delivery processing + COD processing COD amounts.",
+              },
+              {
+                label: "Payouts received",
+                value: formatMoney(data.payoutsTotal, data.currencySymbol),
+                formula: "Sum of amounts from SteadFast /payments.",
+              },
+              {
+                label: "COGS coverage",
+                value: `${Math.round(data.coverage * 100)}%`,
+                formula: "Costed revenue ÷ total product revenue × 100.",
+              },
+            ].map(({ label, value, formula }) => (
               <div key={label} className="flex items-center justify-between border-b border-slate-100 pb-2 last:border-0">
-                <span className="text-slate-500">{label}</span>
+                <span className="flex items-center gap-1 text-slate-500">
+                  {label}
+                  <FormulaHint label={label} formula={formula} />
+                </span>
                 <span className="font-semibold text-slate-900 tabular-nums">{value}</span>
               </div>
             ))}

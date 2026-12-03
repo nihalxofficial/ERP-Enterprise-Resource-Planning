@@ -19,6 +19,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       label: "Revenue",
       value: formatMoney(data.revenue, data.currencySymbol),
       hint: data.range.label,
+      formula: "WooCommerce sales report total_sales.",
       Icon: Wallet,
       iconClass: "bg-indigo-50 text-indigo-600",
     },
@@ -26,6 +27,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       label: "Orders",
       value: data.orders.toLocaleString("en-US"),
       hint: data.range.label,
+      formula: "WooCommerce sales report total_orders.",
       Icon: ShoppingBag,
       iconClass: "bg-sky-50 text-sky-600",
     },
@@ -33,6 +35,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       label: "Average Order",
       value: formatMoney(data.averageOrderValue, data.currencySymbol),
       hint: "Per order",
+      formula: "Revenue / Orders.",
       Icon: TrendingUp,
       iconClass: "bg-emerald-50 text-emerald-600",
     },
@@ -40,6 +43,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       label: "Product Revenue",
       value: formatMoney(data.productRevenue, data.currencySymbol),
       hint: "Line items scanned",
+      formula: "Sum of scanned order line-item totals.",
       Icon: Wallet,
       iconClass: "bg-amber-50 text-amber-600",
     },
@@ -62,6 +66,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
             label={stat.label}
             value={stat.value}
             hint={stat.hint}
+            formula={stat.formula}
             iconClassName={stat.iconClass}
             icon={<stat.Icon className="h-[18px] w-[18px]" />}
           />
@@ -79,6 +84,9 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">
         <div className="border-b border-slate-100 px-5 py-4">
           <h2 className="text-sm font-bold text-slate-900">Monthly revenue</h2>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            Hover a column header for the formula.
+          </p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] text-left text-[12px]">
@@ -86,8 +94,8 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
               <tr>
                 <th className="px-4 py-3 font-bold">Month</th>
                 <th className="px-4 py-3 text-right font-bold">Orders</th>
-                <th className="px-4 py-3 text-right font-bold">Revenue</th>
-                <th className="px-4 py-3 text-right font-bold">Profit</th>
+                <th className="px-4 py-3 text-right font-bold" title="Sum of line-item totals for the month.">Revenue</th>
+                <th className="px-4 py-3 text-right font-bold" title="Costed revenue ? COGS.">Profit</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
