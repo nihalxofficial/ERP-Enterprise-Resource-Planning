@@ -14,7 +14,7 @@ export default function DbNotice({
   return (
     <div
       role="status"
-      className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50/90 px-3.5 py-2.5 text-xs text-rose-700"
+      className="soft-inset flex items-start gap-2.5 rounded-2xl border border-rose-200/80 bg-rose-50/80 px-3.5 py-2.5 text-xs text-rose-700"
     >
       <Database className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
       <div>

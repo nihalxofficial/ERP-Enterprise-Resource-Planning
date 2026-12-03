@@ -19,7 +19,7 @@ export default function ProductsSkeleton() {
         {Array.from({ length: 4 }).map((_, index) => (
           <div
             key={index}
-            className="rounded-xl border border-slate-200 bg-white p-4"
+            className="soft-inset rounded-2xl border border-slate-200/70 bg-white/80 p-4"
           >
             <Skeleton className="h-10 w-10 rounded-lg" />
             <Skeleton className="mt-4 h-6 w-20 rounded" />
@@ -28,7 +28,7 @@ export default function ProductsSkeleton() {
         ))}
       </div>
 
-      <Skeleton className="h-96 rounded-xl" />
+      <Skeleton className="h-96 rounded-2xl" />
       <span className="sr-only">Loading products</span>
     </div>
   );

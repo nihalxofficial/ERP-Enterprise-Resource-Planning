@@ -297,7 +297,7 @@ export function StatusBanner({
           type="button"
           onClick={onRefresh}
           disabled={isRefreshing}
-          className="flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-600 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="soft-card flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
           aria-label="Refresh dashboard data"
         >
           <RefreshCw

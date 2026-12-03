@@ -109,9 +109,24 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
                 <tr>
                   <th className="px-4 py-3 font-bold">Month</th>
                   <th className="px-4 py-3 text-right font-bold">Orders</th>
-                  <th className="px-4 py-3 text-right font-bold" title="Sum of line-item totals for the month.">Revenue</th>
-                  <th className="px-4 py-3 text-right font-bold" title="Σ(quantity × product cost) for products with cost data.">COGS</th>
-                  <th className="px-4 py-3 text-right font-bold" title="Costed revenue − COGS.">Profit</th>
+                  <th className="px-4 py-3 text-right font-bold">
+                    <span className="inline-flex items-center gap-1">
+                      Revenue
+                      <FormulaHint label="Revenue" formula="Sum of line-item totals for the month." />
+                    </span>
+                  </th>
+                  <th className="px-4 py-3 text-right font-bold">
+                    <span className="inline-flex items-center gap-1">
+                      COGS
+                      <FormulaHint label="COGS" formula="Sum(quantity x product cost) for products with cost data." />
+                    </span>
+                  </th>
+                  <th className="px-4 py-3 text-right font-bold">
+                    <span className="inline-flex items-center gap-1">
+                      Profit
+                      <FormulaHint label="Profit" formula="Costed revenue minus COGS." />
+                    </span>
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

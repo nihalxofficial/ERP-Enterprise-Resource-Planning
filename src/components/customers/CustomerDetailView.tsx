@@ -218,7 +218,7 @@ export default function CustomerDetailView({
       </div>
 
       {/* Internal Customer Notes (DB Required) */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
         <h2 className="mb-3 text-sm font-bold text-slate-900">
           Internal Customer Notes
         </h2>

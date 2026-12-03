@@ -29,7 +29,7 @@ export default function CourierRemindersView() {
 
       <DbNotice message="Database required to create, store, and track Exchange & Reschedule reminders (date, time, parcel info, Pending/Done status, and notifications). SteadFast API has no reminder endpoints." />
 
-      <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/70 bg-white/90 px-6 py-16 text-center soft-card">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-400">
           <CalendarClock className="h-5 w-5" />
         </div>

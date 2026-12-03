@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, Input, Label, TextArea, TextField } from "@heroui/react";
+import { Card, Checkbox, Input, Label, TextArea, TextField } from "@heroui/react";
 import { ArrowLeft, PackagePlus, Send } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { formatMoney } from "@/lib/format";
@@ -268,24 +268,25 @@ export default function CourierAddView({
                 Unbooked Woo orders
               </h2>
               {unbookedOrders.length > 0 && (
-                <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-slate-600">
-                  <input
-                    type="checkbox"
-                    checked={
-                      selectedIds.length > 0 &&
-                      selectedIds.length === unbookedOrders.length
-                    }
-                    onChange={(event) =>
-                      setSelectedIds(
-                        event.target.checked
-                          ? unbookedOrders.map((order) => order.id)
-                          : [],
-                      )
-                    }
-                    className="h-3.5 w-3.5 rounded border-slate-300 accent-indigo-600"
-                  />
-                  Select all
-                </label>
+                <Checkbox
+                  aria-label="Select all unbooked orders"
+                  isSelected={
+                    selectedIds.length > 0 &&
+                    selectedIds.length === unbookedOrders.length
+                  }
+                  onChange={(isSelected) =>
+                    setSelectedIds(
+                      isSelected ? unbookedOrders.map((order) => order.id) : [],
+                    )
+                  }
+                >
+                  <Checkbox.Content>
+                    <Checkbox.Control>
+                      <Checkbox.Indicator />
+                    </Checkbox.Control>
+                    Select all
+                  </Checkbox.Content>
+                </Checkbox>
               )}
             </div>
             {selectedIds.length > 0 && (
@@ -311,19 +312,24 @@ export default function CourierAddView({
                   key={order.id}
                   className="flex items-start justify-between gap-2 soft-inset rounded-xl border border-slate-200/70 bg-white/70 p-3 text-xs hover:bg-slate-50"
                 >
-                  <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5">
-                    <input
-                      type="checkbox"
-                      checked={selectedIds.includes(order.id)}
-                      onChange={(event) =>
+                  <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                    <Checkbox
+                      aria-label={`Select order #${order.number}`}
+                      isSelected={selectedIds.includes(order.id)}
+                      onChange={(isSelected) =>
                         setSelectedIds((current) =>
-                          event.target.checked
+                          isSelected
                             ? [...current, order.id]
                             : current.filter((id) => id !== order.id),
                         )
                       }
-                      className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-indigo-600"
-                    />
+                    >
+                      <Checkbox.Content>
+                        <Checkbox.Control>
+                          <Checkbox.Indicator />
+                        </Checkbox.Control>
+                      </Checkbox.Content>
+                    </Checkbox>
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-800">
                         #{order.number} · {order.customerName}
@@ -332,7 +338,7 @@ export default function CourierAddView({
                         {order.phone} · {formatMoney(order.codAmount, currencySymbol)}
                       </p>
                     </div>
-                  </label>
+                  </div>
                   <Button
                     size="sm"
                     variant="tertiary"

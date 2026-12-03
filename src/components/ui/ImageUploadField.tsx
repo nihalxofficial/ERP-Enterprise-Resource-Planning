@@ -63,7 +63,7 @@ export default function ImageUploadField({
       </TextField>
 
       <div className="flex flex-wrap items-center gap-2">
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-600 shadow-sm hover:bg-slate-50">
+        <label className="soft-card inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-50">
           <Upload className="h-3.5 w-3.5" />
           {uploading ? "Uploading..." : "Upload image"}
           <input

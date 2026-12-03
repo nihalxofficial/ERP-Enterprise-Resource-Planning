@@ -184,7 +184,7 @@ export default function ProductCreateForm() {
         </p>
       </div>
 
-      <Card className="gap-0 rounded-xl border border-slate-200 p-5 shadow-sm">
+      <Card className="soft-card gap-0 rounded-2xl border border-slate-200/70 bg-white/90 p-5">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <TextField

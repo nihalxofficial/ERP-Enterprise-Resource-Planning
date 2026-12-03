@@ -221,6 +221,19 @@ export default function ReportsView({
                       formatMoney(Number(value ?? 0), data.currencySymbol),
                       "Sales",
                     ]}
+                    contentStyle={{
+                      borderRadius: 12,
+                      border: "1px solid #e2e8f0",
+                      boxShadow:
+                        "0 18px 40px -26px rgba(15,23,42,0.35)",
+                      fontSize: 11,
+                    }}
+                    labelStyle={{
+                      color: "#64748b",
+                      fontSize: 10,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.06em",
+                    }}
                   />
                   <Area
                     type="monotone"

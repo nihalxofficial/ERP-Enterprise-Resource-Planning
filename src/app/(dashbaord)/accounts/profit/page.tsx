@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Percent, TrendingUp, Wallet } from "lucide-react";
 import AccountsRangeTabs from "@/components/accounts/AccountsRangeTabs";
 import AccountsSkeleton from "@/components/accounts/AccountsSkeleton";
+import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
 import { getAccountsData } from "@/lib/accounts";
 import { formatMoney } from "@/lib/format";
@@ -94,8 +95,18 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
                 <th className="px-4 py-3 font-bold">Product</th>
                 <th className="px-4 py-3 text-right font-bold">Qty</th>
                 <th className="px-4 py-3 text-right font-bold">Revenue</th>
-                <th className="px-4 py-3 text-right font-bold" title="Quantity x product cost. Blank when cost is missing.">Cost</th>
-                <th className="px-4 py-3 text-right font-bold" title="Revenue ? cost. Blank when cost is missing.">Profit</th>
+                <th className="px-4 py-3 text-right font-bold">
+                  <span className="inline-flex items-center gap-1">
+                    Cost
+                    <FormulaHint label="Cost" formula="Quantity x product cost. Blank when cost is missing." />
+                  </span>
+                </th>
+                <th className="px-4 py-3 text-right font-bold">
+                  <span className="inline-flex items-center gap-1">
+                    Profit
+                    <FormulaHint label="Profit" formula="Revenue minus cost. Blank when cost is missing." />
+                  </span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

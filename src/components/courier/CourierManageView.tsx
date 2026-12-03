@@ -187,7 +187,7 @@ export default function CourierManageView() {
 
       <DbNotice message="Saving Cancel Request logs, COD/Zone change logs, Internal Parcel Notes, and Resend history links requires a database. SteadFast does not allow editing or cancelling booked parcels via API." />
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1">
             <TextField
@@ -219,7 +219,7 @@ export default function CourierManageView() {
       )}
 
       {order && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
           <div className="mb-4 flex items-center gap-2">
             <Pencil className="h-4 w-4 text-indigo-600" />
             <h2 className="text-sm font-bold text-slate-900">

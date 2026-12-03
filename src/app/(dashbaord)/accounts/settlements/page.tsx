@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Banknote, Receipt, Truck, Wallet } from "lucide-react";
 import AccountsRangeTabs from "@/components/accounts/AccountsRangeTabs";
 import AccountsSkeleton from "@/components/accounts/AccountsSkeleton";
+import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
 import { getAccountsData } from "@/lib/accounts";
 import { formatMoney } from "@/lib/format";
@@ -94,8 +95,18 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
                 <th className="px-4 py-3 font-bold">Payment</th>
                 <th className="px-4 py-3 font-bold">Date</th>
                 <th className="px-4 py-3 font-bold">Method</th>
-                <th className="px-4 py-3 text-right font-bold" title="Number of parcels settled in this payout.">Parcels</th>
-                <th className="px-4 py-3 text-right font-bold" title="Payout amount returned by SteadFast.">Amount</th>
+                <th className="px-4 py-3 text-right font-bold">
+                  <span className="inline-flex items-center gap-1">
+                    Parcels
+                    <FormulaHint label="Parcels" formula="Number of parcels settled in this payout." />
+                  </span>
+                </th>
+                <th className="px-4 py-3 text-right font-bold">
+                  <span className="inline-flex items-center gap-1">
+                    Amount
+                    <FormulaHint label="Amount" formula="Payout amount returned by SteadFast." />
+                  </span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

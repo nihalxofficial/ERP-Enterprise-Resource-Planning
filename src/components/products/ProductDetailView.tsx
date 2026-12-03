@@ -348,7 +348,7 @@ const threshold = product.lowStockAmount ?? 2;
         {stats.map(({ label, value, hint, Icon, className }) => (
           <Card
             key={label}
-            className="gap-0 rounded-xl border border-slate-200 p-4 shadow-sm"
+            className="soft-card gap-0 rounded-2xl border border-slate-200/70 bg-white/90 p-4"
           >
             <div
               className={`flex h-10 w-10 items-center justify-center rounded-lg ${className}`}

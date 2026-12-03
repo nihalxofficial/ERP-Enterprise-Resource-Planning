@@ -71,7 +71,7 @@ export default function CourierScanView() {
 
       <DbNotice message="Database required to save 'Received' scan logs, receiver name, scan timestamp, bulk scan history, and return charge entries." />
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1">
             <TextField name="barcode" value={code} onChange={setCode}>
@@ -93,7 +93,7 @@ export default function CourierScanView() {
       )}
 
       {result && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">

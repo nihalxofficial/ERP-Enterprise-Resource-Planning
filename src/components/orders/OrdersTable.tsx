@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@heroui/react";
 import { Eye, Pencil, ShoppingBag, Trash2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import TablePagination from "@/components/ui/TablePagination";
@@ -67,17 +68,21 @@ export default function OrdersTable({
             <thead>
               <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
                 <th className="w-10 px-4 py-3">
-                  <input
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={(event) =>
+                  <Checkbox
+                    aria-label="Select all orders on this page"
+                    isSelected={allSelected}
+                    onChange={(isSelected) =>
                       onSelectionChange(
-                        event.target.checked ? orders.map((order) => order.id) : [],
+                        isSelected ? orders.map((order) => order.id) : [],
                       )
                     }
-                    aria-label="Select all orders on this page"
-                    className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
-                  />
+                  >
+                    <Checkbox.Content>
+                      <Checkbox.Control>
+                        <Checkbox.Indicator />
+                      </Checkbox.Control>
+                    </Checkbox.Content>
+                  </Checkbox>
                 </th>
                 <th className="px-4 py-3 font-bold">Order</th>
                 <th className="px-4 py-3 font-bold">Customer</th>
@@ -92,13 +97,17 @@ export default function OrdersTable({
               {orders.map((order) => (
                 <tr key={order.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3">
-                    <input
-                      type="checkbox"
-                      checked={selectedIds.includes(order.id)}
-                      onChange={(event) => toggleOne(order.id, event.target.checked)}
+                    <Checkbox
                       aria-label={`Select order ${order.number}`}
-                      className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
-                    />
+                      isSelected={selectedIds.includes(order.id)}
+                      onChange={(isSelected) => toggleOne(order.id, isSelected)}
+                    >
+                      <Checkbox.Content>
+                        <Checkbox.Control>
+                          <Checkbox.Indicator />
+                        </Checkbox.Control>
+                      </Checkbox.Content>
+                    </Checkbox>
                   </td>
                   <td className="px-4 py-3">
                     <span className="font-mono text-xs font-semibold text-indigo-700">

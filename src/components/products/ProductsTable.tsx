@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@heroui/react";
 import {
   ArrowUpDown,
   Boxes,
@@ -103,19 +104,23 @@ export default function ProductsTable({
             <thead>
               <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
                 <th className="w-10 px-4 py-3">
-                  <input
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={(event) =>
+                  <Checkbox
+                    aria-label="Select all products on this page"
+                    isSelected={allSelected}
+                    onChange={(isSelected) =>
                       onSelectionChange(
-                        event.target.checked
+                        isSelected
                           ? products.map((product) => product.id)
                           : [],
                       )
                     }
-                    aria-label="Select all products on this page"
-                    className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
-                  />
+                  >
+                    <Checkbox.Content>
+                      <Checkbox.Control>
+                        <Checkbox.Indicator />
+                      </Checkbox.Control>
+                    </Checkbox.Content>
+                  </Checkbox>
                 </th>
                 <th className="px-4 py-3 font-bold">Product</th>
                 <th className="px-4 py-3 font-bold">Type</th>
@@ -130,13 +135,17 @@ export default function ProductsTable({
               {products.map((product) => (
                 <tr key={product.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3">
-                    <input
-                      type="checkbox"
-                      checked={selectedIds.includes(product.id)}
-                      onChange={(event) => toggleOne(product.id, event.target.checked)}
+                    <Checkbox
                       aria-label={`Select ${product.name}`}
-                      className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
-                    />
+                      isSelected={selectedIds.includes(product.id)}
+                      onChange={(isSelected) => toggleOne(product.id, isSelected)}
+                    >
+                      <Checkbox.Content>
+                        <Checkbox.Control>
+                          <Checkbox.Indicator />
+                        </Checkbox.Control>
+                      </Checkbox.Content>
+                    </Checkbox>
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">

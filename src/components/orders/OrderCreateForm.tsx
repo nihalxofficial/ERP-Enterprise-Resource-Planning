@@ -127,14 +127,14 @@ export default function OrderCreateForm({
       </div>
 
       {products.length === 0 && (
-        <Card className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-[11px] text-amber-700 shadow-sm">
+        <Card className="soft-card rounded-2xl border border-amber-200/80 bg-amber-50/80 p-4 text-[11px] text-amber-700">
           No products were loaded from WooCommerce. Check the store connection
           before creating an order.
         </Card>
       )}
 
       <form onSubmit={submit}>
-        <Card className="gap-0 rounded-xl border border-slate-200 p-5 shadow-sm">
+        <Card className="soft-card gap-0 rounded-2xl border border-slate-200/70 bg-white/90 p-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <TextField
               isRequired

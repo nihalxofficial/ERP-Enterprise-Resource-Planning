@@ -14,7 +14,7 @@ async function ProductContent({ params }: { params: Params }) {
 
   if (!Number.isInteger(id) || id <= 0) {
     return (
-      <div className="mx-auto max-w-3xl rounded-xl border border-rose-200 bg-white p-6 shadow-sm">
+      <div className="mx-auto max-w-3xl rounded-2xl border border-rose-200/80 bg-white/90 p-6 soft-card">
         <h1 className="text-lg font-bold text-slate-900">Invalid product id</h1>
       </div>
     );
@@ -34,7 +34,7 @@ async function ProductContent({ params }: { params: Params }) {
 
   if (!product) {
     return (
-      <div className="mx-auto max-w-3xl rounded-xl border border-rose-200 bg-white p-6 shadow-sm">
+      <div className="mx-auto max-w-3xl rounded-2xl border border-rose-200/80 bg-white/90 p-6 soft-card">
         <h1 className="text-lg font-bold text-slate-900">
           Product could not be loaded
         </h1>
