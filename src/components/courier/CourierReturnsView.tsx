@@ -3,10 +3,21 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, Chip, Input, Label, TextField } from "@heroui/react";
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { ArrowLeft, RotateCcw, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import type { SteadfastReturnRequestItem } from "@/types";
+
+function formatDate(value: string): string {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("en-US", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
 
 const TARGET_OPTIONS = [
   { value: "consignmentId", label: "Consignment ID" },
@@ -170,12 +181,17 @@ export default function CourierReturnsView({
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[460px] text-left text-sm">
+              <table
+                aria-label="SteadFast return requests"
+                className="w-full min-w-[580px] text-left text-sm"
+              >
                 <thead>
                   <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
                     <th className="px-4 py-3 font-bold">Consignment</th>
                     <th className="px-4 py-3 font-bold">Reason</th>
                     <th className="px-4 py-3 font-bold">Status</th>
+                    <th className="px-4 py-3 font-bold">Created</th>
+                    <th className="px-4 py-3 text-right font-bold">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -191,6 +207,27 @@ export default function CourierReturnsView({
                         <Chip size="sm" variant="soft" color="warning">
                           <Chip.Label>{item.status}</Chip.Label>
                         </Chip>
+                      </td>
+                      <td className="px-4 py-3 text-[11px] text-slate-500">
+                        {formatDate(item.createdAt)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex justify-end">
+                          <Button
+                            size="sm"
+                            variant="tertiary"
+                            disabled={!item.consignmentId}
+                            aria-label={`Track ${item.consignmentId || item.id}`}
+                            onClick={() =>
+                              router.push(
+                                `/courier/tracking?mode=cid&q=${encodeURIComponent(item.consignmentId)}`,
+                              )
+                            }
+                          >
+                            <Search className="h-3.5 w-3.5" />
+                            Track
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   ))}
