@@ -1,0 +1,138 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { Percent, TrendingUp, Wallet } from "lucide-react";
+import AccountsRangeTabs from "@/components/accounts/AccountsRangeTabs";
+import AccountsSkeleton from "@/components/accounts/AccountsSkeleton";
+import StatCard from "@/components/ui/StatCard";
+import { getAccountsData } from "@/lib/accounts";
+import { formatMoney } from "@/lib/format";
+
+type SearchParams = Promise<{ range?: string | string[] }>;
+
+async function Content({ searchParams }: { searchParams: SearchParams }) {
+  await connection();
+  const data = await getAccountsData((await searchParams).range);
+
+  const stats = [
+    {
+      label: "Product Revenue",
+      value: formatMoney(data.productRevenue, data.currencySymbol),
+      hint: data.range.label,
+      Icon: Wallet,
+      iconClass: "bg-indigo-50 text-indigo-600",
+    },
+    {
+      label: "Known COGS",
+      value: formatMoney(data.cogs, data.currencySymbol),
+      hint: "Products with cost data",
+      Icon: TrendingUp,
+      iconClass: "bg-sky-50 text-sky-600",
+    },
+    {
+      label: "Gross Profit",
+      value: formatMoney(data.grossProfit, data.currencySymbol),
+      hint: "Revenue − COGS",
+      Icon: TrendingUp,
+      iconClass: "bg-emerald-50 text-emerald-600",
+    },
+    {
+      label: "COGS Coverage",
+      value: `${Math.round(data.coverage * 100)}%`,
+      hint: "Known cost share",
+      Icon: Percent,
+      iconClass: "bg-amber-50 text-amber-600",
+    },
+  ];
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-5">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h1 className="text-xl font-extrabold tracking-tight text-slate-900">Profit</h1>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            COGS-based gross profit. Missing product costs are excluded and flagged.
+          </p>
+        </div>
+        <AccountsRangeTabs active={data.range.key} basePath="/accounts/profit" />
+      </div>
+
+      {data.missingCostProducts > 0 && (
+        <div className="soft-card rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-[11px] text-amber-800">
+          {data.missingCostProducts} product(s) have no cost data. Their revenue is excluded from profit and coverage.
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stats.map((stat) => (
+          <StatCard
+            key={stat.label}
+            label={stat.label}
+            value={stat.value}
+            hint={stat.hint}
+            iconClassName={stat.iconClass}
+            icon={<stat.Icon className="h-[18px] w-[18px]" />}
+          />
+        ))}
+      </div>
+
+      <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">
+        <div className="border-b border-slate-100 px-5 py-4">
+          <h2 className="text-sm font-bold text-slate-900">Product profit</h2>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            Scanned {data.ordersScanned} orders{data.ordersTruncated ? " (first 1000 orders only)" : ""}
+          </p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-[12px]">
+            <thead className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+              <tr>
+                <th className="px-4 py-3 font-bold">Product</th>
+                <th className="px-4 py-3 text-right font-bold">Qty</th>
+                <th className="px-4 py-3 text-right font-bold">Revenue</th>
+                <th className="px-4 py-3 text-right font-bold">Cost</th>
+                <th className="px-4 py-3 text-right font-bold">Profit</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {data.productRows.map((row) => (
+                <tr key={row.productId} className="hover:bg-slate-50">
+                  <td className="px-4 py-3">
+                    <span className="block max-w-[280px] truncate font-semibold text-slate-800">{row.name}</span>
+                    {!row.costKnown && (
+                      <span className="mt-0.5 inline-flex rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-700">
+                        Cost missing
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-right text-slate-600 tabular-nums">{row.quantity}</td>
+                  <td className="px-4 py-3 text-right text-slate-700 tabular-nums">{formatMoney(row.revenue, data.currencySymbol)}</td>
+                  <td className="px-4 py-3 text-right text-slate-600 tabular-nums">
+                    {row.costKnown ? formatMoney(row.cost, data.currencySymbol) : "—"}
+                  </td>
+                  <td className="px-4 py-3 text-right font-bold text-slate-900 tabular-nums">
+                    {row.profit !== null ? formatMoney(row.profit, data.currencySymbol) : "—"}
+                  </td>
+                </tr>
+              ))}
+              {data.productRows.length === 0 && (
+                <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-500">No product sales in this range.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p className="text-[11px] text-slate-500">
+        Estimated net profit is {formatMoney(data.estimatedNetProfit, data.currencySymbol)} before expenses, return charges, and courier charges.
+      </p>
+    </div>
+  );
+}
+
+export default function ProfitPage(props: { searchParams: SearchParams }) {
+  return (
+    <Suspense fallback={<AccountsSkeleton />}>
+      <Content searchParams={props.searchParams} />
+    </Suspense>
+  );
+}

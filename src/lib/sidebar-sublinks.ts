@@ -116,11 +116,23 @@ export const COURIER_SUBLINKS: SidebarSublink[] = [
   },
 ];
 
+export const ACCOUNTS_SUBLINKS: SidebarSublink[] = [
+  { label: "Overview", href: "/accounts", path: "/accounts" },
+  { label: "Revenue", href: "/accounts/revenue", path: "/accounts/revenue" },
+  { label: "Profit", href: "/accounts/profit", path: "/accounts/profit" },
+  {
+    label: "Settlements",
+    href: "/accounts/settlements",
+    path: "/accounts/settlements",
+  },
+];
+
 export const NAV_SUBLINKS: Record<string, SidebarSublink[]> = {
   orders: ORDER_SUBLINKS,
   products: PRODUCT_SUBLINKS,
   customers: CUSTOMER_SUBLINKS,
   courier: COURIER_SUBLINKS,
+  accounts: ACCOUNTS_SUBLINKS,
 };
 
 function byHref(
@@ -204,6 +216,24 @@ export function getActiveCustomerSublink(
   }
 
   return byHref(CUSTOMER_SUBLINKS, "/customers");
+}
+
+export function getActiveAccountSublink(
+  pathname: string,
+): SidebarSublink | undefined {
+  if (pathname === "/accounts/revenue") {
+    return byHref(ACCOUNTS_SUBLINKS, "/accounts/revenue");
+  }
+  if (pathname === "/accounts/profit") {
+    return byHref(ACCOUNTS_SUBLINKS, "/accounts/profit");
+  }
+  if (pathname === "/accounts/settlements") {
+    return byHref(ACCOUNTS_SUBLINKS, "/accounts/settlements");
+  }
+  if (pathname === "/accounts") {
+    return byHref(ACCOUNTS_SUBLINKS, "/accounts");
+  }
+  return undefined;
 }
 
 export function getActiveCourierSublink(

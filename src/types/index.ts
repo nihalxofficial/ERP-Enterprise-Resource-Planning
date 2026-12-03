@@ -20,6 +20,7 @@ import type {
 
 export * from "./woocommerce";
 export * from "./steadfast";
+export * from "./accounts";
 
 export interface ChildrenProps {
   children: ReactNode;
