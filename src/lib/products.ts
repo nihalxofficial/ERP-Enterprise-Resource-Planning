@@ -1,4 +1,5 @@
 import {
+  getOrdersPage,
   getProductById,
   getProductsPage,
   getProductVariations,
@@ -355,6 +356,63 @@ export async function getProductDetail(id: number): Promise<ProductDetail> {
       })),
     variations,
   };
+}
+
+export interface ReturnRestockRow {
+  orderId: number;
+  orderNumber: string;
+  customerName: string;
+  status: string;
+  dateCreated: string;
+  items: Array<{
+    productId: number;
+    variationId?: number;
+    name: string;
+    quantity: number;
+  }>;
+  totalUnits: number;
+}
+
+export async function getReturnRestockCandidates(): Promise<
+  ReturnRestockRow[]
+> {
+  const { orders } = await getOrdersPage({
+    page: 1,
+    perPage: 50,
+    status: "cancelled",
+  });
+
+  return orders
+    .map((order) => {
+      const items = (order.line_items ?? [])
+        .filter((item) => item.product_id > 0 && (Number(item.quantity) || 0) > 0)
+        .map((item) => ({
+          productId: item.product_id,
+          variationId:
+            item.variation_id && item.variation_id > 0
+              ? item.variation_id
+              : undefined,
+          name: item.name ?? `Product #${item.product_id}`,
+          quantity: Number(item.quantity) || 0,
+        }));
+
+      const customerName =
+        [order.billing?.first_name, order.billing?.last_name]
+          .filter(Boolean)
+          .join(" ")
+          .trim() || "Guest";
+
+      return {
+        orderId: order.id,
+        orderNumber: order.number || String(order.id),
+        customerName,
+        status: order.status,
+        dateCreated: order.date_created,
+        items,
+        totalUnits: items.reduce((sum, item) => sum + item.quantity, 0),
+      };
+    })
+    .filter((row) => row.items.length > 0);
 }
 
 

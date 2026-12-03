@@ -26,7 +26,7 @@
           manage categories, or delete a product.
         </p>
         <div class="mt-4 grid gap-3 sm:grid-cols-3">
-          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Route</p><p class="mt-1"><code>/products</code> · <code>/products/[id]</code> · <code>/products/add</code> · <code>/products/categories</code> · <code>/products/categories/add</code></p></div>
+          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Route</p><p class="mt-1"><code>/products</code> · <code>/products/[id]</code> · <code>/products/add</code> · <code>/products/categories</code> · <code>/products/categories/add</code> · <code>/products/returns</code></p></div>
           <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Data builder</p><p class="mt-1"><code>src/lib/products.ts</code></p></div>
           <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">APIs</p><p class="mt-1"><code>/api/products/*</code></p></div>
         </div>
@@ -66,6 +66,7 @@
               <tr><td class="px-3 py-2.5">Create category</td><td class="px-3 py-2.5"><code>POST /api/products/categories</code></td><td class="px-3 py-2.5">Creates a new WooCommerce category (name, parent, image, description)</td></tr>
               <tr><td class="px-3 py-2.5">Update category</td><td class="px-3 py-2.5"><code>PUT /api/products/categories/[id]</code></td><td class="px-3 py-2.5">Updates category name, parent, image, or description</td></tr>
               <tr><td class="px-3 py-2.5">Delete category</td><td class="px-3 py-2.5"><code>DELETE /api/products/categories/[id]</code></td><td class="px-3 py-2.5">Removes category from WooCommerce (products remain)</td></tr>
+              <tr><td class="px-3 py-2.5">Return restock</td><td class="px-3 py-2.5"><code>POST /api/products/restock</code></td><td class="px-3 py-2.5">Restores simple or variation stock for selected cancelled/returned orders</td></tr>
             </tbody>
           </table>
         </div>
@@ -134,6 +135,16 @@
         <p class="mt-2 text-[12px] leading-6 text-slate-600">
           Create a new WooCommerce product category (name, optional parent category, image, and description) and redirect
           to All Categories. Categories created here appear immediately in the multi-select Categories picker in Add Product and Edit Product.
+        </p>
+      </section>
+
+      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <h2 class="text-lg font-bold text-slate-900">Subpage: Return Restock</h2>
+        <p class="mt-1 text-[11px] font-semibold uppercase tracking-wider text-amber-600">/products/returns · inside Inventory</p>
+        <p class="mt-2 text-[12px] leading-6 text-slate-600">
+          Lists recent cancelled WooCommerce orders and lets Admin restore stock (single row or bulk selection) back into
+          WooCommerce simple products or variations via <code>POST /api/products/restock</code>. Tracking which parcels were
+          barcode-scanned as &ldquo;Received&rdquo; on Courier &rarr; Barcode Scan requires a database.
         </p>
       </section>
 

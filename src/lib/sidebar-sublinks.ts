@@ -71,6 +71,11 @@ export const PRODUCT_SUBLINKS: SidebarSublink[] = [
     path: "/products",
     match: { type: "variable" },
   },
+  {
+    label: "Return Restock",
+    href: "/products/returns",
+    path: "/products/returns",
+  },
 ];
 
 export const CUSTOMER_SUBLINKS: SidebarSublink[] = [
@@ -193,6 +198,10 @@ export function getActiveProductSublink(
 
   if (pathname === "/products/categories/add") {
     return byHref(PRODUCT_SUBLINKS, "/products/categories/add");
+  }
+
+  if (pathname === "/products/returns") {
+    return byHref(PRODUCT_SUBLINKS, "/products/returns");
   }
 
   if (pathname !== "/products") {
