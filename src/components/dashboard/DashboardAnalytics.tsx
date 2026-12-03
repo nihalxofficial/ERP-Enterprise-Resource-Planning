@@ -25,7 +25,7 @@ export function SalesAnalytics({ data }: { data: DashboardData }) {
   const activeSales = data.sales[period];
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm lg:col-span-2">
+    <div className="relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card lg:col-span-2">
       <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
@@ -134,7 +134,7 @@ export function SalesAnalytics({ data }: { data: DashboardData }) {
                       return null;
                     }
                     return (
-                      <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm">
+                      <div className="rounded-xl border border-slate-200/80 bg-white/95 px-3 py-2 soft-card">
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                           {String(label ?? "")}
                         </p>
@@ -167,7 +167,7 @@ export function SalesAnalytics({ data }: { data: DashboardData }) {
             </ResponsiveContainer>
           </div>
         ) : (
-          <div className="flex h-72 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-6 text-center">
+          <div className="flex h-72 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-200/80 bg-white/60 soft-inset px-6 text-center">
             <BarChart3 className="h-8 w-8 text-slate-300" />
             <p className="text-sm font-semibold text-slate-600">
               Sales data unavailable
@@ -196,7 +196,7 @@ export function DeliveryAnalytics({
   const success = delivery[0]?.percentage ?? 0;
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm">
+    <div className="relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
       <div className="border-b border-slate-100 p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -249,7 +249,7 @@ export function DeliveryAnalytics({
                       return null;
                     }
                     return (
-                      <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm">
+                      <div className="rounded-xl border border-slate-200/80 bg-white/95 px-3 py-2 soft-card">
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                           {String(payload[0]?.name ?? "")}
                         </p>

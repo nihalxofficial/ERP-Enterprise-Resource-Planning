@@ -9,13 +9,13 @@ interface NavbarProps {
 
 export default function Navbar({ onMenuClick }: NavbarProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-sm">
+    <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 shadow-[0_12px_30px_-28px_rgba(15,23,42,0.45)] backdrop-blur-xl">
       <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
             onClick={onMenuClick}
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 lg:hidden"
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 shadow-sm hover:bg-slate-50 lg:hidden"
             aria-label="Open sidebar"
           >
             <Menu className="h-4 w-4" />
@@ -45,7 +45,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             <input
               type="search"
               placeholder="Search orders, parcels..."
-              className="h-9 w-56 rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-12 text-[13px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 xl:w-64"
+              className="soft-inset h-9 w-56 rounded-xl border border-slate-200/80 bg-slate-50/80 pl-9 pr-12 text-[13px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 xl:w-64"
             />
             <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 xl:block">
               ⌘K
@@ -54,7 +54,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
           <button
             type="button"
-            className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+            className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 shadow-sm hover:bg-slate-50"
             aria-label="Notifications"
           >
             <Bell className="h-4 w-4" />

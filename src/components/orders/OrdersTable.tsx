@@ -60,7 +60,7 @@ export default function OrdersTable({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
       {orders.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">

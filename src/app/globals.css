@@ -37,6 +37,33 @@ html {
   background-color: rgba(148, 163, 184, 0.22);
 }
 
+.soft-card {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 18px 40px -30px rgba(15, 23, 42, 0.35);
+}
+
+.soft-card-hover {
+  transition: box-shadow 160ms ease;
+}
+
+.soft-card-hover:hover {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 24px 48px -30px rgba(15, 23, 42, 0.4);
+}
+
+.soft-inset {
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.shell-gradient {
+  background:
+    radial-gradient(circle at 8% -10%, rgba(99, 102, 241, 0.14), transparent 42%),
+    radial-gradient(circle at 92% 0%, rgba(14, 165, 233, 0.1), transparent 38%),
+    #f5f6fa;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

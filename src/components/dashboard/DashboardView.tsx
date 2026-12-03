@@ -102,7 +102,7 @@ function StoreOverview({
               key={stat.key}
               title={stat.note}
               style={{ animationDelay: `${index * 50}ms` }}
-              className="group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm hover:shadow-md"
+              className="group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 p-4 soft-card soft-card-hover"
             >
 
               <div className="relative flex items-start justify-between">
@@ -151,7 +151,7 @@ function StoreOverview({
               style={{
                 animationDelay: `${(orderOverview.length + index) * 50}ms`,
               }}
-              className="group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm hover:shadow-md"
+              className="group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 p-4 soft-card soft-card-hover"
             >
 
               <div className="relative flex items-start justify-between">
@@ -206,7 +206,7 @@ function TopProducts({
   const maxQuantity = Math.max(...products.map((product) => product.quantity), 1);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
       <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -284,7 +284,7 @@ function RecentOrders({
   rangeLabel: string;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
       <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -379,7 +379,7 @@ function StockHealthCard({ health }: { health: StockHealth }) {
   ];
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
       <div className="flex items-start justify-between gap-3 border-b border-slate-100 p-5">
         <div>
           <div className="flex items-center gap-2">
@@ -422,7 +422,7 @@ function StockHealthCard({ health }: { health: StockHealth }) {
                       return null;
                     }
                     return (
-                      <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm">
+                      <div className="rounded-xl border border-slate-200/80 bg-white/95 px-3 py-2 soft-card">
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                           {String(payload[0]?.name ?? "")}
                         </p>
@@ -497,7 +497,7 @@ function TopCustomers({
   rangeLabel: string;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
       <div className="flex items-start justify-between gap-3 border-b border-slate-100 p-5">
         <div>
           <div className="flex items-center gap-2">
@@ -925,7 +925,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                   key={metric.label}
                   title={metric.note}
                   style={{ animationDelay: `${index * 50}ms` }}
-                  className="group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm hover:shadow-md"
+                  className="group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 p-4 soft-card soft-card-hover"
                 >
                   <div className="relative flex items-start justify-between">
                     <div
@@ -962,7 +962,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
 <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           {/* Parcel States Table */}
           {data.steadfastParcelStates.length > 0 && (
-            <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm">
+            <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
               <h3 className="mb-3 text-sm font-bold text-slate-900">
                 Parcel States Summary
               </h3>
@@ -996,7 +996,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
           )}
           
           {/* Latest Parcels Table */}
-          <div className="rounded-2xl border border-slate-200/70 bg-white shadow-sm overflow-hidden">
+          <div className="rounded-2xl border border-slate-200/70 bg-white/90 soft-card overflow-hidden">
             <div className="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div className="flex items-center gap-2">
@@ -1085,7 +1085,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
           
           {/* Empty State / No Data Message */}
           {!data.steadfastHasData && data.steadfastEmptyReason && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 shadow-sm">
+            <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-6 soft-card">
               <div className="flex items-start gap-4">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 ring-1 ring-amber-200/70">
                   <PackageCheck className="h-6 w-6" />
@@ -1129,7 +1129,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
             <SectionHeading id="steadfast-heading" title="SteadFast Overview" />
             <SourceBadge source="sf" />
           </div>
-          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-10 text-center">
+          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-200/80 bg-white/60 soft-inset p-10 text-center">
             <Truck className="h-10 w-10 text-slate-300" />
             <p className="text-sm font-semibold text-slate-600">
               SteadFast API not configured

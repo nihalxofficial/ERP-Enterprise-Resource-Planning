@@ -19,9 +19,9 @@ export default function StatCard({
   iconClassName,
 }: StatCardProps) {
   return (
-    <Card className="gap-0 rounded-xl border border-slate-200 p-4 shadow-sm">
+    <Card className="soft-card gap-0 rounded-2xl border border-slate-200/70 bg-white/90 p-5">
       <div
-        className={`flex h-10 w-10 items-center justify-center rounded-lg ${iconClassName}`}
+        className={`flex h-11 w-11 items-center justify-center rounded-xl shadow-sm ${iconClassName}`}
       >
         {icon}
       </div>

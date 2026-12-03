@@ -92,7 +92,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       />
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col overflow-hidden border-r border-slate-200 bg-white lg:sticky lg:top-0 lg:h-screen ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col overflow-hidden border-r border-slate-200/70 bg-white/85 shadow-[0_20px_50px_-32px_rgba(15,23,42,0.35)] backdrop-blur-xl lg:sticky lg:top-0 lg:h-screen ${
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
@@ -102,7 +102,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             onClick={onClose}
             className="flex items-center gap-3"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-lg shadow-indigo-600/25">
               <LayoutDashboard className="h-4 w-4" />
             </div>
             <div>
@@ -178,17 +178,17 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                             }));
                             onClose();
                           }}
-                          className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium ${
+                          className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium ${
                             isActive
-                              ? "bg-indigo-50 text-indigo-700"
-                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                              ? "bg-white text-indigo-700 shadow-[0_10px_24px_-18px_rgba(67,56,202,0.55)] ring-1 ring-indigo-100"
+                              : "text-slate-600 hover:bg-white/70 hover:text-slate-900"
                           }`}
                         >
                           <span
                             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                               isActive
-                                ? "bg-indigo-600 text-white"
-                                : "bg-slate-100 text-slate-500"
+                                ? "bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-md shadow-indigo-600/20"
+                                : "bg-slate-100/80 text-slate-500"
                             }`}
                           >
                             <Icon className="h-[17px] w-[17px]" />

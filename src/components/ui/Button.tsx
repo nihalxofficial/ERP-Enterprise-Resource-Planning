@@ -14,9 +14,9 @@ type Size = "sm" | "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 focus-visible:ring-indigo-500/40",
+    "bg-indigo-600 text-white shadow-md shadow-indigo-600/20 hover:bg-indigo-700 focus-visible:ring-indigo-500/40",
   secondary:
-    "border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50 focus-visible:ring-slate-300",
+    "border border-slate-200/80 bg-white text-slate-700 shadow-sm hover:bg-slate-50 focus-visible:ring-slate-300",
   tertiary:
     "border border-transparent bg-transparent text-slate-600 hover:bg-slate-100 focus-visible:ring-slate-300",
   ghost: "text-slate-600 hover:bg-slate-100 focus-visible:ring-slate-300",
@@ -57,7 +57,7 @@ export default function Button({
     <button
       type={type}
       disabled={disabled || isPending}
-      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${layout} ${className}`}
+      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${layout} ${className}`}
       {...rest}
     >
       {children}

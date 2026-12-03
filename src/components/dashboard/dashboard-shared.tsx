@@ -27,7 +27,7 @@ export function RangeSelector({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200/70 bg-slate-50 p-1">
+    <div className="flex flex-wrap items-center gap-1 soft-inset rounded-xl border border-slate-200/70 bg-slate-50/80 p-1">
       {RANGE_OPTIONS.map((option) => (
         <button
           key={option.key}
@@ -235,7 +235,7 @@ export function StatusBanner({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border p-4 shadow-sm sm:p-5 ${bannerClass}`}
+      className={`relative overflow-hidden rounded-2xl border p-4 soft-card sm:p-5 ${bannerClass}`}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 gap-3.5">
