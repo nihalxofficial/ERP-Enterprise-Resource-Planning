@@ -11,6 +11,8 @@ const icon = {
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
   courier:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>',
+  accounts:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M3 7h18v12H3z"/><path d="M3 10h18"/><path d="M16 15h2"/></svg>',
   integrations:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M9 7V4M15 7V4M7 7h10v5a5 5 0 0 1-10 0V7ZM12 17v3"/></svg>',
   faq:
@@ -24,6 +26,7 @@ const pages = [
   { id: "products", href: "products.html", label: "Products", group: "Pages", icon: icon.products },
   { id: "customers", href: "customers.html", label: "Customers", group: "Pages", icon: icon.customers },
   { id: "courier", href: "courier.html", label: "Courier", group: "Pages", icon: icon.courier },
+  { id: "accounts", href: "accounts.html", label: "Accounts", group: "Pages", icon: icon.accounts },
   { id: "integrations", href: "integrations.html", label: "Woo + SteadFast", group: "Reference", icon: icon.integrations },
   { id: "faq", href: "faq.html", label: "Global FAQ", group: "Reference", icon: icon.faq },
 ];
