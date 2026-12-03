@@ -88,7 +88,7 @@
   <h3>৫) Courier</h3>
   <p class="row"><span class="label">Client চায়:</span> Booking, bulk, tracking, note, COD/order/zone change, cancel + resend, exchange/reschedule reminder, cancel/return barcode scan করে received।</p>
   <p class="row"><span class="label">আমি করব:</span> SteadFast API দিয়ে booking/tracking/status; note ও zone booking-এর সময়। Booked parcel-এর change/cancel/reminder/receive — ERP-controlled flow, কারণ API-তে update/cancel endpoint নেই।</p>
-  <p class="row"><span class="label">DB:</span> Booking/tracking <span class="badge green">DB ছাড়াই</span>। Request/reminder/scan log <span class="badge yellow">DB-তে রাখা যাবে</span>। কিন্তু COD/zone/cancel/delivery DB-তে বদলালে SteadFast বদলাবে না — <span class="badge red">conflict</span>।</p>
+  <p class="row"><span class="label">DB:</span> Active booking/tracking <span class="badge green">DB ছাড়াই</span>। তবে SteadFast API শুধু চলমান ৪টি স্টেট (in_review, delivery_processing, cod_processing, return_requests) লিস্ট দেয় — তাই ডেলিভার্ড হওয়ার পরও পুরোনো বুকিং হিস্ট্রি স্থায়ীভাবে রাখতে booking log (webhook sync সহ) ও request/reminder/scan log <span class="badge yellow">DB-তে রাখা যাবে</span>। কিন্তু COD/zone/cancel/delivery DB-তে বদলালে SteadFast বদলাবে না — <span class="badge red">conflict</span>।</p>
 </div>
 
 <div class="card">
