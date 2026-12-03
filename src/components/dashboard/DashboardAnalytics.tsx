@@ -39,15 +39,13 @@ export function SalesAnalytics({ data }: { data: DashboardData }) {
           </p>
         </div>
         <Tabs
+          aria-label="Sales period"
           selectedKey={period}
           onSelectionChange={(key) => setPeriod(key as SalesPeriod)}
           variant="secondary"
         >
           <Tabs.ListContainer>
-            <Tabs.List
-              aria-label="Sales Period"
-              className="rounded-xl bg-slate-100/80 p-1 ring-1 ring-slate-200/60"
-            >
+            <Tabs.List className="rounded-xl bg-slate-100/80 p-1 ring-1 ring-slate-200/60">
               <Tabs.Tab
                 id="daily"
                 className="cursor-pointer rounded-lg px-3.5 text-[11px] font-semibold"

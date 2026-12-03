@@ -44,6 +44,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
+              aria-label="Search orders and parcels"
               placeholder="Search orders, parcels..."
               className="soft-inset h-9 w-56 rounded-xl border border-slate-200/80 bg-slate-50/80 pl-9 pr-12 text-[13px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 xl:w-64"
             />
