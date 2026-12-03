@@ -7,7 +7,9 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import {
   ArrowUpRight,
   Boxes,
+  CalendarClock,
   CheckCircle2,
+  ChevronRight,
   Clock,
   PackageCheck,
   RotateCcw,
@@ -18,6 +20,8 @@ import {
   Wallet,
   XCircle,
 } from "lucide-react";
+import DbNotice from "@/components/ui/DbNotice";
+import FormulaHint from "@/components/ui/FormulaHint";
 import type {
   DashboardData,
   DeliveryRatioMetric,
@@ -213,6 +217,10 @@ function TopProducts({
             <h3 className="text-sm font-bold tracking-tight text-slate-900">
               Top Products
             </h3>
+            <FormulaHint
+              label="Top Products"
+              formula="Top-selling products by quantity from scanned WooCommerce orders."
+            />
             <SourceBadge source="woo" />
           </div>
           <p className="mt-0.5 text-[11px] text-slate-500">{note}</p>
@@ -386,6 +394,10 @@ function StockHealthCard({ health }: { health: StockHealth }) {
             <h3 className="text-sm font-bold tracking-tight text-slate-900">
               Stock Health
             </h3>
+            <FormulaHint
+              label="Stock Health"
+              formula="In-stock, low-stock, and out-of-stock counts across WooCommerce catalog."
+            />
             <SourceBadge source="woo" />
           </div>
           <p className="mt-0.5 text-[11px] text-slate-500">
@@ -1149,6 +1161,31 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
           rangeLabel={data.steadfastRange.label}
         />
       </div>
+
+      <section className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <CalendarClock className="h-4 w-4 text-indigo-600" />
+            <h3 className="text-sm font-bold tracking-tight text-slate-900">
+              Today&apos;s Exchange &amp; Reschedule Reminders
+            </h3>
+            <FormulaHint
+              label="Reminders"
+              formula="Scheduled exchange and reschedule follow-ups for today."
+            />
+          </div>
+          <a
+            href="/courier/reminders"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-700"
+          >
+            Open reminders
+            <ChevronRight className="h-3.5 w-3.5" />
+          </a>
+        </div>
+        <div className="mt-3">
+          <DbNotice message="Exchange & reschedule reminders require a database to save and list daily follow-ups (Pending / Done). SteadFast API does not provide reminder endpoints." />
+        </div>
+      </section>
 
     </div>
   );

@@ -15,6 +15,7 @@ import {
   YAxis,
 } from "recharts";
 import { BarChart3, ShieldCheck } from "lucide-react";
+import FormulaHint from "@/components/ui/FormulaHint";
 import type { DashboardData, DeliveryRatioMetric, SalesPeriod } from "@/types";
 import { formatMoney, RATIO_BAR_STYLES, SourceBadge } from "./dashboard-shared";
 

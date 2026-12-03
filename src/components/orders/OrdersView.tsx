@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { SearchField } from "@heroui/react";
 import { Plus, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/Button";
+import DbNotice from "@/components/ui/DbNotice";
 import FilterSelect from "@/components/ui/FilterSelect";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import OrderStats from "./OrderStats";
@@ -371,6 +372,8 @@ export default function OrdersView({
       )}
 
       <OrderStats stats={data.stats} currencySymbol={data.currencySymbol} />
+
+      <DbNotice message="Employee assignment & order activity history require a database (not provided by WooCommerce API)." />
 
       <section className="space-y-3" aria-labelledby="all-orders-heading">
         <div className="flex items-center gap-2">
