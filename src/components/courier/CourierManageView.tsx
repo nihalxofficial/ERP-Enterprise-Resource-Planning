@@ -2,27 +2,35 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, Input, Label, TextArea, TextField } from "@heroui/react";
-import { ArrowLeft, Pencil, Send, Search } from "lucide-react";
+import { Card, Chip, Input, Label, TextArea, TextField } from "@heroui/react";
+import { ArrowLeft, Pencil, Search, Send } from "lucide-react";
 import Button from "@/components/ui/Button";
 import DbNotice from "@/components/ui/DbNotice";
+import FilterSelect from "@/components/ui/FilterSelect";
+import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
+import type { OrderDetail } from "@/types";
 
-interface LoadedOrder {
+interface EditableOrder {
   id: number;
   number: string;
+  status: string;
   firstName: string;
   lastName: string;
+  email: string;
   phone: string;
   address: string;
   city: string;
+  state: string;
+  postcode: string;
   total: number;
   note: string;
+  itemsSummary: string;
 }
 
 export default function CourierManageView() {
   const router = useRouter();
   const [orderIdInput, setOrderIdInput] = useState("");
-  const [order, setOrder] = useState<LoadedOrder | null>(null);
+  const [order, setOrder] = useState<EditableOrder | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [resending, setResending] = useState(false);
@@ -42,20 +50,7 @@ export default function CourierManageView() {
 
     try {
       const response = await fetch(`/api/orders/${id}`, { cache: "no-store" });
-      const data = (await response.json()) as {
-        id?: number;
-        number?: string;
-        customer?: {
-          firstName?: string;
-          lastName?: string;
-          phone?: string;
-          address?: string;
-          city?: string;
-        };
-        total?: number;
-        note?: string;
-        error?: string;
-      };
+      const data = (await response.json()) as OrderDetail & { error?: string };
 
       if (!response.ok || !data.id) {
         throw new Error(data.error ?? "Order could not be loaded.");
@@ -63,14 +58,21 @@ export default function CourierManageView() {
 
       setOrder({
         id: data.id,
-        number: data.number ?? String(data.id),
-        firstName: data.customer?.firstName ?? "",
-        lastName: data.customer?.lastName ?? "",
-        phone: data.customer?.phone ?? "",
-        address: data.customer?.address ?? "",
-        city: data.customer?.city ?? "",
+        number: data.number || String(data.id),
+        status: data.status || "processing",
+        firstName: data.firstName ?? "",
+        lastName: data.lastName ?? "",
+        email: data.email ?? "",
+        phone: data.phone ?? "",
+        address: data.address1 || data.address || "",
+        city: data.city ?? "",
+        state: data.state ?? "",
+        postcode: data.postcode ?? "",
         total: Number(data.total) || 0,
-        note: data.note ?? "",
+        note: data.customerNote ?? "",
+        itemsSummary: (data.items ?? [])
+          .map((item) => `${item.name} × ${item.quantity}`)
+          .join(", "),
       });
     } catch (requestError) {
       setOrder(null);
@@ -95,14 +97,16 @@ export default function CourierManageView() {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          billing: {
-            first_name: order.firstName,
-            last_name: order.lastName,
-            phone: order.phone,
-            address_1: order.address,
-            city: order.city,
-          },
-          customer_note: order.note,
+          status: order.status,
+          firstName: order.firstName,
+          lastName: order.lastName,
+          email: order.email,
+          phone: order.phone,
+          address: order.address,
+          city: order.city,
+          state: order.state,
+          postcode: order.postcode,
+          customerNote: order.note,
         }),
       });
       const payload = (await response.json()) as { error?: string };
@@ -111,7 +115,9 @@ export default function CourierManageView() {
         throw new Error(payload.error ?? "Order could not be updated.");
       }
 
-      setSuccess("WooCommerce order updated. You can now resend it as a new SteadFast parcel.");
+      setSuccess(
+        `WooCommerce Order #${order.number} updated. You can now resend it as a new SteadFast parcel if needed.`,
+      );
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -135,9 +141,12 @@ export default function CourierManageView() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           invoice: `${order.number}-R`,
-          recipientName: `${order.firstName} ${order.lastName}`.trim() || "Customer",
+          recipientName:
+            `${order.firstName} ${order.lastName}`.trim() || "Customer",
           recipientPhone: order.phone,
-          recipientAddress: [order.address, order.city].filter(Boolean).join(", "),
+          recipientAddress: [order.address, order.city, order.state]
+            .filter(Boolean)
+            .join(", "),
           codAmount: order.total,
           note: order.note,
         }),
@@ -181,13 +190,13 @@ export default function CourierManageView() {
           Order edit &amp; parcel resend
         </h1>
         <p className="mt-0.5 text-xs text-slate-500">
-          Edit WooCommerce customer details, phone, address, or zone and resend as a new SteadFast consignment.
+          Load a WooCommerce order by ID to edit customer/zone details on the same order and resend as a new SteadFast consignment.
         </p>
       </div>
 
       <DbNotice message="Saving Cancel Request logs, COD/Zone change logs, Internal Parcel Notes, and Resend history links requires a database. SteadFast does not allow editing or cancelling booked parcels via API." />
 
-      <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1">
             <TextField
@@ -219,12 +228,22 @@ export default function CourierManageView() {
       )}
 
       {order && (
-        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
-          <div className="mb-4 flex items-center gap-2">
-            <Pencil className="h-4 w-4 text-indigo-600" />
-            <h2 className="text-sm font-bold text-slate-900">
-              Order #{order.number}
-            </h2>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <Pencil className="h-4 w-4 text-indigo-600" />
+              <h2 className="text-sm font-bold text-slate-900">
+                Order #{order.number}
+              </h2>
+              <Chip size="sm" variant="soft" color="accent">
+                <Chip.Label>{order.status}</Chip.Label>
+              </Chip>
+            </div>
+            {order.itemsSummary && (
+              <p className="text-[11px] text-slate-500">
+                Items: {order.itemsSummary}
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -256,6 +275,15 @@ export default function CourierManageView() {
             </TextField>
 
             <TextField
+              name="email"
+              value={order.email}
+              onChange={(value) => setOrder({ ...order, email: value })}
+            >
+              <Label>Email</Label>
+              <Input />
+            </TextField>
+
+            <TextField
               name="city"
               value={order.city}
               onChange={(value) => setOrder({ ...order, city: value })}
@@ -263,6 +291,35 @@ export default function CourierManageView() {
               <Label>Zone / City</Label>
               <Input />
             </TextField>
+
+            <TextField
+              name="state"
+              value={order.state}
+              onChange={(value) => setOrder({ ...order, state: value })}
+            >
+              <Label>District / State</Label>
+              <Input />
+            </TextField>
+
+            <TextField
+              name="postcode"
+              value={order.postcode}
+              onChange={(value) => setOrder({ ...order, postcode: value })}
+            >
+              <Label>Postcode</Label>
+              <Input />
+            </TextField>
+
+            <FilterSelect
+              label="Order status"
+              value={order.status}
+              options={ORDER_STATUS_OPTIONS.map((item) => ({
+                value: item.value,
+                label: item.label,
+              }))}
+              className="w-full"
+              onChange={(value) => setOrder({ ...order, status: value })}
+            />
 
             <div className="sm:col-span-2">
               <TextField
