@@ -8,105 +8,56 @@
   <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body data-page="courier" class="bg-slate-50 text-slate-800">
-
   <div id="site-header"></div>
-
   <div class="mx-auto flex max-w-7xl gap-8 px-4 py-8 sm:px-6">
     <div id="site-sidebar" class="hidden w-56 shrink-0 lg:block"></div>
-
     <main class="min-w-0 flex-1 space-y-6">
       <section class="soft-lg rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
         <div class="flex flex-wrap items-center gap-2">
           <span class="pill rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-700">Page</span>
-          <span class="pill rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Implemented</span>
+          <span class="pill rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Implemented (API)</span>
         </div>
-        <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Courier</h1>
+        <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Courier (SteadFast)</h1>
         <p class="mt-2 text-sm leading-7 text-slate-600">
-          SteadFast operations. View active bookings, book parcels, track a parcel, request returns, and request rider
-          pickups. Subpages reuse the same SteadFast integration.
+          SteadFast parcel bookings, bulk booking from unbooked WooCommerce orders, live tracking, return requests,
+          pickup requests, order edit &amp; resend, reminders, and barcode scan verification.
         </p>
         <div class="mt-4 grid gap-3 sm:grid-cols-3">
-          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Routes</p><p class="mt-1"><code>/courier</code> + subpages</p></div>
+          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Routes</p><p class="mt-1"><code>/courier</code> · <code>/courier/add</code> · <code>/courier/tracking</code> · <code>/courier/returns</code> · <code>/courier/pickups</code> · <code>/courier/manage</code> · <code>/courier/reminders</code> · <code>/courier/scan</code></p></div>
           <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Data builder</p><p class="mt-1"><code>src/lib/courier.ts</code></p></div>
           <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">APIs</p><p class="mt-1"><code>/api/courier/*</code></p></div>
         </div>
       </section>
 
       <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-slate-900">Main bookings page</h2>
-        <p class="mt-2 text-[12px] leading-6 text-slate-600">
-          Stats and a paginated list of parcels in the active SteadFast states: In review, Delivery processing,
-          COD processing, and Return requests. Filter by state, refresh, or jump to Add Booking.
-        </p>
-        <div class="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">/courier?state=…</span>
-          <span class="text-slate-400">→</span>
-          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">SteadFast parcel states</span>
-          <span class="text-slate-400">→</span>
-          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Stats + table</span>
-        </div>
-      </section>
-
-      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-slate-900">Events</h2>
-        <div class="mt-3 overflow-x-auto">
-          <table class="w-full min-w-[700px] text-left text-[12px]">
-            <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500"><tr><th class="px-3 py-2 font-bold">Event</th><th class="px-3 py-2 font-bold">API / behaviour</th><th class="px-3 py-2 font-bold">Outcome</th></tr></thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr><td class="px-3 py-2.5">Filter / page</td><td class="px-3 py-2.5"><code>GET /api/courier</code></td><td class="px-3 py-2.5">Stats and bookings reload</td></tr>
-              <tr><td class="px-3 py-2.5">Book single or bulk</td><td class="px-3 py-2.5"><code>POST /api/courier/book</code></td><td class="px-3 py-2.5">SteadFast parcel created</td></tr>
-              <tr><td class="px-3 py-2.5">Track</td><td class="px-3 py-2.5"><code>GET /api/courier/track</code></td><td class="px-3 py-2.5">Current status + timeline</td></tr>
-              <tr><td class="px-3 py-2.5">Return request</td><td class="px-3 py-2.5"><code>POST /api/courier/returns</code></td><td class="px-3 py-2.5">SteadFast return request</td></tr>
-              <tr><td class="px-3 py-2.5">Pickup request</td><td class="px-3 py-2.5"><code>POST /api/courier/pickups</code></td><td class="px-3 py-2.5">Rider pickup request</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-slate-900">Subpage: Add Booking</h2>
-        <p class="mt-1 text-[11px] font-semibold uppercase tracking-wider text-amber-600">/courier/add · inside Courier</p>
-        <p class="mt-2 text-[12px] leading-6 text-slate-600">
-          Book one parcel with invoice, COD amount, recipient name/phone/address, and note. It also lists unbooked
-          Processing Woo orders so you can fill a form or bulk-book selected orders.
-        </p>
+        <h2 class="text-lg font-bold text-slate-900">Implemented via API</h2>
         <div class="mt-3 grid gap-2 text-[12px] sm:grid-cols-2">
-          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Single:</strong> fill the form and book one parcel.</p>
-          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Bulk:</strong> select unbooked Woo orders and book together.</p>
-          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Missing data:</strong> phone/address is required before booking.</p>
-          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Failure:</strong> the SteadFast error is shown; nothing is silently booked.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>All Bookings (/courier):</strong> Live SteadFast balance, parcel states, and active parcel list.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Add Booking (/courier/add):</strong> Single booking + Select All bulk booking for unbooked WooCommerce processing orders.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Tracking (/courier/tracking):</strong> Consignment ID, Invoice (with full timeline), or Tracking Code lookup.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Returns &amp; Pickups:</strong> Submit pre-delivery return requests, view return queue, and request rider pickups.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Order Edit &amp; Resend (/courier/manage):</strong> Edit WooCommerce order details and resend as a new SteadFast consignment.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Barcode Scan (/courier/scan):</strong> Verify consignment delivery/return status by scanning barcode.</p>
         </div>
       </section>
 
       <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-slate-900">Subpages: Tracking, Returns, Pickups</h2>
+        <h2 class="text-lg font-bold text-slate-900">DB-Pending vs. Impossible via API</h2>
         <div class="mt-3 space-y-3 text-[12px]">
-          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p class="font-bold text-slate-800">Tracking · <code>/courier/tracking</code></p>
-            <p class="mt-1 text-slate-500">Look up by Consignment ID, invoice, or tracking code. Shows the current status and timeline.</p>
+          <div class="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-rose-700">
+            <strong>Remaining (DB Required):</strong>
+            Delivered parcel booking history (webhook sync), Exchange &amp; Reschedule reminders, Cancel Request logs,
+            Resend history links, Internal Parcel Notes, COD/Zone change logs, and Barcode Scan "Received" logs + return charges.
           </div>
-          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p class="font-bold text-slate-800">Return Requests · <code>/courier/returns</code></p>
-            <p class="mt-1 text-slate-500">Create a return request using CID/invoice/tracking plus an optional reason, and view existing requests.</p>
+          <div class="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-amber-800">
+            <strong>Not Possible via SteadFast API:</strong>
+            Editing COD/address/zone/note on an already-booked parcel, cancelling/deleting a parcel, writing delivery/return status from ERP,
+            listing all historical delivered parcels directly from API, or fetching assigned rider name/phone.
           </div>
-          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p class="font-bold text-slate-800">Pickup Request · <code>/courier/pickups</code></p>
-            <p class="mt-1 text-slate-500">Send a rider to a pickup address with an optional note.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-slate-900">FAQ</h2>
-        <div class="mt-3 space-y-2 text-[12px]">
-          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Why is a parcel missing?</summary><p class="mt-2 text-slate-500">The main list only shows active SteadFast states. Use Tracking with the invoice or consignment ID.</p></details>
-          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Does bulk booking use Woo orders?</summary><p class="mt-2 text-slate-500">Yes. It lists unbooked Processing orders with recipient and COD details already available.</p></details>
-          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Can I cancel a parcel here?</summary><p class="mt-2 text-slate-500">No. SteadFast has no cancel API in this integration; use the SteadFast portal.</p></details>
         </div>
       </section>
     </main>
   </div>
-
   <script src="assets/app.js"></script>
 </body>
 </html>

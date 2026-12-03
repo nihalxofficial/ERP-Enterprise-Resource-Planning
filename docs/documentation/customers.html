@@ -8,12 +8,9 @@
   <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body data-page="customers" class="bg-slate-50 text-slate-800">
-
   <div id="site-header"></div>
-
   <div class="mx-auto flex max-w-7xl gap-8 px-4 py-8 sm:px-6">
     <div id="site-sidebar" class="hidden w-56 shrink-0 lg:block"></div>
-
     <main class="min-w-0 flex-1 space-y-6">
       <section class="soft-lg rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
         <div class="flex flex-wrap items-center gap-2">
@@ -22,75 +19,28 @@
         </div>
         <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Customers</h1>
         <p class="mt-2 text-sm leading-7 text-slate-600">
-          A live view of WooCommerce customers. Search, filter by buying behaviour, open a customer, and review
-          their order and cancellation history.
+          Customer directory merged from WooCommerce orders by phone/email (covering both registered and guest buyers),
+          with filter subpages, SteadFast fraud score, order history, and cancel history.
         </p>
         <div class="mt-4 grid gap-3 sm:grid-cols-3">
-          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Route</p><p class="mt-1"><code>/customers</code> · <code>/customers/[id]</code></p></div>
+          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Routes</p><p class="mt-1"><code>/customers</code> · <code>/customers/[id]</code></p></div>
           <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Data builder</p><p class="mt-1"><code>src/lib/customers.ts</code></p></div>
-          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">API</p><p class="mt-1"><code>/api/customers</code></p></div>
+          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">APIs</p><p class="mt-1"><code>/api/customers</code> · SteadFast <code>/fraud_check/score</code></p></div>
         </div>
       </section>
 
       <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-slate-900">What is on the page</h2>
-        <ul class="mt-3 grid gap-2 text-[12px] text-slate-600 sm:grid-cols-2">
-          <li class="soft rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">Customer stats and totals</li>
-          <li class="soft rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">Search by name, phone, email, city</li>
-          <li class="soft rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">Filters: all, repeat buyers, cancellations, single order</li>
-          <li class="soft rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">Sort and pagination</li>
-          <li class="soft rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">Customer table with order count and spend</li>
-          <li class="soft rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">Detail page with order history</li>
-        </ul>
-      </section>
-
-      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-slate-900">Flow</h2>
-        <div class="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">/customers?filter=…</span>
-          <span class="text-slate-400">→</span>
-          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Normalize filters</span>
-          <span class="text-slate-400">→</span>
-          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Woo customers + orders</span>
-          <span class="text-slate-400">→</span>
-          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Stats + table</span>
+        <h2 class="text-lg font-bold text-slate-900">Subpages &amp; Features</h2>
+        <div class="mt-3 grid gap-2 text-[12px] sm:grid-cols-2">
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Filters:</strong> All Customers, Repeat Buyers (<code>?filter=repeat</code>), Cancellations (<code>?filter=cancelled</code>), Single Order (<code>?filter=single</code>).</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Customer Detail:</strong> Info, phone, email, address, SteadFast Courier Record (delivery %, cancel %, reports), Previous Order History, and Cancel History.</p>
         </div>
-      </section>
-
-      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-slate-900">Events</h2>
-        <div class="mt-3 overflow-x-auto">
-          <table class="w-full min-w-[620px] text-left text-[12px]">
-            <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500"><tr><th class="px-3 py-2 font-bold">Event</th><th class="px-3 py-2 font-bold">API / behaviour</th><th class="px-3 py-2 font-bold">Outcome</th></tr></thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr><td class="px-3 py-2.5">Search / filter / sort / page</td><td class="px-3 py-2.5"><code>GET /api/customers</code></td><td class="px-3 py-2.5">Table and stats reload; URL updates</td></tr>
-              <tr><td class="px-3 py-2.5">Open a customer</td><td class="px-3 py-2.5"><code>/customers/[id]</code></td><td class="px-3 py-2.5">Profile, totals, and order history</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-slate-900">Scenarios</h2>
-        <div class="mt-3 grid gap-3 text-[12px] sm:grid-cols-2">
-          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3"><p class="font-bold">No customers</p><p class="mt-1 text-slate-500">A clear empty state suggests changing the search or filter.</p></div>
-          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3"><p class="font-bold">Filter has no matches</p><p class="mt-1 text-slate-500">The table stays empty without breaking the stats.</p></div>
-          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3"><p class="font-bold">Customer has no orders</p><p class="mt-1 text-slate-500">The detail page shows an empty order history.</p></div>
-          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3"><p class="font-bold">Woo fails</p><p class="mt-1 text-slate-500">The page shows the API message instead of crashing.</p></div>
-        </div>
-      </section>
-
-      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-slate-900">FAQ</h2>
-        <div class="mt-3 space-y-2 text-[12px]">
-          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Where does customer data come from?</summary><p class="mt-2 text-slate-500">WooCommerce customers and orders. The ERP does not store a separate customer copy.</p></details>
-          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">What counts as a repeat buyer?</summary><p class="mt-2 text-slate-500">A customer with more than one order in the fetched range.</p></details>
-          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Can I edit a customer here?</summary><p class="mt-2 text-slate-500">This page is read-only; customer edits are done in WooCommerce.</p></details>
+        <div class="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-[12px] text-rose-700">
+          <strong>Remaining (DB Required):</strong> Saving internal staff notes per customer requires a database.
         </div>
       </section>
     </main>
   </div>
-
   <script src="assets/app.js"></script>
 </body>
 </html>
