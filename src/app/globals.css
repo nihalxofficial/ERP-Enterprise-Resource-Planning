@@ -64,6 +64,33 @@ html {
     #f5f6fa;
 }
 
+@keyframes loading-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+@keyframes loading-fade {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.loading-sweep {
+  animation: loading-sweep 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.loading-fade {
+  animation: loading-fade 1.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -207,7 +207,7 @@ function FeatureCard({ feature }: { feature: Feature }) {
   const Icon = feature.Icon;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="soft-card rounded-3xl border border-slate-200/70 bg-white/90 p-6">
       <div
         className={`flex h-11 w-11 items-center justify-center rounded-lg ${style.icon}`}
       >
@@ -227,7 +227,7 @@ function StepCard({ step }: { step: Step }) {
   const Icon = step.Icon;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="soft-card rounded-3xl border border-slate-200/70 bg-white/90 p-6">
       <div className="flex items-start justify-between">
         <span className="text-3xl font-bold tracking-tight text-slate-300">
           {step.number}
@@ -250,8 +250,8 @@ function StepCard({ step }: { step: Step }) {
 
 const HomePage = () => {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white">
+    <div className="shell-gradient min-h-screen text-slate-900">
+      <header className="sticky top-0 z-50 border-slate-200/70 bg-white/80 backdrop-blur-xl soft">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
@@ -295,7 +295,7 @@ const HomePage = () => {
 
       <main>
         <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 lg:pt-12">
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10 lg:p-14">
+          <div className="soft-lg rounded-3xl border border-slate-200/70 bg-white/90 p-6 sm:p-10 lg:p-14">
             <div className="grid gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:items-center">
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-600">
@@ -345,7 +345,7 @@ const HomePage = () => {
               </div>
 
               <div>
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="h-2 w-2 rounded-full bg-emerald-500" />
@@ -362,7 +362,7 @@ const HomePage = () => {
                     {PREVIEW_METRICS.map((metric) => (
                       <div
                         key={metric.label}
-                        className="rounded-lg border border-slate-200 bg-slate-50 p-3"
+                        className="soft-inset rounded-xl border border-slate-200/70 bg-white/70 p-3"
                       >
                         <div className="flex items-center justify-between gap-1">
                           <span className="truncate text-[9px] font-semibold uppercase tracking-wider text-slate-500">
@@ -377,7 +377,7 @@ const HomePage = () => {
                     ))}
                   </div>
 
-                  <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                  <div className="mt-3 soft-inset rounded-xl border border-slate-200/70 bg-white/70 p-3">
                     <div className="flex items-center justify-between text-[9px] font-semibold uppercase tracking-wider text-slate-500">
                       <span>Revenue rhythm</span>
                       <span>Last 7 days</span>
@@ -411,7 +411,7 @@ const HomePage = () => {
                   </div>
 
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <div className="soft-inset rounded-xl border border-slate-200/70 bg-white/70 p-3">
                       <div className="flex items-center justify-between text-[9px] font-semibold uppercase tracking-wider text-slate-500">
                         <span>Delivery</span>
                         <span className="text-emerald-600">89.3%</span>
@@ -420,7 +420,7 @@ const HomePage = () => {
                         <div className="h-full w-[89%] rounded-full bg-emerald-500" />
                       </div>
                     </div>
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <div className="soft-inset rounded-xl border border-slate-200/70 bg-white/70 p-3">
                       <div className="flex items-center justify-between text-[9px] font-semibold uppercase tracking-wider text-slate-500">
                         <span>COGS coverage</span>
                         <span className="text-indigo-600">76%</span>
@@ -441,7 +441,7 @@ const HomePage = () => {
         </section>
 
         <div className="mx-auto mt-6 max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 shadow-sm sm:grid-cols-4">
+          <div className="soft-card grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-slate-200/70 bg-slate-200/70 sm:grid-cols-4">
             {TRUST_ITEMS.map(({ Icon, title, copy }) => (
               <div key={title} className="bg-white p-4">
                 <Icon className="h-4 w-4 text-indigo-600" />
@@ -484,7 +484,7 @@ const HomePage = () => {
           id="modules"
           className="mx-auto max-w-7xl scroll-mt-24 px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8"
         >
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+          <div className="soft-card rounded-3xl border border-slate-200/70 bg-white/90 p-6 sm:p-10">
             <div className="grid gap-8 lg:grid-cols-[0.9fr_1.25fr] lg:items-center">
               <div>
                 <div className="flex items-center gap-2.5">
@@ -559,7 +559,7 @@ const HomePage = () => {
         </section>
 
         <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
-          <div className="rounded-xl border border-slate-200 bg-slate-900 px-6 py-12 text-center text-white shadow-sm sm:px-10 sm:py-16">
+          <div className="soft-card rounded-3xl border border-slate-200/70 bg-gradient-to-br from-slate-900 to-slate-800 px-6 py-12 text-center text-white sm:px-10 sm:py-16">
             <div className="mx-auto max-w-2xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-300">
                 <Sparkles className="h-3 w-3" />
@@ -597,7 +597,7 @@ const HomePage = () => {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
+      <footer className="border-slate-200/70 bg-white/80 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 font-semibold text-slate-700">
             <span className="flex h-6 w-6 items-center justify-center rounded bg-indigo-600 text-white">
