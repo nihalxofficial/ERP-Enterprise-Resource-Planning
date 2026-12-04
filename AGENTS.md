@@ -20,6 +20,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **Accessibility:** every HeroUI field (`TextField`, `Select`, `Checkbox`, `SearchField`, `Pagination`) must have a visible `<Label>` or an `aria-label`. Icon-only buttons need `aria-label`. Check the browser console for React Aria label warnings before committing UI changes.
 - **Server data:** `src/lib/api` is read-only fetch/read helpers. All create/update/delete/bulk mutations and mutation logic live in `src/lib/action`, and API routes call those action helpers.
 - **Central API:** WooCommerce and SteadFast are only called by `erp-server`. Frontend `lib/api`/`lib/action` call that server through `ERP_SERVER_URL`; do not add direct Woo/SteadFast calls to the frontend.
+- **Commits:** commit after every completed task/module (frontend and backend separately when both change).
 - **Toasts:** dashboard mutations use the global `ToastBridge` (react-toastify) for success/error feedback; keep new mutations on `/api/*` so they are covered.
 
 ## Page pattern (use for every page, always)

@@ -23,6 +23,7 @@ export * from "./steadfast";
 export * from "./accounts";
 export * from "./expenses";
 export * from "./reminders";
+export * from "./permissions";
 
 export interface ChildrenProps {
   children: ReactNode;
