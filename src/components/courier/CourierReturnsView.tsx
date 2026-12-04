@@ -6,6 +6,7 @@ import { Card, Chip, Input, Label, TextField } from "@heroui/react";
 import { ArrowLeft, RotateCcw, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
+import { createSteadfastReturnRequest } from "@/lib/action/courier";
 import type { SteadfastReturnRequestItem } from "@/types";
 
 function formatDate(value: string): string {
@@ -52,21 +53,10 @@ export default function CourierReturnsView({
     setSuccess("");
 
     try {
-      const response = await fetch("/api/courier/returns", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          [targetType]: targetValue.trim(),
-          reason: reason.trim(),
-        }),
+      const payload = await createSteadfastReturnRequest({
+        [targetType]: targetValue.trim(),
+        reason: reason.trim(),
       });
-      const payload = (await response.json()) as SteadfastReturnRequestItem & {
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Return request failed.");
-      }
 
       setRequests((current) => [payload, ...current]);
       setTargetValue("");

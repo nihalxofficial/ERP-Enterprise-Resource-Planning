@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Card, Input, Label, TextArea, TextField } from "@heroui/react";
 import { ArrowLeft, Truck } from "lucide-react";
 import Button from "@/components/ui/Button";
+import { createSteadfastPickupRequest } from "@/lib/action/courier";
 
 export default function CourierPickupView() {
   const router = useRouter();
@@ -25,19 +26,10 @@ export default function CourierPickupView() {
     setSuccess("");
 
     try {
-      const response = await fetch("/api/courier/pickups", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ address: address.trim(), note: note.trim() }),
+      const payload = await createSteadfastPickupRequest({
+        address: address.trim(),
+        note: note.trim(),
       });
-      const payload = (await response.json()) as {
-        message?: string;
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Pickup request failed.");
-      }
 
       setAddress("");
       setNote("");

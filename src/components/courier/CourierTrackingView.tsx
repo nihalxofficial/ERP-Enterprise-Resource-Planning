@@ -6,6 +6,7 @@ import { Card, Chip, Input, Label, TextField } from "@heroui/react";
 import { ArrowLeft, MapPin, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
+import { lookupSteadfastTracking } from "@/lib/action/courier";
 import type { SteadfastTrackingResult } from "@/types";
 
 const MODE_OPTIONS = [
@@ -43,16 +44,7 @@ export default function CourierTrackingView({
 
     try {
       const params = new URLSearchParams({ mode, q: query.trim() });
-      const response = await fetch(`/api/courier/track?${params.toString()}`, {
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as SteadfastTrackingResult & {
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Tracking status could not be loaded.");
-      }
+      const payload = await lookupSteadfastTracking(mode, query.trim());
 
       setResult(payload);
       window.history.replaceState(

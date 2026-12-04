@@ -7,6 +7,7 @@ import { ArrowLeft, Pencil, Search, Send } from "lucide-react";
 import Button from "@/components/ui/Button";
 import DbNotice from "@/components/ui/DbNotice";
 import FilterSelect from "@/components/ui/FilterSelect";
+import { createSteadfastOrder } from "@/lib/action/courier";
 import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
 import type { OrderDetail } from "@/types";
 
@@ -136,33 +137,20 @@ export default function CourierManageView() {
     setSuccess("");
 
     try {
-      const response = await fetch("/api/courier/book", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          invoice: `${order.number}-R-${Date.now().toString().slice(-6)}`,
-          recipientName:
-            `${order.firstName} ${order.lastName}`.trim() || "Customer",
-          recipientPhone: order.phone,
-          recipientAddress: [order.address, order.city, order.state]
-            .filter(Boolean)
-            .join(", "),
-          codAmount: order.total,
-          note: order.note,
-        }),
+      const result = await createSteadfastOrder({
+        invoice: `${order.number}-R-${Date.now().toString().slice(-6)}`,
+        recipientName:
+          `${order.firstName} ${order.lastName}`.trim() || "Customer",
+        recipientPhone: order.phone,
+        recipientAddress: [order.address, order.city, order.state]
+          .filter(Boolean)
+          .join(", "),
+        codAmount: order.total,
+        note: order.note,
       });
-      const payload = (await response.json()) as {
-        consignmentId?: string;
-        trackingCode?: string;
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Parcel resend failed.");
-      }
 
       setSuccess(
-        `Parcel resent! New Consignment ID: ${payload.consignmentId} · Tracking: ${payload.trackingCode}`,
+        `Parcel resent! New Consignment ID: ${result.consignmentId} Â· Tracking: ${result.trackingCode}`,
       );
     } catch (requestError) {
       setError(

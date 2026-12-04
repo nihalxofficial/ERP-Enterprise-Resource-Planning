@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Chip } from "@heroui/react";
 import { Plus, RefreshCw, Search, Truck } from "lucide-react";
@@ -37,46 +37,18 @@ export default function CourierBookingsView({
   initialData: CourierBookingsPageData;
 }) {
   const router = useRouter();
-  const [data, setData] = useState(initialData);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [isPending, startTransition] = useTransition();
+  const data = initialData;
 
-  const load = async (filter: CourierStateFilter, page = 1) => {
-    setLoading(true);
-    setError("");
+  const load = (filter: CourierStateFilter, page = 1) => {
+    const params = new URLSearchParams();
+    if (filter !== "all") params.set("state", filter);
+    if (page > 1) params.set("page", String(page));
 
-    try {
-      const params = new URLSearchParams();
-      if (filter !== "all") params.set("state", filter);
-      if (page > 1) params.set("page", String(page));
-
-      const response = await fetch(`/api/courier?${params.toString()}`, {
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as CourierBookingsPageData & {
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Bookings could not be loaded.");
-      }
-
-      setData(payload);
-      const urlQuery = params.toString();
-      window.history.replaceState(
-        null,
-        "",
-        `/courier${urlQuery ? `?${urlQuery}` : ""}`,
-      );
-    } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Bookings could not be loaded.",
-      );
-    } finally {
-      setLoading(false);
-    }
+    const query = params.toString();
+    startTransition(() => {
+      router.push(`/courier${query ? `?${query}` : ""}`);
+    });
   };
 
   return (
@@ -94,10 +66,10 @@ export default function CourierBookingsView({
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="secondary"
-            disabled={loading}
-            onClick={() => load(data.filter, data.page)}
+            disabled={isPending}
+            onClick={() => startTransition(() => router.refresh())}
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${isPending ? "animate-spin" : ""}`} />
             Refresh
           </Button>
           <Button
@@ -109,12 +81,6 @@ export default function CourierBookingsView({
           </Button>
         </div>
       </div>
-
-      {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
-          {error}
-        </div>
-      )}
 
       {data.warnings.length > 0 && (
         <div className="soft-inset rounded-2xl border border-amber-200/80 bg-amber-50/80 px-4 py-3 text-xs text-amber-800">
@@ -220,7 +186,7 @@ export default function CourierBookingsView({
                 <Truck className="h-5 w-5" />
               </div>
               <p className="mt-3 text-sm font-semibold text-slate-800">
-                {loading ? "Loading bookings…" : "No active bookings in this state"}
+                  {isPending ? "Loading bookings…" : "No active bookings in this state"}
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 Book a new parcel or switch the state filter above.
@@ -235,7 +201,7 @@ export default function CourierBookingsView({
               totalPages={data.totalPages}
               totalResults={data.totalResults}
               itemLabel="bookings"
-              loading={loading}
+              loading={isPending}
               onPageChange={(page) => load(data.filter, page)}
             />
           )}

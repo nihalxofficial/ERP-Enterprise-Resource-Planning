@@ -5,6 +5,10 @@ import { useRouter } from "next/navigation";
 import { Card, Checkbox, Input, Label, TextArea, TextField } from "@heroui/react";
 import { ArrowLeft, PackagePlus, Send } from "lucide-react";
 import Button from "@/components/ui/Button";
+import {
+  createSteadfastBulkOrders,
+  createSteadfastOrder,
+} from "@/lib/action/courier";
 import { formatMoney } from "@/lib/format";
 import type { UnbookedWooOrder } from "@/types";
 
@@ -54,30 +58,17 @@ export default function CourierAddView({
     setResultMessage("");
 
     try {
-      const response = await fetch("/api/courier/book", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          invoice: form.invoice,
-          recipientName: form.recipientName,
-          recipientPhone: form.recipientPhone,
-          recipientAddress: form.recipientAddress,
-          codAmount: Number(form.codAmount) || 0,
-          note: form.note,
-        }),
+      const result = await createSteadfastOrder({
+        invoice: form.invoice,
+        recipientName: form.recipientName,
+        recipientPhone: form.recipientPhone,
+        recipientAddress: form.recipientAddress,
+        codAmount: Number(form.codAmount) || 0,
+        note: form.note,
       });
-      const payload = (await response.json()) as {
-        consignmentId?: string;
-        trackingCode?: string;
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Parcel could not be booked.");
-      }
 
       setResultMessage(
-        `Booked parcel! Consignment ID: ${payload.consignmentId} · Tracking: ${payload.trackingCode}`,
+        `Booked parcel! Consignment ID: ${result.consignmentId} Â· Tracking: ${result.trackingCode}`,
       );
       setForm({
         invoice: "",
@@ -108,28 +99,15 @@ export default function CourierAddView({
     setResultMessage("");
 
     try {
-      const response = await fetch("/api/courier/book", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: chosen.map((order) => ({
-            invoice: order.number,
-            recipientName: order.customerName,
-            recipientPhone: order.phone,
-            recipientAddress: order.address,
-            codAmount: order.codAmount,
-          })),
-        }),
-      });
-      const payload = (await response.json()) as {
-        succeeded?: number;
-        failed?: number;
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Bulk booking failed.");
-      }
+      const payload = await createSteadfastBulkOrders(
+        chosen.map((order) => ({
+          invoice: order.number,
+          recipientName: order.customerName,
+          recipientPhone: order.phone,
+          recipientAddress: order.address,
+          codAmount: order.codAmount,
+        })),
+      );
 
       setResultMessage(
         `Bulk booking finished: ${payload.succeeded ?? 0} succeeded, ${payload.failed ?? 0} failed.`,

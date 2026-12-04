@@ -1,11 +1,22 @@
+"use server";
+
+import { getSteadfastTrackingStatus } from "@/lib/api/courier";
 import { backendMutation } from "@/lib/core/server";
 import type {
+  SteadfastTrackingResult,
   SteadfastCreateOrderInput,
   SteadfastCreateOrderResult,
   SteadfastPickupRequestInput,
   SteadfastReturnRequestInput,
   SteadfastReturnRequestItem,
 } from "@/types";
+
+export async function lookupSteadfastTracking(
+  mode: "cid" | "invoice" | "tracking",
+  query: string,
+): Promise<SteadfastTrackingResult> {
+  return getSteadfastTrackingStatus(mode, query);
+}
 
 export async function createSteadfastOrder(
   input: SteadfastCreateOrderInput,

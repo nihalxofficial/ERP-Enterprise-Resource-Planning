@@ -6,6 +6,7 @@ import { Card, Chip, Input, Label, TextField } from "@heroui/react";
 import { ArrowLeft, ScanBarcode, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
 import DbNotice from "@/components/ui/DbNotice";
+import { lookupSteadfastTracking } from "@/lib/action/courier";
 import type { SteadfastTrackingResult } from "@/types";
 
 export default function CourierScanView() {
@@ -25,17 +26,7 @@ export default function CourierScanView() {
     setError("");
 
     try {
-      const params = new URLSearchParams({ mode: "cid", q: code.trim() });
-      const response = await fetch(`/api/courier/track?${params.toString()}`, {
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as SteadfastTrackingResult & {
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Parcel could not be found.");
-      }
+      const payload = await lookupSteadfastTracking("cid", code.trim());
 
       setResult(payload);
     } catch (requestError) {
