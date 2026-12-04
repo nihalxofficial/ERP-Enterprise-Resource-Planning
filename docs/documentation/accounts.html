@@ -28,7 +28,7 @@
         <div class="mt-4 grid gap-3 sm:grid-cols-3">
           <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Routes</p><p class="mt-1"><code>/accounts</code> + subpages</p></div>
           <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Data builder</p><p class="mt-1"><code>src/lib/accounts.ts</code></p></div>
-          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Sources</p><p class="mt-1">WooCommerce + SteadFast</p></div>
+          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Sources</p><p class="mt-1">WooCommerce + SteadFast + PostgreSQL</p></div>
         </div>
       </section>
 
@@ -71,6 +71,10 @@
           <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3">
             <p class="font-bold text-slate-800">Settlements · <code>/accounts/settlements</code></p>
             <p class="mt-1 text-slate-500">SteadFast balance, COD in transit, recent payouts, payout total, and payout count.</p>
+          </div>
+          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <p class="font-bold text-slate-800">Expenses · <code>/accounts/expenses</code></p>
+            <p class="mt-1 text-slate-500">PostgreSQL-backed expenses: date, category, amount, payment method, reference, note, added-by. Total = sum of expense amounts. Add/delete updates the DB.</p>
           </div>
         </div>
       </section>
