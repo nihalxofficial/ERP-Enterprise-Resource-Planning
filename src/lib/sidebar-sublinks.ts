@@ -133,6 +133,7 @@ export const ACCOUNTS_SUBLINKS: SidebarSublink[] = [
     href: "/accounts/settlements",
     path: "/accounts/settlements",
   },
+  { label: "Expenses", href: "/accounts/expenses", path: "/accounts/expenses" },
 ];
 
 export const NAV_SUBLINKS: Record<string, SidebarSublink[]> = {
@@ -236,6 +237,9 @@ export function getActiveAccountSublink(
   }
   if (pathname === "/accounts/settlements") {
     return byHref(ACCOUNTS_SUBLINKS, "/accounts/settlements");
+  }
+  if (pathname === "/accounts/expenses") {
+    return byHref(ACCOUNTS_SUBLINKS, "/accounts/expenses");
   }
   if (pathname === "/accounts") {
     return byHref(ACCOUNTS_SUBLINKS, "/accounts");

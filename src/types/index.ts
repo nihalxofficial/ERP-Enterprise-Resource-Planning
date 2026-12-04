@@ -21,6 +21,7 @@ import type {
 export * from "./woocommerce";
 export * from "./steadfast";
 export * from "./accounts";
+export * from "./expenses";
 
 export interface ChildrenProps {
   children: ReactNode;
