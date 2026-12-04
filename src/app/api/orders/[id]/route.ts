@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { deleteOrder, updateOrder } from "@/lib/action/orders";
-import { bookSteadfastForOrder } from "@/lib/action/courier";
 import { isEditableOrderStatus } from "@/lib/order-status";
 import { getOrderDetail } from "@/lib/orders";
 import type { OrderUpdateInput } from "@/types";
@@ -59,30 +58,7 @@ export async function PATCH(
   }
 
   try {
-    await updateOrder(id, input);
-
-    let steadfastBooking:
-      | { booked: boolean; consignmentId?: string; reason?: string }
-      | undefined;
-
-    if (input.status === "processing") {
-      try {
-        steadfastBooking = await bookSteadfastForOrder(id);
-      } catch (bookingError) {
-        steadfastBooking = {
-          booked: false,
-          reason:
-            bookingError instanceof Error
-              ? bookingError.message
-              : "SteadFast booking failed.",
-        };
-      }
-    }
-
-    return NextResponse.json({
-      ...(await getOrderDetail(id)),
-      steadfastBooking,
-    });
+    return NextResponse.json(await updateOrder(id, input));
   } catch (error) {
     return NextResponse.json(
       {

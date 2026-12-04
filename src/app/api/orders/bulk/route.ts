@@ -1,11 +1,7 @@
 import { NextResponse } from "next/server";
-import { updateOrder } from "@/lib/action/orders";
-import { bookSteadfastForOrder } from "@/lib/action/courier";
+import { bulkUpdateOrders } from "@/lib/action/orders";
 import { isEditableOrderStatus } from "@/lib/order-status";
-import type {
-  OrderBulkResult,
-  OrderBulkUpdateInput,
-} from "@/types";
+import type { OrderBulkUpdateInput } from "@/types";
 
 export async function POST(request: Request) {
   let input: OrderBulkUpdateInput;
@@ -19,9 +15,7 @@ export async function POST(request: Request) {
   const ids = Array.isArray(input.ids)
     ? Array.from(
         new Set(
-          input.ids.filter(
-            (id) => Number.isInteger(id) && Number(id) > 0,
-          ),
+          input.ids.filter((id) => Number.isInteger(id) && Number(id) > 0),
         ),
       )
     : [];
@@ -40,51 +34,17 @@ export async function POST(request: Request) {
     );
   }
 
-  const result: OrderBulkResult = {
-    updated: [],
-    failed: [],
-    booked: [],
-    bookingErrors: [],
-  };
-
-  await Promise.all(
-    ids.map(async (id) => {
-      try {
-        await updateOrder(id, { status: input.status });
-        result.updated.push(id);
-
-        if (input.status === "processing") {
-          try {
-            const booking = await bookSteadfastForOrder(id);
-            if (booking.booked) {
-              result.booked.push(id);
-            }
-          } catch (error) {
-            result.bookingErrors.push({
-              id,
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "SteadFast booking failed.",
-            });
-          }
-        }
-      } catch (error) {
-        result.failed.push({
-          id,
-          error:
-            error instanceof Error
-              ? error.message
-              : "Order could not be updated.",
-        });
-      }
-    }),
-  );
-
-  result.updated.sort((a, b) => a - b);
-  result.failed.sort((a, b) => a.id - b.id);
-  result.booked.sort((a, b) => a - b);
-  result.bookingErrors.sort((a, b) => a.id - b.id);
-
-  return NextResponse.json(result);
+  try {
+    return NextResponse.json(
+      await bulkUpdateOrders({ ids, status: input.status }),
+    );
+  } catch (error) {
+    return NextResponse.json(
+      {
+        error:
+          error instanceof Error ? error.message : "Bulk update failed.",
+      },
+      { status: 502 },
+    );
+  }
 }

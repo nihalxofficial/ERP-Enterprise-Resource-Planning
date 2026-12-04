@@ -5,10 +5,7 @@ import {
   updateProduct,
   updateProductVariation,
 } from "@/lib/action/products";
-import {
-  getProductById,
-  getProductVariations,
-} from "@/lib/api/products";
+import { getProductVariations } from "@/lib/api/products";
 import { getProductDetail } from "@/lib/products";
 import type { ProductUpdateInput, WooProductStatus } from "@/types";
 
@@ -86,7 +83,7 @@ export async function PUT(
 
   try {
     if (input.type) {
-      const current = await getProductById(id);
+      const current = await getProductDetail(id);
 
       if (current.type === "variable" && input.type === "simple") {
         const variations = await getProductVariations(id);

@@ -1,5 +1,4 @@
-import { getProductById, getProductVariationById } from "@/lib/api/products";
-import { serverMutation } from "@/lib/core/server";
+import { backendMutation } from "@/lib/core/server";
 import type {
   ProductBulkStatusResult,
   ProductBulkStockInput,
@@ -16,156 +15,34 @@ import type {
   WooProductVariation,
 } from "@/types";
 
-const baseUrl = (process.env.ERP_SERVER_URL ?? "http://localhost:5000").replace(
-  /\/+$/,
-  "",
-);
-
-async function wooWrite<T>(
-  path: string,
-  method: "POST" | "PUT" | "DELETE",
-  data?: unknown,
-): Promise<T> {
-  const response = await serverMutation<{ data: T }>(
-    `${baseUrl}/api/woocommerce${path}`,
-    data,
-    method,
-  );
-  return response.data;
-}
-
-function productPayload(input: ProductCreateInput | ProductUpdateInput) {
-  const payload: Record<string, unknown> = {};
-  const source = input as ProductCreateInput;
-
-  if (input.name !== undefined) payload.name = input.name.trim();
-  if (input.sku !== undefined) payload.sku = input.sku.trim();
-  if (input.status !== undefined) payload.status = input.status;
-  if (input.regularPrice !== undefined) payload.regular_price = input.regularPrice;
-  if (input.salePrice !== undefined) payload.sale_price = input.salePrice;
-  if (input.manageStock !== undefined) payload.manage_stock = input.manageStock;
-  if (input.stockQuantity !== undefined) {
-    payload.stock_quantity = input.stockQuantity;
-  }
-  if (input.lowStockAmount !== undefined) {
-    payload.low_stock_amount = input.lowStockAmount;
-  }
-  if (input.description !== undefined) payload.description = input.description;
-  if (input.imageUrl !== undefined) {
-    payload.images = input.imageUrl.trim()
-      ? [{ src: input.imageUrl.trim() }]
-      : [];
-  }
-  if (input.categoryIds !== undefined) {
-    payload.categories = input.categoryIds.map((id) => ({ id }));
-  }
-  if ("type" in input) payload.type = source.type;
-  if ("attributes" in input && input.attributes) {
-    payload.attributes = input.attributes;
-  }
-
-  return payload;
-}
-
 export async function createProduct(
   input: ProductCreateInput,
 ): Promise<ProductCreateResult> {
-  const payload = {
-    ...productPayload(input),
-    type: input.type,
-    status: input.status,
-    manage_stock: input.manageStock,
-    ...(input.manageStock ? { stock_quantity: input.stockQuantity ?? 0 } : {}),
-    ...(input.type === "variable"
-      ? { attributes: input.attributes ?? [] }
-      : {}),
-  };
-  const product = await wooWrite<WooProduct>("/products", "POST", payload);
-  const warnings: string[] = [];
-  let variationsCreated = 0;
-
-  if (input.type === "variable" && (input.variants?.length ?? 0) > 0) {
-    for (const variant of input.variants ?? []) {
-      try {
-        await wooWrite<WooProductVariation>(
-          `/products/${product.id}/variations`,
-          "POST",
-          {
-            attributes: variant.attributes,
-            regular_price: variant.regularPrice ?? input.regularPrice,
-            sale_price: variant.salePrice ?? input.salePrice ?? "",
-            manage_stock: input.manageStock,
-            ...(input.manageStock
-              ? { stock_quantity: variant.stockQuantity }
-              : {}),
-          },
-        );
-        variationsCreated += 1;
-      } catch (error) {
-        warnings.push(
-          error instanceof Error
-            ? error.message
-            : "A product variation could not be created.",
-        );
-      }
-    }
-  }
-
-  return { product, variationsCreated, warnings };
+  return backendMutation<ProductCreateResult>("/products", input, "POST");
 }
 
 export async function updateProduct(
   id: number,
   input: ProductUpdateInput,
 ): Promise<WooProduct> {
-  return wooWrite<WooProduct>(
-    `/products/${id}`,
-    "PUT",
-    productPayload(input),
-  );
+  return backendMutation<WooProduct>(`/products/${id}`, input, "PATCH");
 }
 
 export async function updateProductStock(
   id: number,
   input: ProductStockAdjustmentInput,
 ): Promise<WooProduct> {
-  const product = await getProductById(id);
-  const current = Number(product.stock_quantity ?? 0);
-  const quantity =
-    input.direction === "in"
-      ? current + input.quantity
-      : current - input.quantity;
-
-  if (quantity < 0) {
-    throw new Error("Stock out quantity cannot exceed available stock.");
-  }
-
-  return updateProduct(id, { manageStock: true, stockQuantity: quantity });
-}
-
-function variationPayload(input: ProductVariationInput) {
-  const payload: Record<string, unknown> = {};
-
-  if (input.attributes !== undefined) payload.attributes = input.attributes;
-  if (input.sku !== undefined) payload.sku = input.sku.trim();
-  if (input.status !== undefined) payload.status = input.status;
-  if (input.regularPrice !== undefined) payload.regular_price = input.regularPrice;
-  if (input.salePrice !== undefined) payload.sale_price = input.salePrice;
-  if (input.manageStock !== undefined) payload.manage_stock = input.manageStock;
-  if (input.stockQuantity !== undefined) payload.stock_quantity = input.stockQuantity;
-  if (input.lowStockAmount !== undefined) payload.low_stock_amount = input.lowStockAmount;
-
-  return payload;
+  return backendMutation<WooProduct>(`/products/${id}/stock`, input, "PATCH");
 }
 
 export async function createProductVariation(
   productId: number,
   input: ProductVariationInput,
 ): Promise<WooProductVariation> {
-  return wooWrite<WooProductVariation>(
+  return backendMutation<WooProductVariation>(
     `/products/${productId}/variations`,
+    input,
     "POST",
-    variationPayload(input),
   );
 }
 
@@ -174,123 +51,11 @@ export async function updateProductVariation(
   variationId: number,
   input: ProductVariationInput,
 ): Promise<WooProductVariation> {
-  return wooWrite<WooProductVariation>(
+  return backendMutation<WooProductVariation>(
     `/products/${productId}/variations/${variationId}`,
-    "PUT",
-    variationPayload(input),
+    input,
+    "PATCH",
   );
-}
-
-export async function deleteProductVariation(
-  productId: number,
-  variationId: number,
-): Promise<WooProductVariation> {
-  return wooWrite<WooProductVariation>(
-    `/products/${productId}/variations/${variationId}?force=true`,
-    "DELETE",
-  );
-}
-
-export async function bulkUpdateProductStock(
-  input: ProductBulkStockInput,
-): Promise<Array<{ id: number; error?: string }>> {
-  return Promise.all(
-    input.ids.map(async (id) => {
-      try {
-        const product = await getProductById(id);
-        if (product.type === "variable") {
-          throw new Error("Variable products manage stock per variation.");
-        }
-        const current = Number(product.stock_quantity ?? 0);
-        const next =
-          input.action === "set"
-            ? input.quantity
-            : input.action === "add"
-              ? current + input.quantity
-              : current - input.quantity;
-        if (next < 0) throw new Error("Stock cannot become negative.");
-        await updateProduct(id, { manageStock: true, stockQuantity: next });
-        return { id };
-      } catch (error) {
-        return {
-          id,
-          error:
-            error instanceof Error ? error.message : "Stock update failed.",
-        };
-      }
-    }),
-  );
-}
-
-export async function bulkUpdateProductStatus(
-  ids: number[],
-  status: WooProductStatus,
-): Promise<ProductBulkStatusResult> {
-  const result: ProductBulkStatusResult = { updated: [], failed: [] };
-
-  await Promise.all(
-    ids.map(async (id) => {
-      try {
-        await updateProduct(id, { status });
-        result.updated.push(id);
-      } catch (error) {
-        result.failed.push({
-          id,
-          error:
-            error instanceof Error
-              ? error.message
-              : "Product could not be updated.",
-        });
-      }
-    }),
-  );
-
-  result.updated.sort((a, b) => a - b);
-  result.failed.sort((a, b) => a.id - b.id);
-  return result;
-}
-
-export async function createProductCategory(input: ProductCategoryCreateInput) {
-  const payload: Record<string, unknown> = { name: input.name.trim() };
-  if (input.parent && input.parent > 0) payload.parent = input.parent;
-  if (input.description?.trim()) payload.description = input.description.trim();
-  if (input.imageUrl?.trim()) payload.image = { src: input.imageUrl.trim() };
-
-  return wooWrite<WooProductCategory>("/products/categories", "POST", payload);
-}
-
-export async function updateProductCategory(
-  id: number,
-  input: ProductCategoryUpdateInput,
-) {
-  const payload: Record<string, unknown> = {};
-  if (input.name !== undefined) payload.name = input.name.trim();
-  if (input.parent !== undefined) payload.parent = input.parent;
-  if (input.description !== undefined) {
-    payload.description = input.description.trim();
-  }
-  if (input.imageUrl !== undefined) {
-    payload.image = input.imageUrl.trim()
-      ? { src: input.imageUrl.trim() }
-      : null;
-  }
-
-  return wooWrite<WooProductCategory>(
-    `/products/categories/${id}`,
-    "PUT",
-    payload,
-  );
-}
-
-export async function deleteProductCategory(id: number) {
-  return wooWrite<WooProductCategory>(
-    `/products/categories/${id}?force=true`,
-    "DELETE",
-  );
-}
-
-export async function deleteProduct(id: number): Promise<WooProduct> {
-  return wooWrite<WooProduct>(`/products/${id}?force=true`, "DELETE");
 }
 
 export async function updateProductVariationStock(
@@ -298,21 +63,79 @@ export async function updateProductVariationStock(
   variationId: number,
   input: ProductStockAdjustmentInput,
 ): Promise<WooProductVariation> {
-  const variation = await getProductVariationById(productId, variationId);
-  const current = Number(variation.stock_quantity ?? 0);
-  const next =
-    input.direction === "in"
-      ? current + input.quantity
-      : current - input.quantity;
+  return backendMutation<WooProductVariation>(
+    `/products/${productId}/variations/${variationId}/stock`,
+    input,
+    "PATCH",
+  );
+}
 
-  if (next < 0) {
-    throw new Error("Stock out quantity cannot exceed available stock.");
-  }
-
-  return wooWrite<WooProductVariation>(
+export async function deleteProductVariation(
+  productId: number,
+  variationId: number,
+): Promise<WooProductVariation> {
+  return backendMutation<WooProductVariation>(
     `/products/${productId}/variations/${variationId}`,
-    "PUT",
-    { manage_stock: true, stock_quantity: next },
+    null,
+    "DELETE",
+  );
+}
+
+export async function bulkUpdateProductStock(
+  input: ProductBulkStockInput,
+): Promise<Array<{ id: number; error?: string }>> {
+  return backendMutation<Array<{ id: number; error?: string }>>(
+    "/products/bulk-stock",
+    input,
+    "POST",
+  );
+}
+
+export async function bulkUpdateProductStatus(
+  ids: number[],
+  status: WooProductStatus,
+): Promise<ProductBulkStatusResult> {
+  return backendMutation<ProductBulkStatusResult>(
+    "/products/bulk-status",
+    { ids, status },
+    "POST",
+  );
+}
+
+export async function createProductCategory(input: ProductCategoryCreateInput) {
+  return backendMutation<WooProductCategory>(
+    "/products/categories",
+    input,
+    "POST",
+  );
+}
+
+export async function updateProductCategory(
+  id: number,
+  input: ProductCategoryUpdateInput,
+) {
+  return backendMutation<WooProductCategory>(
+    `/products/categories/${id}`,
+    input,
+    "PATCH",
+  );
+}
+
+export async function deleteProductCategory(id: number) {
+  return backendMutation<WooProductCategory>(
+    `/products/categories/${id}`,
+    null,
+    "DELETE",
+  );
+}
+
+export async function deleteProduct(
+  id: number,
+): Promise<{ deleted: true; id: number }> {
+  return backendMutation<{ deleted: true; id: number }>(
+    `/products/${id}`,
+    null,
+    "DELETE",
   );
 }
 
@@ -323,42 +146,9 @@ interface RestockItem {
 }
 
 export async function restoreProductStocks(items: RestockItem[]) {
-  let succeeded = 0;
-  let failed = 0;
-  const errors: string[] = [];
-
-  for (const item of items) {
-    const productId = Number(item.productId);
-    const quantity = Number(item.quantity);
-
-    if (
-      !Number.isInteger(productId) ||
-      productId <= 0 ||
-      !Number.isInteger(quantity) ||
-      quantity <= 0
-    ) {
-      failed += 1;
-      errors.push(`Invalid item #${item.productId}`);
-      continue;
-    }
-
-    try {
-      if (item.variationId && Number(item.variationId) > 0) {
-        await updateProductVariationStock(productId, Number(item.variationId), {
-          direction: "in",
-          quantity,
-        });
-      } else {
-        await updateProductStock(productId, { direction: "in", quantity });
-      }
-      succeeded += 1;
-    } catch (error) {
-      failed += 1;
-      errors.push(
-        error instanceof Error ? error.message : `Product #${productId} failed`,
-      );
-    }
-  }
-
-  return { succeeded, failed, errors };
+  return backendMutation<{
+    succeeded: number;
+    failed: number;
+    errors: string[];
+  }>("/products/restock", { items }, "POST");
 }

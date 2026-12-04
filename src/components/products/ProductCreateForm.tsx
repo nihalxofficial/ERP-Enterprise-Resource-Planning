@@ -17,7 +17,7 @@ import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
 import ProductCategoryPicker from "@/components/products/ProductCategoryPicker";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
-import type { WooProductAttribute } from "@/types";
+import type { WooProductAttribute, WooProductCategory } from "@/types";
 
 const TYPE_OPTIONS = [
   { value: "simple", label: "Simple product" },
@@ -35,7 +35,11 @@ function parseOptions(value: string): string[] {
   );
 }
 
-export default function ProductCreateForm() {
+export default function ProductCreateForm({
+  categories,
+}: {
+  categories?: WooProductCategory[];
+}) {
   const router = useRouter();
   const [form, setForm] = useState({
     name: "",
@@ -266,6 +270,7 @@ export default function ProductCreateForm() {
           <ProductCategoryPicker
             selectedIds={form.categoryIds}
             onChange={(ids) => setField("categoryIds", ids)}
+            initialCategories={categories}
           />
 
           <div className="sm:col-span-2">

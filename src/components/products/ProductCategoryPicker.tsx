@@ -7,16 +7,21 @@ import type { WooProductCategory } from "@/types";
 interface ProductCategoryPickerProps {
   selectedIds: number[];
   onChange: (ids: number[]) => void;
+  initialCategories?: WooProductCategory[];
 }
 
 export default function ProductCategoryPicker({
   selectedIds,
   onChange,
+  initialCategories,
 }: ProductCategoryPickerProps) {
-  const [categories, setCategories] = useState<WooProductCategory[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState<WooProductCategory[]>(
+    initialCategories ?? [],
+  );
+  const [loading, setLoading] = useState(initialCategories === undefined);
 
   useEffect(() => {
+    if (initialCategories !== undefined) return;
     let active = true;
     fetch("/api/products/categories", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : []))
@@ -33,7 +38,7 @@ export default function ProductCategoryPicker({
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialCategories]);
 
   const selectedKeys = selectedIds.map(String);
 

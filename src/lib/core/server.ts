@@ -35,3 +35,36 @@ export async function serverMutation<T>(
     body: data === null ? undefined : JSON.stringify(data),
   });
 }
+
+function erpServerUrl(path: string): string {
+  const raw = (process.env.ERP_SERVER_URL ?? "http://localhost:5000")
+    .trim()
+    .replace(/\/+$/, "")
+    .replace(/\/api$/, "");
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  return `${raw}/api${cleanPath}`;
+}
+
+export async function backendFetch<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const response = await serverFetch<{ success: boolean; data: T }>(
+    erpServerUrl(path),
+    init,
+  );
+  return response.data;
+}
+
+export async function backendMutation<T>(
+  path: string,
+  data: unknown = null,
+  method: "POST" | "PATCH" | "PUT" | "DELETE" = "POST",
+): Promise<T> {
+  const response = await serverMutation<{ success: boolean; data: T }>(
+    erpServerUrl(path),
+    data,
+    method,
+  );
+  return response.data;
+}
