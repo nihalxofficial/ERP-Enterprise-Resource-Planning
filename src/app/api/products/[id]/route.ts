@@ -8,7 +8,7 @@ import {
 import {
   getProductById,
   getProductVariations,
-} from "@/lib/api/woocommerce";
+} from "@/lib/api/products";
 import { getProductDetail } from "@/lib/products";
 import type { ProductUpdateInput, WooProductStatus } from "@/types";
 

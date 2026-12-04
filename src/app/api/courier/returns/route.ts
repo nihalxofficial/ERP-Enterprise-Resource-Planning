@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSteadfastReturnRequest } from "@/lib/action/courier";
-import { getSteadfastReturnRequests } from "@/lib/api/steadfast";
+import { getSteadfastReturnRequests } from "@/lib/api/courier";
 import type { SteadfastReturnRequestInput } from "@/types";
 
 export async function GET(request: Request) {

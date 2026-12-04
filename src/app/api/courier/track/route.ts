@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSteadfastTrackingStatus } from "@/lib/api/steadfast";
+import { getSteadfastTrackingStatus } from "@/lib/api/courier";
 
 const MODES = new Set(["cid", "invoice", "tracking"]);
 

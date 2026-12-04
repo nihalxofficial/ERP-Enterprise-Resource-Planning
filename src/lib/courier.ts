@@ -2,8 +2,8 @@ import {
   getSteadfastBalance,
   getSteadfastParcelsByState,
   getSteadfastParcelStates,
-} from "@/lib/api/steadfast";
-import { getOrdersPage } from "@/lib/api/woocommerce";
+} from "@/lib/api/courier";
+import { getOrdersPage } from "@/lib/api/orders";
 import { getCurrencyDisplay, getWooCommerceStatus } from "@/lib/config/env";
 import type {
   CourierBookingRow,

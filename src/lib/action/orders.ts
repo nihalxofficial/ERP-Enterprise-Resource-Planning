@@ -1,4 +1,4 @@
-import { wooWrite } from "@/lib/api/woocommerce";
+import { serverMutation } from "@/lib/core/server";
 import type {
   OrderCreateInput,
   OrderNoteInput,
@@ -6,6 +6,24 @@ import type {
   WooOrder,
   WooOrderNote,
 } from "@/types";
+
+const baseUrl = (process.env.ERP_SERVER_URL ?? "http://localhost:5000").replace(
+  /\/+$/,
+  "",
+);
+
+async function wooWrite<T>(
+  path: string,
+  method: "POST" | "PUT" | "DELETE",
+  data?: unknown,
+): Promise<T> {
+  const response = await serverMutation<{ data: T }>(
+    `${baseUrl}/api/woocommerce${path}`,
+    data,
+    method,
+  );
+  return response.data;
+}
 
 function billingPayload(
   input: OrderCreateInput | OrderUpdateInput,

@@ -1,16 +1,16 @@
 import {
-  getOrderStatusTotals,
-  getProducts,
-  getRecentOrders,
-  getSalesReport,
-} from "@/lib/api/woocommerce";
-import {
   getSteadfastBalance,
   getSteadfastParcelStates,
   getSteadfastParcelsByState,
   getSteadfastPayments,
   getSteadfastStats,
-} from "@/lib/api/steadfast";
+} from "@/lib/api/courier";
+import {
+  getOrderStatusTotals,
+  getRecentOrders,
+  getSalesReport,
+} from "@/lib/api/orders";
+import { getProducts } from "@/lib/api/products";
 import {
   getCurrencyDisplay,
   getSteadfastStatus,

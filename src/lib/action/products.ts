@@ -1,8 +1,5 @@
-import {
-  getProductById,
-  getProductVariationById,
-  wooWrite,
-} from "@/lib/api/woocommerce";
+import { getProductById, getProductVariationById } from "@/lib/api/products";
+import { serverMutation } from "@/lib/core/server";
 import type {
   ProductBulkStatusResult,
   ProductBulkStockInput,
@@ -18,6 +15,24 @@ import type {
   WooProductStatus,
   WooProductVariation,
 } from "@/types";
+
+const baseUrl = (process.env.ERP_SERVER_URL ?? "http://localhost:5000").replace(
+  /\/+$/,
+  "",
+);
+
+async function wooWrite<T>(
+  path: string,
+  method: "POST" | "PUT" | "DELETE",
+  data?: unknown,
+): Promise<T> {
+  const response = await serverMutation<{ data: T }>(
+    `${baseUrl}/api/woocommerce${path}`,
+    data,
+    method,
+  );
+  return response.data;
+}
 
 function productPayload(input: ProductCreateInput | ProductUpdateInput) {
   const payload: Record<string, unknown> = {};

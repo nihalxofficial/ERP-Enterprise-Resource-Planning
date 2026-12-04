@@ -1,8 +1,8 @@
 import {
   getSteadfastReturnRequests,
   getSteadfastStats,
-} from "@/lib/api/steadfast";
-import { getSalesReport } from "@/lib/api/woocommerce";
+} from "@/lib/api/courier";
+import { getSalesReport } from "@/lib/api/orders";
 import {
   getCurrencyDisplay,
   getSteadfastStatus,

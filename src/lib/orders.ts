@@ -3,9 +3,9 @@ import {
   getOrderNotes,
   getOrderStatusTotals,
   getOrdersPage,
-  getProducts,
   getSalesReport,
-} from "@/lib/api/woocommerce";
+} from "@/lib/api/orders";
+import { getProducts } from "@/lib/api/products";
 import { getCurrencyDisplay, getStoreTimeZone } from "@/lib/config/env";
 import { isEditableOrderStatus } from "@/lib/order-status";
 import type {

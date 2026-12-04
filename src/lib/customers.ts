@@ -1,4 +1,4 @@
-import { getOrdersPage } from "@/lib/api/woocommerce";
+import { getOrdersPage } from "@/lib/api/orders";
 import { getCurrencyDisplay, getSteadfastConfig } from "@/lib/config/env";
 import { serverFetch } from "@/lib/core/server";
 import type {

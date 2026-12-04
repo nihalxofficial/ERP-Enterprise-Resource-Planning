@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createProductCategory } from "@/lib/action/products";
-import { getProductCategories } from "@/lib/api/woocommerce";
+import { getProductCategories } from "@/lib/api/products";
 import type { ProductCategoryCreateInput } from "@/types";
 
 export async function GET() {

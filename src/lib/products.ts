@@ -1,9 +1,9 @@
 import {
-  getOrdersPage,
   getProductById,
   getProductsPage,
   getProductVariations,
-} from "@/lib/api/woocommerce";
+} from "@/lib/api/products";
+import { getOrdersPage } from "@/lib/api/orders";
 import { getCurrencyDisplay } from "@/lib/config/env";
 import { LOW_STOCK_FALLBACK } from "@/lib/product-options";
 import type {

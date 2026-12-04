@@ -1,10 +1,10 @@
 import { updateOrderMeta } from "@/lib/action/orders";
-import { steadfastWrite } from "@/lib/api/steadfast";
-import { getOrderById } from "@/lib/api/woocommerce";
+import { getOrderById } from "@/lib/api/orders";
 import {
   getSteadfastStatus,
   isSteadfastAutoBookEnabled,
 } from "@/lib/config/env";
+import { serverMutation } from "@/lib/core/server";
 import type {
   SteadfastCreateOrderInput,
   SteadfastCreateOrderResult,
@@ -14,6 +14,20 @@ import type {
   WooOrder,
   WooOrderMeta,
 } from "@/types";
+
+const baseUrl = (process.env.ERP_SERVER_URL ?? "http://localhost:5000").replace(
+  /\/+$/,
+  "",
+);
+
+async function steadfastWrite<T>(path: string, data: unknown): Promise<T> {
+  const response = await serverMutation<{ data: T }>(
+    `${baseUrl}/api/steadfast${path}`,
+    data,
+    "POST",
+  );
+  return response.data;
+}
 
 export async function createSteadfastOrder(
   input: SteadfastCreateOrderInput,

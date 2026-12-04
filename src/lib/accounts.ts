@@ -1,13 +1,10 @@
 import {
-  getOrdersPage,
-  getProducts,
-  getSalesReport,
-} from "@/lib/api/woocommerce";
-import {
   getSteadfastBalance,
   getSteadfastParcelStates,
   getSteadfastPayments,
-} from "@/lib/api/steadfast";
+} from "@/lib/api/courier";
+import { getOrdersPage, getSalesReport } from "@/lib/api/orders";
+import { getProducts } from "@/lib/api/products";
 import { getCurrencyDisplay, getStoreTimeZone } from "@/lib/config/env";
 import type {
   AccountsData,
