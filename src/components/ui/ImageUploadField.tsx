@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Input, Label, TextField } from "@heroui/react";
 import { Upload } from "lucide-react";
+import { uploadImage } from "@/lib/action/uploads";
 
 interface ImageUploadFieldProps {
   value: string;
@@ -26,17 +27,10 @@ export default function ImageUploadField({
       const body = new FormData();
       body.append("image", file);
 
-      const response = await fetch("/api/uploads/image", {
-        method: "POST",
-        body,
-      });
-      const payload = (await response.json()) as {
-        url?: string;
-        error?: string;
-      };
+      const payload = await uploadImage(body);
 
-      if (!response.ok || !payload.url) {
-        throw new Error(payload.error ?? "Image could not be uploaded.");
+      if (!payload.url) {
+        throw new Error("Image could not be uploaded.");
       }
 
       onChange(payload.url);
