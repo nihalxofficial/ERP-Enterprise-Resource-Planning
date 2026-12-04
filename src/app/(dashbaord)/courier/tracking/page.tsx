@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import CourierSkeleton from "@/components/courier/CourierSkeleton";
 import CourierTrackingView from "@/components/courier/CourierTrackingView";
-import { getSteadfastTrackingStatus } from "@/lib/api/steadfast";
+import { getSteadfastTrackingStatus } from "@/lib/api/courier";
 
 type SearchParams = Promise<{
   mode?: string | string[];

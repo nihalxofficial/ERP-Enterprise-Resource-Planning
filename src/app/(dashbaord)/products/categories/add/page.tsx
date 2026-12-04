@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import ProductCategoryAddView from "@/components/products/ProductCategoryAddView";
 import ProductsSkeleton from "@/components/products/ProductsSkeleton";
-import { getProductCategories } from "@/lib/api/woocommerce";
+import { getProductCategories } from "@/lib/api/products";
 
 async function AddCategoryContent() {
   await connection();

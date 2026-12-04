@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import CourierReturnsView from "@/components/courier/CourierReturnsView";
 import CourierSkeleton from "@/components/courier/CourierSkeleton";
-import { getSteadfastReturnRequests } from "@/lib/api/steadfast";
+import { getSteadfastReturnRequests } from "@/lib/api/courier";
 
 async function ReturnsContent() {
   await connection();
