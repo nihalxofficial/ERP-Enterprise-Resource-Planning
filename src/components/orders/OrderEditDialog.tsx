@@ -12,9 +12,11 @@ import {
   TextArea,
   TextField,
 } from "@heroui/react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import { updateOrder } from "@/lib/action/orders";
 import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
-import type { OrderDetail } from "@/types";
+import type { OrderDetail, WooOrderStatus } from "@/types";
 
 interface OrderEditDialogProps {
   open: boolean;
@@ -62,24 +64,19 @@ export default function OrderEditDialog({
     setError("");
 
     try {
-      const response = await fetch(`/api/orders/${order.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+      await updateOrder(order.id, {
+        ...form,
+        status: form.status as WooOrderStatus,
       });
-      const payload = (await response.json()) as { error?: string };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Order could not be updated.");
-      }
-
+      toast.success("Order updated.");
       onSaved();
     } catch (requestError) {
-      setError(
+      const message =
         requestError instanceof Error
           ? requestError.message
-          : "Order could not be updated.",
-      );
+          : "Order could not be updated.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }

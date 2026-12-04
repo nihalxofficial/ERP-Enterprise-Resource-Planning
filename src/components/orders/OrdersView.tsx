@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { SearchField } from "@heroui/react";
 import { Plus, RefreshCw } from "lucide-react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import DbNotice from "@/components/ui/DbNotice";
 import FilterSelect from "@/components/ui/FilterSelect";
@@ -12,6 +13,11 @@ import OrderStats from "./OrderStats";
 import OrdersTable from "./OrdersTable";
 import OrderDetailDialog from "./OrderDetailDialog";
 import OrderEditDialog from "./OrderEditDialog";
+import {
+  bulkUpdateOrders,
+  deleteOrder,
+  loadOrderDetail,
+} from "@/lib/action/orders";
 import {
   ORDER_FILTER_OPTIONS,
   ORDER_STATUS_OPTIONS,
@@ -71,10 +77,10 @@ export default function OrdersView({
   initialData: OrderListPageData;
 }) {
   const router = useRouter();
-  const [data, setData] = useState(initialData);
-  const [filters, setFilters] = useState(initialData.filters);
+  const [isPending, startTransition] = useTransition();
+  const data = initialData;
+  const filters = initialData.filters;
   const [search, setSearch] = useState(initialData.filters.search);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const [detailOpen, setDetailOpen] = useState(false);
@@ -93,63 +99,39 @@ export default function OrdersView({
     useState<WooOrderStatus>("processing");
   const [bulkLoading, setBulkLoading] = useState(false);
 
-  const load = async (next: OrderListFilters) => {
-    setLoading(true);
-    setError("");
+  const navigate = (next: OrderListFilters) => {
     setSelectedIds([]);
+    const query = buildQuery(next);
+    startTransition(() => {
+      router.push(`/orders${query ? `?${query}` : ""}`);
+    });
+  };
 
-    try {
-      const response = await fetch(`/api/orders?${buildQuery(next)}`, {
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as OrderListPageData & {
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Orders could not be loaded.");
-      }
-
-      setData(payload);
-      setFilters(payload.filters);
-      setSearch(payload.filters.search);
-      window.history.replaceState(
-        null,
-        "",
-        `/orders${buildQuery(payload.filters) ? `?${buildQuery(payload.filters)}` : ""}`,
-      );
-    } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Orders could not be loaded.",
-      );
-    } finally {
-      setLoading(false);
-    }
+  const refreshList = () => {
+    startTransition(() => router.refresh());
   };
 
   const changeRange = (range: DashboardRangeKey) => {
-    load({ ...filters, range, page: 1 });
+    navigate({ ...filters, range, page: 1 });
   };
 
   const changeStatus = (status: string) => {
-    load({ ...filters, status, page: 1 });
+    navigate({ ...filters, status, page: 1 });
   };
 
   const changeSort = (sort: OrderSortKey) => {
-    load({ ...filters, sort, page: 1 });
+    navigate({ ...filters, sort, page: 1 });
   };
 
   const submitSearch = (value: string) => {
-    load({ ...filters, search: value.trim(), page: 1 });
+    navigate({ ...filters, search: value.trim(), page: 1 });
   };
 
   const changePage = (page: number) => {
     if (page < 1) {
       return;
     }
-    load({ ...filters, page });
+    navigate({ ...filters, page });
   };
 
   const applyBulkStatus = async () => {
@@ -161,28 +143,15 @@ export default function OrdersView({
     setError("");
 
     try {
-      const response = await fetch("/api/orders/bulk", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ids: selectedIds,
-          status: bulkStatus,
-        }),
+      const payload: OrderBulkResult = await bulkUpdateOrders({
+        ids: selectedIds,
+        status: bulkStatus,
       });
-      const payload = (await response.json()) as OrderBulkResult & {
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Orders could not be updated.");
-      }
 
       const problems: string[] = [];
 
       if (payload.failed.length > 0) {
-        problems.push(
-          `${payload.failed.length} order(s) failed to update.`,
-        );
+        problems.push(`${payload.failed.length} order(s) failed to update.`);
       }
 
       if (payload.bookingErrors.length > 0) {
@@ -192,17 +161,22 @@ export default function OrdersView({
       }
 
       if (problems.length > 0) {
-        setError(problems.join(" "));
+        const message = problems.join(" ");
+        setError(message);
+        toast.error(message);
+      } else {
+        toast.success(`${selectedIds.length} order(s) updated.`);
       }
 
       setSelectedIds([]);
-      await load(filters);
+      refreshList();
     } catch (requestError) {
-      setError(
+      const message =
         requestError instanceof Error
           ? requestError.message
-          : "Orders could not be updated.",
-      );
+          : "Orders could not be updated.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBulkLoading(false);
     }
@@ -214,15 +188,7 @@ export default function OrdersView({
     setDetail(null);
 
     try {
-      const response = await fetch(`/api/orders/${id}`, { cache: "no-store" });
-      const payload = (await response.json()) as OrderDetail & {
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Order could not be loaded.");
-      }
-
+      const payload = await loadOrderDetail(id);
       setDetail(payload);
     } catch (requestError) {
       setDetailOpen(false);
@@ -242,15 +208,7 @@ export default function OrdersView({
     setEditOrder(null);
 
     try {
-      const response = await fetch(`/api/orders/${id}`, { cache: "no-store" });
-      const payload = (await response.json()) as OrderDetail & {
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Order could not be loaded.");
-      }
-
+      const payload = await loadOrderDetail(id);
       setEditOrder(payload);
     } catch (requestError) {
       setEditOpen(false);
@@ -273,14 +231,7 @@ export default function OrdersView({
     setError("");
 
     try {
-      const response = await fetch(`/api/orders/${deleteTarget}`, {
-        method: "DELETE",
-      });
-      const payload = (await response.json()) as { error?: string };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Order could not be deleted.");
-      }
+      await deleteOrder(deleteTarget);
 
       if (detail?.id === deleteTarget) {
         setDetailOpen(false);
@@ -288,13 +239,15 @@ export default function OrdersView({
       }
 
       setDeleteTarget(null);
-      await load(filters);
+      toast.success("Order deleted.");
+      refreshList();
     } catch (requestError) {
-      setError(
+      const message =
         requestError instanceof Error
           ? requestError.message
-          : "Order could not be deleted.",
-      );
+          : "Order could not be deleted.";
+      setError(message);
+      toast.error(message);
     } finally {
       setDeleting(false);
     }
@@ -302,10 +255,7 @@ export default function OrdersView({
 
   const refreshDetail = async (id: number) => {
     try {
-      const response = await fetch(`/api/orders/${id}`, { cache: "no-store" });
-      if (response.ok) {
-        setDetail((await response.json()) as OrderDetail);
-      }
+      setDetail(await loadOrderDetail(id));
     } catch {
       // Keep the last detail view if the note refresh fails.
     }
@@ -335,11 +285,11 @@ export default function OrdersView({
 
           <Button
             variant="secondary"
-            disabled={loading}
-            onClick={() => load(filters)}
+            disabled={isPending}
+            onClick={refreshList}
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            {loading ? "Loading" : "Refresh"}
+            {isPending ? "Loading" : "Refresh"}
           </Button>
 
           <Button
@@ -458,7 +408,7 @@ export default function OrdersView({
         <OrdersTable
           orders={data.orders}
           currencySymbol={data.currencySymbol}
-          loading={loading}
+          loading={isPending}
           page={data.page}
           perPage={data.perPage}
           totalPages={data.totalPages}
@@ -485,7 +435,7 @@ export default function OrdersView({
           if (detail) {
             refreshDetail(detail.id);
           }
-          load(filters);
+          refreshList();
         }}
       />
 
@@ -501,7 +451,7 @@ export default function OrdersView({
         onSaved={() => {
           setEditOpen(false);
           setEditOrder(null);
-          load(filters);
+          refreshList();
         }}
       />
 

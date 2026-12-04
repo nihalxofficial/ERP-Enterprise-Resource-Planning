@@ -13,7 +13,9 @@ import {
   TextField,
 } from "@heroui/react";
 import { ArrowLeft, Plus } from "lucide-react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import { createOrder } from "@/lib/action/orders";
 import type { OrderProductOption, WooOrderStatus } from "@/types";
 
 const STATUS_OPTIONS: WooOrderStatus[] = [
@@ -69,39 +71,32 @@ export default function OrderCreateForm({
     setError("");
 
     try {
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          firstName: form.firstName,
-          lastName: form.lastName,
-          email: form.email,
-          phone: form.phone,
-          address: form.address,
-          city: form.city,
-          state: form.state,
-          postcode: form.postcode,
-          country: form.country,
-          productId: Number(form.productId),
-          quantity,
-          status: form.status,
-          customerNote: form.customerNote,
-        }),
+      await createOrder({
+        firstName: form.firstName,
+        lastName: form.lastName,
+        email: form.email,
+        phone: form.phone,
+        address: form.address,
+        city: form.city,
+        state: form.state,
+        postcode: form.postcode,
+        country: form.country,
+        productId: Number(form.productId),
+        quantity,
+        status: form.status as WooOrderStatus,
+        customerNote: form.customerNote,
       });
-      const payload = (await response.json()) as { error?: string };
 
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Order could not be created.");
-      }
-
+      toast.success("Order created.");
       router.push("/orders");
       router.refresh();
     } catch (requestError) {
-      setError(
+      const message =
         requestError instanceof Error
           ? requestError.message
-          : "Order could not be created.",
-      );
+          : "Order could not be created.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }

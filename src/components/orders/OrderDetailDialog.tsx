@@ -11,7 +11,9 @@ import {
   TextArea,
   TextField,
 } from "@heroui/react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import { createOrderNote } from "@/lib/action/orders";
 import type { OrderDetail } from "@/types";
 
 type ChipColor = "default" | "accent" | "success" | "warning" | "danger";
@@ -69,26 +71,18 @@ export default function OrderDetailDialog({
     setError("");
 
     try {
-      const response = await fetch(`/api/orders/${order.id}/notes`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ note: note.trim(), customerNote }),
-      });
-      const payload = (await response.json()) as { error?: string };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Note could not be added.");
-      }
-
+      await createOrderNote(order.id, { note: note.trim(), customerNote });
       setNote("");
       setCustomerNote(false);
+      toast.success("Note added.");
       onUpdated();
     } catch (requestError) {
-      setError(
+      const message =
         requestError instanceof Error
           ? requestError.message
-          : "Note could not be added.",
-      );
+          : "Note could not be added.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }

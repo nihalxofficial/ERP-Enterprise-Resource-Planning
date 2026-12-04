@@ -8,8 +8,9 @@ import Button from "@/components/ui/Button";
 import DbNotice from "@/components/ui/DbNotice";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { createSteadfastOrder } from "@/lib/action/courier";
+import { loadOrderDetail, updateOrder } from "@/lib/action/orders";
 import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
-import type { OrderDetail } from "@/types";
+import type { OrderDetail, WooOrderStatus } from "@/types";
 
 interface EditableOrder {
   id: number;
@@ -50,11 +51,10 @@ export default function CourierManageView() {
     setSuccess("");
 
     try {
-      const response = await fetch(`/api/orders/${id}`, { cache: "no-store" });
-      const data = (await response.json()) as OrderDetail & { error?: string };
+      const data: OrderDetail = await loadOrderDetail(id);
 
-      if (!response.ok || !data.id) {
-        throw new Error(data.error ?? "Order could not be loaded.");
+      if (!data.id) {
+        throw new Error("Order could not be loaded.");
       }
 
       setOrder({
@@ -94,27 +94,18 @@ export default function CourierManageView() {
     setSuccess("");
 
     try {
-      const response = await fetch(`/api/orders/${order.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          status: order.status,
-          firstName: order.firstName,
-          lastName: order.lastName,
-          email: order.email,
-          phone: order.phone,
-          address: order.address,
-          city: order.city,
-          state: order.state,
-          postcode: order.postcode,
-          customerNote: order.note,
-        }),
+      await updateOrder(order.id, {
+        status: order.status as WooOrderStatus,
+        firstName: order.firstName,
+        lastName: order.lastName,
+        email: order.email,
+        phone: order.phone,
+        address: order.address,
+        city: order.city,
+        state: order.state,
+        postcode: order.postcode,
+        customerNote: order.note,
       });
-      const payload = (await response.json()) as { error?: string };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Order could not be updated.");
-      }
 
       setSuccess(
         `WooCommerce Order #${order.number} updated. You can now resend it as a new SteadFast parcel if needed.`,

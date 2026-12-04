@@ -1,4 +1,7 @@
+"use server";
+
 import { backendMutation } from "@/lib/core/server";
+import { getOrderDetail } from "@/lib/orders";
 import type {
   OrderBulkResult,
   OrderBulkUpdateInput,
@@ -8,6 +11,10 @@ import type {
   OrderUpdateInput,
   WooOrderNote,
 } from "@/types";
+
+export async function loadOrderDetail(id: number): Promise<OrderDetail> {
+  return getOrderDetail(id);
+}
 
 export async function createOrder(
   input: OrderCreateInput,
