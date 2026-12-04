@@ -21,9 +21,15 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import StatCard from "@/components/ui/StatCard";
+import {
+  createReminder,
+  deleteReminder,
+  updateReminderStatus,
+} from "@/lib/action/reminders";
 import type { ReminderItem, RemindersData } from "@/types";
 
 const TYPES = [
@@ -74,53 +80,70 @@ export default function CourierRemindersView({
     note: "",
   });
 
-  const refresh = async () => {
-    const response = await fetch("/api/reminders", { cache: "no-store" });
-    if (response.ok) setData((await response.json()) as RemindersData);
-  };
-
   const submit = async () => {
     setSaving(true);
     setError("");
     try {
-      const response = await fetch("/api/reminders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      const payload = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(payload.error ?? "Reminder could not be created.");
+      const result = await createReminder(form);
+      setData((current) => ({
+        ...current,
+        items: [...current.items, result.item].sort((a, b) =>
+          a.dueAt.localeCompare(b.dueAt),
+        ),
+      }));
       setOpen(false);
       setForm({ type: "Exchange", referenceId: "", dueAt: defaultDueAt(), note: "" });
-      await refresh();
+      toast.success("Reminder created.");
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Reminder could not be created.");
+      const message =
+        requestError instanceof Error
+          ? requestError.message
+          : "Reminder could not be created.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }
   };
 
   const setStatus = async (item: ReminderItem, status: ReminderItem["status"]) => {
-    const response = await fetch(`/api/reminders/${item.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
-    if (response.ok) await refresh();
+    try {
+      await updateReminderStatus(item.id, status);
+      setData((current) => ({
+        ...current,
+        items: current.items.map((row) =>
+          row.id === item.id ? { ...row, status } : row,
+        ),
+      }));
+      toast.success(`Reminder marked ${status}.`);
+    } catch (requestError) {
+      const message =
+        requestError instanceof Error
+          ? requestError.message
+          : "Reminder could not be updated.";
+      setError(message);
+      toast.error(message);
+    }
   };
 
   const confirmDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      const response = await fetch(`/api/reminders/${deleteTarget.id}`, {
-        method: "DELETE",
-      });
-      if (!response.ok) throw new Error("Reminder could not be deleted.");
+      await deleteReminder(deleteTarget.id);
+      setData((current) => ({
+        ...current,
+        items: current.items.filter((row) => row.id !== deleteTarget.id),
+      }));
       setDeleteTarget(null);
-      await refresh();
+      toast.success("Reminder deleted.");
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Reminder could not be deleted.");
+      const message =
+        requestError instanceof Error
+          ? requestError.message
+          : "Reminder could not be deleted.";
+      setError(message);
+      toast.error(message);
     } finally {
       setDeleting(false);
     }
