@@ -11,7 +11,12 @@ import {
   Select,
   TextField,
 } from "@heroui/react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import {
+  createProductVariation,
+  updateProductVariation,
+} from "@/lib/action/products";
 import type {
   ProductDetail,
   WooProductVariation,
@@ -114,7 +119,7 @@ export default function ProductVariationDialog({
 
     try {
       const shared = {
-        status: form.status,
+        status: form.status as ProductDetail["status"],
         salePrice: form.salePrice,
         manageStock: form.manageStock,
         stockQuantity: Number(form.stockQuantity) || 0,
@@ -122,28 +127,16 @@ export default function ProductVariationDialog({
       };
 
       if (variation) {
-        const response = await fetch(
-          `/api/products/${product.id}/variations/${variation.id}`,
-          {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              attributes: product.attributeOptions.map((attribute) => ({
-                name: attribute.name,
-                option:
-                  attributes[attribute.name] ?? attribute.options[0] ?? "",
-              })),
-              sku: form.sku,
-              regularPrice: form.regularPrice,
-              ...shared,
-            }),
-          },
-        );
-        const data = (await response.json()) as { error?: string };
-
-        if (!response.ok) {
-          throw new Error(data.error ?? "Variation could not be saved.");
-        }
+        await updateProductVariation(product.id, variation.id, {
+          attributes: product.attributeOptions.map((attribute) => ({
+            name: attribute.name,
+            option:
+              attributes[attribute.name] ?? attribute.options[0] ?? "",
+          })),
+          sku: form.sku,
+          regularPrice: form.regularPrice,
+          ...shared,
+        });
       } else {
         const combinations = buildCombinations(product, attributeLists);
 
@@ -158,23 +151,17 @@ export default function ProductVariationDialog({
         const failures: string[] = [];
 
         for (const combination of combinations) {
-          const response = await fetch(
-            `/api/products/${product.id}/variations`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                attributes: combination,
-                sku: "",
-                regularPrice: form.regularPrice,
-                ...shared,
-              }),
-            },
-          );
-
-          if (!response.ok) {
-            const data = (await response.json()) as { error?: string };
-            failures.push(data.error ?? "Variation failed.");
+          try {
+            await createProductVariation(product.id, {
+              attributes: combination,
+              sku: "",
+              regularPrice: form.regularPrice,
+              ...shared,
+            });
+          } catch (error) {
+            failures.push(
+              error instanceof Error ? error.message : "Variation failed.",
+            );
           }
         }
 
@@ -185,13 +172,15 @@ export default function ProductVariationDialog({
         }
       }
 
+      toast.success(variation ? "Variation updated." : "Variations created.");
       onSaved();
     } catch (requestError) {
-      setError(
+      const message =
         requestError instanceof Error
           ? requestError.message
-          : "Variation could not be saved.",
-      );
+          : "Variation could not be saved.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }

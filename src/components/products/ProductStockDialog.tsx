@@ -10,7 +10,9 @@ import {
   Select,
   TextField,
 } from "@heroui/react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import { bulkUpdateProductStock } from "@/lib/action/products";
 
 const ACTIONS = [
   { value: "add", label: "Stock in (add)" },
@@ -49,23 +51,14 @@ export default function ProductStockDialog({
     setError("");
 
     try {
-      const response = await fetch("/api/products/bulk-stock", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ids,
-          action,
-          quantity: quantityValue,
-        }),
+      const results = await bulkUpdateProductStock({
+        ids,
+        action,
+        quantity: quantityValue,
       });
-      const payload = (await response.json()) as {
-        error?: string;
-        failed?: number;
+      const payload = {
+        failed: results.filter((result) => result.error).length,
       };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Stock could not be updated.");
-      }
 
       onApplied();
 
@@ -73,9 +66,11 @@ export default function ProductStockDialog({
         setError(
           `${payload.failed} product(s) could not be updated. Variable products are managed per variation — use the product details page.`,
         );
+        toast.error("Some products could not be updated.");
         return;
       }
 
+      toast.success("Stock updated.");
       onClose();
     } catch (requestError) {
       setError(

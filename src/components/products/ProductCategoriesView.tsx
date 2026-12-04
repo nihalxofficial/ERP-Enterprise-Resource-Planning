@@ -4,9 +4,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, Chip } from "@heroui/react";
 import { ArrowLeft, FolderOpen, Pencil, Plus, Trash2 } from "lucide-react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import ProductCategoryEditDialog from "@/components/products/ProductCategoryEditDialog";
+import {
+  deleteProductCategory,
+  loadProductCategories,
+} from "@/lib/action/products";
 import type { WooProductCategory } from "@/types";
 
 export default function ProductCategoriesView({
@@ -26,13 +31,8 @@ export default function ProductCategoriesView({
   const categoryMap = new Map(categories.map((cat) => [cat.id, cat.name]));
 
   const refresh = async () => {
-    const response = await fetch("/api/products/categories", {
-      cache: "no-store",
-    });
-    if (response.ok) {
-      setCategories((await response.json()) as WooProductCategory[]);
-      router.refresh();
-    }
+    setCategories(await loadProductCategories());
+    router.refresh();
   };
 
   const confirmDelete = async () => {
@@ -42,24 +42,17 @@ export default function ProductCategoriesView({
     setError("");
 
     try {
-      const response = await fetch(
-        `/api/products/categories/${deleteTarget.id}`,
-        { method: "DELETE" },
-      );
-      const payload = (await response.json()) as { error?: string };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Category could not be deleted.");
-      }
-
+      await deleteProductCategory(deleteTarget.id);
       setDeleteTarget(null);
       await refresh();
+      toast.success("Category deleted.");
     } catch (requestError) {
-      setError(
+      const message =
         requestError instanceof Error
           ? requestError.message
-          : "Category could not be deleted.",
-      );
+          : "Category could not be deleted.";
+      setError(message);
+      toast.error(message);
     } finally {
       setDeleting(false);
     }

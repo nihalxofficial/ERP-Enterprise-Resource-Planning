@@ -1,4 +1,12 @@
+"use server";
+
+import {
+  getProductCategories,
+  getProductCost,
+  getProductVariations,
+} from "@/lib/api/products";
 import { backendMutation } from "@/lib/core/server";
+import { getProductDetail } from "@/lib/products";
 import type {
   ProductBulkStatusResult,
   ProductBulkStockInput,
@@ -6,6 +14,7 @@ import type {
   ProductCategoryUpdateInput,
   ProductCreateInput,
   ProductCreateResult,
+  ProductDetail,
   ProductStockAdjustmentInput,
   ProductUpdateInput,
   ProductVariationInput,
@@ -14,6 +23,20 @@ import type {
   WooProductStatus,
   WooProductVariation,
 } from "@/types";
+
+export async function loadProductDetail(id: number): Promise<ProductDetail> {
+  return getProductDetail(id);
+}
+
+export async function loadProductCost(
+  id: number,
+): Promise<{ cost: number; note: string | null; source: string } | null> {
+  return getProductCost(id);
+}
+
+export async function loadProductCategories(): Promise<WooProductCategory[]> {
+  return getProductCategories();
+}
 
 export async function createProduct(
   input: ProductCreateInput,
@@ -24,8 +47,38 @@ export async function createProduct(
 export async function updateProduct(
   id: number,
   input: ProductUpdateInput,
-): Promise<WooProduct> {
-  return backendMutation<WooProduct>(`/products/${id}`, input, "PATCH");
+): Promise<ProductDetail> {
+  if (input.type) {
+    const current = await getProductDetail(id);
+
+    if (current.type === "variable" && input.type === "simple") {
+      const variations = await getProductVariations(id);
+      await Promise.all(
+        variations.map((variation) =>
+          deleteProductVariation(id, variation.id),
+        ),
+      );
+      input.attributes = [];
+    }
+  }
+
+  await backendMutation<WooProduct>(`/products/${id}`, input, "PATCH");
+
+  if (input.status === "publish" && input.type !== "simple") {
+    const variations = await getProductVariations(id).catch(() => []);
+    const unpublished = variations.filter(
+      (variation) => variation.status !== "publish",
+    );
+    if (unpublished.length > 0) {
+      await Promise.all(
+        unpublished.map((variation) =>
+          updateProductVariation(id, variation.id, { status: "publish" }),
+        ),
+      );
+    }
+  }
+
+  return getProductDetail(id);
 }
 
 export async function updateProductStock(

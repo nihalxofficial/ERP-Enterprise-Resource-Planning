@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { SearchField } from "@heroui/react";
 import { Plus, RefreshCw } from "lucide-react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import DbNotice from "@/components/ui/DbNotice";
 import FilterSelect from "@/components/ui/FilterSelect";
@@ -12,6 +13,11 @@ import ProductStats from "./ProductStats";
 import ProductsTable from "./ProductsTable";
 import ProductEditDialog from "./ProductEditDialog";
 import ProductStockDialog from "./ProductStockDialog";
+import {
+  bulkUpdateProductStatus,
+  deleteProduct,
+  loadProductDetail,
+} from "@/lib/action/products";
 import {
   PRODUCT_SORT_OPTIONS,
   PRODUCT_STATUS_OPTIONS,
@@ -25,6 +31,7 @@ import type {
   ProductStockFilter,
   ProductTypeFilter,
   ProductsPageData,
+  WooProductStatus,
 } from "@/types";
 
 function buildQuery(filters: ProductListFilters): string {
@@ -45,14 +52,14 @@ export default function ProductsView({
   initialData: ProductsPageData;
 }) {
   const router = useRouter();
-  const [data, setData] = useState(initialData);
-  const [filters, setFilters] = useState(initialData.filters);
+  const [isPending, startTransition] = useTransition();
+  const data = initialData;
+  const filters = initialData.filters;
   const [search, setSearch] = useState(initialData.filters.q);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [bulkStatus, setBulkStatus] = useState("publish");
+  const [bulkStatus, setBulkStatus] = useState<WooProductStatus>("publish");
   const [bulkStatusLoading, setBulkStatusLoading] = useState(false);
 
   const [editOpen, setEditOpen] = useState(false);
@@ -65,53 +72,20 @@ export default function ProductsView({
   const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const load = async (next: ProductListFilters) => {
-    setLoading(true);
-    setError("");
+  const navigate = (next: ProductListFilters) => {
     setSelectedIds([]);
+    const query = buildQuery(next);
+    startTransition(() => {
+      router.push(`/products${query ? `?${query}` : ""}`);
+    });
+  };
 
-    try {
-      const response = await fetch(`/api/products?${buildQuery(next)}`, {
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as ProductsPageData & {
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Products could not be loaded.");
-      }
-
-      setData(payload);
-      setFilters(payload.filters);
-      setSearch(payload.filters.q);
-      window.history.replaceState(
-        null,
-        "",
-        `/products${buildQuery(payload.filters) ? `?${buildQuery(payload.filters)}` : ""}`,
-      );
-    } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Products could not be loaded.",
-      );
-    } finally {
-      setLoading(false);
-    }
+  const refreshList = () => {
+    startTransition(() => router.refresh());
   };
 
   const fetchDetail = async (id: number): Promise<ProductDetail> => {
-    const response = await fetch(`/api/products/${id}`, { cache: "no-store" });
-    const payload = (await response.json()) as ProductDetail & {
-      error?: string;
-    };
-
-    if (!response.ok) {
-      throw new Error(payload.error ?? "Product could not be loaded.");
-    }
-
-    return payload;
+    return loadProductDetail(id);
   };
 
   const openEdit = async (id: number) => {
@@ -145,34 +119,25 @@ export default function ProductsView({
     setError("");
 
     try {
-      const response = await fetch("/api/products/bulk-status", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids: selectedIds, status: bulkStatus }),
-      });
-      const payload = (await response.json()) as {
-        error?: string;
-        failed?: Array<{ id: number; error: string }>;
-      };
+      const payload = await bulkUpdateProductStatus(selectedIds, bulkStatus);
 
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Products could not be updated.");
-      }
-
-      if ((payload.failed?.length ?? 0) > 0) {
-        setError(
-          `${payload.failed?.length} product(s) could not be updated.`,
-        );
+      if (payload.failed.length > 0) {
+        const message = `${payload.failed.length} product(s) could not be updated.`;
+        setError(message);
+        toast.error(message);
+      } else {
+        toast.success(`${selectedIds.length} product(s) updated.`);
       }
 
       setSelectedIds([]);
-      await load(filters);
+      refreshList();
     } catch (requestError) {
-      setError(
+      const message =
         requestError instanceof Error
           ? requestError.message
-          : "Products could not be updated.",
-      );
+          : "Products could not be updated.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBulkStatusLoading(false);
     }
@@ -185,23 +150,17 @@ export default function ProductsView({
     setError("");
 
     try {
-      const response = await fetch(`/api/products/${deleteTarget}`, {
-        method: "DELETE",
-      });
-      const payload = (await response.json()) as { error?: string };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Product could not be deleted.");
-      }
-
+      await deleteProduct(deleteTarget);
       setDeleteTarget(null);
-      await load(filters);
+      toast.success("Product deleted.");
+      refreshList();
     } catch (requestError) {
-      setError(
+      const message =
         requestError instanceof Error
           ? requestError.message
-          : "Product could not be deleted.",
-      );
+          : "Product could not be deleted.";
+      setError(message);
+      toast.error(message);
     } finally {
       setDeleting(false);
     }
@@ -222,11 +181,11 @@ export default function ProductsView({
         <div className="flex flex-wrap items-end gap-2">
           <Button
             variant="secondary"
-            disabled={loading}
-            onClick={() => load(filters)}
+            disabled={isPending}
+            onClick={refreshList}
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            {loading ? "Loading" : "Refresh"}
+            {isPending ? "Loading" : "Refresh"}
           </Button>
           <Button
             variant="primary"
@@ -284,7 +243,9 @@ export default function ProductsView({
                 className="w-full sm:w-[150px]"
                 value={bulkStatus}
                 options={PRODUCT_STATUS_OPTIONS}
-                onChange={setBulkStatus}
+                onChange={(value) =>
+                  setBulkStatus(value as WooProductStatus)
+                }
               />
               <Button
                 variant="primary"
@@ -313,7 +274,7 @@ export default function ProductsView({
               value={search}
               onChange={setSearch}
               onSubmit={(value) =>
-                load({ ...filters, q: value.trim(), page: 1 })
+                navigate({ ...filters, q: value.trim(), page: 1 })
               }
               aria-label="Search products"
             >
@@ -332,7 +293,7 @@ export default function ProductsView({
               value={filters.stock}
               options={PRODUCT_STOCK_OPTIONS}
               onChange={(value) =>
-                load({ ...filters, stock: value as ProductStockFilter, page: 1 })
+                navigate({ ...filters, stock: value as ProductStockFilter, page: 1 })
               }
             />
 
@@ -342,7 +303,7 @@ export default function ProductsView({
               value={filters.type}
               options={PRODUCT_TYPE_OPTIONS}
               onChange={(value) =>
-                load({ ...filters, type: value as ProductTypeFilter, page: 1 })
+                navigate({ ...filters, type: value as ProductTypeFilter, page: 1 })
               }
             />
 
@@ -352,7 +313,7 @@ export default function ProductsView({
               value={filters.sort}
               options={PRODUCT_SORT_OPTIONS}
               onChange={(value) =>
-                load({ ...filters, sort: value as ProductSortKey, page: 1 })
+                navigate({ ...filters, sort: value as ProductSortKey, page: 1 })
               }
             />
           </div>
@@ -361,7 +322,7 @@ export default function ProductsView({
         <ProductsTable
           products={data.products}
           currencySymbol={data.currencySymbol}
-          loading={loading}
+          loading={isPending}
           page={data.page}
           perPage={data.perPage}
           totalPages={data.totalPages}
@@ -369,7 +330,7 @@ export default function ProductsView({
           selectedIds={selectedIds}
           onSelectionChange={setSelectedIds}
           onPageChange={(page) => {
-            if (page >= 1) load({ ...filters, page });
+            if (page >= 1) navigate({ ...filters, page });
           }}
           onView={(id) => router.push(`/products/${id}`)}
           onEdit={openEdit}
@@ -396,7 +357,7 @@ export default function ProductsView({
               .then(setEditProduct)
               .catch(() => undefined);
           }
-          load(filters);
+          refreshList();
         }}
         onClose={() => {
           setEditOpen(false);
@@ -405,7 +366,7 @@ export default function ProductsView({
         onSaved={() => {
           setEditOpen(false);
           setEditProduct(null);
-          load(filters);
+          refreshList();
         }}
       />
 
@@ -417,7 +378,7 @@ export default function ProductsView({
           setStockOpen(false);
           setStockIds([]);
         }}
-        onApplied={() => load(filters)}
+        onApplied={refreshList}
       />
 
       <DeleteDialog

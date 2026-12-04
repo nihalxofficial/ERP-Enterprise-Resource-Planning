@@ -16,10 +16,17 @@ import {
   Wallet,
   XCircle,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import ProductEditDialog from "@/components/products/ProductEditDialog";
 import ProductVariationDialog from "@/components/products/ProductVariationDialog";
+import {
+  deleteProductVariation,
+  loadProductDetail,
+  updateProductStock,
+  updateProductVariationStock,
+} from "@/lib/action/products";
 import { formatMoney, stripHtml } from "@/lib/format";
 import type { ProductDetail, WooProductVariation } from "@/types";
 
@@ -199,13 +206,8 @@ const threshold = product.lowStockAmount ?? 2;
 
   const refresh = async () => {
     try {
-      const response = await fetch(`/api/products/${product.id}`, {
-        cache: "no-store",
-      });
-      if (response.ok) {
-        setProduct((await response.json()) as ProductDetail);
-        router.refresh();
-      }
+      setProduct(await loadProductDetail(product.id));
+      router.refresh();
     } catch {
       // Keep the current view if refresh fails.
     }
@@ -222,28 +224,24 @@ const threshold = product.lowStockAmount ?? 2;
     setError("");
 
     try {
-      const response = await fetch(`/api/products/${product.id}/stock`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      if (variationId) {
+        await updateProductVariationStock(product.id, variationId, {
           direction,
           quantity: qty,
-          ...(variationId ? { variationId } : {}),
-        }),
-      });
-      const payload = (await response.json()) as { error?: string };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Stock could not be updated.");
+        });
+      } else {
+        await updateProductStock(product.id, { direction, quantity: qty });
       }
 
       await refresh();
+      toast.success("Stock updated.");
     } catch (requestError) {
-      setError(
+      const message =
         requestError instanceof Error
           ? requestError.message
-          : "Stock could not be updated.",
-      );
+          : "Stock could not be updated.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSavingId(null);
     }
@@ -256,24 +254,17 @@ const threshold = product.lowStockAmount ?? 2;
     setError("");
 
     try {
-      const response = await fetch(
-        `/api/products/${product.id}/variations/${variationToDelete.id}`,
-        { method: "DELETE" },
-      );
-      const payload = (await response.json()) as { error?: string };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Variation could not be deleted.");
-      }
-
+      await deleteProductVariation(product.id, variationToDelete.id);
       setVariationToDelete(null);
       await refresh();
+      toast.success("Variation deleted.");
     } catch (requestError) {
-      setError(
+      const message =
         requestError instanceof Error
           ? requestError.message
-          : "Variation could not be deleted.",
-      );
+          : "Variation could not be deleted.";
+      setError(message);
+      toast.error(message);
     } finally {
       setDeletingVariation(false);
     }

@@ -12,8 +12,10 @@ import {
   TextField,
 } from "@heroui/react";
 import { ArrowLeft, FolderPlus } from "lucide-react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
+import { createProductCategory } from "@/lib/action/products";
 import type { WooProductCategory } from "@/types";
 
 export default function ProductCategoryAddView({
@@ -39,30 +41,23 @@ export default function ProductCategoryAddView({
     setError("");
 
     try {
-      const response = await fetch("/api/products/categories", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: name.trim(),
-          parent: Number(parent) || 0,
-          description: description.trim(),
-          imageUrl: imageUrl.trim(),
-        }),
+      await createProductCategory({
+        name: name.trim(),
+        parent: Number(parent) || 0,
+        description: description.trim(),
+        imageUrl: imageUrl.trim(),
       });
-      const payload = (await response.json()) as { error?: string };
 
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Category could not be created.");
-      }
-
+      toast.success("Category created.");
       router.push("/products/categories");
       router.refresh();
     } catch (requestError) {
-      setError(
+      const message =
         requestError instanceof Error
           ? requestError.message
-          : "Category could not be created.",
-      );
+          : "Category could not be created.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }

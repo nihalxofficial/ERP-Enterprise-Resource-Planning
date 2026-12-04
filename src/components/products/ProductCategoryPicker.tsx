@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Label, ListBox, Select } from "@heroui/react";
+import { loadProductCategories } from "@/lib/action/products";
 import type { WooProductCategory } from "@/types";
 
 interface ProductCategoryPickerProps {
@@ -23,9 +24,8 @@ export default function ProductCategoryPicker({
   useEffect(() => {
     if (initialCategories !== undefined) return;
     let active = true;
-    fetch("/api/products/categories", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : []))
-      .then((data: WooProductCategory[]) => {
+    loadProductCategories()
+      .then((data) => {
         if (active && Array.isArray(data)) {
           setCategories(data);
         }

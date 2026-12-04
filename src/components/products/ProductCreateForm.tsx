@@ -13,11 +13,17 @@ import {
   TextField,
 } from "@heroui/react";
 import { ArrowLeft, Plus } from "lucide-react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
 import ProductCategoryPicker from "@/components/products/ProductCategoryPicker";
+import { createProduct, saveProductCost } from "@/lib/action/products";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
-import type { WooProductAttribute, WooProductCategory } from "@/types";
+import type {
+  ProductDetail,
+  WooProductAttribute,
+  WooProductCategory,
+} from "@/types";
 
 const TYPE_OPTIONS = [
   { value: "simple", label: "Simple product" },
@@ -131,50 +137,36 @@ export default function ProductCreateForm({
             }))
           : undefined;
 
-      const response = await fetch("/api/products", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.name,
-          sku: form.sku,
-          type: form.type,
-          status: form.status,
-          regularPrice: form.regularPrice,
-          salePrice: form.salePrice,
-          manageStock: form.manageStock,
-          stockQuantity: Number(form.stockQuantity) || 0,
-          lowStockAmount: Number(form.lowStockAmount) || 0,
-          description: form.description,
-          imageUrl: form.imageUrl,
-          categoryIds: form.categoryIds,
-          ...(form.type === "variable" ? { attributes, variants } : {}),
-        }),
+      const payload = await createProduct({
+        name: form.name,
+        sku: form.sku,
+        type: form.type as "simple" | "variable",
+        status: form.status as ProductDetail["status"],
+        regularPrice: form.regularPrice,
+        salePrice: form.salePrice,
+        manageStock: form.manageStock,
+        stockQuantity: Number(form.stockQuantity) || 0,
+        lowStockAmount: Number(form.lowStockAmount) || 0,
+        description: form.description,
+        imageUrl: form.imageUrl,
+        categoryIds: form.categoryIds,
+        ...(form.type === "variable" ? { attributes, variants } : {}),
       });
-      const payload = (await response.json()) as {
-        error?: string;
-        product?: { id: number };
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Product could not be created.");
-      }
 
       if (payload.product?.id) {
-        await fetch(`/api/products/${payload.product.id}/cost`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ cost: Number(form.cost) || 0 }),
-        });
+        await saveProductCost(payload.product.id, Number(form.cost) || 0);
       }
 
+      toast.success("Product created.");
       router.push("/products");
       router.refresh();
     } catch (requestError) {
-      setError(
+      const message =
         requestError instanceof Error
           ? requestError.message
-          : "Product could not be created.",
-      );
+          : "Product could not be created.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }

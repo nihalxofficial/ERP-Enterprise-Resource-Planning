@@ -14,10 +14,16 @@ import {
   TextField,
 } from "@heroui/react";
 import { Layers, Plus } from "lucide-react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
 import ProductCategoryPicker from "@/components/products/ProductCategoryPicker";
 import ProductVariationDialog from "@/components/products/ProductVariationDialog";
+import {
+  loadProductCost,
+  saveProductCost,
+  updateProduct,
+} from "@/lib/action/products";
 import { stripHtml } from "@/lib/format";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type { ProductDetail } from "@/types";
@@ -74,9 +80,8 @@ export default function ProductEditDialog({
   useEffect(() => {
     if (!product) return;
 
-    fetch(`/api/products/${product.id}/cost`, { cache: "no-store" })
-      .then((response) => response.json())
-      .then((row: { cost?: number } | null) => {
+    loadProductCost(product.id)
+      .then((row) => {
         setForm((current) => ({
           ...current,
           cost: row?.cost !== undefined ? String(row.cost) : "",
@@ -113,50 +118,38 @@ export default function ProductEditDialog({
     setError("");
 
     try {
-      const response = await fetch(`/api/products/${product.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.name,
-          sku: form.sku,
-          status: form.status,
-          type: form.type,
-          ...(!isVariableMode
-            ? {
-                regularPrice: form.regularPrice.trim(),
-                salePrice: form.salePrice.trim(),
-              }
-            : {}),
-          manageStock: form.manageStock,
-          ...(form.manageStock
-            ? { stockQuantity: Number(form.stockQuantity) || 0 }
-            : {}),
-          lowStockAmount: Number(form.lowStockAmount) || 0,
-          description: form.description,
-          categoryIds: form.categoryIds,
-          ...(form.imageUrl !== (product.image ?? "")
-            ? { imageUrl: form.imageUrl }
-            : {}),
-        }),
+      await updateProduct(product.id, {
+        name: form.name,
+        sku: form.sku,
+        status: form.status as ProductDetail["status"],
+        type: form.type as "simple" | "variable",
+        ...(!isVariableMode
+          ? {
+              regularPrice: form.regularPrice.trim(),
+              salePrice: form.salePrice.trim(),
+            }
+          : {}),
+        manageStock: form.manageStock,
+        ...(form.manageStock
+          ? { stockQuantity: Number(form.stockQuantity) || 0 }
+          : {}),
+        lowStockAmount: Number(form.lowStockAmount) || 0,
+        description: form.description,
+        categoryIds: form.categoryIds,
+        ...(form.imageUrl !== (product.image ?? "")
+          ? { imageUrl: form.imageUrl }
+          : {}),
       });
-      const payload = (await response.json()) as { error?: string };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Product could not be updated.");
-      }
-
-      await fetch(`/api/products/${product.id}/cost`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cost: Number(form.cost) || 0 }),
-      });
+      await saveProductCost(product.id, Number(form.cost) || 0);
+      toast.success("Product updated.");
       onSaved();
     } catch (requestError) {
-      setError(
+      const message =
         requestError instanceof Error
           ? requestError.message
-          : "Product could not be updated.",
-      );
+          : "Product could not be updated.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }

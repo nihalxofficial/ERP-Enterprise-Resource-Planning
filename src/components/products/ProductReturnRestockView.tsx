@@ -7,6 +7,7 @@ import { ArrowLeft, Boxes, PackageCheck, RotateCcw } from "lucide-react";
 import Button from "@/components/ui/Button";
 import DbNotice from "@/components/ui/DbNotice";
 import StatCard from "@/components/ui/StatCard";
+import { restoreProductStocks } from "@/lib/action/products";
 import type { ReturnRestockRow } from "@/lib/products";
 
 function formatDate(value: string): string {
@@ -49,21 +50,7 @@ export default function ProductReturnRestockView({
     setSuccess("");
 
     try {
-      const response = await fetch("/api/products/restock", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items }),
-      });
-      const payload = (await response.json()) as {
-        succeeded?: number;
-        failed?: number;
-        errors?: string[];
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Stock could not be restored.");
-      }
+      const payload = await restoreProductStocks(items);
 
       if ((payload.failed ?? 0) > 0) {
         setError(
