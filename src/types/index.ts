@@ -22,6 +22,7 @@ export * from "./woocommerce";
 export * from "./steadfast";
 export * from "./accounts";
 export * from "./expenses";
+export * from "./reminders";
 
 export interface ChildrenProps {
   children: ReactNode;

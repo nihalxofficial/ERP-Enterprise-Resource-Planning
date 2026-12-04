@@ -1,45 +1,283 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CalendarClock } from "lucide-react";
+import {
+  Card,
+  Input,
+  Label,
+  ListBox,
+  Modal,
+  Select,
+  TextArea,
+  TextField,
+} from "@heroui/react";
+import {
+  ArrowLeft,
+  CalendarClock,
+  Check,
+  Clock,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
 import Button from "@/components/ui/Button";
-import DbNotice from "@/components/ui/DbNotice";
+import DeleteDialog from "@/components/ui/DeleteDialog";
+import StatCard from "@/components/ui/StatCard";
+import type { ReminderItem, RemindersData } from "@/types";
 
-export default function CourierRemindersView() {
+const TYPES = [
+  { value: "Exchange", label: "Exchange" },
+  { value: "Reschedule", label: "Reschedule" },
+];
+
+function defaultDueAt() {
+  const date = new Date(Date.now() + 60 * 60 * 1000);
+  date.setMinutes(0, 0, 0);
+  return date.toISOString().slice(0, 16);
+}
+
+function formatDue(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("en-US", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function statusClass(status: ReminderItem["status"]) {
+  if (status === "done") return "border-emerald-200 bg-emerald-50 text-emerald-700";
+  if (status === "dismissed") return "border-slate-200 bg-slate-50 text-slate-600";
+  return "border-amber-200 bg-amber-50 text-amber-700";
+}
+
+export default function CourierRemindersView({
+  initialData,
+}: {
+  initialData: RemindersData;
+}) {
   const router = useRouter();
+  const [data, setData] = useState(initialData);
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<ReminderItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [form, setForm] = useState({
+    type: "Exchange",
+    referenceId: "",
+    dueAt: defaultDueAt(),
+    note: "",
+  });
+
+  const refresh = async () => {
+    const response = await fetch("/api/reminders", { cache: "no-store" });
+    if (response.ok) setData((await response.json()) as RemindersData);
+  };
+
+  const submit = async () => {
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch("/api/reminders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const payload = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(payload.error ?? "Reminder could not be created.");
+      setOpen(false);
+      setForm({ type: "Exchange", referenceId: "", dueAt: defaultDueAt(), note: "" });
+      await refresh();
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Reminder could not be created.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const setStatus = async (item: ReminderItem, status: ReminderItem["status"]) => {
+    const response = await fetch(`/api/reminders/${item.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    if (response.ok) await refresh();
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const response = await fetch(`/api/reminders/${deleteTarget.id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error("Reminder could not be deleted.");
+      setDeleteTarget(null);
+      await refresh();
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Reminder could not be deleted.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const pending = data.items.filter((item) => item.status === "pending").length;
+  const done = data.items.filter((item) => item.status === "done").length;
+  const today = data.items.filter(
+    (item) => new Date(item.dueAt).toDateString() === new Date().toDateString(),
+  ).length;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
-      <div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => router.push("/courier")}
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to bookings
-        </Button>
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
-          Exchange &amp; reschedule reminders
-        </h1>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Follow up on scheduled parcel exchanges and customer reschedule dates.
-        </p>
-      </div>
-
-      <DbNotice message="Database required to create, store, and track Exchange & Reschedule reminders (date, time, parcel info, Pending/Done status, and notifications). SteadFast API has no reminder endpoints." />
-
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/70 bg-white/90 px-6 py-16 text-center soft-card">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-400">
-          <CalendarClock className="h-5 w-5" />
+    <div className="mx-auto max-w-7xl space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <Button variant="ghost" size="sm" onClick={() => router.push("/courier")}>
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to bookings
+          </Button>
+          <h1 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900">
+            Exchange &amp; reschedule reminders
+          </h1>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            Stored in PostgreSQL; SteadFast has no reminder API.
+          </p>
         </div>
-        <p className="mt-3 text-sm font-semibold text-slate-800">
-          Reminders will activate in the Database phase
-        </p>
-        <p className="mt-1 max-w-md text-xs text-slate-500">
-          Once connected to the ERP database, staff can schedule Exchange and Reschedule reminders here and view today&apos;s due list on the Dashboard.
-        </p>
+        <Button variant="primary" onClick={() => setOpen(true)}>
+          <Plus className="h-3.5 w-3.5" />
+          Add reminder
+        </Button>
       </div>
+
+      {error && (
+        <div className="soft-card rounded-2xl border border-rose-200 bg-rose-50/80 px-4 py-3 text-[11px] text-rose-700">
+          {error}
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard label="Pending" value={String(pending)} hint="Waiting" iconClassName="bg-amber-50 text-amber-600" icon={<Clock className="h-[18px] w-[18px]" />} />
+        <StatCard label="Due Today" value={String(today)} hint="Today" iconClassName="bg-rose-50 text-rose-600" icon={<CalendarClock className="h-[18px] w-[18px]" />} />
+        <StatCard label="Done" value={String(done)} hint="Completed" iconClassName="bg-emerald-50 text-emerald-600" icon={<Check className="h-[18px] w-[18px]" />} />
+        <StatCard label="Total" value={String(data.items.length)} hint="All reminders" iconClassName="bg-indigo-50 text-indigo-600" icon={<CalendarClock className="h-[18px] w-[18px]" />} />
+      </div>
+
+      <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">
+        <div className="border-b border-slate-100 px-5 py-4">
+          <h2 className="text-sm font-bold text-slate-900">Reminder list</h2>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            {pending} pending · {done} done
+          </p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[780px] text-left text-[12px]">
+            <thead className="bg-slate-50/80 text-[10px] uppercase tracking-wider text-slate-500">
+              <tr>
+                <th className="px-4 py-3 font-bold">Type</th>
+                <th className="px-4 py-3 font-bold">Reference</th>
+                <th className="px-4 py-3 font-bold">Due</th>
+                <th className="px-4 py-3 font-bold">Status</th>
+                <th className="px-4 py-3 font-bold">Note</th>
+                <th className="px-4 py-3 text-right font-bold">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {data.items.map((item) => (
+                <tr key={item.id} className="hover:bg-slate-50">
+                  <td className="px-4 py-3 font-semibold text-slate-800">{item.type}</td>
+                  <td className="px-4 py-3 text-slate-600">{item.referenceId || "—"}</td>
+                  <td className="px-4 py-3 text-slate-600">{formatDue(item.dueAt)}</td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${statusClass(item.status)}`}>
+                      {item.status}
+                    </span>
+                  </td>
+                  <td className="max-w-[220px] truncate px-4 py-3 text-slate-600">{item.note || "—"}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end gap-1">
+                      <Button isIconOnly variant="tertiary" aria-label="Mark done" onClick={() => setStatus(item, "done")}>
+                        <Check className="h-4 w-4" />
+                      </Button>
+                      <Button isIconOnly variant="tertiary" aria-label="Dismiss" onClick={() => setStatus(item, "dismissed")}>
+                        <X className="h-4 w-4" />
+                      </Button>
+                      <Button isIconOnly variant="dangerSoft" aria-label="Delete reminder" onClick={() => setDeleteTarget(item)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {data.items.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
+                    No reminders yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <Modal.Backdrop isOpen={open} onOpenChange={(isOpen) => !isOpen && setOpen(false)}>
+        <Modal.Container>
+          <Modal.Dialog className="sm:max-w-[540px]">
+            <Modal.CloseTrigger />
+            <Modal.Header>
+              <Modal.Heading>Add reminder</Modal.Heading>
+              <p className="text-[11px] text-slate-500">Saved to PostgreSQL.</p>
+            </Modal.Header>
+            <Modal.Body>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Select fullWidth aria-label="Reminder type" value={form.type} onChange={(value) => setForm((c) => ({ ...c, type: String(value ?? "Exchange") }))}>
+                  <Label>Type</Label>
+                  <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
+                  <Select.Popover><ListBox>
+                    {TYPES.map((type) => (
+                      <ListBox.Item key={type.value} id={type.value} textValue={type.label}>
+                        {type.label}<ListBox.ItemIndicator />
+                      </ListBox.Item>
+                    ))}
+                  </ListBox></Select.Popover>
+                </Select>
+                <TextField name="dueAt" type="datetime-local" value={form.dueAt} onChange={(value) => setForm((c) => ({ ...c, dueAt: value }))}>
+                  <Label>Due at</Label><Input />
+                </TextField>
+                <div className="sm:col-span-2">
+                  <TextField name="referenceId" value={form.referenceId} onChange={(value) => setForm((c) => ({ ...c, referenceId: value }))}>
+                    <Label>Order / parcel reference</Label><Input placeholder="Order ID, invoice, consignment ID" />
+                  </TextField>
+                </div>
+                <div className="sm:col-span-2">
+                  <TextField name="note" value={form.note} onChange={(value) => setForm((c) => ({ ...c, note: value }))}>
+                    <Label>Note</Label><TextArea rows={3} />
+                  </TextField>
+                </div>
+              </div>
+              {error && <Card className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-[11px] text-rose-700 shadow-none">{error}</Card>}
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="tertiary" onClick={() => setOpen(false)}>Cancel</Button>
+              <Button variant="primary" isPending={saving} onClick={submit} disabled={!form.dueAt}>Save reminder</Button>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
+
+      <DeleteDialog
+        open={deleteTarget !== null}
+        title="Delete reminder?"
+        description="This removes the reminder from the ERP database."
+        confirmLabel="Delete reminder"
+        busy={deleting}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }
