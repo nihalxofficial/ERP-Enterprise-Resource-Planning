@@ -22,3 +22,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **Central API:** WooCommerce and SteadFast are only called by `erp-server`. Frontend `lib/api`/`lib/action` call that server through `ERP_SERVER_URL`; do not add direct Woo/SteadFast calls to the frontend.
 - **Toasts:** dashboard mutations use the global `ToastBridge` (react-toastify) for success/error feedback; keep new mutations on `/api/*` so they are covered.
 
+## Page pattern (use for every page, always)
+
+- Each page has a **Server Component page** and a **Client Component**.
+- Server page: read params/searchParams, call `lib/api` read helpers and `lib/action` mutation helpers where needed, do page-specific data preparation, then pass prepared data as props.
+- Client Component: render UI and handle interactions only. Do not move data fetching, aggregation, or business calculation into it.
+- Express services own WooCommerce/SteadFast/DB access. Next.js must not call external APIs directly.
+- Keep `lib/api` read-only and `lib/action` mutation-only. Avoid adding page-local helper files when the server page can hold the page-specific logic.
+- Do not add a Next.js API route when a Server Action or server-page helper can call the Express API directly. `/api/auth/[...all]` is the required exception.
+
