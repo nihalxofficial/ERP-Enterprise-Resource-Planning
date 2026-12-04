@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import ProductsSkeleton from "@/components/products/ProductsSkeleton";
 import ProductDetailView from "@/components/products/ProductDetailView";
-import { getCurrencyDisplay } from "@/lib/config/env";
+import { getCurrencySymbol } from "@/lib/currency";
 import { getProductDetail } from "@/lib/products";
 import type { ProductDetail } from "@/types";
 
@@ -48,7 +48,7 @@ async function ProductContent({ params }: { params: Params }) {
   return (
     <ProductDetailView
       initialData={product}
-      currencySymbol={getCurrencyDisplay().currencySymbol}
+      currencySymbol={await getCurrencySymbol()}
     />
   );
 }

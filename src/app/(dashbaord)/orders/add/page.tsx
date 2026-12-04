@@ -2,12 +2,12 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import OrderCreateForm from "@/components/orders/OrderCreateForm";
 import OrdersSkeleton from "@/components/orders/OrdersSkeleton";
-import { getCurrencyDisplay } from "@/lib/config/env";
+import { getCurrencySymbol } from "@/lib/currency";
 import { getOrderProducts } from "@/lib/orders";
 
 async function AddOrderContent() {
   await connection();
-  const { currencySymbol } = getCurrencyDisplay();
+  const currencySymbol = await getCurrencySymbol();
   const products = await getOrderProducts().catch(() => []);
 
   return (
