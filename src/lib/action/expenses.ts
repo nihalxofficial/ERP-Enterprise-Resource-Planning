@@ -1,3 +1,5 @@
+"use server";
+
 import { backendMutation } from "@/lib/core/server";
 import type { ExpenseCreateInput, ExpenseItem } from "@/types";
 

@@ -12,10 +12,12 @@ import {
   TextField,
 } from "@heroui/react";
 import { Plus, Receipt, Trash2, Wallet } from "lucide-react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import StatCard from "@/components/ui/StatCard";
 import { EXPENSE_CATEGORIES } from "@/lib/expense-categories";
+import { createExpense, deleteExpense } from "@/lib/action/expenses";
 import { formatMoney } from "@/lib/format";
 import type { ExpenseItem, ExpensesData } from "@/types";
 
@@ -47,13 +49,6 @@ export default function ExpensesView({
     createdBy: "Admin",
   });
 
-  const refresh = async () => {
-    const response = await fetch("/api/expenses", { cache: "no-store" });
-    if (response.ok) {
-      setData((await response.json()) as ExpensesData);
-    }
-  };
-
   const setField = (key: keyof typeof form, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
   };
@@ -63,20 +58,16 @@ export default function ExpensesView({
     setError("");
 
     try {
-      const response = await fetch("/api/expenses", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...form,
-          amount: Number(form.amount) || 0,
-        }),
+      const result = await createExpense({
+        ...form,
+        amount: Number(form.amount) || 0,
       });
-      const payload = (await response.json()) as { error?: string };
 
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Expense could not be created.");
-      }
-
+      setData((current) => ({
+        ...current,
+        items: [result.item, ...current.items],
+        totalAmount: current.totalAmount + result.item.amount,
+      }));
       setOpen(false);
       setForm({
         date: today(),
@@ -87,13 +78,14 @@ export default function ExpensesView({
         note: "",
         createdBy: "Admin",
       });
-      await refresh();
+      toast.success("Expense created.");
     } catch (requestError) {
-      setError(
+      const message =
         requestError instanceof Error
           ? requestError.message
-          : "Expense could not be created.",
-      );
+          : "Expense could not be created.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }
@@ -104,20 +96,21 @@ export default function ExpensesView({
 
     setDeleting(true);
     try {
-      const response = await fetch(`/api/expenses/${deleteTarget.id}`, {
-        method: "DELETE",
-      });
-      if (!response.ok) {
-        throw new Error("Expense could not be deleted.");
-      }
+      await deleteExpense(deleteTarget.id);
+      setData((current) => ({
+        ...current,
+        items: current.items.filter((item) => item.id !== deleteTarget.id),
+        totalAmount: current.totalAmount - deleteTarget.amount,
+      }));
       setDeleteTarget(null);
-      await refresh();
+      toast.success("Expense deleted.");
     } catch (requestError) {
-      setError(
+      const message =
         requestError instanceof Error
           ? requestError.message
-          : "Expense could not be deleted.",
-      );
+          : "Expense could not be deleted.";
+      setError(message);
+      toast.error(message);
     } finally {
       setDeleting(false);
     }
