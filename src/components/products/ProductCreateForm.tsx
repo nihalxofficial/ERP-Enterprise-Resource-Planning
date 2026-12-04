@@ -15,6 +15,7 @@ import {
 import { ArrowLeft, Plus } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
+import { saveProductCost } from "@/lib/api/products";
 import ProductCategoryPicker from "@/components/products/ProductCategoryPicker";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type { WooProductAttribute, WooProductCategory } from "@/types";
@@ -48,6 +49,7 @@ export default function ProductCreateForm({
     status: "publish",
     regularPrice: "",
     salePrice: "",
+    cost: "",
     manageStock: true,
     stockQuantity: "0",
     lowStockAmount: "2",
@@ -149,10 +151,17 @@ export default function ProductCreateForm({
           ...(form.type === "variable" ? { attributes, variants } : {}),
         }),
       });
-      const payload = (await response.json()) as { error?: string };
+      const payload = (await response.json()) as {
+        error?: string;
+        product?: { id: number };
+      };
 
       if (!response.ok) {
         throw new Error(payload.error ?? "Product could not be created.");
+      }
+
+      if (payload.product?.id) {
+        await saveProductCost(payload.product.id, Number(form.cost) || 0);
       }
 
       router.push("/products");
@@ -278,6 +287,18 @@ export default function ProductCreateForm({
               value={form.imageUrl}
               onChange={(value) => setField("imageUrl", value)}
             />
+          </div>
+
+          <div className="sm:col-span-2">
+            <TextField
+              name="cost"
+              type="number"
+              value={form.cost}
+              onChange={(value) => setField("cost", value)}
+            >
+              <Label>Cost price (ERP)</Label>
+              <Input min={0} step="0.01" placeholder="Used when Woo has no cost" />
+            </TextField>
           </div>
 
           <TextField
