@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Card,
@@ -19,6 +19,7 @@ import ImageUploadField from "@/components/ui/ImageUploadField";
 import ProductCategoryPicker from "@/components/products/ProductCategoryPicker";
 import ProductVariationDialog from "@/components/products/ProductVariationDialog";
 import { stripHtml } from "@/lib/format";
+import { getProductCost, saveProductCost } from "@/lib/api/products";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type { ProductDetail } from "@/types";
 
@@ -48,6 +49,7 @@ export default function ProductEditDialog({
     regularPrice: product ? String(product.regularPrice || product.price) : "",
     salePrice:
       product && product.salePrice > 0 ? String(product.salePrice) : "",
+    cost: "",
     manageStock: product?.manageStock ?? true,
     stockQuantity:
       product?.stockQuantity !== null && product?.stockQuantity !== undefined
@@ -69,6 +71,19 @@ export default function ProductEditDialog({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [addVariationOpen, setAddVariationOpen] = useState(false);
+
+  useEffect(() => {
+    if (!product) return;
+
+    getProductCost(product.id)
+      .then((row) => {
+        setForm((current) => ({
+          ...current,
+          cost: row ? String(row.cost) : "",
+        }));
+      })
+      .catch(() => undefined);
+  }, [product]);
 
   const setField = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -130,6 +145,7 @@ export default function ProductEditDialog({
         throw new Error(payload.error ?? "Product could not be updated.");
       }
 
+      await saveProductCost(product.id, Number(form.cost) || 0);
       onSaved();
     } catch (requestError) {
       setError(
@@ -394,6 +410,18 @@ export default function ProductEditDialog({
                       )}
                     </div>
                   )}
+
+                  <div className="sm:col-span-2">
+                    <TextField
+                      name="cost"
+                      type="number"
+                      value={form.cost}
+                      onChange={(value) => setField("cost", value)}
+                    >
+                      <Label>Cost price (ERP)</Label>
+                      <Input min={0} step="0.01" placeholder="Used when Woo has no cost" />
+                    </TextField>
+                  </div>
 
                   <div className="sm:col-span-2">
                     <TextField
