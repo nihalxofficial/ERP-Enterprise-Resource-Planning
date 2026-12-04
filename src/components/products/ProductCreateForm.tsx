@@ -15,7 +15,6 @@ import {
 import { ArrowLeft, Plus } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
-import { saveProductCost } from "@/lib/api/products";
 import ProductCategoryPicker from "@/components/products/ProductCategoryPicker";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type { WooProductAttribute, WooProductCategory } from "@/types";
@@ -161,7 +160,11 @@ export default function ProductCreateForm({
       }
 
       if (payload.product?.id) {
-        await saveProductCost(payload.product.id, Number(form.cost) || 0);
+        await fetch(`/api/products/${payload.product.id}/cost`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cost: Number(form.cost) || 0 }),
+        });
       }
 
       router.push("/products");

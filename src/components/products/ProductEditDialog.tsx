@@ -19,7 +19,6 @@ import ImageUploadField from "@/components/ui/ImageUploadField";
 import ProductCategoryPicker from "@/components/products/ProductCategoryPicker";
 import ProductVariationDialog from "@/components/products/ProductVariationDialog";
 import { stripHtml } from "@/lib/format";
-import { getProductCost, saveProductCost } from "@/lib/api/products";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type { ProductDetail } from "@/types";
 
@@ -75,11 +74,12 @@ export default function ProductEditDialog({
   useEffect(() => {
     if (!product) return;
 
-    getProductCost(product.id)
-      .then((row) => {
+    fetch(`/api/products/${product.id}/cost`, { cache: "no-store" })
+      .then((response) => response.json())
+      .then((row: { cost?: number } | null) => {
         setForm((current) => ({
           ...current,
-          cost: row ? String(row.cost) : "",
+          cost: row?.cost !== undefined ? String(row.cost) : "",
         }));
       })
       .catch(() => undefined);
@@ -145,7 +145,11 @@ export default function ProductEditDialog({
         throw new Error(payload.error ?? "Product could not be updated.");
       }
 
-      await saveProductCost(product.id, Number(form.cost) || 0);
+      await fetch(`/api/products/${product.id}/cost`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cost: Number(form.cost) || 0 }),
+      });
       onSaved();
     } catch (requestError) {
       setError(

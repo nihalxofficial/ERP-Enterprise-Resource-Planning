@@ -152,3 +152,11 @@ export async function restoreProductStocks(items: RestockItem[]) {
     errors: string[];
   }>("/products/restock", { items }, "POST");
 }
+
+export async function saveProductCost(
+  id: number,
+  cost: number,
+  note?: string,
+): Promise<{ cost: number; note: string | null; source: string }> {
+  return backendMutation(`/products/${id}/cost`, { cost, note }, "PUT");
+}
