@@ -3,7 +3,6 @@ import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
-import ToastBridge from "@/components/ui/ToastBridge";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -29,7 +28,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col bg-slate-50 font-sans">
         <ToastContainer position="top-right" autoClose={2200} theme="light" />
-        <ToastBridge />
         {children}
       </body>
     </html>
