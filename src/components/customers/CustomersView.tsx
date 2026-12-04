@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { SearchField } from "@heroui/react";
 import { RefreshCw } from "lucide-react";
@@ -44,46 +44,15 @@ export default function CustomersView({
   initialData: CustomersPageData;
 }) {
   const router = useRouter();
-  const [data, setData] = useState(initialData);
-  const [filters, setFilters] = useState(initialData.filters);
+  const [isPending, startTransition] = useTransition();
   const [search, setSearch] = useState(initialData.filters.q);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const filters = initialData.filters;
 
-  const load = async (next: CustomerListFilters) => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const response = await fetch(`/api/customers?${buildQuery(next)}`, {
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as CustomersPageData & {
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Customers could not be loaded.");
-      }
-
-      setData(payload);
-      setFilters(payload.filters);
-      setSearch(payload.filters.q);
-      const query = buildQuery(payload.filters);
-      window.history.replaceState(
-        null,
-        "",
-        `/customers${query ? `?${query}` : ""}`,
-      );
-    } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Customers could not be loaded.",
-      );
-    } finally {
-      setLoading(false);
-    }
+  const navigate = (next: CustomerListFilters) => {
+    const query = buildQuery(next);
+    startTransition(() => {
+      router.push(`/customers${query ? `?${query}` : ""}`);
+    });
   };
 
   return (
@@ -94,33 +63,27 @@ export default function CustomersView({
             Customers
           </h1>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            WooCommerce customer directory · {data.totalResults} in this view
+            WooCommerce customer directory · {initialData.totalResults} in this view
           </p>
         </div>
 
         <Button
           variant="secondary"
-          disabled={loading}
-          onClick={() => load(filters)}
+          disabled={isPending}
+          onClick={() => startTransition(() => router.refresh())}
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`h-3.5 w-3.5 ${isPending ? "animate-spin" : ""}`} />
           Refresh
         </Button>
       </div>
 
-      {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
-          {error}
-        </div>
-      )}
-
-      {data.warnings.length > 0 && (
+      {initialData.warnings.length > 0 && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
-          {data.warnings.join(" ")}
+          {initialData.warnings.join(" ")}
         </div>
       )}
 
-      <CustomerStats stats={data.stats} />
+      <CustomerStats stats={initialData.stats} />
 
       <section className="space-y-3" aria-labelledby="all-customers-heading">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -137,8 +100,8 @@ export default function CustomersView({
               className="w-64"
               value={search}
               onChange={setSearch}
-              onSubmit={(value) => load({ ...filters, q: value.trim(), page: 1 })}
-              onClear={() => load({ ...filters, q: "", page: 1 })}
+              onSubmit={(value) => navigate({ ...filters, q: value.trim(), page: 1 })}
+              onClear={() => navigate({ ...filters, q: "", page: 1 })}
             >
               <SearchField.Group>
                 <SearchField.SearchIcon />
@@ -153,7 +116,7 @@ export default function CustomersView({
               value={filters.filter}
               options={FILTER_OPTIONS}
               onChange={(value) =>
-                load({ ...filters, filter: value as CustomerFilterKey, page: 1 })
+                navigate({ ...filters, filter: value as CustomerFilterKey, page: 1 })
               }
             />
 
@@ -163,21 +126,21 @@ export default function CustomersView({
               value={filters.sort}
               options={SORT_OPTIONS}
               onChange={(value) =>
-                load({ ...filters, sort: value as CustomerSortKey, page: 1 })
+                navigate({ ...filters, sort: value as CustomerSortKey, page: 1 })
               }
             />
           </div>
         </div>
 
         <CustomersTable
-          customers={data.customers}
-          currencySymbol={data.currencySymbol}
-          loading={loading}
-          page={data.page}
-          perPage={data.perPage}
-          totalPages={data.totalPages}
-          totalResults={data.totalResults}
-          onPageChange={(page) => load({ ...filters, page })}
+          customers={initialData.customers}
+          currencySymbol={initialData.currencySymbol}
+          loading={isPending}
+          page={initialData.page}
+          perPage={initialData.perPage}
+          totalPages={initialData.totalPages}
+          totalResults={initialData.totalResults}
+          onPageChange={(page) => navigate({ ...filters, page })}
           onView={(id) => router.push(`/customers/${encodeURIComponent(id)}`)}
         />
       </section>
