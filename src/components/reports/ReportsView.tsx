@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import {
   Area,
   AreaChart,
@@ -38,43 +39,19 @@ export default function ReportsView({
 }: {
   initialData: ReportsData;
 }) {
-  const [data, setData] = useState(initialData);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
 
-  const load = async (range: ReportRangeKey) => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const response = await fetch(`/api/reports?range=${range}`, {
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as ReportsData & {
-        error?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Reports could not be loaded.");
-      }
-
-      setData(payload);
-      window.history.replaceState(null, "", `/reports?range=${range}`);
-    } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Reports could not be loaded.",
-      );
-    } finally {
-      setLoading(false);
-    }
+  const load = (range: ReportRangeKey) => {
+    startTransition(() => {
+      router.push(`/reports?range=${range}`);
+    });
   };
 
   const exportCsv = () => {
     const rows = [
       ["Period", "Sales", "Orders"],
-      ...data.salesSeries.map((row) => [
+      ...initialData.salesSeries.map((row) => [
         row.label,
         String(row.sales),
         String(row.orders),
@@ -85,7 +62,7 @@ export default function ReportsView({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `erp-sales-report-${data.rangeKey}.csv`;
+    link.download = `erp-sales-report-${initialData.rangeKey}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -93,8 +70,8 @@ export default function ReportsView({
   const stats = [
     {
       label: "Total Sales",
-      value: formatMoney(data.totalSales, data.currencySymbol),
-      hint: `${data.totalOrders} orders · ${data.rangeLabel}`,
+      value: formatMoney(initialData.totalSales, initialData.currencySymbol),
+      hint: `${initialData.totalOrders} orders · ${initialData.rangeLabel}`,
       formula: "Sum of WooCommerce sales report totals for the selected range.",
       Icon: Wallet,
       iconClass: "bg-indigo-50 text-indigo-600",
@@ -102,10 +79,10 @@ export default function ReportsView({
     {
       label: "Delivery Success Rate",
       value:
-        data.courierStats.successRate !== null
-          ? `${data.courierStats.successRate}%`
+        initialData.courierStats.successRate !== null
+          ? `${initialData.courierStats.successRate}%`
           : "—",
-      hint: `${data.courierStats.delivered} delivered`,
+      hint: `${initialData.courierStats.delivered} delivered`,
       formula: "SteadFast delivered / (delivered + partial + cancelled) × 100.",
       Icon: CheckCircle2,
       iconClass: "bg-emerald-50 text-emerald-600",
@@ -113,17 +90,17 @@ export default function ReportsView({
     {
       label: "Cancel Ratio",
       value:
-        data.courierStats.cancelRate !== null
-          ? `${data.courierStats.cancelRate}%`
+        initialData.courierStats.cancelRate !== null
+          ? `${initialData.courierStats.cancelRate}%`
           : "—",
-      hint: `${data.courierStats.cancelled} cancelled`,
+      hint: `${initialData.courierStats.cancelled} cancelled`,
       formula: "SteadFast cancelled / (delivered + partial + cancelled) × 100.",
       Icon: XCircle,
       iconClass: "bg-rose-50 text-rose-600",
     },
     {
       label: "Return Requests",
-      value: data.courierStats.returnRequestsCount.toLocaleString("en-US"),
+      value: initialData.courierStats.returnRequestsCount.toLocaleString("en-US"),
       hint: "SteadFast active queue",
       formula: "Active return requests from SteadFast /get_return_requests.",
       Icon: RotateCcw,
@@ -139,7 +116,7 @@ export default function ReportsView({
             Reports
           </h1>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            Combined WooCommerce sales &amp; SteadFast delivery performance · {data.rangeLabel}
+            Combined WooCommerce sales &amp; SteadFast delivery performance · {initialData.rangeLabel}
           </p>
         </div>
 
@@ -147,17 +124,17 @@ export default function ReportsView({
           <FilterSelect
             hideLabel
             label="Date range"
-            value={data.rangeKey}
+            value={initialData.rangeKey}
             options={RANGE_OPTIONS}
             className="w-44"
             onChange={(value) => load(value as ReportRangeKey)}
           />
           <Button
             variant="secondary"
-            disabled={loading}
-            onClick={() => load(data.rangeKey)}
+            disabled={isPending}
+            onClick={() => startTransition(() => router.refresh())}
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${isPending ? "animate-spin" : ""}`} />
             Refresh
           </Button>
           <Button variant="primary" onClick={exportCsv}>
@@ -167,15 +144,9 @@ export default function ReportsView({
         </div>
       </div>
 
-      {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
-          {error}
-        </div>
-      )}
-
-      {data.warnings.length > 0 && (
+      {initialData.warnings.length > 0 && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
-          {data.warnings.join(" ")}
+          {initialData.warnings.join(" ")}
         </div>
       )}
 
@@ -203,10 +174,10 @@ export default function ReportsView({
             />
           </div>
 
-          {data.salesSeries.length > 0 ? (
+          {initialData.salesSeries.length > 0 ? (
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data.salesSeries}>
+                <AreaChart data={initialData.salesSeries}>
                   <defs>
                     <linearGradient id="reportSalesGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
@@ -218,7 +189,7 @@ export default function ReportsView({
                   <YAxis tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip
                     formatter={(value) => [
-                      formatMoney(Number(value ?? 0), data.currencySymbol),
+                      formatMoney(Number(value ?? 0), initialData.currencySymbol),
                       "Sales",
                     ]}
                     contentStyle={{
@@ -266,23 +237,23 @@ export default function ReportsView({
           <div className="space-y-3 text-xs">
             <div className="flex justify-between rounded-lg bg-slate-50 px-3 py-2.5">
               <span className="text-slate-600">Total Booked</span>
-              <span className="font-bold text-slate-900">{data.courierStats.total}</span>
+              <span className="font-bold text-slate-900">{initialData.courierStats.total}</span>
             </div>
             <div className="flex justify-between rounded-lg bg-emerald-50 px-3 py-2.5">
               <span className="text-emerald-700">Delivered</span>
-              <span className="font-bold text-emerald-800">{data.courierStats.delivered}</span>
+              <span className="font-bold text-emerald-800">{initialData.courierStats.delivered}</span>
             </div>
             <div className="flex justify-between rounded-lg bg-amber-50 px-3 py-2.5">
               <span className="text-amber-700">Partial</span>
-              <span className="font-bold text-amber-800">{data.courierStats.partial}</span>
+              <span className="font-bold text-amber-800">{initialData.courierStats.partial}</span>
             </div>
             <div className="flex justify-between rounded-lg bg-rose-50 px-3 py-2.5">
               <span className="text-rose-700">Cancelled</span>
-              <span className="font-bold text-rose-800">{data.courierStats.cancelled}</span>
+              <span className="font-bold text-rose-800">{initialData.courierStats.cancelled}</span>
             </div>
             <div className="flex justify-between rounded-lg bg-indigo-50 px-3 py-2.5">
               <span className="text-indigo-700">Pending</span>
-              <span className="font-bold text-indigo-800">{data.courierStats.pending}</span>
+              <span className="font-bold text-indigo-800">{initialData.courierStats.pending}</span>
             </div>
           </div>
         </div>
