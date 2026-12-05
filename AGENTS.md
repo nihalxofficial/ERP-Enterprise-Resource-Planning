@@ -23,6 +23,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **Commits:** commit after every completed task/module (frontend and backend separately when both change).
 - **Toasts:** Server Action mutations call `toast.success`/`toast.error` explicitly through `react-toastify`.
 
+## Roles and access
+
+- `user`: default signup role; no dashboard access.
+- `employee`: dashboard access with operational permissions but no deletes by default.
+- `admin`: full access, including Employees role management and Settings.
+- Dashboard layout uses `requireAuth("admin", "employee")`; Employees uses `requireAuth("admin")`.
+- Admins can move accounts between `user` and `employee`; admin accounts and self-role changes are locked.
+
 ## Page pattern (use for every page, always)
 
 - Each page has a **Server Component page** and a **Client Component**.
