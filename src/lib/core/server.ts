@@ -73,7 +73,7 @@ function erpServerUrl(path: string): string {
 export async function backendFetch<T>(
   path: string,
   init: RequestInit = {},
-  requireAuth = false,
+  requireAuth = true,
 ): Promise<T> {
   const response = await serverFetch<{ success: boolean; data: T }>(
     erpServerUrl(path),
