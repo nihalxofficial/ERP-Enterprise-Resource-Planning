@@ -86,8 +86,8 @@
           </a>
           <a href="gaps.html" class="soft rounded-2xl border border-rose-200 bg-rose-50/60 p-4 hover:text-rose-700">
             <span class="block text-[10px] font-bold uppercase tracking-[0.14em] text-rose-600">Scope</span>
-            <span class="mt-1 block text-sm font-extrabold text-slate-900">Not built / impossible</span>
-            <span class="mt-0.5 block text-[11px] text-slate-600">Everything intentionally excluded from this build.</span>
+            <span class="mt-1 block text-sm font-extrabold text-slate-900">Scope</span>
+            <span class="mt-0.5 block text-[11px] text-slate-600">Implemented, UI-only, and impossible items.</span>
             <span class="mt-2 block text-[10px] text-slate-400">Scope page</span>
           </a>
         </div>
@@ -100,20 +100,19 @@
             <p class="font-bold">Implemented in this build</p>
             <ul class="mt-2 list-disc space-y-1 pl-4">
               <li>Dashboard, Orders, Inventory, Customers, Courier, Accounts, Reports</li>
-              <li>PostgreSQL expenses, product costs, reminders and today&apos;s reminder list</li>
-              <li>Net profit = gross profit minus recorded expenses and return charges</li>
-              <li>Employee accounts, admin role changes, permission matrix, 3 roles</li>
-              <li>Separate login/register, session guard, dashboard role guard</li>
+              <li>Order assignments/activity, stock history/alerts, customer notes</li>
+              <li>Courier cancel/change/received logs and delivered history</li>
+              <li>Attendance, work tasks, employee editing, activity audit log</li>
+              <li>Net profit, expenses, return charges, operation reports</li>
             </ul>
           </div>
           <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800">
-            <p class="font-bold">Not built or impossible</p>
+            <p class="font-bold">UI-only or impossible</p>
             <ul class="mt-2 list-disc space-y-1 pl-4">
-              <li>Courier cancel requests, COD/zone logs, internal notes, received scan logs</li>
-              <li>Employee attendance, work assignment, employee detail editing</li>
-              <li>Settings stores, activity log, automatic backup</li>
-              <li>Reports employee performance, resend/exchange/cancel-request reports</li>
+              <li>Store management and backup/restore are UI-only previews</li>
+              <li>API-security and webhook automation UI is not built</li>
               <li>SteadFast booked-parcel edit/cancel/reschedule and rider data</li>
+              <li>WooCommerce employee/role/profit APIs</li>
             </ul>
             <a href="gaps.html" class="mt-3 inline-flex font-bold text-rose-700 underline">Open the full scope page →</a>
           </div>

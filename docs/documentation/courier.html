@@ -36,21 +36,20 @@
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Add Booking (/courier/add):</strong> Single booking + Select All bulk booking for unbooked WooCommerce processing orders.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Tracking (/courier/tracking):</strong> Consignment ID, Invoice (with full timeline), or Tracking Code lookup.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Returns &amp; Pickups:</strong> Submit pre-delivery return requests, view return queue, and request rider pickups.</p>
-          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Order Edit &amp; Resend (/courier/manage):</strong> Edit Woo customer, zone/city, address, COD amount, status, and note, then resend as a new SteadFast consignment. These edits save to Woo, not to the booked SteadFast parcel.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Order Edit &amp; Resend (/courier/manage):</strong> Edit Woo customer, zone/city, address, COD amount, status, and note, then resend as a new SteadFast consignment. Edits save to Woo; resend and COD/zone/note changes are logged.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Operations &amp; Logs (/courier/operations):</strong> Cancel-request workflow, COD/zone/note/resend change log, received parcel logs with receiver and return charge, and webhook-backed delivered parcel history.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Barcode Scan (/courier/scan):</strong> Verify consignment delivery/return status by scanning barcode.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Reminders (/courier/reminders):</strong> PostgreSQL-backed Exchange/Reschedule reminder with type, reference, due time, status, and note. Create, mark Done/Dismissed, and delete.</p>
         </div>
       </section>
 
       <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-slate-900">Not built vs. impossible via API</h2>
+        <h2 class="text-lg font-bold text-slate-900">Implemented vs. impossible via API</h2>
         <div class="mt-3 space-y-3 text-[12px]">
-          <div class="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-rose-700">
-            <strong>Not built:</strong>
-            Delivered parcel booking history from webhook, cancel-request workflow/log, resend history link,
-            internal parcel-note log, COD/zone change logs, and barcode &ldquo;Received&rdquo; persistence with receiver,
-            stock return, and return charge. The current scan page verifies live status only.
-            See <a href="gaps.html" class="font-bold underline">Not built / impossible</a>.
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-emerald-800">
+            <strong>Implemented:</strong>
+            webhook-backed parcel history, cancel-request logs, resend/COD/zone/note logs, received logs with receiver
+            and return charge, and automatic Return expense creation. The scan page still verifies live SteadFast status.
           </div>
           <div class="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-amber-800">
             <strong>Not possible via SteadFast API:</strong>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Not built / impossible — Commerce ERP Docs</title>
+  <title>Scope — Commerce ERP Docs</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="assets/styles.css" />
 </head>
@@ -12,68 +12,55 @@
   <div class="mx-auto flex max-w-7xl gap-8 px-4 py-8 sm:px-6">
     <div id="site-sidebar" class="hidden w-56 shrink-0 lg:block"></div>
     <main class="min-w-0 flex-1 space-y-6">
-      <section class="soft-lg rounded-2xl border border-rose-200 bg-white p-6 sm:p-8">
+      <section class="soft-lg rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
         <div class="flex flex-wrap items-center gap-2">
           <span class="pill rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-rose-700">Scope</span>
-          <span class="pill rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-600">Not in this build</span>
+          <span class="pill rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Updated 05 Dec 2026</span>
         </div>
-        <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Not built / impossible</h1>
+        <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Implemented, UI-only, and impossible</h1>
         <p class="mt-2 max-w-3xl text-sm leading-7 text-slate-600">
-          This page is the single source of truth for PDF requirements that are intentionally excluded. Some are not
-          possible through the external APIs; others are possible but are not part of this build and will not be added.
+          The DB-backed PDF requirements are now implemented. This page records the intentional UI-only pages and
+          the requirements that external APIs cannot support.
         </p>
       </section>
 
-      <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-slate-900">Possible with more work, but not built</h2>
-        <div class="mt-3 overflow-x-auto">
-          <table class="w-full min-w-[780px] text-left text-[12px]">
-            <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500"><tr><th class="px-3 py-2 font-bold">Area</th><th class="px-3 py-2 font-bold">Requirement</th><th class="px-3 py-2 font-bold">Current state</th></tr></thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr><td class="px-3 py-2.5 font-semibold">Orders</td><td class="px-3 py-2.5">Employee assignment and activity history.</td><td class="px-3 py-2.5 text-slate-500">No assignment field or history UI.</td></tr>
-              <tr><td class="px-3 py-2.5 font-semibold">Inventory</td><td class="px-3 py-2.5">Stock-movement history and low-stock alert log.</td><td class="px-3 py-2.5 text-slate-500">Stock updates are live in Woo; no ERP history page.</td></tr>
-              <tr><td class="px-3 py-2.5 font-semibold">Customers</td><td class="px-3 py-2.5">Internal staff notes.</td><td class="px-3 py-2.5 text-slate-500">Order/cancel history and live SteadFast fraud score exist; staff notes are not built.</td></tr>
-              <tr><td class="px-3 py-2.5 font-semibold">Courier</td><td class="px-3 py-2.5">Cancel-request workflow with status log.</td><td class="px-3 py-2.5 text-slate-500">Not built. SteadFast has no cancel API.</td></tr>
-              <tr><td class="px-3 py-2.5 font-semibold">Courier</td><td class="px-3 py-2.5">Internal parcel note log.</td><td class="px-3 py-2.5 text-slate-500">Order note and resend exist; no parcel-note log page.</td></tr>
-              <tr><td class="px-3 py-2.5 font-semibold">Courier</td><td class="px-3 py-2.5">COD and zone change logs.</td><td class="px-3 py-2.5 text-slate-500">Fields save to Woo and resend; no log table/UI.</td></tr>
-              <tr><td class="px-3 py-2.5 font-semibold">Courier</td><td class="px-3 py-2.5">Resend history and old/new parcel link.</td><td class="px-3 py-2.5 text-slate-500">Resend works; no history link stored.</td></tr>
-              <tr><td class="px-3 py-2.5 font-semibold">Courier</td><td class="px-3 py-2.5">Received scan log, receiver, stock return, return charge.</td><td class="px-3 py-2.5 text-slate-500">Scan verifies live status only; no persistence.</td></tr>
-              <tr><td class="px-3 py-2.5 font-semibold">Courier</td><td class="px-3 py-2.5">Delivered booking history from webhook.</td><td class="px-3 py-2.5 text-slate-500">Live SteadFast states only.</td></tr>
-              <tr><td class="px-3 py-2.5 font-semibold">Accounts</td><td class="px-3 py-2.5">Courier charge entry from a courier-charge API.</td><td class="px-3 py-2.5 text-slate-500">No courier-charge API; expenses can record charges manually.</td></tr>
-              <tr><td class="px-3 py-2.5 font-semibold">Reports</td><td class="px-3 py-2.5">Employee performance.</td><td class="px-3 py-2.5 text-slate-500">No assignments or attendance data.</td></tr>
-              <tr><td class="px-3 py-2.5 font-semibold">Reports</td><td class="px-3 py-2.5">Resend/exchange counts, cancel-request report, barcode return ratio.</td><td class="px-3 py-2.5 text-slate-500">Not built because the source logs are not built.</td></tr>
-              <tr><td class="px-3 py-2.5 font-semibold">Employees</td><td class="px-3 py-2.5">Admin-side employee add/edit, attendance, work assignment.</td><td class="px-3 py-2.5 text-slate-500">Only registration + role change + permissions.</td></tr>
-              <tr><td class="px-3 py-2.5 font-semibold">Settings</td><td class="px-3 py-2.5">Multiple-store management UI.</td><td class="px-3 py-2.5 text-slate-500">Environment-configured single store only.</td></tr>
-              <tr><td class="px-3 py-2.5 font-semibold">Settings</td><td class="px-3 py-2.5">Activity log, automatic backup/restore, webhook automation UI, API-security UI.</td><td class="px-3 py-2.5 text-slate-500">Not built; secrets remain in env.</td></tr>
-            </tbody>
-          </table>
+      <section class="soft rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6 sm:p-8">
+        <h2 class="text-lg font-bold text-emerald-900">Now implemented</h2>
+        <div class="mt-3 grid gap-2 text-[12px] sm:grid-cols-2">
+          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Order employee assignment and per-order activity history.</p>
+          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Stock movement history and automatic low-stock alerts.</p>
+          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Internal customer notes.</p>
+          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Courier cancel requests, resend/COD/zone/note logs, received logs, return charges, and webhook-backed delivered history.</p>
+          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Employee performance, resend/exchange/cancel-request counts, and barcode return ratio.</p>
+          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Employee profile editing, attendance check-in/out, and work-assignment tasks.</p>
+          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Activity/audit log with search, domain filter, and pagination.</p>
+          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Received-scan return charges automatically create Return expenses.</p>
         </div>
       </section>
 
       <section class="soft rounded-2xl border border-amber-200 bg-amber-50/70 p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-amber-900">Impossible through external APIs or DB alone</h2>
-        <div class="mt-3 grid gap-2 text-[12px] sm:grid-cols-2">
-          <p class="soft rounded-lg border border-amber-200 bg-white/80 p-2.5"><strong>SteadFast:</strong> edit COD, address, zone, or note on an already-booked parcel.</p>
-          <p class="soft rounded-lg border border-amber-200 bg-white/80 p-2.5"><strong>SteadFast:</strong> cancel, delete, or reschedule a booked parcel via API.</p>
-          <p class="soft rounded-lg border border-amber-200 bg-white/80 p-2.5"><strong>SteadFast:</strong> write delivery or return status from the ERP.</p>
-          <p class="soft rounded-lg border border-amber-200 bg-white/80 p-2.5"><strong>SteadFast:</strong> fetch all historical delivered parcels or assigned rider name/phone.</p>
-          <p class="soft rounded-lg border border-amber-200 bg-white/80 p-2.5"><strong>SteadFast:</strong> automatic reschedule or exchange reminders.</p>
-          <p class="soft rounded-lg border border-amber-200 bg-white/80 p-2.5"><strong>WooCommerce:</strong> employee, role, attendance, or profit APIs.</p>
+        <h2 class="text-lg font-bold text-amber-900">UI-only by request</h2>
+        <div class="mt-3 space-y-2 text-[12px] text-amber-900">
+          <p class="soft rounded-lg border border-amber-200 bg-white/80 p-2.5"><strong>Store management:</strong> page and layout exist, but no store credentials or multi-store backend is wired.</p>
+          <p class="soft rounded-lg border border-amber-200 bg-white/80 p-2.5"><strong>Backup &amp; restore:</strong> page and controls exist as preview, but no backup job, restore, or history backend is wired.</p>
+          <p class="soft rounded-lg border border-amber-200 bg-white/80 p-2.5"><strong>API security / webhook automation UI:</strong> still environment-based; no settings page.</p>
         </div>
-        <p class="mt-3 text-[12px] leading-6 text-amber-900">
-          A DB copy cannot change SteadFast. The ERP therefore keeps live reads and uses the supported workaround:
-          Woo order edit + new consignment resend, plus PostgreSQL reminders and expenses where applicable.
-        </p>
       </section>
 
-      <section class="soft rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-emerald-900">What is implemented instead</h2>
+      <section class="soft rounded-2xl border border-rose-200 bg-rose-50/60 p-6 sm:p-8">
+        <h2 class="text-lg font-bold text-rose-900">Impossible through external APIs</h2>
         <div class="mt-3 grid gap-2 text-[12px] sm:grid-cols-2">
-          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Order edit, zone/COD fields, note field, and resend from <code>/courier/manage</code>.</p>
-          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Barcode scan verifies live SteadFast consignment and return status.</p>
-          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">PostgreSQL Exchange/Reschedule reminders with Dashboard and Courier pages.</p>
-          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">PostgreSQL expenses, return-charge category, net profit, product costs.</p>
+          <p class="soft rounded-lg border border-rose-200 bg-white/80 p-2.5"><strong>SteadFast:</strong> edit COD, address, zone, or note on an already-booked parcel.</p>
+          <p class="soft rounded-lg border border-rose-200 bg-white/80 p-2.5"><strong>SteadFast:</strong> cancel, delete, or reschedule a booked parcel via API.</p>
+          <p class="soft rounded-lg border border-rose-200 bg-white/80 p-2.5"><strong>SteadFast:</strong> write delivery/return status from the ERP.</p>
+          <p class="soft rounded-lg border border-rose-200 bg-white/80 p-2.5"><strong>SteadFast:</strong> assigned rider name/phone and complete historical delivered lists.</p>
+          <p class="soft rounded-lg border border-rose-200 bg-white/80 p-2.5"><strong>SteadFast:</strong> automatic reschedule/exchange reminders.</p>
+          <p class="soft rounded-lg border border-rose-200 bg-white/80 p-2.5"><strong>WooCommerce:</strong> employee, role, attendance, or profit APIs.</p>
         </div>
+        <p class="mt-3 text-[12px] leading-6 text-rose-800">
+          A database copy cannot change these APIs. The ERP uses the supported workaround: Woo order edit + new
+          consignment resend, signed webhooks for parcel snapshots, and PostgreSQL logs for audit/history.
+        </p>
       </section>
     </main>
   </div>

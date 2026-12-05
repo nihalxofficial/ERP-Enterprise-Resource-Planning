@@ -143,8 +143,8 @@
         <p class="mt-1 text-[11px] font-semibold uppercase tracking-wider text-amber-600">/products/returns · inside Inventory</p>
         <p class="mt-2 text-[12px] leading-6 text-slate-600">
           Lists recent cancelled WooCommerce orders and lets Admin restore stock (single row or bulk selection) back into
-          WooCommerce simple products or variations via <code>restoreProductStocks</code>. Received-scan history and
-          automatic return charges are not built; see <a href="gaps.html" class="font-semibold text-indigo-600">Not built / impossible</a>.
+          WooCommerce simple products or variations via <code>restoreProductStocks</code>. Stock history and low-stock alerts
+          are available on the product subpages; received scans can create return-charge expenses.
         </p>
       </section>
 
@@ -169,7 +169,7 @@
           <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Where does stock live?</summary><p class="mt-2 text-slate-500">In WooCommerce. The ERP reads/writes via the Woo API only.</p></details>
           <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Why does a variable product fail bulk stock?</summary><p class="mt-2 text-slate-500">Bulk stock updates the parent. If the parent does not manage stock, use the variation rows in detail.</p></details>
           <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Does deleting a product remove its orders?</summary><p class="mt-2 text-slate-500">No. Order history remains in WooCommerce.</p></details>
-          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Is there stock movement history?</summary><p class="mt-2 text-slate-500">No. Woo remains the stock source of truth; ERP stock history and low-stock alert logs are not built.</p></details>
+          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Is there stock movement history?</summary><p class="mt-2 text-slate-500">Yes. Product → Stock History records every stock in/out/adjustment/restock; Product → Low Stock Alerts lists automatic threshold alerts.</p></details>
         </div>
       </section>
     </main>

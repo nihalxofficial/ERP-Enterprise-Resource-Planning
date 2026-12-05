@@ -39,7 +39,7 @@ const pages = [
   { id: "employees", href: "employees.html", label: "Employees", group: "Pages", icon: icon.employees },
   { id: "settings", href: "settings.html", label: "Settings", group: "Pages", icon: icon.settings },
   { id: "auth", href: "auth.html", label: "Login & roles", group: "Pages", icon: icon.auth },
-  { id: "gaps", href: "gaps.html", label: "Not built / impossible", group: "Reference", icon: icon.gaps },
+  { id: "gaps", href: "gaps.html", label: "Scope", group: "Reference", icon: icon.gaps },
   { id: "integrations", href: "integrations.html", label: "Woo + SteadFast", group: "Reference", icon: icon.integrations },
   { id: "faq", href: "faq.html", label: "Global FAQ", group: "Reference", icon: icon.faq },
 ];

@@ -20,8 +20,8 @@
         </div>
         <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Settings</h1>
         <p class="mt-2 text-sm leading-7 text-slate-600">
-          Only the role-permission matrix is implemented. Store management, activity log, automatic backup, and
-          API-security/webhook settings pages are not built and are documented on the scope page.
+          Role permissions and the activity log are live. Store management and backup pages are UI-only previews,
+          as requested; no credentials, jobs, or restore operations are wired.
         </p>
         <div class="mt-4 grid gap-3 sm:grid-cols-3">
           <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Route</p><p class="mt-1"><code>/settings/permissions</code></p></div>
@@ -43,16 +43,14 @@
       </section>
 
       <section class="soft rounded-2xl border border-rose-200 bg-rose-50/60 p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-rose-900">Not built in Settings</h2>
+        <h2 class="text-lg font-bold text-rose-900">UI-only / not wired</h2>
         <ul class="mt-2 list-disc space-y-1 pl-5 text-[12px] text-rose-800">
-          <li>Multiple-store management UI and encrypted per-store credentials.</li>
-          <li>Activity/audit log page backed by <code>ActivityLog</code>.</li>
-          <li>Automatic database backup, restore, and backup history UI.</li>
-          <li>API-security settings and webhook automation controls.</li>
+          <li>Multiple-store management is UI-only; credentials stay in environment variables.</li>
+          <li>Backup/restore is UI-only; no backup job or restore operation is wired.</li>
+          <li>API-security and webhook automation UI is not built.</li>
         </ul>
         <p class="mt-3 text-[12px] text-rose-800">
-          API keys, store URLs, and webhook secrets stay in environment variables. See
-          <a href="gaps.html" class="font-bold underline">Not built / impossible</a> for the complete list.
+          Live pages: Permissions and Activity Log. Preview pages: Stores and Backup.
         </p>
       </section>
     </main>
