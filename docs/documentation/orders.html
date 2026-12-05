@@ -28,7 +28,7 @@
         <div class="mt-4 grid gap-3 sm:grid-cols-3">
           <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Route</p><p class="mt-1"><code>/orders</code></p></div>
           <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Data builder</p><p class="mt-1"><code>src/lib/orders.ts</code></p></div>
-          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">APIs</p><p class="mt-1"><code>/api/orders/*</code></p></div>
+          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">APIs</p><p class="mt-1"><code>Server Actions</code></p></div>
         </div>
       </section>
 
@@ -52,12 +52,12 @@
           <table class="w-full min-w-[700px] text-left text-[12px]">
             <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500"><tr><th class="px-3 py-2 font-bold">Event</th><th class="px-3 py-2 font-bold">API / behaviour</th><th class="px-3 py-2 font-bold">Outcome</th></tr></thead>
             <tbody class="divide-y divide-slate-100">
-              <tr><td class="px-3 py-2.5">Search / filter / sort / page</td><td class="px-3 py-2.5"><code>GET /api/orders</code></td><td class="px-3 py-2.5">Table and stats reload; URL updates</td></tr>
-              <tr><td class="px-3 py-2.5">View order</td><td class="px-3 py-2.5"><code>GET /api/orders/[id]</code></td><td class="px-3 py-2.5">Detail modal with items + notes</td></tr>
-              <tr><td class="px-3 py-2.5">Edit order</td><td class="px-3 py-2.5"><code>PATCH /api/orders/[id]</code></td><td class="px-3 py-2.5">Status/customer fields saved to Woo</td></tr>
-              <tr><td class="px-3 py-2.5">Add note</td><td class="px-3 py-2.5"><code>POST /api/orders/[id]/notes</code></td><td class="px-3 py-2.5">Woo order note created</td></tr>
-              <tr><td class="px-3 py-2.5">Bulk status</td><td class="px-3 py-2.5"><code>POST /api/orders/bulk</code></td><td class="px-3 py-2.5">Selected orders update; booking summary returned</td></tr>
-              <tr><td class="px-3 py-2.5">Delete order</td><td class="px-3 py-2.5"><code>DELETE /api/orders/[id]</code></td><td class="px-3 py-2.5">Order removed from Woo</td></tr>
+              <tr><td class="px-3 py-2.5">Search / filter / sort / page</td><td class="px-3 py-2.5"><code>Server page filters</code></td><td class="px-3 py-2.5">Table and stats reload; URL updates</td></tr>
+              <tr><td class="px-3 py-2.5">View order</td><td class="px-3 py-2.5"><code>loadOrderDetail</code></td><td class="px-3 py-2.5">Detail modal with items + notes</td></tr>
+              <tr><td class="px-3 py-2.5">Edit order</td><td class="px-3 py-2.5"><code>updateOrder</code></td><td class="px-3 py-2.5">Status/customer fields saved to Woo</td></tr>
+              <tr><td class="px-3 py-2.5">Add note</td><td class="px-3 py-2.5"><code>createOrderNote</code></td><td class="px-3 py-2.5">Woo order note created</td></tr>
+              <tr><td class="px-3 py-2.5">Bulk status</td><td class="px-3 py-2.5"><code>bulkUpdateOrders</code></td><td class="px-3 py-2.5">Selected orders update; booking summary returned</td></tr>
+              <tr><td class="px-3 py-2.5">Delete order</td><td class="px-3 py-2.5"><code>deleteOrder</code></td><td class="px-3 py-2.5">Order removed from Woo</td></tr>
             </tbody>
           </table>
         </div>
@@ -81,7 +81,7 @@
         <div class="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
           <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Fill form</span>
           <span class="text-slate-400">→</span>
-          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">POST /api/orders</span>
+          <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">createOrder</span>
           <span class="text-slate-400">→</span>
           <span class="soft rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">Redirect to /orders</span>
         </div>
