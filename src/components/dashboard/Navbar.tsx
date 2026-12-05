@@ -2,6 +2,7 @@
 
 import { Avatar } from "@heroui/react";
 import { Bell, ChevronDown, ChevronRight, Menu, Search } from "lucide-react";
+import SignOutButton from "@/components/auth/SignOutButton";
 
 interface NavbarProps {
   onMenuClick: () => void;
@@ -74,6 +75,8 @@ export default function Navbar({ onMenuClick, user }: NavbarProps) {
             <Bell className="h-4 w-4" />
             <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />
           </button>
+
+          <SignOutButton variant="icon" />
 
           <span className="hidden h-6 w-px bg-slate-200 sm:block" />
 

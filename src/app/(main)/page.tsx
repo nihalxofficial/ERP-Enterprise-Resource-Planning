@@ -2,6 +2,7 @@ import type { ComponentType, ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import SignOutButton from "@/components/auth/SignOutButton";
 import SoftPage from "@/components/ui/SoftPage";
 import { getUserSession } from "@/lib/core/session";
 import {
@@ -349,14 +350,17 @@ const HomePage = async () => {
 
           <div className="flex items-center gap-2">
             {user ? (
-              <Link
-                href="/dashboard"
-                className="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-3.5 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
-              >
-                <span className="hidden sm:inline">Open dashboard</span>
-                <span className="sm:hidden">Dashboard</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/dashboard"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-3.5 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
+                >
+                  <span className="hidden sm:inline">Open dashboard</span>
+                  <span className="sm:hidden">Dashboard</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+                <SignOutButton />
+              </div>
             ) : (
               <>
                 <Link
