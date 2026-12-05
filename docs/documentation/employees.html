@@ -38,7 +38,7 @@
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Role change:</strong> <code>user → employee</code> and <code>employee → user</code>, saved to PostgreSQL.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Protected roles:</strong> Admin accounts cannot be changed; admins cannot change their own role.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Counters:</strong> Total accounts, employees, and pending users.</p>
-          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Navigation:</strong> Employees and Settings links are hidden from non-admin users.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Navigation:</strong> Employees, Attendance, and Tasks appear as sidebar main/sub links. All Employees requires <code>manageEmployees</code>; Attendance and Tasks require dashboard access.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Permission matrix:</strong> Managed separately on <a href="settings.html" class="font-semibold text-indigo-600">Settings → Permissions</a>.</p>
         </div>
       </section>
@@ -66,7 +66,7 @@
         <h2 class="text-lg font-bold text-rose-900">Still not provided</h2>
         <p class="mt-2 text-[12px] leading-6 text-rose-800">
           Employee profile editing, attendance check-in/out, and work-assignment tasks are implemented on this page and
-          its Attendance/Tasks subpages. Admin-side direct password creation is still not provided; users register
+          its Attendance/Tasks subpages. The sidebar exposes All Employees, Attendance, and Tasks according to permissions. Admin-side direct password creation is still not provided; users register
           first and are promoted by an admin.
         </p>
       </section>

@@ -36,8 +36,8 @@
             <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500"><tr><th class="px-3 py-2 font-bold">Role</th><th class="px-3 py-2 font-bold">Dashboard</th><th class="px-3 py-2 font-bold">Permissions</th><th class="px-3 py-2 font-bold">Notes</th></tr></thead>
             <tbody class="divide-y divide-slate-100">
               <tr><td class="px-3 py-2.5 font-bold capitalize">user</td><td class="px-3 py-2.5">Blocked</td><td class="px-3 py-2.5">None by default</td><td class="px-3 py-2.5">Default role for new registration.</td></tr>
-              <tr><td class="px-3 py-2.5 font-bold capitalize">employee</td><td class="px-3 py-2.5">Allowed</td><td class="px-3 py-2.5">Operational defaults; no deletes</td><td class="px-3 py-2.5">Promoted by an admin on <code>/employees</code>.</td></tr>
-              <tr><td class="px-3 py-2.5 font-bold capitalize">admin</td><td class="px-3 py-2.5">Allowed</td><td class="px-3 py-2.5">All permissions</td><td class="px-3 py-2.5">Can change user ↔ employee roles and open Settings.</td></tr>
+              <tr><td class="px-3 py-2.5 font-bold capitalize">employee</td><td class="px-3 py-2.5">Allowed</td><td class="px-3 py-2.5">Operational defaults; no deletes</td><td class="px-3 py-2.5">Promoted by an admin. Can open Settings/Activity/Stores/Backup by default.</td></tr>
+              <tr><td class="px-3 py-2.5 font-bold capitalize">admin</td><td class="px-3 py-2.5">Allowed</td><td class="px-3 py-2.5">All permissions</td><td class="px-3 py-2.5">Can change roles, permissions, stores, backup, and activity.</td></tr>
             </tbody>
           </table>
         </div>
@@ -52,6 +52,7 @@
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Proxy guard:</strong> <code>src/proxy.ts</code> calls <code>getUserSession(request.headers)</code> instead of reading a cookie, then redirects guests to <code>/auth/login</code>.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Dashboard layout:</strong> <code>requireAuth("admin", "employee")</code>; <code>user</code> goes to <code>/unauthorized</code>.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Employees page:</strong> <code>requireAuth("admin")</code>. Admin can move accounts between <code>user</code> and <code>employee</code>; admin accounts and self-role changes are locked.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Settings:</strong> permission-gated pages use <code>managePermissions</code>, <code>viewActivity</code>, <code>manageStore</code>, and <code>manageBackup</code>. Employees can open allowed Settings pages.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Express API:</strong> verifies the Better Auth JWT via JWKS, applies <code>requireAuth</code> + <code>requireRole("admin", "employee")</code>, then checks <code>RolePermission</code> for the requested action with <code>requirePermission</code>.</p>
         </div>
       </section>
