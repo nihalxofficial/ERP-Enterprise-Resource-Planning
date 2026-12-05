@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, Chip } from "@heroui/react";
+import { Card, Chip, Label, TextArea, TextField } from "@heroui/react";
 import {
   ArrowLeft,
   Mail,
@@ -9,15 +10,26 @@ import {
   Phone,
   ShieldAlert,
   ShoppingBag,
+  StickyNote,
+  Trash2,
   User,
   Wallet,
   XCircle,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
+import {
+  createCustomerNote,
+  deleteCustomerNote,
+} from "@/lib/action/operations";
 import { formatMoney } from "@/lib/format";
-import type { CustomerDetail, CustomerOrderSummary } from "@/types";
+import type {
+  CustomerDetail,
+  CustomerNote,
+  CustomerOrderSummary,
+} from "@/types";
 
 function formatDate(value: string): string {
   const date = new Date(value);
@@ -110,12 +122,56 @@ function OrderHistoryTable({
 
 export default function CustomerDetailView({
   detail,
+  initialNotes,
+  customerKey,
 }: {
   detail: CustomerDetail;
+  initialNotes: CustomerNote[];
+  customerKey: string;
 }) {
   const router = useRouter();
   const { customer, orders, cancelledOrders, fraudScore, currencySymbol } =
     detail;
+  const [notes, setNotes] = useState(initialNotes);
+  const [note, setNote] = useState("");
+  const [noteSaving, setNoteSaving] = useState(false);
+
+  const addNote = async () => {
+    if (!note.trim()) return;
+    setNoteSaving(true);
+    try {
+      const saved = (await createCustomerNote({
+        customerKey,
+        note: note.trim(),
+        phone: customer.phone,
+      })) as CustomerNote;
+      setNotes((current) => [saved, ...current]);
+      setNote("");
+      toast.success("Customer note added.");
+    } catch (requestError) {
+      toast.error(
+        requestError instanceof Error
+          ? requestError.message
+          : "Note could not be added.",
+      );
+    } finally {
+      setNoteSaving(false);
+    }
+  };
+
+  const removeNote = async (noteId: number) => {
+    try {
+      await deleteCustomerNote({ customerKey, noteId });
+      setNotes((current) => current.filter((item) => item.id !== noteId));
+      toast.success("Customer note deleted.");
+    } catch (requestError) {
+      toast.error(
+        requestError instanceof Error
+          ? requestError.message
+          : "Note could not be deleted.",
+      );
+    }
+  };
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
@@ -248,6 +304,67 @@ export default function CustomerDetailView({
           emptyText="No cancelled orders for this customer."
           onOpenOrder={(id) => router.push(`/orders?q=${id}`)}
         />
+      </div>
+
+      <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
+        <div className="flex items-center gap-2">
+          <StickyNote className="h-4 w-4 text-indigo-600" />
+          <h2 className="text-sm font-bold text-slate-900">Internal notes</h2>
+        </div>
+        <p className="mt-0.5 text-[11px] text-slate-500">
+          Staff-only notes. Never shown to the customer.
+        </p>
+
+        <div className="mt-4 space-y-2">
+          <TextField name="customerNote" value={note} onChange={setNote}>
+            <Label>Add a note</Label>
+            <TextArea rows={2} placeholder="Customer preference, risk note, follow-up…" />
+          </TextField>
+          <div className="flex justify-end">
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={!note.trim()}
+              isPending={noteSaving}
+              onClick={addNote}
+            >
+              Add note
+            </Button>
+          </div>
+        </div>
+
+        <div className="mt-4 space-y-2">
+          {notes.map((item) => (
+            <div
+              key={item.id}
+              className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs leading-relaxed text-slate-700">
+                    {item.note}
+                  </p>
+                  <p className="mt-1 text-[9px] text-slate-400">
+                    {item.createdBy || "Staff"} ·{" "}
+                    {new Date(item.createdAt).toLocaleString()}
+                  </p>
+                </div>
+                <Button
+                  isIconOnly
+                  size="sm"
+                  variant="dangerSoft"
+                  aria-label="Delete note"
+                  onClick={() => removeNote(item.id)}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
+          ))}
+          {notes.length === 0 && (
+            <p className="text-[11px] text-slate-400">No internal notes yet.</p>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -1,0 +1,40 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import StockHistoryView from "@/components/products/StockHistoryView";
+import { getStockMovements } from "@/lib/api/operations";
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+function first(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? String(value[0] ?? "") : String(value ?? "");
+}
+
+async function StockHistoryContent({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  await connection();
+  const params = await searchParams;
+  const pageRaw = Number(first(params.page));
+  const data = await getStockMovements({
+    q: first(params.q).trim(),
+    type: first(params.type) || "all",
+    sort: first(params.sort) || "newest",
+    page: Number.isFinite(pageRaw) && pageRaw > 0 ? Math.floor(pageRaw) : 1,
+  });
+
+  return <StockHistoryView key={JSON.stringify(data.filters)} initialData={data} />;
+}
+
+export default function StockHistoryPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  return (
+    <Suspense fallback={<div className="p-6 text-sm text-slate-500">Loading stock history…</div>}>
+      <StockHistoryContent searchParams={searchParams} />
+    </Suspense>
+  );
+}

@@ -7,6 +7,7 @@ import { ArrowLeft, Pencil, Search, Send } from "lucide-react";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { createSteadfastOrder } from "@/lib/action/courier";
+import { recordCourierChange } from "@/lib/action/operations";
 import { loadOrderDetail, updateOrder } from "@/lib/action/orders";
 import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
 import type { OrderDetail, WooOrderStatus } from "@/types";
@@ -37,6 +38,7 @@ export default function CourierManageView() {
   const [resending, setResending] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [original, setOriginal] = useState<EditableOrder | null>(null);
 
   const loadOrder = async () => {
     const id = Number(orderIdInput.trim());
@@ -56,7 +58,7 @@ export default function CourierManageView() {
         throw new Error("Order could not be loaded.");
       }
 
-      setOrder({
+      const editable: EditableOrder = {
         id: data.id,
         number: data.number || String(data.id),
         status: data.status || "processing",
@@ -73,7 +75,9 @@ export default function CourierManageView() {
         itemsSummary: (data.items ?? [])
           .map((item) => `${item.name} × ${item.quantity}`)
           .join(", "),
-      });
+      };
+      setOrder(editable);
+      setOriginal(editable);
     } catch (requestError) {
       setOrder(null);
       setError(
@@ -105,6 +109,52 @@ export default function CourierManageView() {
         postcode: order.postcode,
         customerNote: order.note,
       });
+
+      if (original) {
+        const logs = [];
+        if (original.total !== order.total) {
+          logs.push(
+            recordCourierChange({
+              orderId: order.id,
+              invoice: order.number,
+              type: "cod",
+              oldValue: String(original.total),
+              newValue: String(order.total),
+              note: "COD amount changed from courier manage",
+            }),
+          );
+        }
+        if (
+          original.city !== order.city ||
+          original.state !== order.state ||
+          original.address !== order.address
+        ) {
+          logs.push(
+            recordCourierChange({
+              orderId: order.id,
+              invoice: order.number,
+              type: "zone",
+              oldValue: `${original.address}, ${original.city}, ${original.state}`,
+              newValue: `${order.address}, ${order.city}, ${order.state}`,
+              note: "Zone/address changed from courier manage",
+            }),
+          );
+        }
+        if (original.note !== order.note) {
+          logs.push(
+            recordCourierChange({
+              orderId: order.id,
+              invoice: order.number,
+              type: "note",
+              oldValue: original.note,
+              newValue: order.note,
+              note: "Parcel/order note changed",
+            }),
+          );
+        }
+        await Promise.all(logs).catch(() => undefined);
+        setOriginal(order);
+      }
 
       setSuccess(
         `WooCommerce Order #${order.number} updated. You can now resend it as a new SteadFast parcel if needed.`,
@@ -139,6 +189,13 @@ export default function CourierManageView() {
         note: order.note,
       });
 
+      await recordCourierChange({
+        orderId: order.id,
+        invoice: order.number,
+        type: "resend",
+        newValue: result.consignmentId,
+        note: `Resent with tracking ${result.trackingCode}`,
+      }).catch(() => undefined);
       setSuccess(
         `Parcel resent! New Consignment ID: ${result.consignmentId} Â· Tracking: ${result.trackingCode}`,
       );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import {
   Card,
@@ -13,8 +13,21 @@ import {
 } from "@heroui/react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import FilterSelect from "@/components/ui/FilterSelect";
 import { createOrderNote } from "@/lib/action/orders";
-import type { OrderDetail } from "@/types";
+import {
+  createOrderAssignment,
+  deleteOrderAssignment,
+  loadAssignableUsers,
+  loadOrderOperations,
+  updateOrderAssignment,
+} from "@/lib/action/operations";
+import type {
+  OrderActivity,
+  OrderAssignment,
+  OrderDetail,
+  UserRole,
+} from "@/types";
 
 type ChipColor = "default" | "accent" | "success" | "warning" | "danger";
 
@@ -59,6 +72,97 @@ export default function OrderDetailDialog({
   const [customerNote, setCustomerNote] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [assignments, setAssignments] = useState<OrderAssignment[]>([]);
+  const [activity, setActivity] = useState<OrderActivity[]>([]);
+  const [employees, setEmployees] = useState<
+    Array<{ id: string; name: string; role: UserRole }>
+  >([]);
+  const [assigneeId, setAssigneeId] = useState("");
+  const [assigning, setAssigning] = useState(false);
+
+  const reloadOps = async (orderId: number) => {
+    const data = await loadOrderOperations(orderId);
+    setAssignments(data.assignments);
+    setActivity(data.activity);
+  };
+
+  useEffect(() => {
+    if (!open || !order) return;
+    let active = true;
+    Promise.all([loadOrderOperations(order.id), loadAssignableUsers()])
+      .then(([data, users]) => {
+        if (!active) return;
+        setAssignments(data.assignments);
+        setActivity(data.activity);
+        setEmployees(users);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, order?.id]);
+
+  const addAssignment = async () => {
+    if (!order || !assigneeId) return;
+    setAssigning(true);
+    try {
+      const employee = employees.find((item) => item.id === assigneeId);
+      await createOrderAssignment({
+        orderId: order.id,
+        assigneeId,
+        assigneeName: employee?.name,
+      });
+      setAssigneeId("");
+      await reloadOps(order.id);
+      toast.success("Order assigned.");
+    } catch (requestError) {
+      toast.error(
+        requestError instanceof Error
+          ? requestError.message
+          : "Assignment failed.",
+      );
+    } finally {
+      setAssigning(false);
+    }
+  };
+
+  const completeAssignment = async (assignment: OrderAssignment) => {
+    if (!order) return;
+    try {
+      await updateOrderAssignment({
+        orderId: order.id,
+        assignmentId: assignment.id,
+        status: "completed",
+      });
+      await reloadOps(order.id);
+      toast.success("Assignment completed.");
+    } catch (requestError) {
+      toast.error(
+        requestError instanceof Error
+          ? requestError.message
+          : "Assignment could not be updated.",
+      );
+    }
+  };
+
+  const removeAssignment = async (assignment: OrderAssignment) => {
+    if (!order) return;
+    try {
+      await deleteOrderAssignment({
+        orderId: order.id,
+        assignmentId: assignment.id,
+      });
+      await reloadOps(order.id);
+      toast.success("Assignment removed.");
+    } catch (requestError) {
+      toast.error(
+        requestError instanceof Error
+          ? requestError.message
+          : "Assignment could not be removed.",
+      );
+    }
+  };
 
   const addNote = async (event: FormEvent) => {
     event.preventDefault();
@@ -299,6 +403,108 @@ export default function OrderDetailDialog({
                       </Card>
                     )}
                   </form>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                      Assignment
+                    </h3>
+                    <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                      <div className="flex gap-2">
+                        <FilterSelect
+                          hideLabel
+                          label="Assign to"
+                          className="min-w-0 flex-1"
+                          value={assigneeId}
+                          options={employees.map((employee) => ({
+                            value: employee.id,
+                            label: employee.name,
+                          }))}
+                          onChange={setAssigneeId}
+                        />
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          disabled={!assigneeId}
+                          isPending={assigning}
+                          onClick={addAssignment}
+                        >
+                          Assign
+                        </Button>
+                      </div>
+                      {assignments.map((assignment) => (
+                        <div
+                          key={assignment.id}
+                          className="rounded-lg border border-slate-200 bg-white p-2.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-xs font-semibold text-slate-800">
+                              {assignment.assigneeName || assignment.assigneeId}
+                            </p>
+                            <span className="rounded-full border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[9px] font-bold uppercase text-indigo-700">
+                              {assignment.status}
+                            </span>
+                          </div>
+                          <div className="mt-1.5 flex gap-1">
+                            {assignment.status !== "completed" && (
+                              <Button
+                                size="sm"
+                                variant="tertiary"
+                                onClick={() => completeAssignment(assignment)}
+                              >
+                                Complete
+                              </Button>
+                            )}
+                            <Button
+                              size="sm"
+                              variant="dangerSoft"
+                              onClick={() => removeAssignment(assignment)}
+                            >
+                              Remove
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                      {assignments.length === 0 && (
+                        <p className="text-[10px] text-slate-400">
+                          No employee assigned.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                      Activity history
+                    </h3>
+                    <div className="max-h-56 space-y-2 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                      {activity.map((entry) => (
+                        <div
+                          key={entry.id}
+                          className="rounded-lg border border-slate-200 bg-white p-2.5"
+                        >
+                          <p className="text-[10px] font-semibold text-slate-700">
+                            {entry.action.replace(/_/g, " ")}
+                          </p>
+                          {entry.detail && (
+                            <p className="mt-0.5 text-[10px] text-slate-500">
+                              {entry.detail}
+                            </p>
+                          )}
+                          <p className="mt-1 text-[9px] text-slate-400">
+                            {entry.actorName || "System"} ·{" "}
+                            {new Date(entry.createdAt).toLocaleString()}
+                          </p>
+                        </div>
+                      ))}
+                      {activity.length === 0 && (
+                        <p className="text-[10px] text-slate-400">
+                          No activity yet.
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}

@@ -35,7 +35,7 @@ export const SIDEBAR_NAV_ITEMS: NavItem[] = [
   { id: "accounts", label: "Accounts", href: "/accounts" },
   { id: "reports", label: "Reports", href: "/reports" },
   { id: "employees", label: "Employees", href: "/employees" },
-  { id: "settings", label: "Settings", href: "/settings/permissions" },
+  { id: "settings", label: "Settings", href: "/settings" },
 ];
 
 interface SidebarProps {

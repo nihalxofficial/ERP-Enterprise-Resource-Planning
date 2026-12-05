@@ -1,10 +1,20 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SearchField } from "@heroui/react";
-import { ShieldCheck, UserCog, Users } from "lucide-react";
+import {
+  CalendarCheck,
+  ListTodo,
+  Pencil,
+  ShieldCheck,
+  UserCog,
+  Users,
+} from "lucide-react";
 import { toast } from "react-toastify";
+import EmployeeEditDialog from "@/components/employees/EmployeeEditDialog";
+import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import StatCard from "@/components/ui/StatCard";
 import TablePagination from "@/components/ui/TablePagination";
@@ -86,6 +96,7 @@ export default function EmployeesView({
   const [users, setUsers] = useState(initialData.users);
   const [search, setSearch] = useState(initialData.filters.q);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [editUser, setEditUser] = useState<ManagedUser | null>(null);
   const [error, setError] = useState("");
   const filters = initialData.filters;
 
@@ -125,16 +136,34 @@ export default function EmployeesView({
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
-      <div>
-        <div className="flex items-center gap-2">
-          <UserCog className="h-4 w-4 text-indigo-600" />
-          <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-            Employees
-          </h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <UserCog className="h-4 w-4 text-indigo-600" />
+            <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
+              Employees
+            </h1>
+          </div>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            Admin-only user management · {initialData.totalResults} matching accounts
+          </p>
         </div>
-        <p className="mt-0.5 text-[11px] text-slate-500">
-          Admin-only user management · {initialData.totalResults} matching accounts
-        </p>
+        <div className="flex gap-2">
+          <Link
+            href="/employees/attendance"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-600 hover:text-indigo-600"
+          >
+            <CalendarCheck className="h-3.5 w-3.5" />
+            Attendance
+          </Link>
+          <Link
+            href="/employees/tasks"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-600 hover:text-indigo-600"
+          >
+            <ListTodo className="h-3.5 w-3.5" />
+            Tasks
+          </Link>
+        </div>
       </div>
 
       {error && (
@@ -251,6 +280,7 @@ export default function EmployeesView({
                 <th className="px-4 py-3 font-bold">Department</th>
                 <th className="px-4 py-3 font-bold">Joined</th>
                 <th className="px-4 py-3 font-bold">Last login</th>
+                <th className="px-4 py-3 text-right font-bold">Profile</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -313,12 +343,23 @@ export default function EmployeesView({
                     <td className="px-4 py-3 text-slate-600">
                       {formatDate(user.lastLoginAt)}
                     </td>
+                    <td className="px-4 py-3 text-right">
+                      <Button
+                        isIconOnly
+                        size="sm"
+                        variant="tertiary"
+                        aria-label="Edit employee"
+                        onClick={() => setEditUser(user)}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                    </td>
                   </tr>
                 );
               })}
               {users.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
                     No accounts match these filters.
                   </td>
                 </tr>
@@ -337,6 +378,20 @@ export default function EmployeesView({
           onPageChange={(page) => navigate({ ...filters, page })}
         />
       </div>
+
+      {editUser && (
+        <EmployeeEditDialog
+          key={editUser.id}
+          user={editUser}
+          onClose={() => setEditUser(null)}
+          onSaved={(updated) => {
+            setUsers((current) =>
+              current.map((row) => (row.id === updated.id ? updated : row)),
+            );
+            setEditUser(null);
+          }}
+        />
+      )}
     </div>
   );
 }

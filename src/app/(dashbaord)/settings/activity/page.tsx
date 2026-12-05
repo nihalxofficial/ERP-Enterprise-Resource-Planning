@@ -1,0 +1,33 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import ActivityLogView from "@/components/settings/ActivityLogView";
+import { getActivityLogs } from "@/lib/api/operations";
+import { requireAuth } from "@/lib/core/session";
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+function first(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? String(value[0] ?? "") : String(value ?? "");
+}
+
+async function ActivityContent({ searchParams }: { searchParams: SearchParams }) {
+  await connection();
+  await requireAuth("admin");
+  const params = await searchParams;
+  const pageRaw = Number(first(params.page));
+  const data = await getActivityLogs({
+    domain: first(params.domain) || "all",
+    q: first(params.q).trim(),
+    page: Number.isFinite(pageRaw) && pageRaw > 0 ? Math.floor(pageRaw) : 1,
+  });
+
+  return <ActivityLogView key={JSON.stringify(data.filters)} initialData={data} />;
+}
+
+export default function ActivityPage({ searchParams }: { searchParams: SearchParams }) {
+  return (
+    <Suspense fallback={<div className="p-6 text-sm text-slate-500">Loading activity…</div>}>
+      <ActivityContent searchParams={searchParams} />
+    </Suspense>
+  );
+}

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import CustomerDetailView from "@/components/customers/CustomerDetailView";
 import CustomersSkeleton from "@/components/customers/CustomersSkeleton";
+import { getCustomerNotes } from "@/lib/api/operations";
 import { backendFetch } from "@/lib/core/server";
 import type { CustomerDetail } from "@/types";
 
@@ -32,7 +33,15 @@ async function CustomerDetailContent({
     notFound();
   }
 
-  return <CustomerDetailView detail={detail} />;
+  const notes = await getCustomerNotes(detail.customer.id);
+
+  return (
+    <CustomerDetailView
+      detail={detail}
+      initialNotes={notes}
+      customerKey={detail.customer.id}
+    />
+  );
 }
 
 export default function CustomerDetailPage({

@@ -12,10 +12,14 @@ import {
   YAxis,
 } from "recharts";
 import {
+  Ban,
   CheckCircle2,
   Download,
   RefreshCw,
+  Repeat2,
   RotateCcw,
+  ScanLine,
+  Send,
   Wallet,
   XCircle,
 } from "lucide-react";
@@ -103,6 +107,44 @@ export default function ReportsView({
       hint: "SteadFast active queue",
       formula: "Active return requests from SteadFast /get_return_requests.",
       Icon: RotateCcw,
+      iconClass: "bg-amber-50 text-amber-600",
+    },
+    {
+      label: "Exchange + Reschedule",
+      value: String(
+        initialData.operationStats.exchangeCount +
+          initialData.operationStats.rescheduleCount,
+      ),
+      hint: `${initialData.operationStats.exchangeCount} exchange · ${initialData.operationStats.rescheduleCount} reschedule`,
+      formula: "Reminder counts by type in the selected range.",
+      Icon: Repeat2,
+      iconClass: "bg-sky-50 text-sky-600",
+    },
+    {
+      label: "Resends",
+      value: String(initialData.operationStats.resendCount),
+      hint: "Logged resend operations",
+      formula: "Courier change logs with type resend.",
+      Icon: Send,
+      iconClass: "bg-indigo-50 text-indigo-600",
+    },
+    {
+      label: "Cancel Requests",
+      value: String(initialData.operationStats.cancelRequestCount),
+      hint: "Requested cancels",
+      formula: "Cancel requests created in the selected range.",
+      Icon: Ban,
+      iconClass: "bg-rose-50 text-rose-600",
+    },
+    {
+      label: "Barcode Return Ratio",
+      value:
+        initialData.operationStats.barcodeReturnRatio !== null
+          ? `${initialData.operationStats.barcodeReturnRatio}%`
+          : "—",
+      hint: `${initialData.operationStats.receivedCount} received · ${formatMoney(initialData.operationStats.returnChargeTotal, initialData.currencySymbol)} charges`,
+      formula: "Received scans with a return charge / all received scans × 100.",
+      Icon: ScanLine,
       iconClass: "bg-amber-50 text-amber-600",
     },
   ];
@@ -260,9 +302,47 @@ export default function ReportsView({
 
       <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5">
         <h2 className="mb-3 text-sm font-bold text-slate-900">
-          Employee Performance, Resend/Exchange &amp; Return Ratio Reports
+          Employee Performance
         </h2>
-
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[520px] text-left text-[12px]">
+            <thead className="bg-slate-50/80 text-[10px] uppercase tracking-wider text-slate-500">
+              <tr>
+                <th className="px-3 py-2 font-bold">Employee</th>
+                <th className="px-3 py-2 text-right font-bold">Assigned</th>
+                <th className="px-3 py-2 text-right font-bold">Completed</th>
+                <th className="px-3 py-2 text-right font-bold">Completion</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {initialData.employeePerformance.map((employee) => (
+                <tr key={employee.name}>
+                  <td className="px-3 py-2.5 font-semibold text-slate-800">
+                    {employee.name}
+                  </td>
+                  <td className="px-3 py-2.5 text-right text-slate-600">
+                    {employee.assigned}
+                  </td>
+                  <td className="px-3 py-2.5 text-right text-slate-600">
+                    {employee.completed}
+                  </td>
+                  <td className="px-3 py-2.5 text-right font-bold text-emerald-600">
+                    {employee.assigned > 0
+                      ? `${Math.round((employee.completed / employee.assigned) * 100)}%`
+                      : "—"}
+                  </td>
+                </tr>
+              ))}
+              {initialData.employeePerformance.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="px-3 py-8 text-center text-slate-500">
+                    No assignment or task data for this range.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

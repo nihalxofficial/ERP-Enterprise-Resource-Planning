@@ -64,6 +64,16 @@ export const PRODUCT_SUBLINKS: SidebarSublink[] = [
     href: "/products/returns",
     path: "/products/returns",
   },
+  {
+    label: "Stock History",
+    href: "/products/stock-history",
+    path: "/products/stock-history",
+  },
+  {
+    label: "Low Stock Alerts",
+    href: "/products/low-stock",
+    path: "/products/low-stock",
+  },
 ];
 
 export const CUSTOMER_SUBLINKS: SidebarSublink[] = [
@@ -121,6 +131,11 @@ export const COURIER_SUBLINKS: SidebarSublink[] = [
     label: "Barcode Scan",
     href: "/courier/scan",
     path: "/courier/scan",
+  },
+  {
+    label: "Operations & Logs",
+    href: "/courier/operations",
+    path: "/courier/operations",
   },
 ];
 
@@ -191,6 +206,14 @@ export function getActiveProductSublink(
 
   if (pathname === "/products/returns") {
     return byHref(PRODUCT_SUBLINKS, "/products/returns");
+  }
+
+  if (pathname === "/products/stock-history") {
+    return byHref(PRODUCT_SUBLINKS, "/products/stock-history");
+  }
+
+  if (pathname === "/products/low-stock") {
+    return byHref(PRODUCT_SUBLINKS, "/products/low-stock");
   }
 
   if (pathname !== "/products") {
@@ -270,6 +293,9 @@ export function getActiveCourierSublink(
   }
   if (pathname === "/courier/scan") {
     return byHref(COURIER_SUBLINKS, "/courier/scan");
+  }
+  if (pathname === "/courier/operations") {
+    return byHref(COURIER_SUBLINKS, "/courier/operations");
   }
   if (pathname === "/courier") {
     return byHref(COURIER_SUBLINKS, "/courier");

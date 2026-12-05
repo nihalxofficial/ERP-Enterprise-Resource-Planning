@@ -25,6 +25,7 @@ export * from "./expenses";
 export * from "./reminders";
 export * from "./permissions";
 export * from "./users";
+export * from "./operations";
 
 export interface ChildrenProps {
   children: ReactNode;
@@ -87,6 +88,20 @@ export interface ReportsData {
     cancelRate: number | null;
     returnRequestsCount: number;
   };
+  operationStats: {
+    resendCount: number;
+    exchangeCount: number;
+    rescheduleCount: number;
+    cancelRequestCount: number;
+    receivedCount: number;
+    returnChargeTotal: number;
+    barcodeReturnRatio: number | null;
+  };
+  employeePerformance: Array<{
+    name: string;
+    assigned: number;
+    completed: number;
+  }>;
   warnings: string[];
 }
 
