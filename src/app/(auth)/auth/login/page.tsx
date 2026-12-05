@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Card, Input, Label, TextField } from "@heroui/react";
-import { LockKeyhole, Mail } from "lucide-react";
+import { Input, Label, TextField } from "@heroui/react";
+import { LockKeyhole, Mail, Sparkles } from "lucide-react";
 import Button from "@/components/ui/Button";
+import SoftPage from "@/components/ui/SoftPage";
 import { authClient } from "@/lib/auth-client";
 
 export default function LoginPage() {
@@ -44,21 +45,27 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="shell-gradient flex min-h-screen items-center justify-center p-6">
-      <Card className="soft-lg w-full max-w-md rounded-3xl border border-slate-200/70 bg-white/90 p-6 sm:p-8">
-        <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white">
-            <LockKeyhole className="h-5 w-5" />
+    <SoftPage>
+      <div className="flex flex-1 items-center justify-center p-6">
+        <div className="soft-panel-lg relative w-full max-w-md overflow-hidden rounded-[2rem] p-7 sm:p-9">
+          <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-400" />
+          <div className="text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[1.25rem] bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-[0_18px_36px_-18px_rgba(79,70,229,0.85)]">
+              <LockKeyhole className="h-5 w-5" />
+            </div>
+            <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50/80 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-indigo-600">
+              <Sparkles className="h-3 w-3" />
+              Secure workspace
+            </span>
+            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900">
+              Welcome back
+            </h1>
+            <p className="mt-1 text-[11px] text-slate-500">
+              Sign in to your Commerce ERP workspace.
+            </p>
           </div>
-          <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-slate-900">
-            Commerce ERP
-          </h1>
-          <p className="mt-1 text-[11px] text-slate-500">
-            Sign in to your workspace.
-          </p>
-        </div>
 
-        <form className="mt-6 space-y-4" onSubmit={submit}>
+          <form className="mt-6 space-y-4" onSubmit={submit}>
           <TextField
             isRequired
             name="email"
@@ -69,7 +76,7 @@ export default function LoginPage() {
             <Label>Email</Label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <Input className="pl-9" placeholder="you@example.com" />
+              <Input className="soft-panel-inset rounded-xl pl-9" placeholder="you@example.com" />
             </div>
           </TextField>
 
@@ -85,12 +92,12 @@ export default function LoginPage() {
             <Label>Password</Label>
             <div className="relative">
               <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <Input className="pl-9" />
+              <Input className="soft-panel-inset rounded-xl pl-9" />
             </div>
           </TextField>
 
           {error && (
-            <p className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-[11px] text-rose-700">
+            <p className="rounded-xl border border-rose-200/80 bg-rose-50/80 p-3 text-[11px] text-rose-700">
               {error}
             </p>
           )}
@@ -98,14 +105,14 @@ export default function LoginPage() {
           <Button
             type="submit"
             variant="primary"
-            className="w-full"
+            className="w-full rounded-xl py-3 shadow-[0_16px_34px_-18px_rgba(79,70,229,0.85)]"
             isPending={loading}
           >
             Sign in
           </Button>
         </form>
 
-        <p className="mt-4 text-center text-[11px] text-slate-500">
+        <p className="mt-5 text-center text-[11px] text-slate-500">
           New here?{" "}
           <Link
             href="/auth/register"
@@ -114,7 +121,8 @@ export default function LoginPage() {
             Create an account
           </Link>
         </p>
-      </Card>
-    </div>
+        </div>
+      </div>
+    </SoftPage>
   );
 }
