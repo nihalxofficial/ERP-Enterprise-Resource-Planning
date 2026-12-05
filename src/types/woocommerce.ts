@@ -57,33 +57,18 @@ export interface StockHealth {
   outOfStock: number;
 }
 
-export interface OrderStatusTotal {
+interface OrderStatusTotal {
   slug: string;
   name: string;
   total: number;
 }
 
-export interface SalesReport {
-  totalSales: number;
-  totalOrders: number;
-  totals: Record<string, { sales: number; orders: number }>;
-}
-
-export interface WooOrderMeta {
+interface WooOrderMeta {
   key: string;
   value: unknown;
 }
 
-export interface WooOrderLineItem {
-  product_id: number;
-  variation_id?: number;
-  name?: string;
-  quantity: number;
-  total: string;
-  meta_data?: WooOrderMeta[];
-}
-
-export type WooProductType = "simple" | "variable" | "grouped" | "external";
+type WooProductType = "simple" | "variable" | "grouped" | "external";
 export type WooProductStatus = "draft" | "pending" | "private" | "publish";
 
 export interface WooProductAttribute {
@@ -241,7 +226,7 @@ export interface ProductsPageData {
   warnings: string[];
 }
 
-export interface ProductVariantCreateInput {
+interface ProductVariantCreateInput {
   attributes: WooProductVariationAttribute[];
   regularPrice?: string;
   salePrice?: string;
@@ -285,11 +270,6 @@ export interface ProductBulkStockInput {
   ids: number[];
   action: "set" | "add" | "remove";
   quantity: number;
-}
-
-export interface ProductBulkStatusInput {
-  ids: number[];
-  status: WooProductStatus;
 }
 
 export type CustomerFilterKey = "all" | "repeat" | "cancelled" | "single";
@@ -350,7 +330,7 @@ export interface CustomerOrderSummary {
   paymentMethod: string;
 }
 
-export interface CustomerFraudScore {
+interface CustomerFraudScore {
   deliveryRatio: number | null;
   cancellationRatio: number | null;
   totalReports: number;
@@ -397,39 +377,6 @@ export interface ReturnRestockRow {
   totalUnits: number;
 }
 
-export interface WooOrderBilling {
-  first_name?: string;
-  last_name?: string;
-  email?: string;
-  company?: string;
-  phone?: string;
-  address_1?: string;
-  address_2?: string;
-  city?: string;
-  state?: string;
-  postcode?: string;
-  country?: string;
-}
-
-export interface WooOrder {
-  id: number;
-  number?: string;
-  status: string;
-  date_created: string;
-  total: string;
-  subtotal?: string;
-  discount_total?: string;
-  shipping_total?: string;
-  payment_method?: string;
-  payment_method_title?: string;
-  customer_note?: string;
-  currency?: string;
-  billing?: WooOrderBilling;
-  shipping?: WooOrderBilling;
-  meta_data?: WooOrderMeta[];
-  line_items?: WooOrderLineItem[];
-}
-
 export interface WooOrderNote {
   id: number;
   note: string;
@@ -462,14 +409,14 @@ export interface OrderListItem {
   city: string;
 }
 
-export interface OrderLineItemView {
+interface OrderLineItemView {
   id: number;
   name: string;
   quantity: number;
   total: number;
 }
 
-export interface OrderNoteView {
+interface OrderNoteView {
   id: number;
   note: string;
   dateLabel: string;

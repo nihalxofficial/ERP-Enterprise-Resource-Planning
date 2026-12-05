@@ -11,7 +11,7 @@ function messageFrom(data: unknown): string {
   return "";
 }
 
-export async function serverFetch<T>(
+async function serverFetch<T>(
   url: string,
   init: RequestInit = {},
   requireAuth = false,
@@ -44,7 +44,7 @@ export async function serverFetch<T>(
   return data as T;
 }
 
-export async function serverMutation<T>(
+async function serverMutation<T>(
   url: string,
   data: unknown = null,
   method: "POST" | "PATCH" | "PUT" | "DELETE" = "POST",

@@ -1,4 +1,4 @@
-export interface PermissionColumn {
+interface PermissionColumn {
   key: string;
   label: string;
 }

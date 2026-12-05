@@ -7,7 +7,7 @@ export interface SidebarSublink {
   match?: Record<string, string>;
 }
 
-export const ORDER_SUBLINKS: SidebarSublink[] = [
+const ORDER_SUBLINKS: SidebarSublink[] = [
   {
     label: "All Orders",
     href: "/orders",
@@ -23,7 +23,7 @@ export const ORDER_SUBLINKS: SidebarSublink[] = [
   })),
 ];
 
-export const PRODUCT_SUBLINKS: SidebarSublink[] = [
+const PRODUCT_SUBLINKS: SidebarSublink[] = [
   {
     label: "All Products",
     href: "/products",
@@ -76,7 +76,7 @@ export const PRODUCT_SUBLINKS: SidebarSublink[] = [
   },
 ];
 
-export const CUSTOMER_SUBLINKS: SidebarSublink[] = [
+const CUSTOMER_SUBLINKS: SidebarSublink[] = [
   {
     label: "All Customers",
     href: "/customers",
@@ -103,7 +103,7 @@ export const CUSTOMER_SUBLINKS: SidebarSublink[] = [
   },
 ];
 
-export const COURIER_SUBLINKS: SidebarSublink[] = [
+const COURIER_SUBLINKS: SidebarSublink[] = [
   { label: "All Bookings", href: "/courier", path: "/courier" },
   { label: "Add Booking", href: "/courier/add", path: "/courier/add" },
   { label: "Tracking", href: "/courier/tracking", path: "/courier/tracking" },
@@ -139,7 +139,7 @@ export const COURIER_SUBLINKS: SidebarSublink[] = [
   },
 ];
 
-export const ACCOUNTS_SUBLINKS: SidebarSublink[] = [
+const ACCOUNTS_SUBLINKS: SidebarSublink[] = [
   { label: "Overview", href: "/accounts", path: "/accounts" },
   { label: "Revenue", href: "/accounts/revenue", path: "/accounts/revenue" },
   { label: "Profit", href: "/accounts/profit", path: "/accounts/profit" },

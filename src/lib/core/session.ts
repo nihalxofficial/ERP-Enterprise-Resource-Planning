@@ -19,7 +19,7 @@ export async function getToken(): Promise<string | null> {
   return token?.token ?? null;
 }
 
-export async function requireUser() {
+async function requireUser() {
   const user = await getUserSession();
 
   if (!user) {

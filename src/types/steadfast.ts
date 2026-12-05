@@ -52,13 +52,7 @@ export interface CourierTrendPoint {
   partial: number;
 }
 
-export type SteadfastParcelStateKey =
-  | "in_review"
-  | "delivery_processing"
-  | "cod_processing"
-  | "return_requests";
-
-export interface SteadfastParcelStateCount {
+interface SteadfastParcelStateCount {
   count: number;
   cod_amount: number;
 }
@@ -68,53 +62,6 @@ export interface SteadfastParcelStates {
   delivery_processing: SteadfastParcelStateCount;
   cod_processing: SteadfastParcelStateCount;
   return_requests: { count: number };
-}
-
-export interface SteadfastOutcome {
-  count: number;
-  cod_amount: number;
-  share: number;
-}
-
-export interface SteadfastStats {
-  status: number;
-  from: string;
-  to: string;
-  total: { count: number; cod_amount: number };
-  success_rate: number;
-  cancel_rate: number;
-  delivered: SteadfastOutcome;
-  partial: SteadfastOutcome;
-  cancelled: SteadfastOutcome;
-  pending: SteadfastOutcome;
-  approval: SteadfastOutcome;
-}
-
-export interface SteadfastParcelItem {
-  consignment_id?: string | number;
-  tracking_code?: string;
-  invoice?: string;
-  recipient_name?: string;
-  recipient_phone?: string;
-  recipient_address?: string;
-  cod_amount?: string | number;
-  delivery_status?: string;
-  status?: string;
-  created_at?: string;
-  updated_at?: string;
-}
-
-export interface SteadfastParcelList {
-  status: number;
-  state: string;
-  data: SteadfastParcelItem[];
-  meta: {
-    total: number;
-    per_page: number;
-    current_page: number;
-    last_page: number;
-    sort: string;
-  };
 }
 
 export interface SteadfastCreateOrderInput {
@@ -132,20 +79,6 @@ export interface SteadfastCreateOrderResult {
   status: string;
 }
 
-export interface SteadfastPaymentItem {
-  id?: string | number;
-  payment_id?: string | number;
-  amount?: string | number;
-  paid_amount?: string | number;
-  method?: string;
-  payment_method?: string;
-  paid_at?: string;
-  created_at?: string;
-  date?: string;
-  parcel_count?: number;
-  parcels_count?: number;
-}
-
 export type CourierStateFilter =
   | "all"
   | "in_review"
@@ -153,7 +86,7 @@ export type CourierStateFilter =
   | "cod_processing"
   | "return_requests";
 
-export interface CourierBookingRow {
+interface CourierBookingRow {
   consignmentId: string;
   trackingCode: string;
   invoice: string;
@@ -178,7 +111,7 @@ export interface CourierBookingsPageData {
   warnings: string[];
 }
 
-export interface SteadfastTrackingStep {
+interface SteadfastTrackingStep {
   text: string;
   createdAt: string;
 }

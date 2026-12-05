@@ -49,7 +49,7 @@ export type MetricTone =
 
 export type MetricSource = "woo" | "sf";
 
-export interface IntegrationStatus {
+interface IntegrationStatus {
   configured: boolean;
   missing: string[];
 }
@@ -62,7 +62,7 @@ export type DashboardRangeKey =
   | "1year"
   | "all";
 
-export interface DashboardRange {
+interface DashboardRange {
   key: DashboardRangeKey;
   startDate: string;
   endDate: string;
@@ -105,7 +105,7 @@ export interface ReportsData {
   warnings: string[];
 }
 
-export interface DashboardReminder {
+interface DashboardReminder {
   id: number;
   type: string;
   referenceId: string | null;

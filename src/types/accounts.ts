@@ -5,7 +5,7 @@ export type AccountsRangeKey =
   | "6months"
   | "1year";
 
-export interface AccountsRange {
+interface AccountsRange {
   key: AccountsRangeKey;
   label: string;
   startDate: string;
@@ -21,7 +21,7 @@ export interface AccountsMonthRow {
   profit: number;
 }
 
-export interface ProductProfitRow {
+interface ProductProfitRow {
   productId: number;
   name: string;
   quantity: number;
@@ -31,7 +31,7 @@ export interface ProductProfitRow {
   costKnown: boolean;
 }
 
-export interface AccountsPayout {
+interface AccountsPayout {
   id: string;
   amount: number;
   method: string;

@@ -22,4 +22,3 @@ export const EXPENSE_CATEGORIES = [
   "Misc",
 ] as const;
 
-export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];

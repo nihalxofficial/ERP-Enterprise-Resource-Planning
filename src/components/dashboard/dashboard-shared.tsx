@@ -8,7 +8,7 @@ import type {
   MetricTone,
 } from "@/types";
 
-export const RANGE_OPTIONS: Array<{ key: string; label: string }> = [
+const RANGE_OPTIONS: Array<{ key: string; label: string }> = [
   { key: "today", label: "Today" },
   { key: "7days", label: "7D" },
   { key: "30days", label: "30D" },
@@ -147,7 +147,7 @@ export function SectionHeading({ id, title }: { id: string; title: string }) {
   );
 }
 
-export function IntegrationBadge({
+function IntegrationBadge({
   label,
   configured,
 }: {

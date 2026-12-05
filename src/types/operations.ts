@@ -168,9 +168,4 @@ export interface ActivityLogItem {
   createdAt: string;
 }
 
-export interface StorePreview {
-  id: number;
-  name: string;
-  domain: string;
-  status: string;
-}
+

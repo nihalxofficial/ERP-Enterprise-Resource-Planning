@@ -46,4 +46,4 @@ export const PRODUCT_STATUS_OPTIONS: Array<{
   { value: "private", label: "Private" },
 ];
 
-export const LOW_STOCK_FALLBACK = 2;
+

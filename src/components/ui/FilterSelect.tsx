@@ -2,7 +2,7 @@
 
 import { Label, ListBox, Select } from "@heroui/react";
 
-export interface FilterOption {
+interface FilterOption {
   value: string;
   label: string;
 }
