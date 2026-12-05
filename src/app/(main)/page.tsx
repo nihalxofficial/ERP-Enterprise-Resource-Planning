@@ -1,6 +1,8 @@
 import type { ComponentType, ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
+import { getUserSession } from "@/lib/core/session";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -248,7 +250,10 @@ function StepCard({ step }: { step: Step }) {
   );
 }
 
-const HomePage = () => {
+const HomePage = async () => {
+  await connection();
+  const user = await getUserSession();
+
   return (
     <div className="shell-gradient min-h-screen text-slate-900">
       <header className="sticky top-0 z-50 border-slate-200/70 bg-white/80 backdrop-blur-xl soft">
@@ -282,14 +287,35 @@ const HomePage = () => {
             </a>
           </nav>
 
-          <Link
-            href="/dashboard"
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-3.5 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
-          >
-            <span className="hidden sm:inline">Open dashboard</span>
-            <span className="sm:hidden">Dashboard</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex items-center gap-2">
+            {user ? (
+              <Link
+                href="/dashboard"
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-3.5 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
+              >
+                <span className="hidden sm:inline">Open dashboard</span>
+                <span className="sm:hidden">Dashboard</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/auth/login"
+                  className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/auth/register"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-3.5 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700"
+                >
+                  <span className="hidden sm:inline">Create account</span>
+                  <span className="sm:hidden">Register</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       </header>
 
@@ -317,19 +343,29 @@ const HomePage = () => {
 
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <Link
-                    href="/dashboard"
+                    href={user ? "/dashboard" : "/auth/login"}
                     className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
                   >
-                    Open dashboard
+                    {user ? "Open dashboard" : "Sign in"}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
-                  <a
-                    href="#features"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
-                  >
-                    See what&apos;s inside
-                    <ArrowRight className="h-4 w-4" />
-                  </a>
+                  {user ? (
+                    <a
+                      href="#features"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
+                    >
+                      See what&apos;s inside
+                      <ArrowRight className="h-4 w-4" />
+                    </a>
+                  ) : (
+                    <Link
+                      href="/auth/register"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
+                    >
+                      Create account
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  )}
                 </div>
 
                 <ul className="mt-7 flex flex-wrap gap-x-4 gap-y-2 text-[11px] font-medium text-slate-500">
@@ -501,10 +537,10 @@ const HomePage = () => {
                   to its courier trail to its profit without losing context.
                 </p>
                 <Link
-                  href="/dashboard"
+                  href={user ? "/dashboard" : "/auth/login"}
                   className="mt-6 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
                 >
-                  Open dashboard
+                  {user ? "Open dashboard" : "Sign in to open dashboard"}
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
                 <p className="mt-4 text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-500">
@@ -575,19 +611,29 @@ const HomePage = () => {
               </p>
               <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link
-                  href="/dashboard"
+                  href={user ? "/dashboard" : "/auth/login"}
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-xs font-bold text-slate-900 shadow-sm hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                 >
                   <LayoutDashboard className="h-4 w-4" />
-                  Open dashboard
+                  {user ? "Open dashboard" : "Sign in"}
                 </Link>
-                <a
-                  href="#modules"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 bg-transparent px-5 py-3 text-xs font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-                >
-                  Explore the modules
-                  <ArrowRight className="h-4 w-4" />
-                </a>
+                {user ? (
+                  <a
+                    href="#modules"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 bg-transparent px-5 py-3 text-xs font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                  >
+                    Explore the modules
+                    <ArrowRight className="h-4 w-4" />
+                  </a>
+                ) : (
+                  <Link
+                    href="/auth/register"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 bg-transparent px-5 py-3 text-xs font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                  >
+                    Create account
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                )}
               </div>
               <p className="mt-5 text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                 WooCommerce · SteadFast · COGS · Server-side
@@ -613,8 +659,11 @@ const HomePage = () => {
             <a href="#modules" className="hover:text-indigo-600">
               Modules
             </a>
-            <Link href="/dashboard" className="hover:text-indigo-600">
-              Dashboard
+            <Link
+              href={user ? "/dashboard" : "/auth/login"}
+              className="hover:text-indigo-600"
+            >
+              {user ? "Dashboard" : "Sign in"}
             </Link>
           </div>
           <p className="text-slate-400">© 2026 Commerce ERP</p>

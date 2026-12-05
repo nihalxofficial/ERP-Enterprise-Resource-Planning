@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   BarChart3,
   PackageCheck,
+  Receipt,
   TrendingUp,
   Truck,
   Wallet,
@@ -39,6 +40,22 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
       formula: "Costed product revenue minus known COGS. Products without cost data are excluded.",
       Icon: TrendingUp,
       iconClass: "bg-emerald-50 text-emerald-600",
+    },
+    {
+      label: "Net Profit",
+      value: formatMoney(data.netProfit, data.currencySymbol),
+      hint: "Gross profit minus expenses",
+      formula: "Gross profit minus recorded expenses for the selected range.",
+      Icon: TrendingUp,
+      iconClass: "bg-emerald-50 text-emerald-600",
+    },
+    {
+      label: "Expenses",
+      value: formatMoney(data.expensesTotal, data.currencySymbol),
+      hint: `${formatMoney(data.returnCharges, data.currencySymbol)} returns`,
+      formula: "Sum of expense entries in the selected range; return charges are the Return category.",
+      Icon: Receipt,
+      iconClass: "bg-rose-50 text-rose-600",
     },
     {
       label: "COD in Transit",
@@ -81,7 +98,7 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         {stats.map((stat) => (
           <StatCard
             key={stat.label}

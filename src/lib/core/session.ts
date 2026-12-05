@@ -2,9 +2,9 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 
-export async function getUserSession() {
+export async function getUserSession(requestHeaders?: Headers) {
   const session = await auth.api.getSession({
-    headers: await headers(),
+    headers: requestHeaders ?? (await headers()),
   });
 
   return session?.user;

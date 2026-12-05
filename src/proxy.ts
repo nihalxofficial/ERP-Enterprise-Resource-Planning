@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getSessionCookie } from "better-auth/cookies";
+import { getUserSession } from "@/lib/core/session";
 
-export function proxy(request: NextRequest) {
-  if (getSessionCookie(request)) {
+export async function proxy(request: NextRequest) {
+  const user = await getUserSession(request.headers);
+
+  if (user) {
     return NextResponse.next();
   }
 

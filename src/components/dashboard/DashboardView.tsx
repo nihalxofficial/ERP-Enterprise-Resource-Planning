@@ -20,7 +20,6 @@ import {
   Wallet,
   XCircle,
 } from "lucide-react";
-import DbNotice from "@/components/ui/DbNotice";
 import FormulaHint from "@/components/ui/FormulaHint";
 import type {
   DashboardData,
@@ -940,9 +939,42 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
             <ChevronRight className="h-3.5 w-3.5" />
           </a>
         </div>
-        <div className="mt-3">
-          <DbNotice message="Exchange & reschedule reminders require a database to save and list daily follow-ups (Pending / Done). SteadFast API does not provide reminder endpoints." />
-        </div>
+          <div className="mt-3">
+            {data.todayReminders.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-6 text-center text-[11px] text-slate-500">
+                No exchange or reschedule reminders due today.
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {data.todayReminders.map((reminder) => (
+                  <div
+                    key={reminder.id}
+                    className="flex flex-wrap items-center justify-between gap-2 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold capitalize text-slate-900">
+                        {reminder.type}
+                        {reminder.referenceId
+                          ? ` · ${reminder.referenceId}`
+                          : ""}
+                      </p>
+                      {reminder.note && (
+                        <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                          {reminder.note}
+                        </p>
+                      )}
+                    </div>
+                    <span className="rounded-md border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                      {new Date(reminder.dueAt).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
       </section>
 
     </div>

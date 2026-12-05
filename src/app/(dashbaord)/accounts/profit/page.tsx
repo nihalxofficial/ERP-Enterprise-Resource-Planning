@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { Percent, TrendingUp, Wallet } from "lucide-react";
+import { Percent, Receipt, TrendingUp, Wallet } from "lucide-react";
 import AccountsRangeTabs from "@/components/accounts/AccountsRangeTabs";
 import AccountsSkeleton from "@/components/accounts/AccountsSkeleton";
 import FormulaHint from "@/components/ui/FormulaHint";
@@ -47,6 +47,22 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       Icon: Percent,
       iconClass: "bg-amber-50 text-amber-600",
     },
+    {
+      label: "Expenses",
+      value: formatMoney(data.expensesTotal, data.currencySymbol),
+      hint: `${formatMoney(data.returnCharges, data.currencySymbol)} returns`,
+      formula: "Sum of expense entries in the selected range.",
+      Icon: Receipt,
+      iconClass: "bg-rose-50 text-rose-600",
+    },
+    {
+      label: "Net Profit",
+      value: formatMoney(data.netProfit, data.currencySymbol),
+      hint: "Gross profit minus expenses",
+      formula: "Gross profit minus recorded expenses.",
+      Icon: TrendingUp,
+      iconClass: "bg-emerald-50 text-emerald-600",
+    },
   ];
 
   return (
@@ -67,7 +83,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         {stats.map((stat) => (
           <StatCard
             key={stat.label}
