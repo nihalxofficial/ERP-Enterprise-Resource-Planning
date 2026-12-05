@@ -1,7 +1,7 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import ProductReturnRestockView from "@/components/products/ProductReturnRestockView";
-import ProductsSkeleton from "@/components/products/ProductsSkeleton";
 import { getReturnRestockCandidates } from "@/lib/api/products";
 
 async function ReturnRestockContent() {
@@ -12,7 +12,7 @@ async function ReturnRestockContent() {
 
 export default function ProductReturnsPage() {
   return (
-    <Suspense fallback={<ProductsSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <ReturnRestockContent />
     </Suspense>
   );

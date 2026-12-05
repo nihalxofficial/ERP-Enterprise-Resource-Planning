@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import StockHistoryView from "@/components/products/StockHistoryView";
 import { getStockMovements } from "@/lib/api/operations";
@@ -33,7 +34,7 @@ export default function StockHistoryPage({
   searchParams: SearchParams;
 }) {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-slate-500">Loading stock history…</div>}>
+    <Suspense fallback={<DashboardLoading />}>
       <StockHistoryContent searchParams={searchParams} />
     </Suspense>
   );

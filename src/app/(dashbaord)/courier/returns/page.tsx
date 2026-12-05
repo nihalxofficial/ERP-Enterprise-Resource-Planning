@@ -1,7 +1,7 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import CourierReturnsView from "@/components/courier/CourierReturnsView";
-import CourierSkeleton from "@/components/courier/CourierSkeleton";
 import { getSteadfastReturnRequests } from "@/lib/api/courier";
 
 async function ReturnsContent() {
@@ -12,7 +12,7 @@ async function ReturnsContent() {
 
 export default function CourierReturnsPage() {
   return (
-    <Suspense fallback={<CourierSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <ReturnsContent />
     </Suspense>
   );

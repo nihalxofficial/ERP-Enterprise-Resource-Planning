@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import ActivityLogView from "@/components/settings/ActivityLogView";
 import { getActivityLogs } from "@/lib/api/operations";
@@ -26,7 +27,7 @@ async function ActivityContent({ searchParams }: { searchParams: SearchParams })
 
 export default function ActivityPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-slate-500">Loading activity…</div>}>
+    <Suspense fallback={<DashboardLoading />}>
       <ActivityContent searchParams={searchParams} />
     </Suspense>
   );

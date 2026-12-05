@@ -1,7 +1,7 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import OrderCreateForm from "@/components/orders/OrderCreateForm";
-import OrdersSkeleton from "@/components/orders/OrdersSkeleton";
 import { getCurrencySymbol } from "@/lib/currency";
 import { getOrderProducts } from "@/lib/api/orders";
 
@@ -17,7 +17,7 @@ async function AddOrderContent() {
 
 export default function AddOrderPage() {
   return (
-    <Suspense fallback={<OrdersSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <AddOrderContent />
     </Suspense>
   );

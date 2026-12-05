@@ -1,6 +1,6 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
-import ProductsSkeleton from "@/components/products/ProductsSkeleton";
 import ProductsView from "@/components/products/ProductsView";
 import { getProductsPageData } from "@/lib/api/products";
 import type {
@@ -110,7 +110,7 @@ export default async function ProductsPage(props: {
   searchParams: SearchParams;
 }) {
   return (
-    <Suspense fallback={<ProductsSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <ProductsContent searchParams={props.searchParams} />
     </Suspense>
   );

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
-import CourierSkeleton from "@/components/courier/CourierSkeleton";
 import CourierTrackingView from "@/components/courier/CourierTrackingView";
 import { getSteadfastTrackingStatus } from "@/lib/api/courier";
 
@@ -40,7 +40,7 @@ export default function CourierTrackingPage(props: {
   searchParams: SearchParams;
 }) {
   return (
-    <Suspense fallback={<CourierSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <TrackingContent searchParams={props.searchParams} />
     </Suspense>
   );

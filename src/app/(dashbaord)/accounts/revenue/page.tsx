@@ -1,8 +1,8 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import { ShoppingBag, TrendingUp, Wallet } from "lucide-react";
 import AccountsRangeTabs from "@/components/accounts/AccountsRangeTabs";
-import AccountsSkeleton from "@/components/accounts/AccountsSkeleton";
 import MonthlyRevenueChart from "@/components/accounts/MonthlyRevenueChart";
 import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
@@ -133,7 +133,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
 
 export default function RevenuePage(props: { searchParams: SearchParams }) {
   return (
-    <Suspense fallback={<AccountsSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <Content searchParams={props.searchParams} />
     </Suspense>
   );

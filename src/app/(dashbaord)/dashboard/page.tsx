@@ -1,6 +1,6 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
-import DashboardSkeleton from "@/components/dashboard/DashboardSkeleton";
 import DashboardView from "@/components/dashboard/DashboardView";
 import { backendFetch } from "@/lib/core/server";
 import type { DashboardData, DashboardRangeKey } from "@/types";
@@ -59,7 +59,7 @@ export default async function DashboardPage(props: {
   searchParams: SearchParams;
 }) {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <DashboardContent searchParams={props.searchParams} />
     </Suspense>
   );

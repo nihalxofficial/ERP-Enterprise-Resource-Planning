@@ -1,6 +1,6 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
-import OrdersSkeleton from "@/components/orders/OrdersSkeleton";
 import OrdersView from "@/components/orders/OrdersView";
 import { backendFetch } from "@/lib/core/server";
 import { isEditableOrderStatus } from "@/lib/order-status";
@@ -134,7 +134,7 @@ export default async function OrdersPage(props: {
   searchParams: SearchParams;
 }) {
   return (
-    <Suspense fallback={<OrdersSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <OrdersContent searchParams={props.searchParams} />
     </Suspense>
   );

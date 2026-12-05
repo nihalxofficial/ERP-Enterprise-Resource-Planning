@@ -1,7 +1,7 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import CourierBookingsView from "@/components/courier/CourierBookingsView";
-import CourierSkeleton from "@/components/courier/CourierSkeleton";
 import { backendFetch } from "@/lib/core/server";
 import type {
   CourierBookingsPageData,
@@ -81,7 +81,7 @@ async function CourierContent({
 
 export default function CourierPage(props: { searchParams: SearchParams }) {
   return (
-    <Suspense fallback={<CourierSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <CourierContent searchParams={props.searchParams} />
     </Suspense>
   );

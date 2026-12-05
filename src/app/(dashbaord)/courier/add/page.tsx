@@ -1,7 +1,7 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import CourierAddView from "@/components/courier/CourierAddView";
-import CourierSkeleton from "@/components/courier/CourierSkeleton";
 import { backendFetch } from "@/lib/core/server";
 import { getCurrencySymbol } from "@/lib/currency";
 import type { UnbookedWooOrder } from "@/types";
@@ -25,7 +25,7 @@ async function CourierAddContent() {
 
 export default function CourierAddPage() {
   return (
-    <Suspense fallback={<CourierSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <CourierAddContent />
     </Suspense>
   );

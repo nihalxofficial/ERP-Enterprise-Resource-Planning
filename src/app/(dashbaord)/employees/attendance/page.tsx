@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import AttendanceView from "@/components/employees/AttendanceView";
 import { getAttendance } from "@/lib/api/operations";
@@ -30,7 +31,7 @@ async function AttendanceContent() {
 
 export default function AttendancePage() {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-slate-500">Loading attendance…</div>}>
+    <Suspense fallback={<DashboardLoading />}>
       <AttendanceContent />
     </Suspense>
   );

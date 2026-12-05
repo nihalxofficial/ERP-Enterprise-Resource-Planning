@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import CourierOperationsView from "@/components/courier/CourierOperationsView";
 import {
@@ -55,7 +56,7 @@ export default function CourierOperationsPage({
   searchParams: SearchParams;
 }) {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-slate-500">Loading courier operations…</div>}>
+    <Suspense fallback={<DashboardLoading />}>
       <OperationsContent searchParams={searchParams} />
     </Suspense>
   );

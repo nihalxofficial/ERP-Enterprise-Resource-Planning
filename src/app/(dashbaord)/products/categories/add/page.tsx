@@ -1,7 +1,7 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import ProductCategoryAddView from "@/components/products/ProductCategoryAddView";
-import ProductsSkeleton from "@/components/products/ProductsSkeleton";
 import { getProductCategories } from "@/lib/api/products";
 
 async function AddCategoryContent() {
@@ -12,7 +12,7 @@ async function AddCategoryContent() {
 
 export default function AddProductCategoryPage() {
   return (
-    <Suspense fallback={<ProductsSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <AddCategoryContent />
     </Suspense>
   );

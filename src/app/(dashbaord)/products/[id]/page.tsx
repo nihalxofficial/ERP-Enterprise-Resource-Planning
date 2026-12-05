@@ -1,6 +1,6 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
-import ProductsSkeleton from "@/components/products/ProductsSkeleton";
 import ProductDetailView from "@/components/products/ProductDetailView";
 import { getProductDetail } from "@/lib/api/products";
 import { getCurrencySymbol } from "@/lib/currency";
@@ -55,7 +55,7 @@ async function ProductContent({ params }: { params: Params }) {
 
 export default function ProductDetailPage(props: { params: Params }) {
   return (
-    <Suspense fallback={<ProductsSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <ProductContent params={props.params} />
     </Suspense>
   );

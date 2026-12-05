@@ -1,6 +1,6 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
-import CustomersSkeleton from "@/components/customers/CustomersSkeleton";
 import CustomersView from "@/components/customers/CustomersView";
 import { backendFetch } from "@/lib/core/server";
 import type {
@@ -103,7 +103,7 @@ export default async function CustomersPage(props: {
   searchParams: SearchParams;
 }) {
   return (
-    <Suspense fallback={<CustomersSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <CustomersContent searchParams={props.searchParams} />
     </Suspense>
   );

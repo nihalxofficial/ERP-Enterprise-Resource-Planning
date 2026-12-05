@@ -1,6 +1,6 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
-import AccountsSkeleton from "@/components/accounts/AccountsSkeleton";
 import ExpensesView from "@/components/expenses/ExpensesView";
 import { getExpenses } from "@/lib/api/expenses";
 import { getCurrencySymbol } from "@/lib/currency";
@@ -15,7 +15,7 @@ async function Content() {
 
 export default function ExpensesPage() {
   return (
-    <Suspense fallback={<AccountsSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <Content />
     </Suspense>
   );

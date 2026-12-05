@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import LowStockView from "@/components/products/LowStockView";
 import { getLowStockAlerts } from "@/lib/api/operations";
@@ -24,7 +25,7 @@ async function LowStockContent({ searchParams }: { searchParams: SearchParams })
 
 export default function LowStockPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-slate-500">Loading low stock alerts…</div>}>
+    <Suspense fallback={<DashboardLoading />}>
       <LowStockContent searchParams={searchParams} />
     </Suspense>
   );

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import Link from "next/link";
 import {
@@ -10,7 +11,6 @@ import {
   Wallet,
 } from "lucide-react";
 import AccountsRangeTabs from "@/components/accounts/AccountsRangeTabs";
-import AccountsSkeleton from "@/components/accounts/AccountsSkeleton";
 import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
 import { getAccountsData } from "@/lib/api/accounts";
@@ -245,7 +245,7 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
 
 export default function AccountsPage(props: { searchParams: SearchParams }) {
   return (
-    <Suspense fallback={<AccountsSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <AccountsContent searchParams={props.searchParams} />
     </Suspense>
   );

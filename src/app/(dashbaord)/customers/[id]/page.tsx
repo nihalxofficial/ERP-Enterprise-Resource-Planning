@@ -1,8 +1,8 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import CustomerDetailView from "@/components/customers/CustomerDetailView";
-import CustomersSkeleton from "@/components/customers/CustomersSkeleton";
 import { getCustomerNotes } from "@/lib/api/operations";
 import { backendFetch } from "@/lib/core/server";
 import type { CustomerDetail } from "@/types";
@@ -50,7 +50,7 @@ export default function CustomerDetailPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<CustomersSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <CustomerDetailContent params={params} />
     </Suspense>
   );

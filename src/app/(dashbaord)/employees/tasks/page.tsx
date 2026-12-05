@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import TasksView from "@/components/employees/TasksView";
 import { listManagedUsers } from "@/lib/api/users";
@@ -34,7 +35,7 @@ async function TasksContent() {
 
 export default function TasksPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-slate-500">Loading tasks…</div>}>
+    <Suspense fallback={<DashboardLoading />}>
       <TasksContent />
     </Suspense>
   );

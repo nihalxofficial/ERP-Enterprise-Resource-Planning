@@ -1,6 +1,6 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
-import AccountsSkeleton from "@/components/accounts/AccountsSkeleton";
 import PermissionsView from "@/components/settings/PermissionsView";
 import { getPermissions } from "@/lib/api/permissions";
 import { requirePermission } from "@/lib/core/session";
@@ -14,7 +14,7 @@ async function Content() {
 
 export default function PermissionsPage() {
   return (
-    <Suspense fallback={<AccountsSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <Content />
     </Suspense>
   );

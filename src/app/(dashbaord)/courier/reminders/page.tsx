@@ -1,7 +1,7 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import CourierRemindersView from "@/components/courier/CourierRemindersView";
-import CourierSkeleton from "@/components/courier/CourierSkeleton";
 import { getReminders } from "@/lib/api/reminders";
 
 async function Content() {
@@ -12,7 +12,7 @@ async function Content() {
 
 export default function CourierRemindersPage() {
   return (
-    <Suspense fallback={<CourierSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <Content />
     </Suspense>
   );

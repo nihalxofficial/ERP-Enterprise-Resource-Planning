@@ -1,6 +1,6 @@
 import { Suspense } from "react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
-import ReportsSkeleton from "@/components/reports/ReportsSkeleton";
 import ReportsView from "@/components/reports/ReportsView";
 import { backendFetch } from "@/lib/core/server";
 import type { ReportRangeKey, ReportsData } from "@/types";
@@ -31,7 +31,7 @@ async function ReportsContent({ searchParams }: { searchParams: SearchParams }) 
 
 export default function ReportsPage(props: { searchParams: SearchParams }) {
   return (
-    <Suspense fallback={<ReportsSkeleton />}>
+    <Suspense fallback={<DashboardLoading />}>
       <ReportsContent searchParams={props.searchParams} />
     </Suspense>
   );
