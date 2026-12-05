@@ -37,9 +37,9 @@
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Admin defaults:</strong> every permission enabled.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Employee defaults:</strong> every non-delete permission enabled.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>User defaults:</strong> no dashboard permissions.</p>
-          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Editing:</strong> Admin toggles each action column per role and saves. Rows are roles; columns are 31 action permissions.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Editing:</strong> Admin toggles each action column per role and saves. Rows are roles; columns are 29 action permissions. Add/edit actions are consolidated as <code>manageOrder</code>, <code>manageProduct</code>, and <code>manageExpense</code>; bulk actions use <code>bulkManage</code> / <code>bulkDelete</code>.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Persistence:</strong> PostgreSQL <code>RolePermission</code> table; missing roles are created with defaults when loaded.</p>
-          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Enforcement:</strong> Express checks the signed-in user's role against <code>RolePermission</code> for every API route, so disabled CRUD permissions return 403.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Enforcement:</strong> Express checks the signed-in user's role against <code>RolePermission</code> for every API route, so disabled CRUD permissions return 403. View permissions default to true for admin and employee.</p>
         </div>
       </section>
 
