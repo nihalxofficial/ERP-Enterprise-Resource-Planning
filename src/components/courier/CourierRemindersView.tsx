@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  Calendar,
   Card,
+  DateField,
+  DatePicker,
   Input,
   Label,
   ListBox,
@@ -11,7 +14,14 @@ import {
   Select,
   TextArea,
   TextField,
+  TimeField,
+  type TimeValue,
 } from "@heroui/react";
+import {
+  parseDate,
+  parseTime,
+  type DateValue,
+} from "@internationalized/date";
 import {
   ArrowLeft,
   CalendarClock,
@@ -40,7 +50,10 @@ const TYPES = [
 function defaultDueAt() {
   const date = new Date(Date.now() + 60 * 60 * 1000);
   date.setMinutes(0, 0, 0);
-  return date.toISOString().slice(0, 16);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+    date.getDate(),
+  )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 function formatDue(value: string) {
@@ -79,6 +92,36 @@ export default function CourierRemindersView({
     dueAt: defaultDueAt(),
     note: "",
   });
+  const [dueDate, setDueDate] = useState<DateValue | null>(() =>
+    parseDate(defaultDueAt().slice(0, 10)),
+  );
+  const [dueTime, setDueTime] = useState<TimeValue | null>(() =>
+    parseTime(defaultDueAt().slice(11, 16)),
+  );
+
+  const changeDue = (date: DateValue | null, time: TimeValue | null) => {
+    setDueDate(date);
+    setDueTime(time);
+
+    if (!date || !time) {
+      setForm((current) => ({ ...current, dueAt: "" }));
+      return;
+    }
+
+    const hour = String(time.hour).padStart(2, "0");
+    const minute = String(time.minute).padStart(2, "0");
+    setForm((current) => ({
+      ...current,
+      dueAt: `${date.toString()}T${hour}:${minute}`,
+    }));
+  };
+
+  const resetForm = () => {
+    const dueAt = defaultDueAt();
+    setForm({ type: "Exchange", referenceId: "", dueAt, note: "" });
+    setDueDate(parseDate(dueAt.slice(0, 10)));
+    setDueTime(parseTime(dueAt.slice(11, 16)));
+  };
 
   const submit = async () => {
     setSaving(true);
@@ -92,7 +135,7 @@ export default function CourierRemindersView({
         ),
       }));
       setOpen(false);
-      setForm({ type: "Exchange", referenceId: "", dueAt: defaultDueAt(), note: "" });
+      resetForm();
       toast.success("Reminder created.");
     } catch (requestError) {
       const message =
@@ -259,20 +302,84 @@ export default function CourierRemindersView({
             </Modal.Header>
             <Modal.Body>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Select fullWidth aria-label="Reminder type" value={form.type} onChange={(value) => setForm((c) => ({ ...c, type: String(value ?? "Exchange") }))}>
-                  <Label>Type</Label>
-                  <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
-                  <Select.Popover><ListBox>
-                    {TYPES.map((type) => (
-                      <ListBox.Item key={type.value} id={type.value} textValue={type.label}>
-                        {type.label}<ListBox.ItemIndicator />
-                      </ListBox.Item>
-                    ))}
-                  </ListBox></Select.Popover>
-                </Select>
-                <TextField name="dueAt" type="datetime-local" value={form.dueAt} onChange={(value) => setForm((c) => ({ ...c, dueAt: value }))}>
-                  <Label>Due at</Label><Input />
-                </TextField>
+                <div className="sm:col-span-2">
+                  <Select fullWidth aria-label="Reminder type" value={form.type} onChange={(value) => setForm((c) => ({ ...c, type: String(value ?? "Exchange") }))}>
+                    <Label>Type</Label>
+                    <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
+                    <Select.Popover><ListBox>
+                      {TYPES.map((type) => (
+                        <ListBox.Item key={type.value} id={type.value} textValue={type.label}>
+                          {type.label}<ListBox.ItemIndicator />
+                        </ListBox.Item>
+                      ))}
+                    </ListBox></Select.Popover>
+                  </Select>
+                </div>
+                <DatePicker
+                  isRequired
+                  className="w-full"
+                  name="dueDate"
+                  value={dueDate}
+                  onChange={(value) => changeDue(value, dueTime)}
+                >
+                  <Label>Due date</Label>
+                  <DateField.Group fullWidth>
+                    <DateField.Input>
+                      {(segment) => <DateField.Segment segment={segment} />}
+                    </DateField.Input>
+                    <DateField.Suffix>
+                      <DatePicker.Trigger>
+                        <DatePicker.TriggerIndicator />
+                      </DatePicker.Trigger>
+                    </DateField.Suffix>
+                  </DateField.Group>
+                  <DatePicker.Popover>
+                    <Calendar aria-label="Reminder due date">
+                      <Calendar.Header>
+                        <Calendar.YearPickerTrigger>
+                          <Calendar.YearPickerTriggerHeading />
+                          <Calendar.YearPickerTriggerIndicator />
+                        </Calendar.YearPickerTrigger>
+                        <Calendar.NavButton slot="previous" />
+                        <Calendar.NavButton slot="next" />
+                      </Calendar.Header>
+                      <Calendar.Grid>
+                        <Calendar.GridHeader>
+                          {(day) => (
+                            <Calendar.HeaderCell>{day}</Calendar.HeaderCell>
+                          )}
+                        </Calendar.GridHeader>
+                        <Calendar.GridBody>
+                          {(date) => <Calendar.Cell date={date} />}
+                        </Calendar.GridBody>
+                      </Calendar.Grid>
+                      <Calendar.YearPickerGrid>
+                        <Calendar.YearPickerGridBody>
+                          {({ year }) => (
+                            <Calendar.YearPickerCell year={year} />
+                          )}
+                        </Calendar.YearPickerGridBody>
+                      </Calendar.YearPickerGrid>
+                    </Calendar>
+                  </DatePicker.Popover>
+                </DatePicker>
+                <TimeField
+                  isRequired
+                  className="w-full"
+                  name="dueTime"
+                  value={dueTime}
+                  onChange={(value) => changeDue(dueDate, value)}
+                >
+                  <Label>Due time</Label>
+                  <TimeField.Group fullWidth>
+                    <TimeField.Input>
+                      {(segment) => <TimeField.Segment segment={segment} />}
+                    </TimeField.Input>
+                    <TimeField.Suffix>
+                      <Clock className="h-4 w-4 text-slate-400" />
+                    </TimeField.Suffix>
+                  </TimeField.Group>
+                </TimeField>
                 <div className="sm:col-span-2">
                   <TextField name="referenceId" value={form.referenceId} onChange={(value) => setForm((c) => ({ ...c, referenceId: value }))}>
                     <Label>Order / parcel reference</Label><Input placeholder="Order ID, invoice, consignment ID" />

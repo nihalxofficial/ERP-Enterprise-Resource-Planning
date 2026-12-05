@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import {
+  Calendar,
   Card,
+  DateField,
+  DatePicker,
   Input,
   Label,
   ListBox,
@@ -11,6 +14,7 @@ import {
   TextArea,
   TextField,
 } from "@heroui/react";
+import { parseDate, type DateValue } from "@internationalized/date";
 import { Plus, Receipt, Trash2, Wallet } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
@@ -26,7 +30,23 @@ interface ExpensesViewProps {
   currencySymbol: string;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+function today() {
+  const date = new Date();
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function blankForm() {
+  return {
+    date: today(),
+    category: "Misc",
+    amount: "",
+    paymentMethod: "",
+    referenceId: "",
+    note: "",
+    createdBy: "Admin",
+  };
+}
 
 export default function ExpensesView({
   initialData,
@@ -39,18 +59,18 @@ export default function ExpensesView({
   const [deleteTarget, setDeleteTarget] = useState<ExpenseItem | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const [form, setForm] = useState({
-    date: today(),
-    category: "Misc",
-    amount: "",
-    paymentMethod: "",
-    referenceId: "",
-    note: "",
-    createdBy: "Admin",
-  });
+  const [form, setForm] = useState(blankForm);
+  const [dateValue, setDateValue] = useState<DateValue | null>(
+    parseDate(today()),
+  );
 
   const setField = (key: keyof typeof form, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
+  };
+
+  const changeDate = (value: DateValue | null) => {
+    setDateValue(value);
+    setField("date", value ? value.toString() : "");
   };
 
   const submit = async () => {
@@ -69,15 +89,9 @@ export default function ExpensesView({
         totalAmount: current.totalAmount + result.item.amount,
       }));
       setOpen(false);
-      setForm({
-        date: today(),
-        category: "Misc",
-        amount: "",
-        paymentMethod: "",
-        referenceId: "",
-        note: "",
-        createdBy: "Admin",
-      });
+      const next = blankForm();
+      setForm(next);
+      setDateValue(parseDate(next.date));
       toast.success("Expense created.");
     } catch (requestError) {
       const message =
@@ -253,15 +267,54 @@ export default function ExpensesView({
             </Modal.Header>
             <Modal.Body>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <TextField
+                <DatePicker
+                  isRequired
+                  className="w-full"
                   name="date"
-                  type="date"
-                  value={form.date}
-                  onChange={(value) => setField("date", value)}
+                  value={dateValue}
+                  onChange={changeDate}
                 >
                   <Label>Date</Label>
-                  <Input />
-                </TextField>
+                  <DateField.Group fullWidth>
+                    <DateField.Input>
+                      {(segment) => <DateField.Segment segment={segment} />}
+                    </DateField.Input>
+                    <DateField.Suffix>
+                      <DatePicker.Trigger>
+                        <DatePicker.TriggerIndicator />
+                      </DatePicker.Trigger>
+                    </DateField.Suffix>
+                  </DateField.Group>
+                  <DatePicker.Popover>
+                    <Calendar aria-label="Expense date">
+                      <Calendar.Header>
+                        <Calendar.YearPickerTrigger>
+                          <Calendar.YearPickerTriggerHeading />
+                          <Calendar.YearPickerTriggerIndicator />
+                        </Calendar.YearPickerTrigger>
+                        <Calendar.NavButton slot="previous" />
+                        <Calendar.NavButton slot="next" />
+                      </Calendar.Header>
+                      <Calendar.Grid>
+                        <Calendar.GridHeader>
+                          {(day) => (
+                            <Calendar.HeaderCell>{day}</Calendar.HeaderCell>
+                          )}
+                        </Calendar.GridHeader>
+                        <Calendar.GridBody>
+                          {(date) => <Calendar.Cell date={date} />}
+                        </Calendar.GridBody>
+                      </Calendar.Grid>
+                      <Calendar.YearPickerGrid>
+                        <Calendar.YearPickerGridBody>
+                          {({ year }) => (
+                            <Calendar.YearPickerCell year={year} />
+                          )}
+                        </Calendar.YearPickerGridBody>
+                      </Calendar.YearPickerGrid>
+                    </Calendar>
+                  </DatePicker.Popover>
+                </DatePicker>
 
                 <Select
                   fullWidth
