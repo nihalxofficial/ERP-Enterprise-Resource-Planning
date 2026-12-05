@@ -27,7 +27,7 @@
         </p>
         <div class="mt-4 grid gap-3 sm:grid-cols-3">
           <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Route</p><p class="mt-1"><code>/products</code> · <code>/products/[id]</code> · <code>/products/add</code> · <code>/products/categories</code> · <code>/products/categories/add</code> · <code>/products/returns</code></p></div>
-          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Data builder</p><p class="mt-1"><code>src/lib/products.ts</code></p></div>
+          <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">Data builder</p><p class="mt-1"><code>src/app/(dashbaord)/products/page.tsx</code></p></div>
           <div class="soft rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px]"><p class="font-bold text-slate-800">APIs</p><p class="mt-1"><code>Server Actions</code></p></div>
         </div>
       </section>
@@ -143,8 +143,8 @@
         <p class="mt-1 text-[11px] font-semibold uppercase tracking-wider text-amber-600">/products/returns · inside Inventory</p>
         <p class="mt-2 text-[12px] leading-6 text-slate-600">
           Lists recent cancelled WooCommerce orders and lets Admin restore stock (single row or bulk selection) back into
-          WooCommerce simple products or variations via <code>restoreProductStocks</code>. Tracking which parcels were
-          barcode-scanned as &ldquo;Received&rdquo; on Courier &rarr; Barcode Scan requires a database.
+          WooCommerce simple products or variations via <code>restoreProductStocks</code>. Received-scan history and
+          automatic return charges are not built; see <a href="gaps.html" class="font-semibold text-indigo-600">Not built / impossible</a>.
         </p>
       </section>
 
@@ -169,6 +169,7 @@
           <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Where does stock live?</summary><p class="mt-2 text-slate-500">In WooCommerce. The ERP reads/writes via the Woo API only.</p></details>
           <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Why does a variable product fail bulk stock?</summary><p class="mt-2 text-slate-500">Bulk stock updates the parent. If the parent does not manage stock, use the variation rows in detail.</p></details>
           <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Does deleting a product remove its orders?</summary><p class="mt-2 text-slate-500">No. Order history remains in WooCommerce.</p></details>
+          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Is there stock movement history?</summary><p class="mt-2 text-slate-500">No. Woo remains the stock source of truth; ERP stock history and low-stock alert logs are not built.</p></details>
         </div>
       </section>
     </main>

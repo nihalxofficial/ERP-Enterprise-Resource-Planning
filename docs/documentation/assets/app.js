@@ -13,6 +13,14 @@ const icon = {
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>',
   accounts:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M3 7h18v12H3z"/><path d="M3 10h18"/><path d="M16 15h2"/></svg>',
+  employees:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>',
+  settings:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2 2-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V20h-3v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-2-2 .1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H4v-3h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 2-2 .1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V4h3v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 2 2-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1v3h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>',
+  auth:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg>',
+  gaps:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>',
   integrations:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M9 7V4M15 7V4M7 7h10v5a5 5 0 0 1-10 0V7ZM12 17v3"/></svg>',
   faq:
@@ -28,6 +36,10 @@ const pages = [
   { id: "customers", href: "customers.html", label: "Customers", group: "Pages", icon: icon.customers },
   { id: "courier", href: "courier.html", label: "Courier", group: "Pages", icon: icon.courier },
   { id: "accounts", href: "accounts.html", label: "Accounts", group: "Pages", icon: icon.accounts },
+  { id: "employees", href: "employees.html", label: "Employees", group: "Pages", icon: icon.employees },
+  { id: "settings", href: "settings.html", label: "Settings", group: "Pages", icon: icon.settings },
+  { id: "auth", href: "auth.html", label: "Login & roles", group: "Pages", icon: icon.auth },
+  { id: "gaps", href: "gaps.html", label: "Not built / impossible", group: "Reference", icon: icon.gaps },
   { id: "integrations", href: "integrations.html", label: "Woo + SteadFast", group: "Reference", icon: icon.integrations },
   { id: "faq", href: "faq.html", label: "Global FAQ", group: "Reference", icon: icon.faq },
 ];
@@ -49,8 +61,8 @@ if (header) {
           </span>
         </a>
         <div class="hidden items-center gap-2 text-[11px] font-semibold text-slate-500 sm:flex">
-          <span class="pill rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-emerald-700">Implemented pages</span>
-          <span class="pill rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Updated 03 Dec 2026</span>
+          <span class="pill rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-emerald-700">Implemented + scope</span>
+          <span class="pill rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">Updated 05 Dec 2026</span>
         </div>
       </div>
       <div id="site-mobile-nav" class="border-t border-slate-100 px-4 py-2 lg:hidden"></div>

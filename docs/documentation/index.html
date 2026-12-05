@@ -19,8 +19,8 @@
         <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-600">Commerce ERP</p>
         <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Page documentation</h1>
         <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
-          This documentation is split into separate site pages. The sidebar only lists the main pages.
-          Subpages are explained inside the page they belong to.
+          This documentation is split into separate site pages. Implemented pages, login/roles, and the scope page
+          are all listed in the sidebar. Subpages are explained inside the page they belong to.
         </p>
 
         <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -66,33 +66,56 @@
             <span class="mt-0.5 block text-[11px] text-slate-500">Sales trend, courier outcomes, CSV export.</span>
             <span class="mt-2 block text-[10px] text-slate-400">/reports</span>
           </a>
+          <a href="employees.html" class="soft rounded-2xl border border-slate-200 bg-white p-4 hover:text-indigo-600">
+            <span class="block text-[10px] font-bold uppercase tracking-[0.14em] text-indigo-600">Page 8</span>
+            <span class="mt-1 block text-sm font-extrabold text-slate-900">Employees</span>
+            <span class="mt-0.5 block text-[11px] text-slate-500">User accounts, role changes, permissions.</span>
+            <span class="mt-2 block text-[10px] text-slate-400">/employees</span>
+          </a>
+          <a href="settings.html" class="soft rounded-2xl border border-slate-200 bg-white p-4 hover:text-indigo-600">
+            <span class="block text-[10px] font-bold uppercase tracking-[0.14em] text-indigo-600">Page 9</span>
+            <span class="mt-1 block text-sm font-extrabold text-slate-900">Settings</span>
+            <span class="mt-0.5 block text-[11px] text-slate-500">Role permission matrix; remaining settings scope.</span>
+            <span class="mt-2 block text-[10px] text-slate-400">/settings/permissions</span>
+          </a>
+          <a href="auth.html" class="soft rounded-2xl border border-slate-200 bg-white p-4 hover:text-indigo-600">
+            <span class="block text-[10px] font-bold uppercase tracking-[0.14em] text-indigo-600">Page 10</span>
+            <span class="mt-1 block text-sm font-extrabold text-slate-900">Login &amp; roles</span>
+            <span class="mt-0.5 block text-[11px] text-slate-500">Separate login/register, user/employee/admin, guards.</span>
+            <span class="mt-2 block text-[10px] text-slate-400">/auth/login · /auth/register</span>
+          </a>
+          <a href="gaps.html" class="soft rounded-2xl border border-rose-200 bg-rose-50/60 p-4 hover:text-rose-700">
+            <span class="block text-[10px] font-bold uppercase tracking-[0.14em] text-rose-600">Scope</span>
+            <span class="mt-1 block text-sm font-extrabold text-slate-900">Not built / impossible</span>
+            <span class="mt-0.5 block text-[11px] text-slate-600">Everything intentionally excluded from this build.</span>
+            <span class="mt-2 block text-[10px] text-slate-400">Scope page</span>
+          </a>
         </div>
       </section>
 
       <section class="soft rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-slate-900">Remaining DB Work vs. Not Possible via API</h2>
+        <h2 class="text-lg font-bold text-slate-900">Scope status</h2>
         <div class="mt-3 grid gap-3 text-[12px] sm:grid-cols-2">
-          <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800">
-            <p class="font-bold">Remaining (Requires Database)</p>
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800">
+            <p class="font-bold">Implemented in this build</p>
             <ul class="mt-2 list-disc space-y-1 pl-4">
-              <li>Dashboard &amp; Courier: Exchange &amp; Reschedule reminders</li>
-              <li>Orders: Employee assignment &amp; activity history</li>
-              <li>Inventory: Stock movement history &amp; low-stock alert logs</li>
-              <li>Customers: Internal staff notes</li>
-              <li>Courier: Delivered booking history, Cancel request logs, COD/Zone change logs, Resend links, Internal parcel notes, Barcode scan "Received" logs</li>
-              <li>Reports: Employee performance, Resend/Exchange counts, Cancel request report, Barcode return ratio</li>
+              <li>Dashboard, Orders, Inventory, Customers, Courier, Accounts, Reports</li>
+              <li>PostgreSQL expenses, product costs, reminders and today&apos;s reminder list</li>
+              <li>Net profit = gross profit minus recorded expenses and return charges</li>
+              <li>Employee accounts, admin role changes, permission matrix, 3 roles</li>
+              <li>Separate login/register, session guard, dashboard role guard</li>
             </ul>
           </div>
-          <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
-            <p class="font-bold">Not Possible via External APIs</p>
+          <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800">
+            <p class="font-bold">Not built or impossible</p>
             <ul class="mt-2 list-disc space-y-1 pl-4">
-              <li>SteadFast: Edit COD/address/zone/note on a booked parcel</li>
-              <li>SteadFast: Cancel or delete a booked parcel via API</li>
-              <li>SteadFast: Write delivery/return status from ERP</li>
-              <li>SteadFast: Fetch assigned rider name/phone or all historical delivered parcels</li>
-              <li>SteadFast: Automatic reschedule/exchange reminders</li>
-              <li>WooCommerce: Employee/role/attendance APIs</li>
+              <li>Courier cancel requests, COD/zone logs, internal notes, received scan logs</li>
+              <li>Employee attendance, work assignment, employee detail editing</li>
+              <li>Settings stores, activity log, automatic backup</li>
+              <li>Reports employee performance, resend/exchange/cancel-request reports</li>
+              <li>SteadFast booked-parcel edit/cancel/reschedule and rider data</li>
             </ul>
+            <a href="gaps.html" class="mt-3 inline-flex font-bold text-rose-700 underline">Open the full scope page →</a>
           </div>
         </div>
       </section>
