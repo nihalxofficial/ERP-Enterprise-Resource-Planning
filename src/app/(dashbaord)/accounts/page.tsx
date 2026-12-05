@@ -222,9 +222,6 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
                 <span className="font-semibold text-slate-900 tabular-nums">{value}</span>
               </div>
             ))}
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] leading-5 text-amber-800">
-              Expenses and return charges need a database and are not included yet.
-            </div>
           </div>
         </div>
       </div>

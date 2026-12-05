@@ -167,7 +167,7 @@ export default function CourierRemindersView({
             Exchange &amp; reschedule reminders
           </h1>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            Stored in PostgreSQL; SteadFast has no reminder API.
+            Keep exchange and reschedule follow-ups in one place.
           </p>
         </div>
         <Button variant="primary" onClick={() => setOpen(true)}>
@@ -253,7 +253,9 @@ export default function CourierRemindersView({
             <Modal.CloseTrigger />
             <Modal.Header>
               <Modal.Heading>Add reminder</Modal.Heading>
-              <p className="text-[11px] text-slate-500">Saved to PostgreSQL.</p>
+              <p className="text-[11px] text-slate-500">
+                Set the follow-up details below.
+              </p>
             </Modal.Header>
             <Modal.Body>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -295,7 +297,7 @@ export default function CourierRemindersView({
       <DeleteDialog
         open={deleteTarget !== null}
         title="Delete reminder?"
-        description="This removes the reminder from the ERP database."
+        description="This deletes the reminder permanently."
         confirmLabel="Delete reminder"
         busy={deleting}
         onClose={() => setDeleteTarget(null)}

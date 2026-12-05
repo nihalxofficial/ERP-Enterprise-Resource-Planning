@@ -126,7 +126,7 @@ export default function ExpensesView({
             Expenses
           </h1>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            Business expenses stored in the ERP database.
+            Track business expenses in one place.
           </p>
         </div>
         <Button variant="primary" onClick={() => setOpen(true)}>
@@ -169,7 +169,7 @@ export default function ExpensesView({
         <div className="border-b border-slate-100 px-5 py-4">
           <h2 className="text-sm font-bold text-slate-900">Expense records</h2>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            Expense data is stored in PostgreSQL, not WooCommerce/SteadFast.
+            Recorded business expenses.
           </p>
         </div>
         <div className="overflow-x-auto">
@@ -248,7 +248,7 @@ export default function ExpensesView({
             <Modal.Header>
               <Modal.Heading>Add expense</Modal.Heading>
               <p className="text-[11px] text-slate-500">
-                Saved directly to the ERP database.
+                Record the expense details below.
               </p>
             </Modal.Header>
             <Modal.Body>
@@ -367,7 +367,7 @@ export default function ExpensesView({
       <DeleteDialog
         open={deleteTarget !== null}
         title="Delete expense?"
-        description="This removes the expense from the ERP database."
+        description="This deletes the expense permanently."
         confirmLabel="Delete expense"
         busy={deleting}
         onClose={() => setDeleteTarget(null)}

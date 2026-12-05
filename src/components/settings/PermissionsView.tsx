@@ -124,8 +124,8 @@ export default function PermissionsView({
 
       <p className="text-[11px] text-slate-500">
         Admin has all permissions by default. Employee starts with operational
-        access. User has no dashboard permissions until promoted. Changes are
-        stored in PostgreSQL.
+        access. User has no dashboard permissions until promoted. Changes apply
+        immediately.
       </p>
     </div>
   );
