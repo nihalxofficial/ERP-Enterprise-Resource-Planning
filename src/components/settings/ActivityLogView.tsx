@@ -63,7 +63,7 @@ export default function ActivityLogView({
       </div>
 
       <div className="soft-panel overflow-hidden rounded-2xl">
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
           <SearchField
             aria-label="Search activity"
             className="w-64"
@@ -83,6 +83,7 @@ export default function ActivityLogView({
           <FilterSelect
             hideLabel
             label="Domain"
+            className="ml-auto"
             value={filters.domain}
             options={DOMAINS}
             onChange={(value) =>
@@ -92,11 +93,12 @@ export default function ActivityLogView({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-[12px]">
+          <table className="w-full min-w-[820px] text-left text-[12px]">
             <thead className="bg-slate-50/80 text-[10px] uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-4 py-3 font-bold">When</th>
                 <th className="px-4 py-3 font-bold">Actor</th>
+                <th className="px-4 py-3 font-bold">Role</th>
                 <th className="px-4 py-3 font-bold">Action</th>
                 <th className="px-4 py-3 font-bold">Entity</th>
               </tr>
@@ -111,11 +113,11 @@ export default function ActivityLogView({
                     <p className="font-semibold text-slate-800">
                       {item.actor || "System"}
                     </p>
-                    {item.actorRole && (
-                      <span className="mt-0.5 inline-flex rounded border border-indigo-100 bg-indigo-50 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-indigo-600">
-                        {item.actorRole}
-                      </span>
-                    )}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className="inline-flex rounded border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-600">
+                      {item.actorRole || "—"}
+                    </span>
                   </td>
                   <td className="px-4 py-3 font-semibold text-slate-800">
                     {item.action.replace(/_/g, " ")}
@@ -128,7 +130,7 @@ export default function ActivityLogView({
               ))}
               {initialData.items.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
                     No activity recorded yet.
                   </td>
                 </tr>
