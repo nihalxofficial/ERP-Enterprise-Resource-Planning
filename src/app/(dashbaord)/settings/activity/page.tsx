@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import ActivityLogView from "@/components/settings/ActivityLogView";
 import { getActivityLogs } from "@/lib/api/operations";
-import { requireAuth } from "@/lib/core/session";
+import { requirePermission } from "@/lib/core/session";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -12,7 +12,7 @@ function first(value: string | string[] | undefined): string {
 
 async function ActivityContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
-  await requireAuth("admin");
+  await requirePermission("viewActivity");
   const params = await searchParams;
   const pageRaw = Number(first(params.page));
   const data = await getActivityLogs({

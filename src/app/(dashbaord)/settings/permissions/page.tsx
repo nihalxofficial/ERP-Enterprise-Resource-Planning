@@ -3,11 +3,11 @@ import { connection } from "next/server";
 import AccountsSkeleton from "@/components/accounts/AccountsSkeleton";
 import PermissionsView from "@/components/settings/PermissionsView";
 import { getPermissions } from "@/lib/api/permissions";
-import { requireRole } from "@/lib/core/session";
+import { requirePermission } from "@/lib/core/session";
 
 async function Content() {
   await connection();
-  await requireRole("admin");
+  await requirePermission("managePermissions");
   const data = await getPermissions();
   return <PermissionsView initialData={data} />;
 }

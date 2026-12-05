@@ -142,10 +142,7 @@ export default function Sidebar({ isOpen, onClose, role }: SidebarProps) {
                   {group.ids.map((id) => {
                     const item = NAV_ITEM_MAP.get(id);
                     if (!item) return null;
-                    if (
-                      role !== "admin" &&
-                      (id === "employees" || id === "settings")
-                    ) {
+                    if (role !== "admin" && id === "employees") {
                       return null;
                     }
 

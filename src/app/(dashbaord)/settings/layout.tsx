@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { connection } from "next/server";
-import { requirePermission } from "@/lib/core/session";
+import { requireAuth } from "@/lib/core/session";
 
 export default async function SettingsLayout({
   children,
@@ -8,6 +8,6 @@ export default async function SettingsLayout({
   children: ReactNode;
 }) {
   await connection();
-  await requirePermission("manageSettings");
+  await requireAuth("admin", "employee");
   return children;
 }

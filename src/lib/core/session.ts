@@ -43,13 +43,21 @@ export async function requireRole(role: string) {
   return requireAuth(role);
 }
 
-export async function requirePermission(permission: string) {
+export async function getCurrentPermissions() {
   const user = await requireUser();
   const row = await prisma.rolePermission.findUnique({
     where: { role: user.role },
   });
+  return {
+    user,
+    permissions: (row ?? {}) as unknown as Record<string, unknown>,
+  };
+}
 
-  if (!row || !Boolean((row as unknown as Record<string, unknown>)[permission])) {
+export async function requirePermission(permission: string) {
+  const { user, permissions } = await getCurrentPermissions();
+
+  if (!Boolean(permissions[permission])) {
     redirect("/unauthorized");
   }
 

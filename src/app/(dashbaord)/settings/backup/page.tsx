@@ -1,7 +1,11 @@
+import { connection } from "next/server";
 import { DatabaseBackup } from "lucide-react";
 import Button from "@/components/ui/Button";
+import { requirePermission } from "@/lib/core/session";
 
-export default function BackupSettingsPage() {
+export default async function BackupSettingsPage() {
+  await connection();
+  await requirePermission("manageBackup");
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <div>

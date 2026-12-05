@@ -1,12 +1,16 @@
+import { connection } from "next/server";
 import { Store } from "lucide-react";
 import Button from "@/components/ui/Button";
+import { requirePermission } from "@/lib/core/session";
 
 const STORES = [
   { name: "Primary WooCommerce", domain: "shop.example.com", status: "Connected" },
   { name: "SteadFast Courier", domain: "steadfast.com.bd", status: "Connected" },
 ];
 
-export default function StoreSettingsPage() {
+export default async function StoreSettingsPage() {
+  await connection();
+  await requirePermission("manageStore");
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <div>
