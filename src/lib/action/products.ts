@@ -3,10 +3,10 @@
 import {
   getProductCategories,
   getProductCost,
+  getProductDetail,
   getProductVariations,
 } from "@/lib/api/products";
 import { backendMutation } from "@/lib/core/server";
-import { getProductDetail } from "@/lib/products";
 import type {
   ProductBulkStatusResult,
   ProductBulkStockInput,

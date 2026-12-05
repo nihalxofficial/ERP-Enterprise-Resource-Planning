@@ -6,7 +6,7 @@ import AccountsSkeleton from "@/components/accounts/AccountsSkeleton";
 import MonthlyRevenueChart from "@/components/accounts/MonthlyRevenueChart";
 import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
-import { getAccountsData } from "@/lib/accounts";
+import { getAccountsData } from "@/lib/api/accounts";
 import { formatMoney } from "@/lib/format";
 
 type SearchParams = Promise<{ range?: string | string[] }>;

@@ -1,7 +1,7 @@
 "use server";
 
+import { getOrderDetail } from "@/lib/api/orders";
 import { backendMutation } from "@/lib/core/server";
-import { getOrderDetail } from "@/lib/orders";
 import type {
   OrderBulkResult,
   OrderBulkUpdateInput,

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import ProductReturnRestockView from "@/components/products/ProductReturnRestockView";
 import ProductsSkeleton from "@/components/products/ProductsSkeleton";
-import { getReturnRestockCandidates } from "@/lib/products";
+import { getReturnRestockCandidates } from "@/lib/api/products";
 
 async function ReturnRestockContent() {
   await connection();

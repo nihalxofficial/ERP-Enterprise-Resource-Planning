@@ -12,7 +12,7 @@ import AccountsRangeTabs from "@/components/accounts/AccountsRangeTabs";
 import AccountsSkeleton from "@/components/accounts/AccountsSkeleton";
 import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
-import { getAccountsData } from "@/lib/accounts";
+import { getAccountsData } from "@/lib/api/accounts";
 import { formatMoney } from "@/lib/format";
 import type { AccountsData } from "@/types";
 

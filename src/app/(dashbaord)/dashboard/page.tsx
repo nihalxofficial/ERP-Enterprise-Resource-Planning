@@ -2,10 +2,37 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import DashboardSkeleton from "@/components/dashboard/DashboardSkeleton";
 import DashboardView from "@/components/dashboard/DashboardView";
-import {
-  getDashboardData,
-  normalizeDashboardRange,
-} from "@/lib/dashboard";
+import { backendFetch } from "@/lib/core/server";
+import type { DashboardData, DashboardRangeKey } from "@/types";
+
+const RANGES: DashboardRangeKey[] = [
+  "today",
+  "7days",
+  "30days",
+  "6months",
+  "1year",
+  "all",
+];
+
+function normalizeDashboardRange(
+  value: string | string[] | undefined,
+): DashboardRangeKey {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return RANGES.includes(raw as DashboardRangeKey)
+    ? (raw as DashboardRangeKey)
+    : "6months";
+}
+
+function getDashboardData(
+  rangeKey: DashboardRangeKey,
+  wooRangeKey: DashboardRangeKey,
+): Promise<DashboardData> {
+  const query = new URLSearchParams({
+    range: rangeKey,
+    wooRange: wooRangeKey,
+  });
+  return backendFetch<DashboardData>(`/dashboard?${query.toString()}`);
+}
 
 type SearchParams = Promise<{
   sf_range?: string | string[];

@@ -382,6 +382,21 @@ export interface ProductCreateResult {
   warnings: string[];
 }
 
+export interface ReturnRestockRow {
+  orderId: number;
+  orderNumber: string;
+  customerName: string;
+  status: string;
+  dateCreated: string;
+  items: Array<{
+    productId: number;
+    variationId?: number;
+    name: string;
+    quantity: number;
+  }>;
+  totalUnits: number;
+}
+
 export interface WooOrderBilling {
   first_name?: string;
   last_name?: string;

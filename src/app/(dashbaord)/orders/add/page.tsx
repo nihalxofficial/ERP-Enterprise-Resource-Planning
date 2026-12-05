@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import OrderCreateForm from "@/components/orders/OrderCreateForm";
 import OrdersSkeleton from "@/components/orders/OrdersSkeleton";
 import { getCurrencySymbol } from "@/lib/currency";
-import { getOrderProducts } from "@/lib/orders";
+import { getOrderProducts } from "@/lib/api/orders";
 
 async function AddOrderContent() {
   await connection();

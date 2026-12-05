@@ -25,7 +25,7 @@ import FilterSelect from "@/components/ui/FilterSelect";
 import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
 import { formatMoney } from "@/lib/format";
-import type { ReportRangeKey, ReportsData } from "@/lib/reports";
+import type { ReportRangeKey, ReportsData } from "@/types";
 
 const RANGE_OPTIONS = [
   { value: "7days", label: "Last 7 days" },

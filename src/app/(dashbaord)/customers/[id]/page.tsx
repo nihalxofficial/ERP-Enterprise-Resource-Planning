@@ -3,7 +3,21 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import CustomerDetailView from "@/components/customers/CustomerDetailView";
 import CustomersSkeleton from "@/components/customers/CustomersSkeleton";
-import { getCustomerDetail } from "@/lib/customers";
+import { backendFetch } from "@/lib/core/server";
+import type { CustomerDetail } from "@/types";
+
+async function getCustomerDetail(rawId: string): Promise<CustomerDetail | null> {
+  try {
+    return await backendFetch<CustomerDetail>(
+      `/customers/${encodeURIComponent(rawId)}`,
+    );
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("HTTP 404")) {
+      return null;
+    }
+    throw error;
+  }
+}
 
 async function CustomerDetailContent({
   params,

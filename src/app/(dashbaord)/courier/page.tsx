@@ -2,11 +2,36 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import CourierBookingsView from "@/components/courier/CourierBookingsView";
 import CourierSkeleton from "@/components/courier/CourierSkeleton";
-import {
-  getCourierBookingsData,
-  normalizeCourierFilter,
-} from "@/lib/courier";
-import type { CourierBookingsPageData } from "@/types";
+import { backendFetch } from "@/lib/core/server";
+import type {
+  CourierBookingsPageData,
+  CourierStateFilter,
+} from "@/types";
+
+const VALID_FILTERS: CourierStateFilter[] = [
+  "all",
+  "in_review",
+  "delivery_processing",
+  "cod_processing",
+  "return_requests",
+];
+
+function normalizeCourierFilter(value?: string): CourierStateFilter {
+  return VALID_FILTERS.includes(value as CourierStateFilter)
+    ? (value as CourierStateFilter)
+    : "all";
+}
+
+function getCourierBookingsData(
+  filter: CourierStateFilter = "all",
+  page = 1,
+): Promise<CourierBookingsPageData> {
+  const query = new URLSearchParams({
+    filter,
+    page: String(page),
+  });
+  return backendFetch<CourierBookingsPageData>(`/courier?${query.toString()}`);
+}
 
 type SearchParams = Promise<{
   state?: string | string[];

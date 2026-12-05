@@ -2,9 +2,25 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import ReportsSkeleton from "@/components/reports/ReportsSkeleton";
 import ReportsView from "@/components/reports/ReportsView";
-import { getReportsData, normalizeReportRange } from "@/lib/reports";
+import { backendFetch } from "@/lib/core/server";
+import type { ReportRangeKey, ReportsData } from "@/types";
 
 type SearchParams = Promise<{ range?: string | string[] }>;
+
+const RANGES: ReportRangeKey[] = ["7days", "30days", "6months", "1year"];
+
+function normalizeReportRange(raw?: string | string[]): ReportRangeKey {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return RANGES.includes(value as ReportRangeKey)
+    ? (value as ReportRangeKey)
+    : "30days";
+}
+
+function getReportsData(range: ReportRangeKey): Promise<ReportsData> {
+  return backendFetch<ReportsData>(
+    `/reports?range=${encodeURIComponent(range)}`,
+  );
+}
 
 async function ReportsContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();

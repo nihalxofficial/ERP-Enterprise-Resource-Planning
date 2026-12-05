@@ -8,7 +8,7 @@ import Button from "@/components/ui/Button";
 import DbNotice from "@/components/ui/DbNotice";
 import StatCard from "@/components/ui/StatCard";
 import { restoreProductStocks } from "@/lib/action/products";
-import type { ReturnRestockRow } from "@/lib/products";
+import type { ReturnRestockRow } from "@/types";
 
 function formatDate(value: string): string {
   const date = new Date(value);
