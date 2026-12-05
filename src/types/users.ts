@@ -1,4 +1,33 @@
 export type UserRole = "user" | "employee" | "admin";
+export type UserSortKey =
+  | "newest"
+  | "oldest"
+  | "name-asc"
+  | "name-desc"
+  | "role-asc";
+
+export interface UserListFilters {
+  q: string;
+  role: "all" | UserRole;
+  status: "all" | "active" | "suspended";
+  sort: UserSortKey;
+  page: number;
+}
+
+export interface ManagedUsersPageData {
+  users: ManagedUser[];
+  filters: UserListFilters;
+  page: number;
+  perPage: number;
+  totalPages: number;
+  totalResults: number;
+  stats: {
+    total: number;
+    admins: number;
+    employees: number;
+    users: number;
+  };
+}
 
 export interface ManagedUser {
   id: string;

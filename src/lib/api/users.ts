@@ -1,27 +1,16 @@
-import { prisma } from "@/lib/prisma";
-import type { ManagedUser } from "@/types";
+import { backendFetch } from "@/lib/core/server";
+import type { ManagedUsersPageData, UserListFilters } from "@/types";
 
-export async function listManagedUsers(): Promise<ManagedUser[]> {
-  const users = await prisma.user.findMany({
-    orderBy: [{ createdAt: "desc" }],
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      role: true,
-      status: true,
-      phone: true,
-      department: true,
-      designation: true,
-      employeeCode: true,
-      createdAt: true,
-      lastLoginAt: true,
-    },
+export function listManagedUsers(
+  filters: UserListFilters,
+): Promise<ManagedUsersPageData> {
+  const query = new URLSearchParams({
+    q: filters.q,
+    role: filters.role,
+    status: filters.status,
+    sort: filters.sort,
+    page: String(filters.page),
   });
 
-  return users.map((user) => ({
-    ...user,
-    createdAt: user.createdAt.toISOString(),
-    lastLoginAt: user.lastLoginAt?.toISOString() ?? null,
-  }));
+  return backendFetch<ManagedUsersPageData>(`/users?${query.toString()}`);
 }

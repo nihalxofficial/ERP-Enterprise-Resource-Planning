@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { backendMutation } from "@/lib/core/server";
 import { requireAuth } from "@/lib/core/session";
-import { prisma } from "@/lib/prisma";
 import type { UserRole } from "@/types";
 
 const ASSIGNABLE_ROLES: UserRole[] = ["user", "employee"];
@@ -21,26 +21,13 @@ export async function updateUserRole(
     throw new Error("Only User and Employee roles can be assigned.");
   }
 
-  const target = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { role: true },
-  });
-
-  if (!target) {
-    throw new Error("User not found.");
-  }
-
-  if (target.role === "admin") {
-    throw new Error("Admin roles cannot be changed.");
-  }
-
-  const updated = await prisma.user.update({
-    where: { id: userId },
-    data: { role },
-    select: { id: true, role: true },
-  });
+  const updated = await backendMutation<{ id: string; role: UserRole }>(
+    `/users/${encodeURIComponent(userId)}/role`,
+    { role },
+    "PATCH",
+  );
 
   revalidatePath("/employees");
 
-  return { id: updated.id, role: updated.role as UserRole };
+  return updated;
 }
