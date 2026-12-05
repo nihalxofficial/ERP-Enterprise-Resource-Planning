@@ -16,11 +16,7 @@ export default function PermissionsView({
   const [roles, setRoles] = useState(initialData.roles);
   const [savingRole, setSavingRole] = useState<string | null>(null);
 
-  const toggle = (
-    role: string,
-    key: string,
-    value: boolean,
-  ) => {
+  const toggle = (role: string, key: string, value: boolean) => {
     setRoles((current) =>
       current.map((row) =>
         row.role === role
@@ -59,42 +55,46 @@ export default function PermissionsView({
           </h1>
         </div>
         <p className="mt-0.5 text-[11px] text-slate-500">
-          Rows are roles; columns are actions. Toggle and save per role.
+          Columns are roles; rows are permissions. Toggle and save per role.
         </p>
       </div>
 
       <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">
         <div className="overflow-x-auto">
-          <table className="min-w-max text-left text-[11px]">
+          <table className="w-full min-w-max text-left text-[11px]">
             <thead className="bg-slate-50/80 text-[9px] uppercase tracking-wider text-slate-500">
               <tr>
-                <th className="sticky left-0 z-10 min-w-[150px] bg-slate-50 px-4 py-3 font-bold">
-                  Role
+                <th className="sticky left-0 z-10 min-w-[250px] bg-slate-50 px-4 py-3 font-bold">
+                  Permission
                 </th>
-                {initialData.permissions.map((permission) => (
+                {roles.map((role) => (
                   <th
-                    key={permission.key}
-                    className="min-w-[110px] px-3 py-3 font-bold"
+                    key={role.role}
+                    className="min-w-[120px] px-4 py-3 text-center font-bold capitalize"
                   >
-                    {permission.label}
+                    {role.role}
                   </th>
                 ))}
-                <th className="px-4 py-3 text-right font-bold">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {roles.map((row) => (
-                <tr key={row.role} className="hover:bg-slate-50">
-                  <td className="sticky left-0 z-10 bg-white px-4 py-3 font-semibold capitalize text-slate-900">
-                    {row.role}
+              {initialData.permissions.map((permission) => (
+                <tr key={permission.key} className="hover:bg-slate-50">
+                  <td className="sticky left-0 z-10 bg-white px-4 py-2.5">
+                    <p className="font-semibold text-slate-800">
+                      {permission.label}
+                    </p>
+                    <p className="mt-0.5 font-mono text-[9px] text-slate-400">
+                      {permission.key}
+                    </p>
                   </td>
-                  {initialData.permissions.map((permission) => (
-                    <td key={permission.key} className="px-3 py-3">
+                  {roles.map((role) => (
+                    <td key={role.role} className="px-4 py-2.5 text-center">
                       <Checkbox
-                        aria-label={`${row.role} ${permission.label}`}
-                        isSelected={Boolean(row.values[permission.key])}
+                        aria-label={`${role.role} ${permission.label}`}
+                        isSelected={Boolean(role.values[permission.key])}
                         onChange={(value) =>
-                          toggle(row.role, permission.key, value)
+                          toggle(role.role, permission.key, value)
                         }
                       >
                         <Checkbox.Content>
@@ -105,27 +105,33 @@ export default function PermissionsView({
                       </Checkbox>
                     </td>
                   ))}
-                  <td className="px-4 py-3 text-right">
+                </tr>
+              ))}
+              <tr className="bg-slate-50/60">
+                <td className="sticky left-0 z-10 bg-slate-50 px-4 py-3 text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                  Save
+                </td>
+                {roles.map((role) => (
+                  <td key={role.role} className="px-4 py-3 text-center">
                     <Button
                       variant="primary"
                       size="sm"
-                      isPending={savingRole === row.role}
-                      onClick={() => save(row.role)}
+                      isPending={savingRole === role.role}
+                      onClick={() => save(role.role)}
                     >
                       Save
                     </Button>
                   </td>
-                </tr>
-              ))}
+                ))}
+              </tr>
             </tbody>
           </table>
         </div>
       </div>
 
       <p className="text-[11px] text-slate-500">
-        Admin has all permissions by default. Employee starts with operational
-        access. User has no dashboard permissions until promoted. Changes apply
-        immediately.
+        Admin has all permissions. Employee starts with operational access. User
+        has no dashboard permissions until promoted. Changes apply immediately.
       </p>
     </div>
   );
