@@ -216,7 +216,7 @@ export default function Sidebar({ isOpen, onClose, role }: SidebarProps) {
                         </Link>
 
                         {showSublinks && (
-                          <div className="ml-11 mt-1 space-y-0.5 border-l border-slate-200 pl-3">
+                          <div className="ml-11 mt-2.5 space-y-0.5 border-l border-slate-200 pl-3">
                             {NAV_SUBLINKS[item.id].map((sublink) => (
                               <Link
                                 key={sublink.href}
