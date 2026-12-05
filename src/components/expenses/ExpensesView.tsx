@@ -20,6 +20,7 @@ import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import StatCard from "@/components/ui/StatCard";
+import TablePagination from "@/components/ui/TablePagination";
 import { EXPENSE_CATEGORIES } from "@/lib/expense-categories";
 import { createExpense, deleteExpense } from "@/lib/action/expenses";
 import { formatMoney } from "@/lib/format";
@@ -53,6 +54,7 @@ export default function ExpensesView({
   currencySymbol,
 }: ExpensesViewProps) {
   const [data, setData] = useState(initialData);
+  const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -131,6 +133,13 @@ export default function ExpensesView({
   };
 
   const categories = new Set(data.items.map((item) => item.category)).size;
+  const perPage = 10;
+  const totalPages = Math.max(1, Math.ceil(data.items.length / perPage));
+  const currentPage = Math.min(page, totalPages);
+  const pagedItems = data.items.slice(
+    (currentPage - 1) * perPage,
+    currentPage * perPage,
+  );
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
@@ -201,7 +210,7 @@ export default function ExpensesView({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {data.items.map((item) => (
+              {pagedItems.map((item) => (
                 <tr key={item.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3 text-slate-600">{item.date}</td>
                   <td className="px-4 py-3">
@@ -248,6 +257,15 @@ export default function ExpensesView({
             </tbody>
           </table>
         </div>
+        <TablePagination
+          page={currentPage}
+          totalPages={totalPages}
+          totalResults={data.items.length}
+          perPage={perPage}
+          loading={false}
+          itemLabel="expenses"
+          onPageChange={setPage}
+        />
       </div>
 
       <Modal.Backdrop

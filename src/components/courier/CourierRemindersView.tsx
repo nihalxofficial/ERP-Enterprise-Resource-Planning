@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   Calendar,
   Card,
@@ -35,6 +34,7 @@ import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import StatCard from "@/components/ui/StatCard";
+import TablePagination from "@/components/ui/TablePagination";
 import {
   createReminder,
   deleteReminder,
@@ -79,8 +79,8 @@ export default function CourierRemindersView({
 }: {
   initialData: RemindersData;
 }) {
-  const router = useRouter();
   const [data, setData] = useState(initialData);
+  const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -197,12 +197,19 @@ export default function CourierRemindersView({
   const today = data.items.filter(
     (item) => new Date(item.dueAt).toDateString() === new Date().toDateString(),
   ).length;
+  const perPage = 10;
+  const totalPages = Math.max(1, Math.ceil(data.items.length / perPage));
+  const currentPage = Math.min(page, totalPages);
+  const pagedItems = data.items.slice(
+    (currentPage - 1) * perPage,
+    currentPage * perPage,
+  );
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <Button variant="ghost" size="sm" onClick={() => router.push("/courier")}>
+          <Button variant="ghost" size="sm" href="/courier">
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to bookings
           </Button>
@@ -252,7 +259,7 @@ export default function CourierRemindersView({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {data.items.map((item) => (
+              {pagedItems.map((item) => (
                 <tr key={item.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3 font-semibold text-slate-800">{item.type}</td>
                   <td className="px-4 py-3 text-slate-600">{item.referenceId || "—"}</td>
@@ -288,6 +295,15 @@ export default function CourierRemindersView({
             </tbody>
           </table>
         </div>
+        <TablePagination
+          page={currentPage}
+          totalPages={totalPages}
+          totalResults={data.items.length}
+          perPage={perPage}
+          loading={false}
+          itemLabel="reminders"
+          onPageChange={setPage}
+        />
       </div>
 
       <Modal.Backdrop isOpen={open} onOpenChange={(isOpen) => !isOpen && setOpen(false)}>
