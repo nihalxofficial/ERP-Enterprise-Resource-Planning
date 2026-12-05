@@ -28,7 +28,6 @@ export default function DashboardShell({
         <Sidebar
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
-          role={user.role}
           permissions={permissions}
         />
       </Suspense>

@@ -179,7 +179,7 @@ export default function CustomerDetailView({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => router.push("/customers")}
+          href="/customers"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to customers

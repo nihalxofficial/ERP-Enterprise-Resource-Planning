@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Card, Chip, Input, Label, TextField } from "@heroui/react";
 import { ArrowLeft, ScanBarcode, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -9,7 +8,6 @@ import { lookupSteadfastTracking } from "@/lib/action/courier";
 import type { SteadfastTrackingResult } from "@/types";
 
 export default function CourierScanView() {
-  const router = useRouter();
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<SteadfastTrackingResult | null>(null);
@@ -46,7 +44,7 @@ export default function CourierScanView() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => router.push("/courier")}
+          href="/courier"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to bookings

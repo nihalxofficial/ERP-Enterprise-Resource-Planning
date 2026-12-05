@@ -131,7 +131,7 @@ export default function CourierAddView({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => router.push("/courier")}
+          href="/courier"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to bookings

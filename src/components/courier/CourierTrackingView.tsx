@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Card, Chip, Input, Label, TextField } from "@heroui/react";
 import { ArrowLeft, MapPin, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -24,7 +23,6 @@ export default function CourierTrackingView({
   initialQuery?: string;
   initialResult?: SteadfastTrackingResult | null;
 }) {
-  const router = useRouter();
   const [mode, setMode] = useState<"cid" | "invoice" | "tracking">(initialMode);
   const [query, setQuery] = useState(initialQuery);
   const [result, setResult] = useState<SteadfastTrackingResult | null>(
@@ -70,7 +68,7 @@ export default function CourierTrackingView({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => router.push("/courier")}
+          href="/courier"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to bookings

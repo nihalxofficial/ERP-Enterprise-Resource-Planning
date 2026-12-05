@@ -80,7 +80,7 @@ export default function ProductReturnRestockView({
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => router.push("/products")}
+            href="/products"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to inventory

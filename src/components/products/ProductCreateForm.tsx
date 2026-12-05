@@ -178,7 +178,7 @@ export default function ProductCreateForm({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => router.push("/products")}
+          href="/products"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to inventory
@@ -419,7 +419,7 @@ export default function ProductCreateForm({
         )}
 
         <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-4">
-          <Button variant="tertiary" onClick={() => router.push("/products")}>
+          <Button variant="tertiary" href="/products">
             Cancel
           </Button>
           <Button

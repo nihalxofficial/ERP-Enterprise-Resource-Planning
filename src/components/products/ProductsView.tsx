@@ -188,7 +188,7 @@ export default function ProductsView({
           </Button>
           <Button
             variant="primary"
-            onClick={() => router.push("/products/add")}
+            href="/products/add"
           >
             <Plus className="h-3.5 w-3.5" />
             Add product

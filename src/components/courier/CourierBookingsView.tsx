@@ -73,7 +73,7 @@ export default function CourierBookingsView({
           </Button>
           <Button
             variant="primary"
-            onClick={() => router.push("/courier/add")}
+            href="/courier/add"
           >
             <Plus className="h-3.5 w-3.5" />
             Add booking

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import Link from "next/link";
 
 type Variant =
   | "primary"
@@ -37,6 +38,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: Size;
   isPending?: boolean;
   isIconOnly?: boolean;
+  href?: string;
   children?: ReactNode;
 }
 
@@ -49,15 +51,25 @@ export default function Button({
   children,
   disabled,
   type = "button",
+  href,
   ...rest
 }: ButtonProps) {
   const layout = isIconOnly ? "h-8 w-8 p-0" : SIZES[size];
+  const classes = `inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${layout} ${className}`;
+
+  if (href) {
+    return (
+      <Link href={href} className={classes}>
+        {children}
+      </Link>
+    );
+  }
 
   return (
     <button
       type={type}
       disabled={disabled || isPending}
-      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${layout} ${className}`}
+      className={classes}
       {...rest}
     >
       {children}

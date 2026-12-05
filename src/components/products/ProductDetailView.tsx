@@ -273,7 +273,7 @@ const threshold = product.lowStockAmount ?? 2;
   return (
     <div className="mx-auto max-w-7xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button variant="ghost" size="sm" onClick={() => router.push("/products")}>
+        <Button variant="ghost" size="sm" href="/products">
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to inventory
         </Button>

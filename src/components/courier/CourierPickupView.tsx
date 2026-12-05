@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Card, Input, Label, TextArea, TextField } from "@heroui/react";
 import { ArrowLeft, Truck } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { createSteadfastPickupRequest } from "@/lib/action/courier";
 
 export default function CourierPickupView() {
-  const router = useRouter();
   const [address, setAddress] = useState("");
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
@@ -51,7 +49,7 @@ export default function CourierPickupView() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => router.push("/courier")}
+          href="/courier"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to bookings

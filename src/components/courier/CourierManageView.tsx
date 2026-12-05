@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Card, Chip, Input, Label, TextArea, TextField } from "@heroui/react";
 import { ArrowLeft, Pencil, Search, Send } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -30,7 +29,6 @@ interface EditableOrder {
 }
 
 export default function CourierManageView() {
-  const router = useRouter();
   const [orderIdInput, setOrderIdInput] = useState("");
   const [order, setOrder] = useState<EditableOrder | null>(null);
   const [loading, setLoading] = useState(false);
@@ -216,7 +214,7 @@ export default function CourierManageView() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => router.push("/courier")}
+          href="/courier"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to bookings

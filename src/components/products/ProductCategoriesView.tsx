@@ -65,7 +65,7 @@ export default function ProductCategoriesView({
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => router.push("/products")}
+            href="/products"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to inventory
@@ -81,7 +81,7 @@ export default function ProductCategoriesView({
         <Button
           variant="primary"
           size="md"
-          onClick={() => router.push("/products/categories/add")}
+          href="/products/categories/add"
         >
           <Plus className="h-3.5 w-3.5" />
           Add category

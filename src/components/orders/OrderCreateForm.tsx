@@ -108,7 +108,7 @@ export default function OrderCreateForm({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => router.push("/orders")}
+          href="/orders"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to orders
@@ -325,7 +325,7 @@ export default function OrderCreateForm({
           <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-4">
             <Button
               variant="tertiary"
-              onClick={() => router.push("/orders")}
+              href="/orders"
             >
               Cancel
             </Button>

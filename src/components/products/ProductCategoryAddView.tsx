@@ -69,7 +69,7 @@ export default function ProductCategoryAddView({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => router.push("/products/categories")}
+          href="/products/categories"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to categories
@@ -152,7 +152,7 @@ export default function ProductCategoryAddView({
         <div className="mt-5 flex justify-end gap-2">
           <Button
             variant="tertiary"
-            onClick={() => router.push("/products/categories")}
+            href="/products/categories"
           >
             Cancel
           </Button>

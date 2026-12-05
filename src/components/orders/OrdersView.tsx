@@ -293,7 +293,7 @@ export default function OrdersView({
 
           <Button
             variant="primary"
-            onClick={() => router.push("/orders/add")}
+            href="/orders/add"
           >
             <Plus className="h-3.5 w-3.5" />
             New order
