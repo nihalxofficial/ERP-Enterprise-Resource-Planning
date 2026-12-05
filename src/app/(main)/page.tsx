@@ -365,13 +365,13 @@ const HomePage = async () => {
               <>
                 <Link
                   href="/auth/login"
-                  className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex h-9 items-center rounded-xl border border-indigo-100 bg-white/90 px-3.5 text-[11px] font-bold text-slate-700 shadow-[0_10px_24px_-20px_rgba(79,70,229,0.6)] backdrop-blur transition hover:-translate-y-0.5 hover:border-indigo-200 hover:text-indigo-700 hover:shadow-[0_14px_28px_-18px_rgba(79,70,229,0.55)]"
                 >
                   Sign in
                 </Link>
                 <Link
                   href="/auth/register"
-                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-3.5 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700"
+                  className="inline-flex h-9 items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 px-3.5 text-[11px] font-bold text-white shadow-[0_14px_28px_-16px_rgba(79,70,229,0.9)] transition hover:-translate-y-0.5 hover:from-indigo-700 hover:to-violet-700"
                 >
                   <span className="hidden sm:inline">Create account</span>
                   <span className="sm:hidden">Register</span>
@@ -408,7 +408,7 @@ const HomePage = async () => {
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <Link
                     href={user ? "/dashboard" : "/auth/login"}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 px-5 py-3 text-xs font-bold text-white shadow-[0_18px_34px_-20px_rgba(79,70,229,0.95)] transition hover:-translate-y-0.5 hover:from-indigo-700 hover:to-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
                   >
                     {user ? "Open dashboard" : "Sign in"}
                     <ArrowRight className="h-4 w-4" />
