@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import EmployeesView from "@/components/employees/EmployeesView";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { listManagedUsers } from "@/lib/api/users";
 import { requireAuth } from "@/lib/core/session";
 import type { UserListFilters, UserRole, UserSortKey } from "@/types";
@@ -67,13 +68,7 @@ export default function EmployeesPage({
   searchParams: SearchParams;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-7xl rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 soft-card">
-          Loading employees…
-        </div>
-      }
-    >
+    <Suspense fallback={<DashboardLoading />}>
       <EmployeesContent searchParams={searchParams} />
     </Suspense>
   );
