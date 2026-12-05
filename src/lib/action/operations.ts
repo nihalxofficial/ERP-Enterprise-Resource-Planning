@@ -210,22 +210,30 @@ export async function updateEmployeeTaskStatus(input: {
   return task;
 }
 
-export async function checkIn() {
-  const user = await requireAuth("admin", "employee");
+export async function checkIn(userId?: string) {
+  const actor = await requireAuth("admin", "employee");
+  const targetId = userId || actor.id;
+  if (targetId !== actor.id && actor.role !== "admin") {
+    throw new Error("You can only check in yourself.");
+  }
   const record = await backendMutation(
     "/users/attendance/check-in",
-    { userId: user.id },
+    { userId: targetId },
     "POST",
   );
   revalidatePath("/employees/attendance");
   return record;
 }
 
-export async function checkOut() {
-  const user = await requireAuth("admin", "employee");
+export async function checkOut(userId?: string) {
+  const actor = await requireAuth("admin", "employee");
+  const targetId = userId || actor.id;
+  if (targetId !== actor.id && actor.role !== "admin") {
+    throw new Error("You can only check out yourself.");
+  }
   const record = await backendMutation(
     "/users/attendance/check-out",
-    { userId: user.id },
+    { userId: targetId },
     "POST",
   );
   revalidatePath("/employees/attendance");

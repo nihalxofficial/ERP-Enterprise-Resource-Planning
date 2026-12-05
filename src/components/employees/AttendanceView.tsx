@@ -16,19 +16,21 @@ export default function AttendanceView({
   records,
   currentUserId,
   dateKey,
+  isAdmin,
 }: {
   records: AttendanceRecord[];
   currentUserId: string;
   dateKey: string;
+  isAdmin: boolean;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const mine = records.find((record) => record.userId === currentUserId);
 
-  const run = async (action: "in" | "out") => {
+  const run = async (action: "in" | "out", userId?: string) => {
     try {
-      if (action === "in") await checkIn();
-      else await checkOut();
+      if (action === "in") await checkIn(userId);
+      else await checkOut(userId);
       toast.success(action === "in" ? "Checked in." : "Checked out.");
       startTransition(() => router.refresh());
     } catch (error) {
@@ -80,6 +82,7 @@ export default function AttendanceView({
                 <th className="px-4 py-3 font-bold">Check in</th>
                 <th className="px-4 py-3 font-bold">Check out</th>
                 <th className="px-4 py-3 font-bold">Status</th>
+                {isAdmin && <th className="px-4 py-3 text-right font-bold">Action</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -107,11 +110,37 @@ export default function AttendanceView({
                       {record.status}
                     </span>
                   </td>
+                  {isAdmin && (
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-1">
+                        {!record.checkIn && (
+                          <Button
+                            size="sm"
+                            variant="tertiary"
+                            disabled={isPending}
+                            onClick={() => run("in", record.userId)}
+                          >
+                            Check in
+                          </Button>
+                        )}
+                        {record.checkIn && !record.checkOut && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled={isPending}
+                            onClick={() => run("out", record.userId)}
+                          >
+                            Check out
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
               {records.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={isAdmin ? 6 : 5} className="px-4 py-10 text-center text-slate-500">
                     No attendance records for today.
                   </td>
                 </tr>

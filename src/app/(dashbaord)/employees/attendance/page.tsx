@@ -13,12 +13,17 @@ function todayKey() {
 async function AttendanceContent() {
   await connection();
   const user = await requireAuth("admin", "employee");
-  const data = await getAttendance({ dateKey: todayKey() });
+  const isAdmin = user.role === "admin";
+  const data = await getAttendance({
+    dateKey: todayKey(),
+    ...(isAdmin ? {} : { userId: user.id }),
+  });
   return (
     <AttendanceView
       records={data.items}
       currentUserId={user.id}
       dateKey={data.dateKey}
+      isAdmin={isAdmin}
     />
   );
 }

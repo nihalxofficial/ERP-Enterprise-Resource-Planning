@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 export async function getUserSession(requestHeaders?: Headers) {
   const session = await auth.api.getSession({
@@ -40,4 +41,17 @@ export async function requireAuth(...roles: string[]) {
 
 export async function requireRole(role: string) {
   return requireAuth(role);
+}
+
+export async function requirePermission(permission: string) {
+  const user = await requireUser();
+  const row = await prisma.rolePermission.findUnique({
+    where: { role: user.role },
+  });
+
+  if (!row || !Boolean((row as unknown as Record<string, unknown>)[permission])) {
+    redirect("/unauthorized");
+  }
+
+  return user;
 }

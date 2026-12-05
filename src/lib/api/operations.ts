@@ -102,6 +102,7 @@ export function getAttendance(filters: {
   q?: string;
   status?: string;
   dateKey?: string;
+  userId?: string;
 }): Promise<{
   items: AttendanceRecord[];
   dateKey: string;
