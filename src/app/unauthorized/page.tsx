@@ -12,13 +12,14 @@ export default function UnauthorizedPage() {
           Unauthorized
         </h1>
         <p className="mt-2 text-sm text-slate-500">
-          Your account does not have permission to open this page.
+          Your account does not have permission to open this page. Ask an admin
+          to change your role if you need dashboard access.
         </p>
         <Link
-          href="/dashboard"
+          href="/"
           className="mt-6 inline-flex rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-700"
         >
-          Back to dashboard
+          Back to home
         </Link>
       </div>
     </div>

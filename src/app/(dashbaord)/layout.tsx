@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { connection } from "next/server";
 import DashboardShell from "@/components/dashboard/DashboardShell";
-import { requireUser } from "@/lib/core/session";
+import { requireAuth } from "@/lib/core/session";
 
 export default async function DashboardLayout({
   children,
@@ -9,7 +9,17 @@ export default async function DashboardLayout({
   children: ReactNode;
 }) {
   await connection();
-  await requireUser();
+  const user = await requireAuth("admin", "employee");
 
-  return <DashboardShell>{children}</DashboardShell>;
+  return (
+    <DashboardShell
+      user={{
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      }}
+    >
+      {children}
+    </DashboardShell>
+  );
 }

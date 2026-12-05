@@ -34,13 +34,14 @@ export const SIDEBAR_NAV_ITEMS: NavItem[] = [
   { id: "courier", label: "Courier", href: "/courier" },
   { id: "accounts", label: "Accounts", href: "/accounts" },
   { id: "reports", label: "Reports", href: "/reports" },
-  { id: "employees", label: "Employees", href: "#" },
+  { id: "employees", label: "Employees", href: "/employees" },
   { id: "settings", label: "Settings", href: "/settings/permissions" },
 ];
 
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
+  role: string;
 }
 
 const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -73,7 +74,7 @@ const NAV_GROUPS: { label: string; ids: string[] }[] = [
   },
 ];
 
-export default function Sidebar({ isOpen, onClose }: SidebarProps) {
+export default function Sidebar({ isOpen, onClose, role }: SidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
@@ -141,6 +142,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                   {group.ids.map((id) => {
                     const item = NAV_ITEM_MAP.get(id);
                     if (!item) return null;
+                    if (
+                      role !== "admin" &&
+                      (id === "employees" || id === "settings")
+                    ) {
+                      return null;
+                    }
 
                     const isActive =
                       item.href !== "#" &&

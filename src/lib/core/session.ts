@@ -28,12 +28,16 @@ export async function requireUser() {
   return user;
 }
 
-export async function requireRole(role: string) {
+export async function requireAuth(...roles: string[]) {
   const user = await requireUser();
 
-  if (user.role !== role) {
+  if (roles.length > 0 && !roles.includes(user.role)) {
     redirect("/unauthorized");
   }
 
   return user;
+}
+
+export async function requireRole(role: string) {
+  return requireAuth(role);
 }

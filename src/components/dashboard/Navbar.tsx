@@ -5,9 +5,22 @@ import { Bell, ChevronDown, ChevronRight, Menu, Search } from "lucide-react";
 
 interface NavbarProps {
   onMenuClick: () => void;
+  user: {
+    name: string;
+    email: string;
+    role: string;
+  };
 }
 
-export default function Navbar({ onMenuClick }: NavbarProps) {
+export default function Navbar({ onMenuClick, user }: NavbarProps) {
+  const initials =
+    user.name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("") || "U";
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 shadow-[0_12px_30px_-28px_rgba(15,23,42,0.45)] backdrop-blur-xl">
       <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
@@ -71,17 +84,17 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             <span className="relative">
               <Avatar size="sm" className="bg-indigo-600 text-white">
                 <Avatar.Fallback className="bg-indigo-600 text-[11px] font-bold text-white">
-                  AU
+                  {initials}
                 </Avatar.Fallback>
               </Avatar>
               <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" />
             </span>
             <span className="hidden text-left lg:block">
-              <span className="block text-xs font-semibold text-slate-900">
-                Admin User
+              <span className="block max-w-[140px] truncate text-xs font-semibold text-slate-900">
+                {user.name}
               </span>
-              <span className="block text-[10px] font-medium text-slate-500">
-                Operations
+              <span className="block text-[10px] font-medium capitalize text-slate-500">
+                {user.role}
               </span>
             </span>
             <ChevronDown className="hidden h-3.5 w-3.5 text-slate-400 lg:block" />

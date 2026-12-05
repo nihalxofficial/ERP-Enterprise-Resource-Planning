@@ -24,6 +24,7 @@ export * from "./accounts";
 export * from "./expenses";
 export * from "./reminders";
 export * from "./permissions";
+export * from "./users";
 
 export interface ChildrenProps {
   children: ReactNode;
