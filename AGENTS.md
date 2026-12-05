@@ -31,6 +31,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - `admin`: full access, including Employees role management and Settings.
 - Dashboard layout uses `requireAuth("admin", "employee")`; Employees uses `requireAuth("admin")`.
 - Admins can move accounts between `user` and `employee`; admin accounts and self-role changes are locked.
+- Express verifies the Better Auth JWT through JWKS, applies `requireAuth` + `requireRole("admin", "employee")` to the main API routes, and every route must add `requirePermission("<permission>")` for its read/create/update/delete action.
+- Permission checks read `RolePermission` by `User.role`; the reusable middleware lives in `erp-server/src/middlewares/auth.ts`.
 
 ## Page pattern (use for every page, always)
 

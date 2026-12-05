@@ -52,6 +52,7 @@
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Proxy guard:</strong> <code>src/proxy.ts</code> calls <code>getUserSession(request.headers)</code> instead of reading a cookie, then redirects guests to <code>/auth/login</code>.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Dashboard layout:</strong> <code>requireAuth("admin", "employee")</code>; <code>user</code> goes to <code>/unauthorized</code>.</p>
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Employees page:</strong> <code>requireAuth("admin")</code>. Admin can move accounts between <code>user</code> and <code>employee</code>; admin accounts and self-role changes are locked.</p>
+          <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Express API:</strong> verifies the Better Auth JWT via JWKS, applies <code>requireAuth</code> + <code>requireRole("admin", "employee")</code>, then checks <code>RolePermission</code> for the requested action with <code>requirePermission</code>.</p>
         </div>
       </section>
 
