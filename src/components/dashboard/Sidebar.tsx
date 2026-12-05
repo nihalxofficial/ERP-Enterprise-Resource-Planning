@@ -20,8 +20,10 @@ import {
   getActiveAccountSublink,
   getActiveCourierSublink,
   getActiveCustomerSublink,
+  getActiveEmployeeSublink,
   getActiveOrderSublink,
   getActiveProductSublink,
+  getActiveSettingsSublink,
   NAV_SUBLINKS,
 } from "@/lib/sidebar-sublinks";
 import { NavItem } from "@/types";
@@ -41,7 +43,7 @@ const SIDEBAR_NAV_ITEMS: NavItem[] = [
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
-  role: string;
+  permissions: Record<string, unknown>;
 }
 
 const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -74,7 +76,11 @@ const NAV_GROUPS: { label: string; ids: string[] }[] = [
   },
 ];
 
-export default function Sidebar({ isOpen, onClose, role }: SidebarProps) {
+export default function Sidebar({
+  isOpen,
+  onClose,
+  permissions,
+}: SidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
@@ -83,6 +89,8 @@ export default function Sidebar({ isOpen, onClose, role }: SidebarProps) {
   const activeCustomerSublink = getActiveCustomerSublink(pathname, searchParams);
   const activeCourierSublink = getActiveCourierSublink(pathname);
   const activeAccountSublink = getActiveAccountSublink(pathname);
+  const activeEmployeeSublink = getActiveEmployeeSublink(pathname);
+  const activeSettingsSublink = getActiveSettingsSublink(pathname);
 
   return (
     <>
@@ -142,14 +150,16 @@ export default function Sidebar({ isOpen, onClose, role }: SidebarProps) {
                   {group.ids.map((id) => {
                     const item = NAV_ITEM_MAP.get(id);
                     if (!item) return null;
-                    if (role !== "admin" && id === "employees") {
-                      return null;
-                    }
 
                     const isActive =
                       item.href !== "#" &&
                       (pathname === item.href ||
                         pathname.startsWith(`${item.href}/`));
+                    const itemHref =
+                      item.id === "employees" &&
+                      !Boolean(permissions.manageEmployees)
+                        ? "/employees/attendance"
+                        : item.href;
                     const Icon = NAV_ICONS[item.id] ?? Settings;
                     const activeSublink =
                       item.id === "orders"
@@ -162,7 +172,11 @@ export default function Sidebar({ isOpen, onClose, role }: SidebarProps) {
                               ? activeCourierSublink
                               : item.id === "accounts"
                                 ? activeAccountSublink
-                                : undefined;
+                                : item.id === "employees"
+                                  ? activeEmployeeSublink
+                                  : item.id === "settings"
+                                    ? activeSettingsSublink
+                                    : undefined;
 
                     const hasSublinks = Boolean(NAV_SUBLINKS[item.id]);
                     const showSublinks =
@@ -171,7 +185,7 @@ export default function Sidebar({ isOpen, onClose, role }: SidebarProps) {
                     return (
                       <Fragment key={item.id}>
                         <Link
-                          href={item.href}
+                          href={itemHref}
                           onClick={(event) => {
                             if (isActive && hasSublinks) {
                               event.preventDefault();
@@ -215,6 +229,8 @@ export default function Sidebar({ isOpen, onClose, role }: SidebarProps) {
                         {showSublinks && (
                           <div className="ml-11 mt-2.5 space-y-0.5 border-l border-slate-200 pl-3">
                             {NAV_SUBLINKS[item.id].map((sublink) => (
+                              sublink.permission &&
+                              !Boolean(permissions[sublink.permission]) ? null : (
                               <Link
                                 key={sublink.href}
                                 href={sublink.href}
@@ -227,6 +243,7 @@ export default function Sidebar({ isOpen, onClose, role }: SidebarProps) {
                               >
                                 {sublink.label}
                               </Link>
+                              )
                             ))}
                           </div>
                         )}

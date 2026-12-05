@@ -5,6 +5,7 @@ export interface SidebarSublink {
   href: string;
   path: string;
   match?: Record<string, string>;
+  permission?: string;
 }
 
 const ORDER_SUBLINKS: SidebarSublink[] = [
@@ -151,12 +152,62 @@ const ACCOUNTS_SUBLINKS: SidebarSublink[] = [
   { label: "Expenses", href: "/accounts/expenses", path: "/accounts/expenses" },
 ];
 
+const EMPLOYEE_SUBLINKS: SidebarSublink[] = [
+  {
+    label: "All Employees",
+    href: "/employees",
+    path: "/employees",
+    permission: "manageEmployees",
+  },
+  {
+    label: "Attendance",
+    href: "/employees/attendance",
+    path: "/employees/attendance",
+    permission: "viewDashboard",
+  },
+  {
+    label: "Tasks",
+    href: "/employees/tasks",
+    path: "/employees/tasks",
+    permission: "viewDashboard",
+  },
+];
+
+const SETTINGS_SUBLINKS: SidebarSublink[] = [
+  {
+    label: "Permissions",
+    href: "/settings/permissions",
+    path: "/settings/permissions",
+    permission: "managePermissions",
+  },
+  {
+    label: "Activity",
+    href: "/settings/activity",
+    path: "/settings/activity",
+    permission: "viewActivity",
+  },
+  {
+    label: "Stores",
+    href: "/settings/stores",
+    path: "/settings/stores",
+    permission: "manageStore",
+  },
+  {
+    label: "Backup",
+    href: "/settings/backup",
+    path: "/settings/backup",
+    permission: "manageBackup",
+  },
+];
+
 export const NAV_SUBLINKS: Record<string, SidebarSublink[]> = {
   orders: ORDER_SUBLINKS,
   products: PRODUCT_SUBLINKS,
   customers: CUSTOMER_SUBLINKS,
   courier: COURIER_SUBLINKS,
   accounts: ACCOUNTS_SUBLINKS,
+  employees: EMPLOYEE_SUBLINKS,
+  settings: SETTINGS_SUBLINKS,
 };
 
 function byHref(
@@ -301,4 +352,15 @@ export function getActiveCourierSublink(
     return byHref(COURIER_SUBLINKS, "/courier");
   }
   return undefined;
+}
+export function getActiveEmployeeSublink(
+  pathname: string,
+): SidebarSublink | undefined {
+  return byHref(EMPLOYEE_SUBLINKS, pathname);
+}
+
+export function getActiveSettingsSublink(
+  pathname: string,
+): SidebarSublink | undefined {
+  return byHref(SETTINGS_SUBLINKS, pathname);
 }

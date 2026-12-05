@@ -14,9 +14,11 @@ export interface DashboardUser {
 export default function DashboardShell({
   children,
   user,
+  permissions,
 }: {
   children: ReactNode;
   user: DashboardUser;
+  permissions: Record<string, unknown>;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -27,6 +29,7 @@ export default function DashboardShell({
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
           role={user.role}
+          permissions={permissions}
         />
       </Suspense>
       <div className="relative flex min-w-0 flex-1 flex-col">
