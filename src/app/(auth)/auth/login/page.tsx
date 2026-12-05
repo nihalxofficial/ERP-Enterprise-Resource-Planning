@@ -47,7 +47,7 @@ export default function LoginPage() {
   return (
     <SoftPage>
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="soft-panel-lg relative w-full max-w-md overflow-hidden rounded-[2rem] p-7 sm:p-9">
+        <div className="soft-panel-lg relative w-full max-w-lg overflow-hidden rounded-[2rem] p-7 sm:p-9">
           <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-400" />
           <div className="text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[1.25rem] bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-[0_18px_36px_-18px_rgba(79,70,229,0.85)]">
@@ -65,52 +65,64 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <form className="mt-6 space-y-4" onSubmit={submit}>
-          <TextField
-            isRequired
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={(value) => setForm((current) => ({ ...current, email: value }))}
+          <form
+            className="soft-panel-inset mt-6 space-y-4 rounded-2xl p-4 sm:p-5"
+            onSubmit={submit}
           >
-            <Label>Email</Label>
-            <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <Input className="soft-panel-inset rounded-xl pl-9" placeholder="you@example.com" />
-            </div>
-          </TextField>
+            <TextField
+              isRequired
+              className="w-full"
+              name="email"
+              type="email"
+              value={form.email}
+              onChange={(value) =>
+                setForm((current) => ({ ...current, email: value }))
+              }
+            >
+              <Label>Email</Label>
+              <div className="relative w-full">
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Input
+                  className="w-full rounded-xl border border-slate-200/80 bg-white pl-9 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+                  placeholder="you@example.com"
+                />
+              </div>
+            </TextField>
 
-          <TextField
-            isRequired
-            name="password"
-            type="password"
-            value={form.password}
-            onChange={(value) =>
-              setForm((current) => ({ ...current, password: value }))
-            }
-          >
-            <Label>Password</Label>
-            <div className="relative">
-              <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <Input className="soft-panel-inset rounded-xl pl-9" />
-            </div>
-          </TextField>
+            <TextField
+              isRequired
+              className="w-full"
+              name="password"
+              type="password"
+              value={form.password}
+              onChange={(value) =>
+                setForm((current) => ({ ...current, password: value }))
+              }
+            >
+              <Label>Password</Label>
+              <div className="relative w-full">
+                <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Input
+                  className="w-full rounded-xl border border-slate-200/80 bg-white pl-9 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+                />
+              </div>
+            </TextField>
 
-          {error && (
-            <p className="rounded-xl border border-rose-200/80 bg-rose-50/80 p-3 text-[11px] text-rose-700">
-              {error}
-            </p>
-          )}
+            {error && (
+              <p className="rounded-xl border border-rose-200/80 bg-rose-50/80 p-3 text-[11px] text-rose-700">
+                {error}
+              </p>
+            )}
 
-          <Button
-            type="submit"
-            variant="primary"
-            className="w-full rounded-xl py-3 shadow-[0_16px_34px_-18px_rgba(79,70,229,0.85)]"
-            isPending={loading}
-          >
-            Sign in
-          </Button>
-        </form>
+            <Button
+              type="submit"
+              variant="primary"
+              className="w-full rounded-xl py-3 shadow-[0_16px_34px_-18px_rgba(79,70,229,0.85)]"
+              isPending={loading}
+            >
+              Sign in
+            </Button>
+          </form>
 
         <p className="mt-5 text-center text-[11px] text-slate-500">
           New here?{" "}
