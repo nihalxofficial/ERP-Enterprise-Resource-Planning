@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Input, Label, TextField } from "@heroui/react";
-import { LockKeyhole, Mail, Sparkles } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, Mail, Sparkles } from "lucide-react";
 import Button from "@/components/ui/Button";
 import SoftPage from "@/components/ui/SoftPage";
 import { authClient } from "@/lib/auth-client";
@@ -13,6 +13,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [form, setForm] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
   const submit = async (event: React.FormEvent) => {
@@ -89,24 +90,36 @@ export default function LoginPage() {
               </div>
             </TextField>
 
-            <TextField
-              isRequired
-              className="w-full"
-              name="password"
-              type="password"
-              value={form.password}
-              onChange={(value) =>
-                setForm((current) => ({ ...current, password: value }))
-              }
-            >
-              <Label>Password</Label>
-              <div className="relative w-full">
-                <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <Input
-                  className="w-full rounded-xl border border-slate-200/80 bg-white pl-9 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
-                />
-              </div>
-            </TextField>
+              <TextField
+                isRequired
+                className="w-full"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                value={form.password}
+                onChange={(value) =>
+                  setForm((current) => ({ ...current, password: value }))
+                }
+              >
+                <Label>Password</Label>
+                <div className="relative w-full">
+                  <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    className="w-full rounded-xl border border-slate-200/80 bg-white pl-9 pr-10 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+                  />
+                  <button
+                    type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                    onClick={() => setShowPassword((current) => !current)}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-3.5 w-3.5" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                </div>
+              </TextField>
 
             {error && (
               <p className="rounded-xl border border-rose-200/80 bg-rose-50/80 p-3 text-[11px] text-rose-700">
