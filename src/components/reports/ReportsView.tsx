@@ -20,7 +20,6 @@ import {
   XCircle,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
-import DbNotice from "@/components/ui/DbNotice";
 import FilterSelect from "@/components/ui/FilterSelect";
 import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
@@ -263,7 +262,7 @@ export default function ReportsView({
         <h2 className="mb-3 text-sm font-bold text-slate-900">
           Employee Performance, Resend/Exchange &amp; Return Ratio Reports
         </h2>
-        <DbNotice message="Employee performance, Resend & Exchange counts, Cancel Request reports, and Barcode-Scan Return Ratio require a database (not provided by WooCommerce or SteadFast APIs)." />
+
       </div>
     </div>
   );

@@ -14,7 +14,6 @@ import {
   XCircle,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
-import DbNotice from "@/components/ui/DbNotice";
 import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
 import { formatMoney } from "@/lib/format";
@@ -215,14 +214,6 @@ export default function CustomerDetailView({
           iconClassName="bg-rose-50 text-rose-600"
           icon={<XCircle className="h-[18px] w-[18px]" />}
         />
-      </div>
-
-      {/* Internal Customer Notes (DB Required) */}
-      <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
-        <h2 className="mb-3 text-sm font-bold text-slate-900">
-          Internal Customer Notes
-        </h2>
-        <DbNotice message="Saving internal staff notes per customer requires a database." />
       </div>
 
       {/* Previous Order History */}

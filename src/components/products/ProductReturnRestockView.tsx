@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Card, Checkbox, Chip } from "@heroui/react";
 import { ArrowLeft, Boxes, PackageCheck, RotateCcw } from "lucide-react";
 import Button from "@/components/ui/Button";
-import DbNotice from "@/components/ui/DbNotice";
 import StatCard from "@/components/ui/StatCard";
 import { restoreProductStocks } from "@/lib/action/products";
 import type { ReturnRestockRow } from "@/types";
@@ -112,8 +111,6 @@ export default function ProductReturnRestockView({
           </Button>
         )}
       </div>
-
-      <DbNotice message="Tracking which returned parcels were barcode-scanned as 'Received' (on Courier → Barcode Scan) and preventing duplicate restocks requires a database. Currently showing recent WooCommerce cancelled orders for manual/bulk stock restoration." />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-2">
         <StatCard

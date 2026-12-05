@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Card, Chip, Input, Label, TextArea, TextField } from "@heroui/react";
 import { ArrowLeft, Pencil, Search, Send } from "lucide-react";
 import Button from "@/components/ui/Button";
-import DbNotice from "@/components/ui/DbNotice";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { createSteadfastOrder } from "@/lib/action/courier";
 import { loadOrderDetail, updateOrder } from "@/lib/action/orders";
@@ -172,8 +171,6 @@ export default function CourierManageView() {
           Load a WooCommerce order by ID to edit customer/zone details on the same order and resend as a new SteadFast consignment.
         </p>
       </div>
-
-      <DbNotice message="Saving Cancel Request logs, COD/Zone change logs, Internal Parcel Notes, and Resend history links requires a database. SteadFast does not allow editing or cancelling booked parcels via API." />
 
       <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">

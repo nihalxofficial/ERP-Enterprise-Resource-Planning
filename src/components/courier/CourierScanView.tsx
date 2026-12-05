@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Card, Chip, Input, Label, TextField } from "@heroui/react";
 import { ArrowLeft, ScanBarcode, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
-import DbNotice from "@/components/ui/DbNotice";
 import { lookupSteadfastTracking } from "@/lib/action/courier";
 import type { SteadfastTrackingResult } from "@/types";
 
@@ -59,8 +58,6 @@ export default function CourierScanView() {
           Scan returned or cancelled parcel barcodes to verify SteadFast status before warehouse receiving.
         </p>
       </div>
-
-      <DbNotice message="Database required to save 'Received' scan logs, receiver name, scan timestamp, bulk scan history, and return charge entries." />
 
       <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">

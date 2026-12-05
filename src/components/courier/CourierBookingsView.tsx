@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Chip } from "@heroui/react";
 import { Plus, RefreshCw, Search, Truck } from "lucide-react";
 import Button from "@/components/ui/Button";
-import DbNotice from "@/components/ui/DbNotice";
 import FilterSelect from "@/components/ui/FilterSelect";
 import TablePagination from "@/components/ui/TablePagination";
 import { formatMoney } from "@/lib/format";
@@ -93,8 +92,6 @@ export default function CourierBookingsView({
         states={data.states}
         currencySymbol={data.currencySymbol}
       />
-
-      <DbNotice message="SteadFast API only lists active states (In Review, Delivery Processing, COD Processing, Return Requests). Saving old delivered booking history permanently requires a database + webhook sync." />
 
       <section aria-labelledby="all-bookings-heading">
         <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">
