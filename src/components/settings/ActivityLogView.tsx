@@ -9,11 +9,15 @@ import TablePagination from "@/components/ui/TablePagination";
 import type { ActivityLogItem, OperationsPageData } from "@/types";
 
 const DOMAINS = [
-  { value: "all", label: "All activity" },
+  { value: "all", label: "All pages" },
+  { value: "dashboard", label: "Dashboard" },
   { value: "order", label: "Orders" },
-  { value: "product", label: "Products" },
+  { value: "product", label: "Inventory" },
+  { value: "customer", label: "Customers" },
   { value: "courier", label: "Courier" },
-  { value: "expense", label: "Expenses" },
+  { value: "expense", label: "Accounts" },
+  { value: "report", label: "Reports" },
+  { value: "employee", label: "Employees" },
   { value: "setting", label: "Settings" },
 ];
 
@@ -54,7 +58,7 @@ export default function ActivityLogView({
           </h1>
         </div>
         <p className="mt-0.5 text-[11px] text-slate-500">
-          Audit trail for order, product, courier, expense, and setting changes.
+          Audit trail across all main pages, with actor name and role.
         </p>
       </div>
 
@@ -104,7 +108,14 @@ export default function ActivityLogView({
                     {new Date(item.createdAt).toLocaleString()}
                   </td>
                   <td className="px-4 py-3 text-slate-600">
-                    {item.actor || "System"}
+                    <p className="font-semibold text-slate-800">
+                      {item.actor || "System"}
+                    </p>
+                    {item.actorRole && (
+                      <span className="mt-0.5 inline-flex rounded border border-indigo-100 bg-indigo-50 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-indigo-600">
+                        {item.actorRole}
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-3 font-semibold text-slate-800">
                     {item.action.replace(/_/g, " ")}

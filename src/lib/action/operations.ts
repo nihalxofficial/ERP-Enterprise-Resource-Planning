@@ -38,6 +38,7 @@ export async function createOrderAssignment(input: {
       ...input,
       actorId: actor.id,
       actorName: actor.name,
+      actorRole: actor.role,
     },
     "POST",
   );
@@ -51,7 +52,7 @@ export async function updateOrderAssignment(input: {
   const actor = await requireAuth("admin", "employee");
   return backendMutation<OrderAssignment>(
     `/orders/${input.orderId}/assignments/${input.assignmentId}`,
-    { status: input.status, actorId: actor.id, actorName: actor.name },
+    { status: input.status, actorId: actor.id, actorName: actor.name, actorRole: actor.role },
     "PATCH",
   );
 }
@@ -63,7 +64,7 @@ export async function deleteOrderAssignment(input: {
   const actor = await requireAuth("admin", "employee");
   return backendMutation(
     `/orders/${input.orderId}/assignments/${input.assignmentId}`,
-    { actorId: actor.id, actorName: actor.name },
+    { actorId: actor.id, actorName: actor.name, actorRole: actor.role },
     "DELETE",
   );
 }
@@ -90,6 +91,7 @@ export async function createCustomerNote(input: {
       note: input.note,
       phone: input.phone,
       createdBy: actor.name,
+      createdById: actor.id,
     },
     "POST",
   );
@@ -122,6 +124,7 @@ export async function createCancelRequest(input: {
   const item = await backendMutation("/courier/cancel-requests", {
     ...input,
     requestedBy: actor.name,
+    requestedById: actor.id,
   }, "POST");
   revalidatePath("/courier/operations");
   return item;
@@ -137,6 +140,7 @@ export async function updateCancelRequest(input: {
     status: input.status,
     note: input.note,
     actorName: actor.name,
+    actorId: actor.id,
   }, "PATCH");
   revalidatePath("/courier/operations");
   return item;
@@ -176,6 +180,7 @@ export async function createReceivedLog(input: {
   const item = await backendMutation("/courier/received", {
     ...input,
     scannedBy: actor.name,
+    scannedById: actor.id,
   }, "POST");
   revalidatePath("/courier/operations");
   revalidatePath("/accounts/expenses");
@@ -193,6 +198,8 @@ export async function createEmployeeTask(input: {
   const task = await backendMutation("/users/tasks", {
     ...input,
     createdBy: actor.name,
+    createdById: actor.id,
+    createdByRole: actor.role,
   }, "POST");
   revalidatePath("/employees/tasks");
   return task;
@@ -249,8 +256,13 @@ export async function updateEmployeeDetails(input: {
   employeeCode?: string;
   status?: string;
 }) {
-  await requireAuth("admin");
-  const user = await backendMutation(`/users/${input.id}`, input, "PATCH");
+  const actor = await requireAuth("admin");
+  const user = await backendMutation(`/users/${input.id}`, {
+    ...input,
+    actorId: actor.id,
+    actorName: actor.name,
+    actorRole: actor.role,
+  }, "PATCH");
   revalidatePath("/employees");
   return user;
 }

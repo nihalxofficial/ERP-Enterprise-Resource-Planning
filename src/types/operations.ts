@@ -161,6 +161,8 @@ export interface EmployeeTask {
 export interface ActivityLogItem {
   id: number;
   actor: string | null;
+  actorId: string | null;
+  actorRole: string | null;
   action: string;
   entity: string | null;
   entityId: string | null;

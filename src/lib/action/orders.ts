@@ -2,6 +2,7 @@
 
 import { getOrderDetail } from "@/lib/api/orders";
 import { backendMutation } from "@/lib/core/server";
+import { requireAuth } from "@/lib/core/session";
 import type {
   OrderBulkResult,
   OrderBulkUpdateInput,
@@ -59,5 +60,15 @@ export async function createOrderNote(
   id: number,
   input: OrderNoteInput,
 ): Promise<WooOrderNote> {
-  return backendMutation<WooOrderNote>(`/orders/${id}/notes`, input, "POST");
+  const actor = await requireAuth("admin", "employee");
+  return backendMutation<WooOrderNote>(
+    `/orders/${id}/notes`,
+    {
+      ...input,
+      actorId: actor.id,
+      actorName: actor.name,
+      actorRole: actor.role,
+    },
+    "POST",
+  );
 }
