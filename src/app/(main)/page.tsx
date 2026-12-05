@@ -10,7 +10,6 @@ import {
   BarChart3,
   BellRing,
   Boxes,
-  CheckCircle2,
   LayoutDashboard,
   RefreshCw,
   RotateCcw,
@@ -226,26 +225,86 @@ function FeatureCard({ feature }: { feature: Feature }) {
   );
 }
 
-function StepCard({ step }: { step: Step }) {
+const STEP_TONES = [
+  {
+    badge: "from-indigo-500 to-violet-500",
+    soft: "border-indigo-100 bg-indigo-50/80 text-indigo-600",
+    bar: "bg-indigo-500",
+    orb: "bg-indigo-300/30",
+  },
+  {
+    badge: "from-emerald-400 to-teal-500",
+    soft: "border-emerald-100 bg-emerald-50/80 text-emerald-600",
+    bar: "bg-emerald-500",
+    orb: "bg-emerald-300/30",
+  },
+  {
+    badge: "from-amber-400 to-orange-500",
+    soft: "border-amber-100 bg-amber-50/80 text-amber-600",
+    bar: "bg-amber-500",
+    orb: "bg-amber-300/30",
+  },
+];
+
+function StepCard({ step, index }: { step: Step; index: number }) {
   const Icon = step.Icon;
+  const tone = STEP_TONES[index % STEP_TONES.length];
 
   return (
-    <div className="soft-panel rounded-3xl border border-slate-200/70 bg-white/90 p-6">
-      <div className="flex items-start justify-between">
-        <span className="text-3xl font-bold tracking-tight text-slate-300">
-          {step.number}
-        </span>
-        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
-          <Icon className="h-4 w-4" />
-        </span>
-      </div>
-      <h3 className="mt-5 text-sm font-bold tracking-tight text-slate-900">
-        {step.title}
-      </h3>
-      <p className="mt-2 text-xs leading-relaxed text-slate-500">{step.copy}</p>
-      <div className="mt-5 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-600">
-        <CheckCircle2 className="h-3 w-3" />
-        {step.tag}
+    <div className="relative">
+      {index < STEPS.length - 1 && (
+        <span
+          aria-hidden
+          className="absolute -right-3 top-8 hidden h-px w-6 border-t border-dashed border-slate-300 lg:block"
+        />
+      )}
+      <div className="soft-panel relative h-full overflow-hidden rounded-[1.75rem] p-5">
+        <span
+          aria-hidden
+          className={`absolute -right-10 -top-10 h-28 w-28 rounded-full blur-2xl ${tone.orb}`}
+        />
+        <Icon className="absolute -bottom-3 -right-2 h-16 w-16 text-slate-900 opacity-[0.045]" />
+
+        <div className="relative flex items-start justify-between gap-3">
+          <span
+            className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br text-sm font-extrabold text-white shadow-[0_16px_32px_-20px_rgba(15,23,42,0.6)] ${tone.badge}`}
+          >
+            {step.number}
+          </span>
+          <span
+            className={`rounded-full border px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.14em] ${tone.soft}`}
+          >
+            {step.tag}
+          </span>
+        </div>
+
+        <div className="relative mt-5 flex items-center gap-3">
+          <span
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${tone.soft}`}
+          >
+            <Icon className="h-4 w-4" />
+          </span>
+          <h3 className="text-sm font-bold tracking-tight text-slate-900">
+            {step.title}
+          </h3>
+        </div>
+
+        <p className="relative mt-3 text-xs leading-relaxed text-slate-500">
+          {step.copy}
+        </p>
+
+        <div className="relative mt-5">
+          <div className="flex items-center justify-between text-[8px] font-bold uppercase tracking-[0.14em] text-slate-400">
+            <span>Step {index + 1}</span>
+            <span>{index + 1} / {STEPS.length}</span>
+          </div>
+          <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-100">
+            <div
+              className={`h-full rounded-full ${tone.bar}`}
+              style={{ width: `${((index + 1) / STEPS.length) * 100}%` }}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -589,15 +648,23 @@ const HomePage = async () => {
           </div>
 
           <div className="mt-10 grid gap-4 lg:grid-cols-3">
-            {STEPS.map((step) => (
-              <StepCard key={step.number} step={step} />
+            {STEPS.map((step, index) => (
+              <StepCard key={step.number} step={step} index={index} />
             ))}
           </div>
         </section>
 
         <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
-          <div className="soft-panel-lg rounded-[2rem] border border-white/20 bg-gradient-to-br from-indigo-600 via-indigo-500 to-violet-500 px-6 py-12 text-center text-white shadow-[0_40px_90px_-48px_rgba(79,70,229,0.8)] sm:px-10 sm:py-16">
-            <div className="mx-auto max-w-2xl">
+          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 via-indigo-500 to-violet-600 px-6 py-12 text-center text-white shadow-[0_40px_90px_-48px_rgba(79,70,229,0.8)] sm:px-10 sm:py-16">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/15 blur-3xl"
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-sky-300/20 blur-3xl"
+            />
+            <div className="relative mx-auto max-w-2xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-100">
                 <Sparkles className="h-3 w-3" />
                 Ready when you are
