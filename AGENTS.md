@@ -15,6 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **Data tables:** use custom semantic `<table>` markup with the project's flat enterprise styling. Do not use HeroUI `Table`.
 - **Pagination:** use the shared `src/components/ui/TablePagination.tsx` (built on HeroUI `Pagination`).
 - Do not hand-roll controls that HeroUI already provides (native `<select>`, custom modal shells, `window.confirm`).
+- **Date/time pickers:** use HeroUI v3 `DatePicker` + `Calendar` for dates and `TimeField` for times. Never use native `<input type="date">` or `type="datetime-local">`; convert selected `DateValue`/`TimeValue` values to the ISO strings the API expects.
 - Read the installed component docs in `node_modules/@heroui/react/docs/components/` before using a component; the API differs from HeroUI v1/v2.
 - Keep the flat enterprise visual style: white surfaces, slate borders, soft `shadow-sm`, indigo accents, no decorative animation.
 - **Accessibility:** every HeroUI field (`TextField`, `Select`, `Checkbox`, `SearchField`, `Pagination`) must have a visible `<Label>` or an `aria-label`. Icon-only buttons need `aria-label`. Check the browser console for React Aria label warnings before committing UI changes.
