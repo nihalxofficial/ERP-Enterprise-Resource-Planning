@@ -36,6 +36,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Each page has a **Server Component page** and a **Client Component**.
 - Server page: read params/searchParams, call `lib/api` read helpers and `lib/action` mutation helpers where needed, do page-specific data preparation, then pass prepared data as props.
 - Client Component: render UI and handle interactions only. Do not move data fetching, aggregation, or business calculation into it.
+- **Table query state:** for every database-backed table, search, filtering, and sorting must run in the Express backend. The client component only writes that state into URL search params; the server page reads `searchParams`, normalizes them, and passes them through a `lib/api` helper to the backend. Do not filter or sort rows in the browser or in the Next.js server page.
 - Express services own WooCommerce/SteadFast/DB access. Next.js must not call external APIs directly.
 - Keep `lib/api` read-only and `lib/action` mutation-only. Avoid adding page-local helper files when the server page can hold the page-specific logic.
 - Do not add a Next.js API route when a Server Action or server-page helper can call the Express API directly. `/api/auth/[...all]` is the required exception.
