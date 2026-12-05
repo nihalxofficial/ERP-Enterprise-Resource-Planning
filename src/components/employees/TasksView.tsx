@@ -82,7 +82,7 @@ export default function TasksView({
       {isAdmin && (
         <div className="soft-panel rounded-2xl p-4">
           <h2 className="text-xs font-bold text-slate-800">Assign a task</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-[220px_1fr]">
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <FilterSelect
               label="Employee"
               value={form.userId}
