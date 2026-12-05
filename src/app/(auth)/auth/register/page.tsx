@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Input, Label, TextField } from "@heroui/react";
 import {
+  ArrowLeft,
   Eye,
   EyeOff,
   LockKeyhole,
@@ -106,9 +107,18 @@ export default function RegisterPage() {
 
   return (
     <SoftPage>
-      <div className="flex flex-1 items-center justify-center px-4 py-5">
-        <div className="soft-panel-lg relative w-full max-w-lg overflow-hidden rounded-[2rem] p-5 sm:p-6">
-          <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-500" />
+      <div className="flex flex-1 items-center justify-center px-4 py-4">
+        <div className="w-full max-w-lg">
+          <Link
+            href="/"
+            className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/70 px-3 py-1.5 text-[10px] font-semibold text-slate-600 shadow-[0_10px_24px_-20px_rgba(15,23,42,0.5)] backdrop-blur transition hover:bg-white hover:text-indigo-600"
+          >
+            <ArrowLeft className="h-3 w-3" />
+            Back to home
+          </Link>
+
+          <div className="soft-panel-lg relative w-full overflow-hidden rounded-[2rem] p-4 sm:p-5">
+            <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-500" />
 
           <div className="text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[1.1rem] bg-gradient-to-br from-emerald-400 to-sky-500 text-white shadow-[0_16px_30px_-18px_rgba(14,165,233,0.8)]">
@@ -150,7 +160,7 @@ export default function RegisterPage() {
             </div>
           ) : (
             <form
-              className="soft-panel-inset mt-4 space-y-3 rounded-2xl p-3.5 sm:p-4"
+              className="soft-panel-inset mt-3.5 space-y-2.5 rounded-2xl p-3.5"
               onSubmit={submit}
             >
               <TextField
@@ -283,6 +293,7 @@ export default function RegisterPage() {
               </Link>
             </p>
           )}
+          </div>
         </div>
       </div>
     </SoftPage>
