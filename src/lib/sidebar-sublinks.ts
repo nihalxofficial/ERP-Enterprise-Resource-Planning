@@ -66,14 +66,9 @@ const PRODUCT_SUBLINKS: SidebarSublink[] = [
     path: "/products/returns",
   },
   {
-    label: "Stock History",
-    href: "/products/stock-history",
-    path: "/products/stock-history",
-  },
-  {
-    label: "Low Stock Alerts",
-    href: "/products/low-stock",
-    path: "/products/low-stock",
+    label: "Product History",
+    href: "/products/history",
+    path: "/products/history",
   },
 ];
 
@@ -259,12 +254,8 @@ export function getActiveProductSublink(
     return byHref(PRODUCT_SUBLINKS, "/products/returns");
   }
 
-  if (pathname === "/products/stock-history") {
-    return byHref(PRODUCT_SUBLINKS, "/products/stock-history");
-  }
-
-  if (pathname === "/products/low-stock") {
-    return byHref(PRODUCT_SUBLINKS, "/products/low-stock");
+  if (pathname === "/products/history") {
+    return byHref(PRODUCT_SUBLINKS, "/products/history");
   }
 
   if (pathname !== "/products") {

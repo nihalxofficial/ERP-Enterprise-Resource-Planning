@@ -37,7 +37,7 @@ function buildQuery(filters: {
   return params.toString();
 }
 
-export default function StockHistoryView({
+export default function ProductHistoryView({
   initialData,
 }: {
   initialData: OperationsPageData<StockMovement>;
@@ -54,7 +54,7 @@ export default function StockHistoryView({
 
   const navigate = (next: typeof filters) => {
     const query = buildQuery(next);
-    startTransition(() => router.push(`/products/stock-history${query ? `?${query}` : ""}`));
+    startTransition(() => router.push(`/products/history${query ? `?${query}` : ""}`));
   };
 
   return (
@@ -63,11 +63,11 @@ export default function StockHistoryView({
         <div className="flex items-center gap-2">
           <History className="h-4 w-4 text-indigo-600" />
           <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-            Stock history
+            Product history
           </h1>
         </div>
         <p className="mt-0.5 text-[11px] text-slate-500">
-          Every stock in, stock out, adjustment, and return restock movement.
+          Who changed a product, when, and what changed from what.
         </p>
       </div>
 
@@ -161,7 +161,7 @@ export default function StockHistoryView({
               {initialData.items.length === 0 && (
                 <tr>
                   <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
-                    No stock movements yet.
+                    No product history yet.
                   </td>
                 </tr>
               )}

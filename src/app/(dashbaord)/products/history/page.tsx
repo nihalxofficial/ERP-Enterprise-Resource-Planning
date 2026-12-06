@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
-import StockHistoryView from "@/components/products/StockHistoryView";
+import ProductHistoryView from "@/components/products/ProductHistoryView";
 import { getStockMovements } from "@/lib/api/operations";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -10,7 +10,7 @@ function first(value: string | string[] | undefined): string {
   return Array.isArray(value) ? String(value[0] ?? "") : String(value ?? "");
 }
 
-async function StockHistoryContent({
+async function ProductHistoryContent({
   searchParams,
 }: {
   searchParams: SearchParams;
@@ -25,17 +25,17 @@ async function StockHistoryContent({
     page: Number.isFinite(pageRaw) && pageRaw > 0 ? Math.floor(pageRaw) : 1,
   });
 
-  return <StockHistoryView key={JSON.stringify(data.filters)} initialData={data} />;
+  return <ProductHistoryView key={JSON.stringify(data.filters)} initialData={data} />;
 }
 
-export default function StockHistoryPage({
+export default function ProductHistoryPage({
   searchParams,
 }: {
   searchParams: SearchParams;
 }) {
   return (
     <Suspense fallback={<DashboardLoading />}>
-      <StockHistoryContent searchParams={searchParams} />
+      <ProductHistoryContent searchParams={searchParams} />
     </Suspense>
   );
 }
