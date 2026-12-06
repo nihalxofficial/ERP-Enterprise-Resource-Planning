@@ -12,14 +12,12 @@ import {
   YAxis,
 } from "recharts";
 import {
-  Ban,
   CheckCircle2,
   Download,
   RefreshCw,
   Repeat2,
   RotateCcw,
   ScanLine,
-  Send,
   Wallet,
   XCircle,
 } from "lucide-react";
@@ -77,8 +75,6 @@ export default function ReportsView({
       ["Operations", "Value"],
       ["Exchange Reminders", initialData.operationStats.exchangeCount],
       ["Reschedule Reminders", initialData.operationStats.rescheduleCount],
-      ["Resends", initialData.operationStats.resendCount],
-      ["Cancel Requests", initialData.operationStats.cancelRequestCount],
       ["Received Parcels", initialData.operationStats.receivedCount],
       ["Return Charges", initialData.operationStats.returnChargeTotal],
       ["Barcode Return Ratio (%)", initialData.operationStats.barcodeReturnRatio],
@@ -164,22 +160,6 @@ export default function ReportsView({
       formula: "Reminder counts by type in the selected range.",
       Icon: Repeat2,
       iconClass: "bg-sky-50 text-sky-600",
-    },
-    {
-      label: "Resends",
-      value: String(initialData.operationStats.resendCount),
-      hint: "Logged resend operations",
-      formula: "Courier change logs with type resend.",
-      Icon: Send,
-      iconClass: "bg-indigo-50 text-indigo-600",
-    },
-    {
-      label: "Cancel Requests",
-      value: String(initialData.operationStats.cancelRequestCount),
-      hint: "Requested cancels",
-      formula: "Cancel requests created in the selected range.",
-      Icon: Ban,
-      iconClass: "bg-rose-50 text-rose-600",
     },
     {
       label: "Barcode Return Ratio",

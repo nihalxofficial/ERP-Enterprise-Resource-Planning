@@ -92,10 +92,8 @@ export interface ReportsData {
     returnRequestsCount: number;
   };
   operationStats: {
-    resendCount: number;
     exchangeCount: number;
     rescheduleCount: number;
-    cancelRequestCount: number;
     receivedCount: number;
     returnChargeTotal: number;
     barcodeReturnRatio: number;

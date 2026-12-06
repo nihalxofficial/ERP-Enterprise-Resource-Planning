@@ -2,16 +2,12 @@ import { backendFetch } from "@/lib/core/server";
 import type {
   ActivityLogItem,
   AttendanceRecord,
-  CancelRequest,
-  CourierChange,
   CustomerNote,
   EmployeeTask,
   LowStockAlert,
   OperationsPageData,
   OrderActivity,
   OrderAssignment,
-  ParcelHistory,
-  ReceivedLog,
   StockMovement,
 } from "@/types";
 
@@ -57,44 +53,6 @@ export function getLowStockAlerts(filters: {
 export function getCustomerNotes(customerKey: string): Promise<CustomerNote[]> {
   return backendFetch<CustomerNote[]>(
     `/customers/${encodeURIComponent(customerKey)}/notes`,
-  );
-}
-
-export function getCancelRequests(filters: {
-  q?: string;
-  status?: string;
-  page?: number;
-}): Promise<OperationsPageData<CancelRequest>> {
-  return backendFetch<OperationsPageData<CancelRequest>>(
-    `/courier/cancel-requests?${query(filters)}`,
-  );
-}
-
-export function getCourierChanges(filters: {
-  q?: string;
-  type?: string;
-  page?: number;
-}): Promise<OperationsPageData<CourierChange>> {
-  return backendFetch<OperationsPageData<CourierChange>>(
-    `/courier/changes?${query(filters)}`,
-  );
-}
-
-export function getReceivedLogs(filters: {
-  q?: string;
-  page?: number;
-}): Promise<OperationsPageData<ReceivedLog>> {
-  return backendFetch<OperationsPageData<ReceivedLog>>(
-    `/courier/received?${query(filters)}`,
-  );
-}
-
-export function getParcelHistory(filters: {
-  q?: string;
-  page?: number;
-}): Promise<OperationsPageData<ParcelHistory>> {
-  return backendFetch<OperationsPageData<ParcelHistory>>(
-    `/courier/history?${query(filters)}`,
   );
 }
 

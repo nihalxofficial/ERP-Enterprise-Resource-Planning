@@ -113,58 +113,6 @@ export async function deleteCustomerNote(input: {
   return result;
 }
 
-export async function createCancelRequest(input: {
-  orderId?: number;
-  consignmentId?: string;
-  invoice?: string;
-  reason: string;
-  note?: string;
-}) {
-  const actor = await requireAuth("admin", "employee");
-  const item = await backendMutation("/courier/cancel-requests", {
-    ...input,
-    requestedBy: actor.name,
-    requestedById: actor.id,
-  }, "POST");
-  revalidatePath("/courier/operations");
-  return item;
-}
-
-export async function updateCancelRequest(input: {
-  id: number;
-  status: string;
-  note?: string;
-}) {
-  const actor = await requireAuth("admin", "employee");
-  const item = await backendMutation(`/courier/cancel-requests/${input.id}`, {
-    status: input.status,
-    note: input.note,
-    actorName: actor.name,
-    actorId: actor.id,
-  }, "PATCH");
-  revalidatePath("/courier/operations");
-  return item;
-}
-
-export async function recordCourierChange(input: {
-  orderId?: number;
-  consignmentId?: string;
-  invoice?: string;
-  type: string;
-  oldValue?: string;
-  newValue?: string;
-  note?: string;
-}) {
-  const actor = await requireAuth("admin", "employee");
-  const item = await backendMutation("/courier/changes", {
-    ...input,
-    actorId: actor.id,
-    actorName: actor.name,
-  }, "POST");
-  revalidatePath("/courier/operations");
-  return item;
-}
-
 export async function createReceivedLog(input: {
   consignmentId?: string;
   trackingCode?: string;

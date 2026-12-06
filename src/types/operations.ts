@@ -69,64 +69,6 @@ export interface CustomerNote {
   createdAt: string;
 }
 
-export interface CancelRequest {
-  id: number;
-  orderId: number | null;
-  consignmentId: string | null;
-  invoice: string | null;
-  reason: string;
-  status: string;
-  requestedBy: string | null;
-  note: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CourierChange {
-  id: number;
-  orderId: number | null;
-  consignmentId: string | null;
-  invoice: string | null;
-  type: string;
-  oldValue: string | null;
-  newValue: string | null;
-  note: string | null;
-  actorId: string | null;
-  actorName: string | null;
-  createdAt: string;
-}
-
-export interface ReceivedLog {
-  id: number;
-  consignmentId: string | null;
-  trackingCode: string | null;
-  invoice: string | null;
-  orderId: number | null;
-  receiverName: string | null;
-  receivedAt: string;
-  scannedBy: string | null;
-  batchId: string | null;
-  returnCharge: number;
-  stockRestored: boolean;
-  note: string | null;
-  createdAt: string;
-}
-
-export interface ParcelHistory {
-  id: number;
-  consignmentId: string;
-  trackingCode: string | null;
-  invoice: string | null;
-  orderId: number | null;
-  status: string;
-  state: string | null;
-  codAmount: number | null;
-  recipientName: string | null;
-  recipientPhone: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface AttendanceRecord {
   id: number;
   userId: string;
