@@ -276,9 +276,10 @@ export default function BackupView({
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Select
             fullWidth
-            selectedKey={frequency}
-            onSelectionChange={(key) => {
-              if (key) setFrequency(String(key) as BackupFrequency);
+            aria-label="Backup frequency"
+            value={frequency}
+            onChange={(val) => {
+              if (val) setFrequency(String(val) as BackupFrequency);
             }}
           >
             <Label>Backup frequency</Label>
@@ -304,9 +305,10 @@ export default function BackupView({
 
           <Select
             fullWidth
-            selectedKey={retention}
-            onSelectionChange={(key) => {
-              if (key) setRetention(String(key));
+            aria-label="Retention limit"
+            value={retention}
+            onChange={(val) => {
+              if (val) setRetention(String(val));
             }}
           >
             <Label>Retention limit</Label>
