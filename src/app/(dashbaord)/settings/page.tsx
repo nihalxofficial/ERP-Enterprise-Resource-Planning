@@ -31,9 +31,9 @@ const CARDS = [
     href: "/settings/stores",
     permission: "manageStore",
     title: "Store management",
-    copy: "Multiple-store interface preview.",
+    copy: "Multi-store WooCommerce & SteadFast credentials and connection checks.",
     Icon: Store,
-    implemented: false,
+    implemented: true,
   },
   {
     href: "/settings/backup",

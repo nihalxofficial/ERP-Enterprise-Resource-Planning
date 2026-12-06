@@ -1,0 +1,45 @@
+import { backendFetch } from "@/lib/core/server";
+
+export interface StoreIntegrationItem {
+  id: number;
+  name: string;
+  domain: string;
+  currency: string;
+  currencySymbol: string;
+  timeZone: string;
+  isActive: boolean;
+  woocommerce: {
+    domain: string;
+    consumerKey: string;
+    hasConsumerSecret: boolean;
+    consumerSecretMasked: string;
+    hasWebhookSecret: boolean;
+    webhookSecretMasked: string;
+    status: string;
+    lastError: string | null;
+    lastCheckedAt: string | null;
+    lastSyncedAt: string | null;
+  };
+  steadfast: {
+    apiKey: string;
+    hasSecretKey: boolean;
+    secretKeyMasked: string;
+    baseUrl: string;
+    autoBook: boolean;
+    status: string;
+    lastError: string | null;
+    lastCheckedAt: string | null;
+    lastSyncedAt: string | null;
+  };
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StoresPageData {
+  stores: StoreIntegrationItem[];
+  activeStoreId: number | null;
+}
+
+export async function getStoresData(): Promise<StoresPageData> {
+  return backendFetch<StoresPageData>("/stores");
+}
