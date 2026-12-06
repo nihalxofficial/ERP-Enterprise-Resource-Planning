@@ -84,8 +84,8 @@ export interface ReportsData {
     partial: number;
     cancelled: number;
     pending: number;
-    successRate: number | null;
-    cancelRate: number | null;
+    successRate: number;
+    cancelRate: number;
     returnRequestsCount: number;
   };
   operationStats: {
@@ -95,7 +95,7 @@ export interface ReportsData {
     cancelRequestCount: number;
     receivedCount: number;
     returnChargeTotal: number;
-    barcodeReturnRatio: number | null;
+    barcodeReturnRatio: number;
   };
   employeePerformance: Array<{
     name: string;
