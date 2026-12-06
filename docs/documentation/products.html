@@ -143,8 +143,7 @@
         <p class="mt-1 text-[11px] font-semibold uppercase tracking-wider text-amber-600">/products/returns · inside Inventory</p>
         <p class="mt-2 text-[12px] leading-6 text-slate-600">
           Lists recent cancelled WooCommerce orders and lets Admin restore stock (single row or bulk selection) back into
-          WooCommerce simple products or variations via <code>restoreProductStocks</code>. Stock history and low-stock alerts
-          are available on the product subpages; received scans can create return-charge expenses.
+          WooCommerce simple products or variations via <code>restoreProductStocks</code>. Product History records every stock change with actor, time, and before/after quantities.
         </p>
       </section>
 
@@ -153,7 +152,7 @@
         <p class="mt-1 text-[11px] font-semibold uppercase tracking-wider text-amber-600">/products?stock=…&type=… · inside Inventory</p>
         <p class="mt-2 text-[12px] leading-6 text-slate-600">
           These links reuse the same Products table: All Products, In Stock, Low Stock, Out of Stock, Categories,
-          Return Restock, plus Add Product. Type (Simple/Variable) stays in the page filter, not as a sidebar sublink.
+          Return Restock, Product History, plus Add Product. Type (Simple/Variable) stays in the page filter, not as a sidebar sublink.
         </p>
         <div class="mt-3 grid gap-2 text-[12px] sm:grid-cols-2">
           <p class="soft rounded-lg border border-slate-200 bg-slate-50 p-2.5"><strong>Low stock:</strong> scans the first 1000 in-stock products; a warning appears if the catalog is larger.</p>
@@ -169,7 +168,7 @@
           <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Where does stock live?</summary><p class="mt-2 text-slate-500">In WooCommerce. The ERP reads/writes via the Woo API only.</p></details>
           <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Why does a variable product fail bulk stock?</summary><p class="mt-2 text-slate-500">Bulk stock updates the parent. If the parent does not manage stock, use the variation rows in detail.</p></details>
           <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Does deleting a product remove its orders?</summary><p class="mt-2 text-slate-500">No. Order history remains in WooCommerce.</p></details>
-          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Is there stock movement history?</summary><p class="mt-2 text-slate-500">Yes. Product → Stock History records every stock in/out/adjustment/restock; Product → Low Stock Alerts lists automatic threshold alerts.</p></details>
+          <details class="soft rounded-xl border border-slate-200 p-3"><summary class="cursor-pointer font-semibold">Is there product history?</summary><p class="mt-2 text-slate-500">Yes. Product → Product History records who changed stock, when, and the before → after quantity.</p></details>
         </div>
       </section>
     </main>
