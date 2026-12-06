@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { Store } from "lucide-react";
 import Button from "@/components/ui/Button";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { requirePermission } from "@/lib/core/session";
 
 const STORES = [
@@ -8,7 +10,7 @@ const STORES = [
   { name: "SteadFast Courier", domain: "steadfast.com.bd", status: "Connected" },
 ];
 
-export default async function StoreSettingsPage() {
+async function StoreSettingsContent() {
   await connection();
   await requirePermission("manageStore");
   return (
@@ -58,5 +60,13 @@ export default async function StoreSettingsPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function StoreSettingsPage() {
+  return (
+    <Suspense fallback={<DashboardLoading />}>
+      <StoreSettingsContent />
+    </Suspense>
   );
 }

@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { DatabaseBackup } from "lucide-react";
 import Button from "@/components/ui/Button";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { requirePermission } from "@/lib/core/session";
 
-export default async function BackupSettingsPage() {
+async function BackupSettingsContent() {
   await connection();
   await requirePermission("manageBackup");
   return (
@@ -37,5 +39,13 @@ export default async function BackupSettingsPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function BackupSettingsPage() {
+  return (
+    <Suspense fallback={<DashboardLoading />}>
+      <BackupSettingsContent />
+    </Suspense>
   );
 }
