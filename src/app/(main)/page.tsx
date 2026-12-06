@@ -27,6 +27,8 @@ import {
   Wallet,
 } from "lucide-react";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Commerce ERP — Run your operation with clarity",
   description:

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import {
@@ -6,6 +7,7 @@ import {
   ShieldCheck,
   Store,
 } from "lucide-react";
+import DashboardLoading from "@/components/ui/DashboardLoading";
 import { getCurrentPermissions } from "@/lib/core/session";
 
 const CARDS = [
@@ -43,7 +45,7 @@ const CARDS = [
   },
 ];
 
-export default async function SettingsPage() {
+async function SettingsContent() {
   await connection();
   const { permissions } = await getCurrentPermissions();
   const cards = CARDS.filter((card) => Boolean(permissions[card.permission]));
@@ -88,5 +90,13 @@ export default async function SettingsPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <Suspense fallback={<DashboardLoading />}>
+      <SettingsContent />
+    </Suspense>
   );
 }
