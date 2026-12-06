@@ -433,39 +433,66 @@ export default function OrderDetailDialog({
                           Assign
                         </Button>
                       </div>
-                      {assignments.map((assignment) => (
-                        <div
-                          key={assignment.id}
-                          className="rounded-lg border border-slate-200 bg-white p-2.5"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="text-xs font-semibold text-slate-800">
-                              {assignment.assigneeName || assignment.assigneeId}
-                            </p>
-                            <span className="rounded-full border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[9px] font-bold uppercase text-indigo-700">
-                              {assignment.status}
-                            </span>
-                          </div>
-                          <div className="mt-1.5 flex gap-1">
-                            {assignment.status !== "completed" && (
-                              <Button
-                                size="sm"
-                                variant="tertiary"
-                                onClick={() => completeAssignment(assignment)}
-                              >
-                                Complete
-                              </Button>
-                            )}
-                            <Button
-                              size="sm"
-                              variant="dangerSoft"
-                              onClick={() => removeAssignment(assignment)}
-                            >
-                              Remove
-                            </Button>
-                          </div>
-                        </div>
-                      ))}
+                      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                        <table className="w-full min-w-[420px] text-left text-[10px]">
+                          <thead className="bg-slate-50 text-[9px] uppercase tracking-wider text-slate-500">
+                            <tr>
+                              <th className="px-2.5 py-2 font-bold">Employee</th>
+                              <th className="px-2.5 py-2 font-bold">Role</th>
+                              <th className="px-2.5 py-2 font-bold">Status</th>
+                              <th className="px-2.5 py-2 text-right font-bold">Action</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {assignments.map((assignment) => {
+                              const employee = employees.find(
+                                (item) => item.id === assignment.assigneeId,
+                              );
+                              return (
+                                <tr key={assignment.id}>
+                                  <td className="px-2.5 py-2 font-semibold text-slate-800">
+                                    {assignment.assigneeName ||
+                                      employee?.name ||
+                                      "Unknown employee"}
+                                  </td>
+                                  <td className="px-2.5 py-2 capitalize text-slate-500">
+                                    {employee?.role || "—"}
+                                  </td>
+                                  <td className="px-2.5 py-2">
+                                    <span className="rounded-full border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[8px] font-bold uppercase text-indigo-700">
+                                      {assignment.status}
+                                    </span>
+                                  </td>
+                                  <td className="px-2.5 py-2">
+                                    <div className="flex justify-end gap-1">
+                                      {assignment.status !== "completed" && (
+                                        <Button
+                                          size="sm"
+                                          variant="tertiary"
+                                          onClick={() =>
+                                            completeAssignment(assignment)
+                                          }
+                                        >
+                                          Complete
+                                        </Button>
+                                      )}
+                                      <Button
+                                        size="sm"
+                                        variant="dangerSoft"
+                                        onClick={() =>
+                                          removeAssignment(assignment)
+                                        }
+                                      >
+                                        Remove
+                                      </Button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
                       {assignments.length === 0 && (
                         <p className="text-[10px] text-slate-400">
                           No employee assigned.

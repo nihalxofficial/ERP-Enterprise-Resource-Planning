@@ -2,6 +2,13 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
+import {
+  Calendar,
+  DateField,
+  DatePicker,
+  Label,
+} from "@heroui/react";
+import { parseDate, type DateValue } from "@internationalized/date";
 import { CalendarCheck, LogIn, LogOut } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
@@ -26,6 +33,19 @@ export default function AttendanceView({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const mine = records.find((record) => record.userId === currentUserId);
+  const today = (() => {
+    const date = new Date();
+    const pad = (value: number) => String(value).padStart(2, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  })();
+  const isToday = dateKey === today;
+
+  const changeDate = (value: DateValue | null) => {
+    if (!value) return;
+    startTransition(() => {
+      router.push(`/employees/attendance?date=${value.toString()}`);
+    });
+  };
 
   const run = async (action: "in" | "out", userId?: string) => {
     try {
@@ -52,23 +72,67 @@ export default function AttendanceView({
             {dateKey} · {records.length} check-ins
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button
-            variant="secondary"
-            disabled={Boolean(mine?.checkIn) || isPending}
-            onClick={() => run("in")}
+        <div className="flex flex-wrap items-end gap-2">
+          <DatePicker
+            className="w-[180px]"
+            aria-label="Attendance date"
+            value={parseDate(dateKey)}
+            onChange={changeDate}
           >
-            <LogIn className="h-3.5 w-3.5" />
-            Check in
-          </Button>
-          <Button
-            variant="primary"
-            disabled={!mine?.checkIn || Boolean(mine?.checkOut) || isPending}
-            onClick={() => run("out")}
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Check out
-          </Button>
+            <Label>Date</Label>
+            <DateField.Group fullWidth>
+              <DateField.Input>
+                {(segment) => <DateField.Segment segment={segment} />}
+              </DateField.Input>
+              <DateField.Suffix>
+                <DatePicker.Trigger>
+                  <DatePicker.TriggerIndicator />
+                </DatePicker.Trigger>
+              </DateField.Suffix>
+            </DateField.Group>
+            <DatePicker.Popover>
+              <Calendar aria-label="Attendance date">
+                <Calendar.Header>
+                  <Calendar.YearPickerTrigger>
+                    <Calendar.YearPickerTriggerHeading />
+                    <Calendar.YearPickerTriggerIndicator />
+                  </Calendar.YearPickerTrigger>
+                  <Calendar.NavButton slot="previous" />
+                  <Calendar.NavButton slot="next" />
+                </Calendar.Header>
+                <Calendar.Grid>
+                  <Calendar.GridHeader>
+                    {(day) => (
+                      <Calendar.HeaderCell>{day}</Calendar.HeaderCell>
+                    )}
+                  </Calendar.GridHeader>
+                  <Calendar.GridBody>
+                    {(date) => <Calendar.Cell date={date} />}
+                  </Calendar.GridBody>
+                </Calendar.Grid>
+              </Calendar>
+            </DatePicker.Popover>
+          </DatePicker>
+          {isToday && (
+            <>
+              <Button
+                variant="secondary"
+                disabled={Boolean(mine?.checkIn) || isPending}
+                onClick={() => run("in")}
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                Check in
+              </Button>
+              <Button
+                variant="primary"
+                disabled={!mine?.checkIn || Boolean(mine?.checkOut) || isPending}
+                onClick={() => run("out")}
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Check out
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -113,7 +177,7 @@ export default function AttendanceView({
                   {isAdmin && (
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1">
-                        {!record.checkIn && (
+                        {isToday && !record.checkIn && (
                           <Button
                             size="sm"
                             variant="tertiary"
@@ -123,7 +187,7 @@ export default function AttendanceView({
                             Check in
                           </Button>
                         )}
-                        {record.checkIn && !record.checkOut && (
+                        {isToday && record.checkIn && !record.checkOut && (
                           <Button
                             size="sm"
                             variant="secondary"
