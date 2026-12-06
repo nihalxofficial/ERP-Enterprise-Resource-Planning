@@ -39,9 +39,9 @@ const CARDS = [
     href: "/settings/backup",
     permission: "manageBackup",
     title: "Backup & restore",
-    copy: "Backup interface preview.",
+    copy: "Create DB snapshots, schedule daily/weekly backups, download, and restore.",
     Icon: DatabaseBackup,
-    implemented: false,
+    implemented: true,
   },
 ];
 
