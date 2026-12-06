@@ -1,4 +1,6 @@
-import { LayoutDashboard, Loader2 } from "lucide-react";
+import Image from "next/image";
+import { Loader2 } from "lucide-react";
+import erpLogo from "@/assets/erp-logo.png";
 
 export default function Loading() {
   return (
@@ -10,8 +12,15 @@ export default function Loading() {
       <div className="soft-lg w-full max-w-lg overflow-hidden rounded-3xl border border-slate-200/70 bg-white/90">
         <div className="border-b border-slate-100 bg-white/70 p-6">
           <div className="flex items-center gap-3">
-            <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-lg shadow-indigo-600/25">
-              <LayoutDashboard className="h-5 w-5" />
+            <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl">
+              <Image
+                src={erpLogo}
+                alt="Commerce ERP"
+                width={48}
+                height={48}
+                className="h-12 w-12 rounded-2xl object-contain"
+                priority
+              />
               <span className="loading-fade absolute -inset-1 rounded-[18px] border border-indigo-300/60" />
             </div>
             <div>
