@@ -123,6 +123,7 @@ export function getActivityLogs(filters: {
   domain?: string;
   q?: string;
   date?: string;
+  role?: string;
   page?: number;
   limit?: number;
 }): Promise<OperationsPageData<ActivityLogItem>> {

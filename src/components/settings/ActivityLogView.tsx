@@ -22,16 +22,25 @@ const DOMAINS = [
   { value: "setting", label: "Settings" },
 ];
 
+const ROLE_OPTIONS = [
+  { value: "all", label: "All roles" },
+  { value: "admin", label: "Admin" },
+  { value: "employee", label: "Employee" },
+  { value: "user", label: "User" },
+];
+
 function buildQuery(filters: {
   domain: string;
   q: string;
   date: string;
+  role: string;
   page: number;
 }) {
   const params = new URLSearchParams();
   if (filters.domain !== "all") params.set("domain", filters.domain);
   if (filters.q) params.set("q", filters.q);
   if (filters.date) params.set("date", filters.date);
+  if (filters.role !== "all") params.set("role", filters.role);
   if (filters.page > 1) params.set("page", String(filters.page));
   return params.toString();
 }
@@ -48,6 +57,7 @@ export default function ActivityLogView({
     domain: String(initialData.filters.domain ?? "all"),
     q: String(initialData.filters.q ?? ""),
     date: String(initialData.filters.date ?? ""),
+    role: String(initialData.filters.role ?? "all"),
     page: initialData.page,
   };
 
@@ -55,12 +65,14 @@ export default function ActivityLogView({
     domain?: string;
     q?: string;
     date?: string;
+    role?: string;
     page?: number;
   }) => {
     const query = buildQuery({
       domain: next.domain ?? filters.domain,
       q: next.q ?? filters.q,
       date: next.date ?? filters.date,
+      role: next.role ?? filters.role,
       page: next.page ?? 1,
     });
     startTransition(() => {
@@ -112,6 +124,15 @@ export default function ActivityLogView({
             options={DOMAINS}
             onChange={(value) =>
               navigate({ domain: value, page: 1 })
+            }
+          />
+          <FilterSelect
+            hideLabel
+            label="Role"
+            value={filters.role}
+            options={ROLE_OPTIONS}
+            onChange={(value) =>
+              navigate({ role: value, page: 1 })
             }
           />
           <DatePicker
