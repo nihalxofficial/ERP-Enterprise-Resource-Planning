@@ -19,6 +19,7 @@ async function ActivityContent({ searchParams }: { searchParams: SearchParams })
   const data = await getActivityLogs({
     domain: first(params.domain) || "all",
     q: first(params.q).trim(),
+    date: first(params.date),
     page: Number.isFinite(pageRaw) && pageRaw > 0 ? Math.floor(pageRaw) : 1,
   });
 

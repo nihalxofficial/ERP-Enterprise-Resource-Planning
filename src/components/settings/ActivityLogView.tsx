@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { SearchField } from "@heroui/react";
+import { SearchField, Calendar, DateField, DatePicker, Label } from "@heroui/react";
+import { parseDate, type DateValue } from "@internationalized/date";
 import { Activity } from "lucide-react";
 import FilterSelect from "@/components/ui/FilterSelect";
 import TablePagination from "@/components/ui/TablePagination";
@@ -21,10 +22,16 @@ const DOMAINS = [
   { value: "setting", label: "Settings" },
 ];
 
-function buildQuery(filters: { domain: string; q: string; page: number }) {
+function buildQuery(filters: {
+  domain: string;
+  q: string;
+  date: string;
+  page: number;
+}) {
   const params = new URLSearchParams();
   if (filters.domain !== "all") params.set("domain", filters.domain);
   if (filters.q) params.set("q", filters.q);
+  if (filters.date) params.set("date", filters.date);
   if (filters.page > 1) params.set("page", String(filters.page));
   return params.toString();
 }
@@ -40,12 +47,29 @@ export default function ActivityLogView({
   const filters = {
     domain: String(initialData.filters.domain ?? "all"),
     q: String(initialData.filters.q ?? ""),
+    date: String(initialData.filters.date ?? ""),
     page: initialData.page,
   };
 
-  const navigate = (next: typeof filters) => {
-    const query = buildQuery(next);
-    startTransition(() => router.push(`/settings/activity${query ? `?${query}` : ""}`));
+  const navigate = (next: {
+    domain?: string;
+    q?: string;
+    date?: string;
+    page?: number;
+  }) => {
+    const query = buildQuery({
+      domain: next.domain ?? filters.domain,
+      q: next.q ?? filters.q,
+      date: next.date ?? filters.date,
+      page: next.page ?? 1,
+    });
+    startTransition(() => {
+      router.push(`/settings/activity${query ? `?${query}` : ""}`);
+    });
+  };
+
+  const changeDate = (value: DateValue | null) => {
+    navigate({ date: value ? value.toString() : "", page: 1 });
   };
 
   return (
@@ -87,9 +111,49 @@ export default function ActivityLogView({
             value={filters.domain}
             options={DOMAINS}
             onChange={(value) =>
-              navigate({ ...filters, domain: value, page: 1 })
+              navigate({ domain: value, page: 1 })
             }
           />
+          <DatePicker
+            className="w-[180px]"
+            aria-label="Filter activity date"
+            value={filters.date ? parseDate(filters.date) : null}
+            onChange={changeDate}
+          >
+            <Label>Date</Label>
+            <DateField.Group fullWidth>
+              <DateField.Input>
+                {(segment) => <DateField.Segment segment={segment} />}
+              </DateField.Input>
+              <DateField.Suffix>
+                <DatePicker.Trigger>
+                  <DatePicker.TriggerIndicator />
+                </DatePicker.Trigger>
+              </DateField.Suffix>
+            </DateField.Group>
+            <DatePicker.Popover>
+              <Calendar aria-label="Activity date">
+                <Calendar.Header>
+                  <Calendar.YearPickerTrigger>
+                    <Calendar.YearPickerTriggerHeading />
+                    <Calendar.YearPickerTriggerIndicator />
+                  </Calendar.YearPickerTrigger>
+                  <Calendar.NavButton slot="previous" />
+                  <Calendar.NavButton slot="next" />
+                </Calendar.Header>
+                <Calendar.Grid>
+                  <Calendar.GridHeader>
+                    {(day) => (
+                      <Calendar.HeaderCell>{day}</Calendar.HeaderCell>
+                    )}
+                  </Calendar.GridHeader>
+                  <Calendar.GridBody>
+                    {(date) => <Calendar.Cell date={date} />}
+                  </Calendar.GridBody>
+                </Calendar.Grid>
+              </Calendar>
+            </DatePicker.Popover>
+          </DatePicker>
         </div>
 
         <div className="overflow-x-auto">

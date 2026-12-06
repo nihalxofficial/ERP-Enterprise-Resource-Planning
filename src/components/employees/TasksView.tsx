@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Input, Label, TextArea, TextField } from "@heroui/react";
+import { Input, Calendar, DateField, DatePicker, Label, TextArea, TextField } from "@heroui/react";
+import { parseDate, type DateValue } from "@internationalized/date";
 import { ListTodo } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
@@ -25,11 +26,13 @@ export default function TasksView({
   employees,
   isAdmin,
   currentUserId,
+  date,
 }: {
   tasks: EmployeeTask[];
   employees: ManagedUser[];
   isAdmin: boolean;
   currentUserId: string;
+  date: string;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -55,6 +58,12 @@ export default function TasksView({
     }
   };
 
+  const changeDate = (value: DateValue | null) => {
+    startTransition(() => {
+      router.push(`/employees/tasks${value ? `?date=${value.toString()}` : ""}`);
+    });
+  };
+
   const changeStatus = async (task: EmployeeTask, status: string) => {
     try {
       await updateEmployeeTaskStatus({ id: task.id, status });
@@ -67,16 +76,56 @@ export default function TasksView({
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
-      <div>
-        <div className="flex items-center gap-2">
-          <ListTodo className="h-4 w-4 text-indigo-600" />
-          <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-            Work assignments
-          </h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <ListTodo className="h-4 w-4 text-indigo-600" />
+            <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
+              Work assignments
+            </h1>
+          </div>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            Assign tasks to employees and track progress.
+          </p>
         </div>
-        <p className="mt-0.5 text-[11px] text-slate-500">
-          Assign tasks to employees and track progress.
-        </p>
+        <DatePicker
+          className="w-[180px]"
+          aria-label="Filter tasks date"
+          value={date ? parseDate(date) : null}
+          onChange={changeDate}
+        >
+          <Label>Date</Label>
+          <DateField.Group fullWidth>
+            <DateField.Input>
+              {(segment) => <DateField.Segment segment={segment} />}
+            </DateField.Input>
+            <DateField.Suffix>
+              <DatePicker.Trigger>
+                <DatePicker.TriggerIndicator />
+              </DatePicker.Trigger>
+            </DateField.Suffix>
+          </DateField.Group>
+          <DatePicker.Popover>
+            <Calendar aria-label="Task date">
+              <Calendar.Header>
+                <Calendar.YearPickerTrigger>
+                  <Calendar.YearPickerTriggerHeading />
+                  <Calendar.YearPickerTriggerIndicator />
+                </Calendar.YearPickerTrigger>
+                <Calendar.NavButton slot="previous" />
+                <Calendar.NavButton slot="next" />
+              </Calendar.Header>
+              <Calendar.Grid>
+                <Calendar.GridHeader>
+                  {(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}
+                </Calendar.GridHeader>
+                <Calendar.GridBody>
+                  {(date) => <Calendar.Cell date={date} />}
+                </Calendar.GridBody>
+              </Calendar.Grid>
+            </Calendar>
+          </DatePicker.Popover>
+        </DatePicker>
       </div>
 
       {isAdmin && (

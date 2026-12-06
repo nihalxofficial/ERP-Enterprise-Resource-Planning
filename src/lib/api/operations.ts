@@ -114,6 +114,7 @@ export function getAttendance(filters: {
 export function getTasks(filters: {
   userId?: string;
   status?: string;
+  date?: string;
 }): Promise<EmployeeTask[]> {
   return backendFetch<EmployeeTask[]>(`/users/tasks?${query(filters)}`);
 }
@@ -121,6 +122,7 @@ export function getTasks(filters: {
 export function getActivityLogs(filters: {
   domain?: string;
   q?: string;
+  date?: string;
   page?: number;
   limit?: number;
 }): Promise<OperationsPageData<ActivityLogItem>> {

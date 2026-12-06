@@ -198,17 +198,8 @@ export default function EmployeesView({
 
       <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">
         <div className="border-b border-slate-100 px-5 py-4">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">User accounts</h2>
-              <p className="mt-0.5 text-[11px] text-slate-500">
-                Search, role/status filters, sort and pagination are handled by
-                the backend.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <SearchField
+          <div className="flex flex-wrap items-center gap-2">
+            <SearchField
                 aria-label="Search users"
                 className="w-64"
                 value={search}
@@ -267,7 +258,6 @@ export default function EmployeesView({
                 }
               />
             </div>
-          </div>
         </div>
 
         <div className="overflow-x-auto">

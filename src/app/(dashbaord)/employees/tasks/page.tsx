@@ -6,12 +6,20 @@ import { listManagedUsers } from "@/lib/api/users";
 import { getTasks } from "@/lib/api/operations";
 import { requireAuth } from "@/lib/core/session";
 
-async function TasksContent() {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+function first(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? value[0] ?? "" : value ?? "";
+}
+
+async function TasksContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
   const user = await requireAuth("admin", "employee");
   const isAdmin = user.role === "admin";
+  const params = await searchParams;
+  const date = first(params.date);
   const [tasks, employeeData] = await Promise.all([
-    isAdmin ? getTasks({}) : getTasks({ userId: user.id }),
+    isAdmin ? getTasks({ date }) : getTasks({ userId: user.id, date }),
     isAdmin
       ? listManagedUsers({
           q: "",
@@ -25,18 +33,24 @@ async function TasksContent() {
 
   return (
     <TasksView
+      key={date}
       tasks={tasks}
       employees={employeeData?.users ?? []}
       isAdmin={isAdmin}
       currentUserId={user.id}
+      date={date}
     />
   );
 }
 
-export default function TasksPage() {
+export default function TasksPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   return (
     <Suspense fallback={<DashboardLoading />}>
-      <TasksContent />
+      <TasksContent searchParams={searchParams} />
     </Suspense>
   );
 }

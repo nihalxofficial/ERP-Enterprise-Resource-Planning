@@ -4,16 +4,12 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   Calendar,
+  DateField,
   DatePicker,
+  Label,
 } from "@heroui/react";
 import { parseDate, type DateValue } from "@internationalized/date";
-import {
-  CalendarCheck,
-  CalendarDays,
-  ChevronDown,
-  LogIn,
-  LogOut,
-} from "lucide-react";
+import { CalendarCheck, LogIn, LogOut } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import { checkIn, checkOut } from "@/lib/action/operations";
@@ -78,15 +74,22 @@ export default function AttendanceView({
         </div>
         <div className="flex flex-wrap items-end gap-2">
           <DatePicker
+            className="w-[180px]"
             aria-label="Filter attendance date"
             value={parseDate(dateKey)}
             onChange={changeDate}
           >
-            <DatePicker.Trigger className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 text-[11px] font-semibold text-slate-700 shadow-[0_10px_24px_-20px_rgba(79,70,229,0.65)] transition hover:border-indigo-200 hover:text-indigo-700">
-              <CalendarDays className="h-4 w-4 text-indigo-500" />
-              {dateKey}
-              <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
-            </DatePicker.Trigger>
+            <Label>Date</Label>
+            <DateField.Group fullWidth>
+              <DateField.Input>
+                {(segment) => <DateField.Segment segment={segment} />}
+              </DateField.Input>
+              <DateField.Suffix>
+                <DatePicker.Trigger>
+                  <DatePicker.TriggerIndicator />
+                </DatePicker.Trigger>
+              </DateField.Suffix>
+            </DateField.Group>
             <DatePicker.Popover>
               <Calendar aria-label="Attendance date">
                 <Calendar.Header>
