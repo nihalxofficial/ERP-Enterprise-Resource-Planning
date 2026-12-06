@@ -74,6 +74,9 @@ export type ReportRangeKey = "7days" | "30days" | "6months" | "1year";
 export interface ReportsData {
   rangeKey: ReportRangeKey;
   rangeLabel: string;
+  fromDate: string;
+  toDate: string;
+  generatedAt: string;
   currencySymbol: string;
   totalSales: number;
   totalOrders: number;

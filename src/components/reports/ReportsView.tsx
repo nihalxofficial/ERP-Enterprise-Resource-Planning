@@ -52,20 +52,65 @@ export default function ReportsView({
   };
 
   const exportCsv = () => {
-    const rows = [
-      ["Period", "Sales", "Orders"],
+    const rows: Array<Array<string | number>> = [
+      ["Commerce ERP Report"],
+      ["Range", initialData.rangeLabel],
+      ["From", initialData.fromDate],
+      ["To", initialData.toDate],
+      ["Generated at", initialData.generatedAt],
+      ["Currency", initialData.currencySymbol],
+      [],
+      ["Summary", "Value"],
+      ["Total Sales", initialData.totalSales],
+      ["Total Orders", initialData.totalOrders],
+      ["Delivery Success Rate (%)", initialData.courierStats.successRate],
+      ["Cancel Ratio (%)", initialData.courierStats.cancelRate],
+      [],
+      ["Courier", "Value"],
+      ["Total Parcels", initialData.courierStats.total],
+      ["Delivered", initialData.courierStats.delivered],
+      ["Partial", initialData.courierStats.partial],
+      ["Cancelled", initialData.courierStats.cancelled],
+      ["Pending", initialData.courierStats.pending],
+      ["Return Requests", initialData.courierStats.returnRequestsCount],
+      [],
+      ["Operations", "Value"],
+      ["Exchange Reminders", initialData.operationStats.exchangeCount],
+      ["Reschedule Reminders", initialData.operationStats.rescheduleCount],
+      ["Resends", initialData.operationStats.resendCount],
+      ["Cancel Requests", initialData.operationStats.cancelRequestCount],
+      ["Received Parcels", initialData.operationStats.receivedCount],
+      ["Return Charges", initialData.operationStats.returnChargeTotal],
+      ["Barcode Return Ratio (%)", initialData.operationStats.barcodeReturnRatio],
+      [],
+      ["Sales by Period", "Sales", "Orders"],
       ...initialData.salesSeries.map((row) => [
         row.label,
-        String(row.sales),
-        String(row.orders),
+        row.sales,
+        row.orders,
+      ]),
+      [],
+      ["Employee Performance", "Assigned", "Completed", "Completion %"],
+      ...initialData.employeePerformance.map((row) => [
+        row.name,
+        row.assigned,
+        row.completed,
+        row.assigned > 0
+          ? Math.round((row.completed / row.assigned) * 100)
+          : 0,
       ]),
     ];
-    const csv = rows.map((r) => r.join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+
+    const escape = (value: string | number) =>
+      `"${String(value).replace(/"/g, '""')}"`;
+    const csv = rows.map((row) => row.map(escape).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], {
+      type: "text/csv;charset=utf-8;",
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `erp-sales-report-${initialData.rangeKey}.csv`;
+    link.download = `erp-report-${initialData.fromDate}-to-${initialData.toDate}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
