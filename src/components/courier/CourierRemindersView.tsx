@@ -127,7 +127,11 @@ export default function CourierRemindersView({
     setSaving(true);
     setError("");
     try {
-      const result = await createReminder(form);
+      const dueDateObj = new Date(`${form.dueAt}:00`);
+      const isoDueAt = Number.isNaN(dueDateObj.getTime())
+        ? form.dueAt
+        : dueDateObj.toISOString();
+      const result = await createReminder({ ...form, dueAt: isoDueAt });
       setData((current) => ({
         ...current,
         items: [...current.items, result.item].sort((a, b) =>
