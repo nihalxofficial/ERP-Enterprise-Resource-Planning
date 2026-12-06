@@ -41,6 +41,7 @@ export default function CourierReturnsView({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [scanTarget, setScanTarget] = useState("");
 
   const submit = async () => {
     if (!targetValue.trim()) {
@@ -59,6 +60,7 @@ export default function CourierReturnsView({
       });
 
       setRequests((current) => [payload, ...current]);
+      setScanTarget(targetValue.trim());
       setTargetValue("");
       setReason("");
       setSuccess("Return request submitted to SteadFast.");
@@ -152,6 +154,17 @@ export default function CourierReturnsView({
             >
               Submit return request
             </Button>
+
+            {scanTarget && (
+              <Button
+                variant="secondary"
+                className="w-full"
+                href={`/courier/scan?q=${encodeURIComponent(scanTarget)}`}
+              >
+                <Search className="h-3.5 w-3.5" />
+                Scan returned parcel
+              </Button>
+            )}
           </div>
         </div>
 

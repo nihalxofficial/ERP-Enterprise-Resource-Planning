@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, Checkbox, Chip } from "@heroui/react";
+import { Card, Checkbox, Chip, SearchField } from "@heroui/react";
 import { ArrowLeft, Boxes, PackageCheck, RotateCcw } from "lucide-react";
 import Button from "@/components/ui/Button";
 import StatCard from "@/components/ui/StatCard";
@@ -20,15 +20,28 @@ function formatDate(value: string): string {
 }
 
 export default function ProductReturnRestockView({
-  initialRows,
+  initialRows: initialRowsProp,
+  initialQuery = "",
 }: {
   initialRows: ReturnRestockRow[];
+  initialQuery?: string;
 }) {
   const router = useRouter();
+  const [query, setQuery] = useState(initialQuery);
   const [selectedOrderIds, setSelectedOrderIds] = useState<number[]>([]);
   const [busyId, setBusyId] = useState<number | "bulk" | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const needle = query.trim().toLowerCase();
+  const initialRows = needle
+    ? initialRowsProp.filter(
+        (row) =>
+          row.orderNumber.toLowerCase().includes(needle) ||
+          row.customerName.toLowerCase().includes(needle) ||
+          row.items.some((item) => item.name.toLowerCase().includes(needle)),
+      )
+    : initialRowsProp;
 
   const totalUnits = initialRows.reduce((sum, row) => sum + row.totalUnits, 0);
   const allSelected =
@@ -111,6 +124,19 @@ export default function ProductReturnRestockView({
           </Button>
         )}
       </div>
+
+      <SearchField
+        aria-label="Search return restock"
+        className="w-full sm:w-80"
+        value={query}
+        onChange={setQuery}
+      >
+        <SearchField.Group>
+          <SearchField.SearchIcon />
+          <SearchField.Input placeholder="Invoice, order, customer, or product…" />
+          <SearchField.ClearButton />
+        </SearchField.Group>
+      </SearchField>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-2">
         <StatCard

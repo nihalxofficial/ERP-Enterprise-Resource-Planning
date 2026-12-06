@@ -1,15 +1,24 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Card, Chip, Input, Label, TextField } from "@heroui/react";
-import { ArrowLeft, ScanBarcode, Search } from "lucide-react";
+import { ArrowLeft, PackageCheck, ScanBarcode, Search } from "lucide-react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import { createReceivedLog } from "@/lib/action/operations";
 import { lookupSteadfastTracking } from "@/lib/action/courier";
 import type { SteadfastTrackingResult } from "@/types";
 
-export default function CourierScanView() {
-  const [code, setCode] = useState("");
+export default function CourierScanView({
+  initialCode = "",
+}: {
+  initialCode?: string;
+}) {
+  const router = useRouter();
+  const [code, setCode] = useState(initialCode);
   const [loading, setLoading] = useState(false);
+  const [receiving, setReceiving] = useState(false);
   const [result, setResult] = useState<SteadfastTrackingResult | null>(null);
   const [error, setError] = useState("");
 
@@ -35,6 +44,31 @@ export default function CourierScanView() {
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const markReceived = async () => {
+    if (!result) return;
+    setReceiving(true);
+    try {
+      await createReceivedLog({
+        consignmentId: result.consignmentId || result.query,
+        invoice: result.invoice,
+        trackingCode: result.trackingCode,
+      });
+      toast.success("Parcel marked received. Opening return restock.");
+      router.push(
+        `/products/returns?q=${encodeURIComponent(result.invoice || result.query)}`,
+      );
+      router.refresh();
+    } catch (requestError) {
+      toast.error(
+        requestError instanceof Error
+          ? requestError.message
+          : "Received log could not be saved.",
+      );
+    } finally {
+      setReceiving(false);
     }
   };
 
@@ -104,6 +138,16 @@ export default function CourierScanView() {
                 </Chip>
               )}
             </div>
+          </div>
+          <div className="mt-4 flex justify-end">
+            <Button
+              variant="primary"
+              isPending={receiving}
+              onClick={markReceived}
+            >
+              <PackageCheck className="h-3.5 w-3.5" />
+              Mark received &amp; open restock
+            </Button>
           </div>
         </div>
       )}

@@ -29,6 +29,12 @@ const ROLE_OPTIONS = [
   { value: "user", label: "User" },
 ];
 
+function detailOf(meta: unknown): string {
+  if (!meta || typeof meta !== "object" || !("detail" in meta)) return "";
+  const detail = (meta as { detail?: unknown }).detail;
+  return typeof detail === "string" ? detail : "";
+}
+
 function buildQuery(filters: {
   domain: string;
   q: string;
@@ -205,7 +211,12 @@ export default function ActivityLogView({
                     </span>
                   </td>
                   <td className="px-4 py-3 font-semibold text-slate-800">
-                    {item.action.replace(/_/g, " ")}
+                    <p>{item.action.replace(/_/g, " ")}</p>
+                    {detailOf(item.meta) && (
+                      <p className="mt-0.5 text-[10px] font-normal text-slate-500">
+                        {detailOf(item.meta)}
+                      </p>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-slate-600">
                     {item.entity || "—"}

@@ -128,11 +128,6 @@ const COURIER_SUBLINKS: SidebarSublink[] = [
     href: "/courier/scan",
     path: "/courier/scan",
   },
-  {
-    label: "Operations & Logs",
-    href: "/courier/operations",
-    path: "/courier/operations",
-  },
 ];
 
 const ACCOUNTS_SUBLINKS: SidebarSublink[] = [
@@ -335,9 +330,6 @@ export function getActiveCourierSublink(
   }
   if (pathname === "/courier/scan") {
     return byHref(COURIER_SUBLINKS, "/courier/scan");
-  }
-  if (pathname === "/courier/operations") {
-    return byHref(COURIER_SUBLINKS, "/courier/operations");
   }
   if (pathname === "/courier") {
     return byHref(COURIER_SUBLINKS, "/courier");
