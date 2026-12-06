@@ -1,7 +1,7 @@
 "use client";
 
 import { Checkbox } from "@heroui/react";
-import { Eye, Pencil, ShoppingBag, Trash2 } from "lucide-react";
+import { Eye, Pencil, ShoppingBag } from "lucide-react";
 import Button from "@/components/ui/Button";
 import TablePagination from "@/components/ui/TablePagination";
 import type { OrderListItem } from "@/types";
@@ -33,7 +33,6 @@ interface OrdersTableProps {
   onSelectionChange: (ids: number[]) => void;
   onView: (id: number) => void;
   onEdit: (id: number) => void;
-  onDelete: (id: number) => void;
 }
 
 export default function OrdersTable({
@@ -49,7 +48,6 @@ export default function OrdersTable({
   onSelectionChange,
   onView,
   onEdit,
-  onDelete,
 }: OrdersTableProps) {
   const allSelected =
     orders.length > 0 && orders.every((order) => selectedIds.includes(order.id));
@@ -143,9 +141,6 @@ export default function OrdersTable({
                       </Button>
                       <Button isIconOnly variant="tertiary" aria-label={`Edit order ${order.number}`} onClick={() => onEdit(order.id)}>
                         <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button isIconOnly variant="dangerSoft" aria-label={`Delete order ${order.number}`} onClick={() => onDelete(order.id)}>
-                        <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   </td>

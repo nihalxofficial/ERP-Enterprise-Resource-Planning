@@ -7,14 +7,12 @@ import { Plus, RefreshCw } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
-import DeleteDialog from "@/components/ui/DeleteDialog";
 import OrderStats from "./OrderStats";
 import OrdersTable from "./OrdersTable";
 import OrderDetailDialog from "./OrderDetailDialog";
 import OrderEditDialog from "./OrderEditDialog";
 import {
   bulkUpdateOrders,
-  deleteOrder,
   loadOrderDetail,
 } from "@/lib/action/orders";
 import {
@@ -90,8 +88,7 @@ export default function OrdersView({
   const [editOrder, setEditOrder] = useState<OrderDetail | null>(null);
   const [editLoading, setEditLoading] = useState(false);
 
-  const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
-  const [deleting, setDeleting] = useState(false);
+
 
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [bulkStatus, setBulkStatus] =
@@ -221,36 +218,7 @@ export default function OrdersView({
     }
   };
 
-  const confirmDelete = async () => {
-    if (deleteTarget === null) {
-      return;
-    }
 
-    setDeleting(true);
-    setError("");
-
-    try {
-      await deleteOrder(deleteTarget);
-
-      if (detail?.id === deleteTarget) {
-        setDetailOpen(false);
-        setDetail(null);
-      }
-
-      setDeleteTarget(null);
-      toast.success("Order deleted.");
-      refreshList();
-    } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Order could not be deleted.";
-      setError(message);
-      toast.error(message);
-    } finally {
-      setDeleting(false);
-    }
-  };
 
   const refreshDetail = async (id: number) => {
     try {
@@ -415,7 +383,6 @@ export default function OrdersView({
           onSelectionChange={setSelectedIds}
           onView={openDetail}
           onEdit={openEdit}
-          onDelete={setDeleteTarget}
         />
       </section>
 
@@ -452,15 +419,7 @@ export default function OrdersView({
         }}
       />
 
-      <DeleteDialog
-        open={deleteTarget !== null}
-        title={`Delete order #${deleteTarget}?`}
-        description="This removes the order from WooCommerce permanently. This action cannot be undone."
-        confirmLabel="Delete order"
-        busy={deleting}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={confirmDelete}
-      />
+
     </div>
   );
 }

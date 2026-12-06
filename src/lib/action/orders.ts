@@ -48,13 +48,7 @@ export async function bulkUpdateOrders(
   return backendMutation<OrderBulkResult>("/orders/bulk", input, "POST");
 }
 
-export async function deleteOrder(id: number): Promise<{ deleted: true; id: number }> {
-  return backendMutation<{ deleted: true; id: number }>(
-    `/orders/${id}`,
-    null,
-    "DELETE",
-  );
-}
+
 
 export async function createOrderNote(
   id: number,
