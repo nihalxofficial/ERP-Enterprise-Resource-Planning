@@ -103,12 +103,12 @@ export const RATIO_BAR_STYLES: Record<
 };
 
 export function formatCount(value: number | null): string {
-  return value === null ? "â€”" : value.toLocaleString("en-US");
+  return value === null ? "N/A" : value.toLocaleString("en-US");
 }
 
 export function formatMoney(value: number | null, symbol: string): string {
   if (value === null) {
-    return "â€”";
+    return "N/A";
   }
 
   const rounded = Math.round(value);
@@ -275,7 +275,7 @@ export function StatusBanner({
                 {data.hasErrors
                   ? "Check the WooCommerce and SteadFast connections."
                   : "Metrics are calculated server-side from your store."}
-                <span className="mx-1.5 text-slate-300">Â·</span>
+                <span className="mx-1.5 text-slate-300">·</span>
                 Updated {data.updatedAt}
               </p>
             )}

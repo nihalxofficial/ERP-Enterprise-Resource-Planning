@@ -205,7 +205,7 @@ export function DeliveryAnalytics({
               <SourceBadge source="sf" />
             </div>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              SteadFast outcome share Â· {rangeLabel}
+              SteadFast outcome share · {rangeLabel}
             </p>
           </div>
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
@@ -272,7 +272,7 @@ export function DeliveryAnalytics({
         ) : (
           <div className="flex h-44 items-center justify-center">
             <div className="flex h-36 w-36 flex-col items-center justify-center rounded-full border-[10px] border-slate-100 bg-white">
-              <span className="text-2xl font-extrabold text-slate-300">â€”</span>
+              <span className="text-2xl font-extrabold text-slate-300">N/A</span>
               <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">
                 {available.length === 0 ? "No data" : "Partial"}
               </span>
@@ -305,7 +305,7 @@ export function DeliveryAnalytics({
                       hasValue ? "text-slate-900" : "text-slate-400"
                     }`}
                   >
-                    {hasValue ? `${ratio.percentage}%` : "â€”"}
+                    {hasValue ? `${ratio.percentage}%` : "N/A"}
                   </span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/60">

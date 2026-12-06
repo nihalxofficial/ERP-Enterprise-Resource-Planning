@@ -95,7 +95,7 @@ function SecretField({
         type="button"
         aria-label={visible ? `Hide ${label}` : `Show ${label}`}
         onClick={onToggleVisible}
-        className="absolute right-2.5 bottom-2 rounded p-1 text-slate-400 transition hover:text-slate-700"
+        className="absolute right-2.5 bottom-2 cursor-pointer rounded p-1 text-slate-400 transition hover:text-slate-700"
       >
         {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
       </button>

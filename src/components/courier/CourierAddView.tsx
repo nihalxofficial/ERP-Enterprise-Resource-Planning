@@ -68,7 +68,7 @@ export default function CourierAddView({
       });
 
       setResultMessage(
-        `Booked parcel! Consignment ID: ${result.consignmentId} Â· Tracking: ${result.trackingCode}`,
+        `Booked parcel! Consignment ID: ${result.consignmentId} · Tracking: ${result.trackingCode}`,
       );
       setForm({
         invoice: "",

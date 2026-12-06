@@ -83,7 +83,7 @@ function StoreOverview({
       <div className="flex items-end justify-between gap-3">
         <SectionHeading id="store-overview-heading" title="WooCommerce Overview" />
         <span className="text-right text-[10px] font-medium text-slate-400">
-          WOO Â· counts &amp; revenue all-time
+          WOO · counts &amp; revenue all-time
         </span>
       </div>
 
@@ -294,7 +294,7 @@ function RecentOrders({
             <SourceBadge source="woo" />
           </div>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            {rangeLabel} Â· newest first
+            {rangeLabel} · newest first
           </p>
         </div>
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
@@ -578,7 +578,7 @@ function StoreActivity({
             disabled={isLoading}
           />
           <span className="text-[10px] text-slate-400">
-            {data.wooRange.label} Â· orders, products, customers
+            {data.wooRange.label} · orders, products, customers
           </span>
         </div>
       </div>
@@ -713,7 +713,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                       available ? "text-slate-900" : "text-slate-300"
                     }`}
                   >
-                    {available ? metric.value?.toLocaleString() : "â€”"}
+                    {available ? metric.value?.toLocaleString() : "N/A"}
                   </p>
                   <p className="relative mt-1.5 truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500">
                     {metric.label}
@@ -776,7 +776,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                 </div>
                 <p className="mt-0.5 text-[10px] text-slate-500">
                   {data.steadfastRecentParcels.length > 0
-                    ? "From the four live parcel states Â· newest first"
+                    ? "From the four live parcel states · newest first"
                     : "No live parcels in the four states right now"}
                 </p>
               </div>

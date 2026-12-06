@@ -139,7 +139,7 @@ export default function CourierManageView() {
       });
 
       setSuccess(
-        `Parcel resent! New Consignment ID: ${result.consignmentId} Â· Tracking: ${result.trackingCode}`,
+        `Parcel resent! New Consignment ID: ${result.consignmentId} · Tracking: ${result.trackingCode}`,
       );
     } catch (requestError) {
       setError(
