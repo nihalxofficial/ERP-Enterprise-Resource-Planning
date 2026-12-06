@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { SearchField, Calendar, DateField, DatePicker, Label } from "@heroui/react";
+import { SearchField, Calendar, DateField, DatePicker } from "@heroui/react";
 import { parseDate, type DateValue } from "@internationalized/date";
 import { Activity } from "lucide-react";
 import FilterSelect from "@/components/ui/FilterSelect";
@@ -120,7 +120,7 @@ export default function ActivityLogView({
             value={filters.date ? parseDate(filters.date) : null}
             onChange={changeDate}
           >
-            <Label>Date</Label>
+
             <DateField.Group fullWidth>
               <DateField.Input>
                 {(segment) => <DateField.Segment segment={segment} />}
