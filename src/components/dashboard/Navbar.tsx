@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { Avatar } from "@heroui/react";
+import erpLogo from "@/assets/erp-logo.png";
 import { Bell, ChevronDown, ChevronRight, Menu, Search } from "lucide-react";
 import SignOutButton from "@/components/auth/SignOutButton";
 
@@ -34,6 +36,15 @@ export default function Navbar({ onMenuClick, user }: NavbarProps) {
           >
             <Menu className="h-4 w-4" />
           </button>
+
+          <Image
+            src={erpLogo}
+            alt="Commerce ERP"
+            width={28}
+            height={28}
+            className="h-7 w-7 shrink-0 rounded-lg object-contain lg:hidden"
+            priority
+          />
 
           <div className="min-w-0">
             <div className="hidden items-center gap-1.5 text-[11px] font-medium text-slate-500 sm:flex">

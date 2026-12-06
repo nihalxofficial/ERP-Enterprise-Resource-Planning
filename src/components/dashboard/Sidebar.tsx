@@ -1,7 +1,9 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import erpLogo from "@/assets/erp-logo.png";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   BarChart3,
@@ -114,9 +116,14 @@ export default function Sidebar({
             className="flex items-center gap-3"
             aria-label="Go to main page"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-lg shadow-indigo-600/25">
-              <LayoutDashboard className="h-4 w-4" />
-            </div>
+            <Image
+              src={erpLogo}
+              alt="Commerce ERP"
+              width={40}
+              height={40}
+              className="h-10 w-10 rounded-xl object-contain"
+              priority
+            />
             <div>
               <p className="text-sm font-bold tracking-tight text-slate-900">
                 Commerce ERP

@@ -1,6 +1,8 @@
 import type { ComponentType, ReactNode } from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import erpLogo from "@/assets/erp-logo.png";
 import { connection } from "next/server";
 import SignOutButton from "@/components/auth/SignOutButton";
 import SoftPage from "@/components/ui/SoftPage";
@@ -325,9 +327,14 @@ const HomePage = async () => {
             href="/"
             className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-[0_12px_24px_-14px_rgba(79,70,229,0.9)]">
-              <Sparkles className="h-4 w-4" />
-            </span>
+            <Image
+              src={erpLogo}
+              alt="Commerce ERP"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-xl object-contain"
+              priority
+            />
             <span>
               <span className="block text-sm font-bold tracking-tight text-slate-900">
                 Commerce ERP
