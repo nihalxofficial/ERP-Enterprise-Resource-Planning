@@ -93,6 +93,7 @@ export default function ProductHistoryView({
           <FilterSelect
             hideLabel
             label="Movement type"
+            className="ml-auto"
             value={filters.type}
             options={TYPE_OPTIONS}
             onChange={(value) =>
@@ -145,13 +146,17 @@ export default function ProductHistoryView({
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right font-bold text-slate-900 tabular-nums">
-                    {item.type === "price" ? item.note || "Price changed" : item.quantity}
+                    {item.type === "price" ? "Price" : item.quantity}
                   </td>
                   <td className="px-4 py-3 text-right text-slate-500 tabular-nums">
-                    {item.beforeQty ?? "—"}
+                    {item.type === "price"
+                      ? (item.beforePrice ?? "—")
+                      : (item.beforeQty ?? "—")}
                   </td>
                   <td className="px-4 py-3 text-right font-semibold text-slate-800 tabular-nums">
-                    {item.afterQty ?? "—"}
+                    {item.type === "price"
+                      ? (item.afterPrice ?? "—")
+                      : (item.afterQty ?? "—")}
                   </td>
                   <td className="px-4 py-3 text-slate-500">
                     {item.actorName || "System"}

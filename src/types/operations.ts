@@ -29,6 +29,8 @@ export interface StockMovement {
   quantity: number;
   beforeQty: number | null;
   afterQty: number | null;
+  beforePrice: number | null;
+  afterPrice: number | null;
   orderId: number | null;
   actorId: string | null;
   actorName: string | null;
