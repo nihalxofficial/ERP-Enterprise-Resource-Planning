@@ -28,6 +28,16 @@ export async function createSteadfastOrder(
   );
 }
 
+export async function resendSteadfastOrder(
+  input: SteadfastCreateOrderInput,
+): Promise<SteadfastCreateOrderResult> {
+  return backendMutation<SteadfastCreateOrderResult>(
+    "/courier/resend",
+    input,
+    "POST",
+  );
+}
+
 export async function createSteadfastBulkOrders(
   items: SteadfastCreateOrderInput[],
 ): Promise<{

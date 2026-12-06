@@ -5,7 +5,7 @@ import { Card, Chip, Input, Label, TextArea, TextField } from "@heroui/react";
 import { ArrowLeft, Pencil, Search, Send } from "lucide-react";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { createSteadfastOrder } from "@/lib/action/courier";
+import { resendSteadfastOrder } from "@/lib/action/courier";
 import { loadOrderDetail, updateOrder } from "@/lib/action/orders";
 import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
 import type { OrderDetail, WooOrderStatus } from "@/types";
@@ -126,7 +126,7 @@ export default function CourierManageView() {
     setSuccess("");
 
     try {
-      const result = await createSteadfastOrder({
+      const result = await resendSteadfastOrder({
         invoice: `${order.number}-R-${Date.now().toString().slice(-6)}`,
         recipientName:
           `${order.firstName} ${order.lastName}`.trim() || "Customer",

@@ -44,6 +44,9 @@ export default function ProductReturnRestockView({
     : initialRowsProp;
 
   const totalUnits = initialRows.reduce((sum, row) => sum + row.totalUnits, 0);
+  const selectedUnits = initialRows
+    .filter((row) => selectedOrderIds.includes(row.orderId))
+    .reduce((sum, row) => sum + row.totalUnits, 0);
   const allSelected =
     initialRows.length > 0 && selectedOrderIds.length === initialRows.length;
 
@@ -138,22 +141,30 @@ export default function ProductReturnRestockView({
         </SearchField.Group>
       </SearchField>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard
-          label="Cancelled Orders"
+          label="Return Orders"
           value={initialRows.length.toLocaleString("en-US")}
-          hint="Recent WooCommerce cancelled orders"
-          formula="Count of recent WooCommerce orders with status cancelled."
+          hint="Cancelled/returned orders"
+          formula="Count of recent WooCommerce cancelled orders."
           iconClassName="bg-rose-50 text-rose-600"
           icon={<RotateCcw className="h-[18px] w-[18px]" />}
         />
         <StatCard
-          label="Restockable Units"
+          label="Return Units"
           value={totalUnits.toLocaleString("en-US")}
-          hint="Total line-item quantities"
-          formula="Sum of line-item quantities across listed cancelled orders."
+          hint="Units available to restock"
+          formula="Sum of line-item quantities across listed returned orders."
           iconClassName="bg-indigo-50 text-indigo-600"
           icon={<Boxes className="h-[18px] w-[18px]" />}
+        />
+        <StatCard
+          label="Selected Units"
+          value={selectedUnits.toLocaleString("en-US")}
+          hint={`${selectedOrderIds.length} order(s) selected`}
+          formula="Units in the orders selected for bulk restock."
+          iconClassName="bg-emerald-50 text-emerald-600"
+          icon={<PackageCheck className="h-[18px] w-[18px]" />}
         />
       </div>
 
