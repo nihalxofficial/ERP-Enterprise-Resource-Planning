@@ -15,35 +15,26 @@
       <section class="soft-lg rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
         <div class="flex flex-wrap items-center gap-2">
           <span class="pill rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-rose-700">Scope</span>
-          <span class="pill rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Updated 05 Dec 2026</span>
+          <span class="pill rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Updated 06 Dec 2026</span>
         </div>
-        <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Implemented, UI-only, and impossible</h1>
+        <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Implemented and API limits</h1>
         <p class="mt-2 max-w-3xl text-sm leading-7 text-slate-600">
-          The DB-backed PDF requirements are now implemented. This page records the intentional UI-only pages and
-          the requirements that external APIs cannot support.
+          All DB-backed ERP features, platform settings, security hardening, and backup/restore are implemented.
+          This page records the remaining external API limitations.
         </p>
       </section>
 
       <section class="soft rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-emerald-900">Now implemented</h2>
+        <h2 class="text-lg font-bold text-emerald-900">Implemented</h2>
         <div class="mt-3 grid gap-2 text-[12px] sm:grid-cols-2">
           <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Order employee assignment and per-order activity history.</p>
           <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Product history for stock changes, including actor, time, and before/after quantities.</p>
           <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Internal customer notes.</p>
           <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Courier cancel requests, resend/COD/zone/note logs, received logs, return charges, and webhook-backed delivered history.</p>
-          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Employee performance, resend/exchange/cancel-request counts, and barcode return ratio.</p>
-          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Employee profile editing, attendance check-in/out, and work-assignment tasks.</p>
-          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Activity/audit log with search, domain filter, and pagination.</p>
-          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Received-scan return charges automatically create Return expenses.</p>
-        </div>
-      </section>
-
-      <section class="soft rounded-2xl border border-amber-200 bg-amber-50/70 p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-amber-900">UI-only by request</h2>
-        <div class="mt-3 space-y-2 text-[12px] text-amber-900">
-          <p class="soft rounded-lg border border-amber-200 bg-white/80 p-2.5"><strong>Store management:</strong> page and layout exist, but no store credentials or multi-store backend is wired.</p>
-          <p class="soft rounded-lg border border-amber-200 bg-white/80 p-2.5"><strong>Backup &amp; restore:</strong> page and controls exist as preview, but no backup job, restore, or history backend is wired.</p>
-          <p class="soft rounded-lg border border-amber-200 bg-white/80 p-2.5"><strong>API security / webhook automation UI:</strong> still environment-based; no settings page.</p>
+          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Employee performance, profile editing, attendance check-in/out, and work-assignment tasks.</p>
+          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5">Activity/audit log with search, domain, role, and date filters.</p>
+          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5"><strong>Platform integrations (<code>/settings/stores</code>):</strong> WooCommerce &amp; SteadFast credentials, AES-256-GCM encryption, live ping test, and connect/disconnect.</p>
+          <p class="soft rounded-lg border border-emerald-200 bg-white/80 p-2.5"><strong>Backup &amp; restore (<code>/settings/backup</code>):</strong> Gzipped PostgreSQL snapshots, Daily/Weekly schedule, retention pruning, <code>.json</code> download, and restore.</p>
         </div>
       </section>
 
@@ -57,10 +48,6 @@
           <p class="soft rounded-lg border border-rose-200 bg-white/80 p-2.5"><strong>SteadFast:</strong> automatic reschedule/exchange reminders.</p>
           <p class="soft rounded-lg border border-rose-200 bg-white/80 p-2.5"><strong>WooCommerce:</strong> employee, role, attendance, or profit APIs.</p>
         </div>
-        <p class="mt-3 text-[12px] leading-6 text-rose-800">
-          A database copy cannot change these APIs. The ERP uses the supported workaround: Woo order edit + new
-          consignment resend, signed webhooks for parcel snapshots, and PostgreSQL logs for audit/history.
-        </p>
       </section>
     </main>
   </div>

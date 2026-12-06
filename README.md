@@ -3,7 +3,7 @@
 Next.js 16 (App Router + Server Actions + HeroUI v3) frontend for the Commerce ERP platform.
 
 ## Architecture & Documentation
-- Full system documentation (architecture, security, RBAC permissions, platform integrations, backup/restore, flows, scenarios, and FAQ): [SYSTEM_DOCUMENTATION.md](../docs/SYSTEM_DOCUMENTATION.md)
+- HTML Documentation: [docs/documentation/index.html](./docs/documentation/index.html)
 - Frontend coding rules: [AGENTS.md](./AGENTS.md)
 
 ## Running Locally
