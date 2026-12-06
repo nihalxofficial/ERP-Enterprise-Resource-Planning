@@ -14,6 +14,7 @@ const TYPE_OPTIONS = [
   { value: "out", label: "Stock out" },
   { value: "adjust", label: "Adjustment" },
   { value: "return_restock", label: "Return restock" },
+  { value: "price", label: "Price change" },
 ];
 
 const SORT_OPTIONS = [
@@ -144,7 +145,7 @@ export default function ProductHistoryView({
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right font-bold text-slate-900 tabular-nums">
-                    {item.quantity}
+                    {item.type === "price" ? item.note || "Price changed" : item.quantity}
                   </td>
                   <td className="px-4 py-3 text-right text-slate-500 tabular-nums">
                     {item.beforeQty ?? "—"}
