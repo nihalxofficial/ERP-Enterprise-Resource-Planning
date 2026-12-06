@@ -9,7 +9,6 @@ import {
   ListBox,
   Modal,
   Select,
-  TextArea,
   TextField,
 } from "@heroui/react";
 import { toast } from "react-toastify";
@@ -44,7 +43,6 @@ export default function OrderEditDialog({
     state: order?.state ?? "",
     postcode: order?.postcode ?? "",
     country: order?.country ?? "",
-    customerNote: order?.customerNote ?? "",
   }));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -227,17 +225,6 @@ export default function OrderEditDialog({
                     <Label>Country</Label>
                     <Input />
                   </TextField>
-
-                  <div className="sm:col-span-2">
-                    <TextField
-                      name="customerNote"
-                      value={form.customerNote}
-                      onChange={(value) => setField("customerNote", value)}
-                    >
-                      <Label>Customer note</Label>
-                      <TextArea rows={3} />
-                    </TextField>
-                  </div>
                 </div>
 
                 {error && (
