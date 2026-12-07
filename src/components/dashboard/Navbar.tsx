@@ -223,7 +223,7 @@ export default function Navbar({ onMenuClick, user, permissions }: NavbarProps) 
                 {query ? (
                   <SearchField.ClearButton />
                 ) : (
-                  <kbd className="pointer-events-none hidden rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 xl:inline-block">
+                  <kbd className="pointer-events-none hidden shrink-0 whitespace-nowrap rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 xl:inline-block">
                     Ctrl K
                   </kbd>
                 )}
