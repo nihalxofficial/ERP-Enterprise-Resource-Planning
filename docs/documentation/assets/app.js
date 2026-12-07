@@ -72,7 +72,6 @@
   const isPage = (id) => Boolean(pageMap[id]);
 
   const renderSidebar = (current) => {
-    const active = navIndex.get(current);
     sidebar.innerHTML = nav
       .map((group) => {
         const items = group.items

@@ -111,6 +111,7 @@ window.ERP_DOCS = {
         { id: "activity", title: "Activity Log" },
         { id: "stores", title: "Stores" },
         { id: "backup", title: "Backup" },
+        { id: "password", title: "Password" },
       ]},
     ]},
     { label: "Manual", items: [
@@ -149,7 +150,7 @@ cd erp-server &amp;&amp; npm run dev</code></pre><p>Frontend: <code>http://local
       S("Session guard", `<p>The dashboard layout calls <code>getUserSession()</code> and <code>requireAuth("admin","employee")</code>. <code>proxy.ts</code> also checks the session before protected routes. Session and permission lookups are request-cached.</p>`),
       S("JWT to Express", `<p>Frontend server helpers request a Better Auth JWT, cache it per request, and send <code>Authorization: Bearer …</code>. Express verifies the token through JWKS using <code>jose-cjs</code>, loads the current user and checks active status.</p>`),
       S("Role changes", `<p>Admins can change roles on Employees. Admin accounts and self-role changes are locked. Existing sessions are invalidated if a user is deleted; role changes apply on the next request from the database.</p>`),
-      S("Logout", `<p>Public and dashboard navigation include sign-out. <code>authClient.signOut()</code> clears the session and returns to home.</p>`),
+      S("Logout & navigation", `<p>Public and dashboard navigation include sign-out (styled as a red action button in the dashboard header). <code>authClient.signOut()</code> clears the session and returns to home. The top dashboard bar also provides an RBAC-filtered page search (<code>Ctrl+K</code>) and quick profile link to <code>/settings/password</code>.</p>`),
     ]),
 
     dashboard: page("Dashboard", "Operational overview of WooCommerce sales, SteadFast courier outcomes, product counts and today’s reminders.", "Overview", [
@@ -342,9 +343,17 @@ cd erp-server &amp;&amp; npm run dev</code></pre><p>Frontend: <code>http://local
       S("Date filter", `<p>Filters tasks by creation date using store-timezone day boundaries.</p>`),
     ]),
 
-    settings: page("Settings", "Permission-aware settings hub: permissions, activity, stores and backup.", "Workspace", [
-      S("Access", `<p>Employees can open Settings and see pages allowed by their permissions. Permissions page requires <code>managePermissions</code>; activity requires <code>viewActivity</code>; stores requires <code>manageStore</code>; backup requires <code>manageBackup</code>.</p>`),
+    settings: page("Settings", "Permission-aware settings hub: permissions, activity, stores, backup and password.", "Workspace", [
+      S("Access", `<p>Employees can open Settings and see pages allowed by their permissions. Permissions page requires <code>managePermissions</code>; activity requires <code>viewActivity</code>; stores requires <code>manageStore</code>; backup requires <code>manageBackup</code>; password is available to every signed-in admin/employee.</p>`),
       S("Landing", `<p>The card grid is filtered by current permissions, matching sidebar sublinks.</p>`),
+    ]),
+
+    password: page("Settings — Password", "Change the password for the currently signed-in admin or employee account using Better Auth.", "Workspace", [
+      S("Access", `<p>Requires an authenticated admin or employee. It does not require a separate permission; both roles can change only their own password.</p>`),
+      S("Form", `<p>Current password, new password and confirm password. New password must be at least 8 characters with uppercase, lowercase and a special character; confirm must match.</p>`),
+      S("Processing", `<p><code>authClient.changePassword()</code> sends the current/new password to Better Auth with <code>revokeOtherSessions: true</code>. Better Auth verifies the current credential, updates the one-way password hash and invalidates other sessions.</p>`),
+      S("Result and errors", `<p>Success clears the form and shows a toast. Wrong current password, validation failure, API failure or an unchanged password returns an error; the signed-in session remains active.</p>`),
+      S("Security note", `<p>Passwords are stored as Better Auth hashes, never plaintext. The current session is retained; other sessions are signed out.</p>`),
     ]),
 
     permissions: page("Settings — Permissions", "Role-permission matrix with roles as columns and permissions as rows.", "Workspace", [
@@ -452,7 +461,7 @@ cd erp-server &amp;&amp; npm run dev</code></pre><p>Frontend: <code>http://local
     ]),
 
     coverage: page("Coverage & Accuracy Report", "Checklist of every actual ERP page and its documentation status.", "Manual", [
-      S("Coverage checklist", `<div class="table-wrap"><table><thead><tr><th>Area</th><th>Pages documented</th><th>Status</th></tr></thead><tbody><tr><td>Start</td><td>Overview, Getting Started, Auth</td><td>Documented</td></tr><tr><td>Overview</td><td>Dashboard</td><td>Documented</td></tr><tr><td>Orders</td><td>All, Add, 7 status views</td><td>Documented</td></tr><tr><td>Inventory</td><td>All, Add, Categories, Add Category, In/Low/Out, Return Restock, Product History</td><td>Documented</td></tr><tr><td>Customers</td><td>All, Repeat, Cancellations, Single, Detail</td><td>Documented</td></tr><tr><td>Courier</td><td>All Bookings, Add, Tracking, Returns, Pickups, Manage/Resend, Reminders, Scan</td><td>Documented</td></tr><tr><td>Accounts</td><td>Overview, Revenue, Profit, Settlements, Expenses</td><td>Documented</td></tr><tr><td>Reports</td><td>Reports/CSV</td><td>Documented</td></tr><tr><td>Employees</td><td>All, Attendance, Tasks</td><td>Documented</td></tr><tr><td>Settings</td><td>Overview, Permissions, Activity, Stores, Backup</td><td>Documented</td></tr><tr><td>Reference</td><td>Features, Workflows, Dependencies, Data, Security, Integrations, Troubleshooting, FAQ, Glossary</td><td>Documented</td></tr></tbody></table></div>`),
+      S("Coverage checklist", `<div class="table-wrap"><table><thead><tr><th>Area</th><th>Pages documented</th><th>Status</th></tr></thead><tbody><tr><td>Start</td><td>Overview, Getting Started, Auth</td><td>Documented</td></tr><tr><td>Overview</td><td>Dashboard</td><td>Documented</td></tr><tr><td>Orders</td><td>All, Add, 7 status views</td><td>Documented</td></tr><tr><td>Inventory</td><td>All, Add, Categories, Add Category, In/Low/Out, Return Restock, Product History</td><td>Documented</td></tr><tr><td>Customers</td><td>All, Repeat, Cancellations, Single, Detail</td><td>Documented</td></tr><tr><td>Courier</td><td>All Bookings, Add, Tracking, Returns, Pickups, Manage/Resend, Reminders, Scan</td><td>Documented</td></tr><tr><td>Accounts</td><td>Overview, Revenue, Profit, Settlements, Expenses</td><td>Documented</td></tr><tr><td>Reports</td><td>Reports/CSV</td><td>Documented</td></tr><tr><td>Employees</td><td>All, Attendance, Tasks</td><td>Documented</td></tr><tr><td>Settings</td><td>Overview, Permissions, Activity, Stores, Backup, Password</td><td>Documented</td></tr><tr><td>Reference</td><td>Features, Workflows, Dependencies, Data, Security, Integrations, Troubleshooting, FAQ, Glossary</td><td>Documented</td></tr></tbody></table></div>`),
       S("Accuracy notes", `<ul><li>Statuses reflect the actual code, including known limitations.</li><li>No fake external API capability is documented.</li><li>Removed pages/features are explicitly marked removed.</li><li>External live writes were not destructively tested; reads and configured connections were verified.</li></ul>`),
     ]),
   },

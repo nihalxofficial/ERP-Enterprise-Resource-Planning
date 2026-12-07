@@ -35,6 +35,7 @@ The frontend acts strictly as a presentation and interaction layer: all data agg
 - **Administration & Settings:**
   - **Platform Integrations:** Configure store & courier platform credentials with masked secret inputs, live connection ping tests, and connect/disconnect controls.
   - **Backup & Restore:** Create compressed database snapshots, configure daily/weekly automatic backup schedules with retention limits, download portable backups, and restore snapshots safely.
+  - **Account Security & Navigation:** Better Auth password updates with automatic revocation of other active sessions, plus keyboard-accessible (`Ctrl+K`) RBAC-filtered dashboard page search in the top navigation bar.
   - **Role Permissions:** Granular permission matrix controlling module and action access across roles.
   - **Activity Log:** Searchable audit trail recording operational and administrative mutations.
 
