@@ -567,6 +567,12 @@ export default function StoresView({
                   </Label>
                 </Switch.Content>
               </Switch>
+              <p className="mt-1.5 text-[10px] leading-5 text-slate-500">
+                {sfForm.autoBook
+                  ? "Enabled: an order will be booked automatically when its status becomes Processing."
+                  : "Disabled: changing an order to Processing will not book a SteadFast parcel."}{" "}
+                Saved when you save SteadFast settings.
+              </p>
             </div>
           </div>
 
