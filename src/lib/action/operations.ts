@@ -1,83 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import {
-  getOrderActivity,
-  getOrderAssignments,
-} from "@/lib/api/operations";
-import { backendFetch, backendMutation } from "@/lib/core/server";
+import { backendMutation } from "@/lib/core/server";
 import { requireAuth } from "@/lib/core/session";
-import type {
-  OrderActivity,
-  OrderAssignment,
-  UserRole,
-} from "@/types";
-
-export async function loadOrderOperations(orderId: number): Promise<{
-  assignments: OrderAssignment[];
-  activity: OrderActivity[];
-}> {
-  await requireAuth("admin", "employee");
-  const [assignments, activity] = await Promise.all([
-    getOrderAssignments(orderId),
-    getOrderActivity(orderId),
-  ]);
-  return { assignments, activity };
-}
-
-export async function createOrderAssignment(input: {
-  orderId: number;
-  assigneeId: string;
-  assigneeName?: string;
-  note?: string;
-}): Promise<OrderAssignment> {
-  const actor = await requireAuth("admin", "employee");
-  return backendMutation<OrderAssignment>(
-    `/orders/${input.orderId}/assignments`,
-    {
-      ...input,
-      actorId: actor.id,
-      actorName: actor.name,
-      actorRole: actor.role,
-    },
-    "POST",
-  );
-}
-
-export async function updateOrderAssignment(input: {
-  orderId: number;
-  assignmentId: number;
-  status: string;
-}): Promise<OrderAssignment> {
-  const actor = await requireAuth("admin", "employee");
-  return backendMutation<OrderAssignment>(
-    `/orders/${input.orderId}/assignments/${input.assignmentId}`,
-    { status: input.status, actorId: actor.id, actorName: actor.name, actorRole: actor.role },
-    "PATCH",
-  );
-}
-
-export async function deleteOrderAssignment(input: {
-  orderId: number;
-  assignmentId: number;
-}): Promise<{ deleted: boolean; id: number }> {
-  const actor = await requireAuth("admin", "employee");
-  return backendMutation(
-    `/orders/${input.orderId}/assignments/${input.assignmentId}`,
-    { actorId: actor.id, actorName: actor.name, actorRole: actor.role },
-    "DELETE",
-  );
-}
-
-export async function loadAssignableUsers(): Promise<
-  Array<{ id: string; name: string; role: UserRole }>
-> {
-  await requireAuth("admin", "employee");
-  const data = await backendFetch<{
-    users: Array<{ id: string; name: string; role: UserRole }>;
-  }>("/users?perPage=100&role=employee");
-  return data.users ?? [];
-}
 
 export async function createCustomerNote(input: {
   customerKey: string;

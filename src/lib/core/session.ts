@@ -39,10 +39,6 @@ export async function requireAuth(...roles: string[]) {
   return user;
 }
 
-export async function requireRole(role: string) {
-  return requireAuth(role);
-}
-
 export async function getCurrentPermissions() {
   const user = await requireUser();
   const row = await prisma.rolePermission.findUnique({

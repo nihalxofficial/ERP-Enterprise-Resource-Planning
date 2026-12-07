@@ -45,18 +45,6 @@ function revalidateStorePaths() {
   revalidatePath("/courier");
 }
 
-export async function createStore(
-  input: StoreUpsertInput & { name: string },
-): Promise<StoreIntegrationItem> {
-  const result = await backendMutation<StoreIntegrationItem>(
-    "/stores",
-    input,
-    "POST",
-  );
-  revalidateStorePaths();
-  return result;
-}
-
 export async function updateStore(
   id: number,
   input: StoreUpsertInput,
@@ -65,28 +53,6 @@ export async function updateStore(
     `/stores/${id}`,
     input,
     "PATCH",
-  );
-  revalidateStorePaths();
-  return result;
-}
-
-export async function deleteStore(
-  id: number,
-): Promise<{ deleted: true; id: number }> {
-  const result = await backendMutation<{ deleted: true; id: number }>(
-    `/stores/${id}`,
-    null,
-    "DELETE",
-  );
-  revalidateStorePaths();
-  return result;
-}
-
-export async function activateStore(id: number): Promise<StoreIntegrationItem> {
-  const result = await backendMutation<StoreIntegrationItem>(
-    `/stores/${id}/activate`,
-    {},
-    "POST",
   );
   revalidateStorePaths();
   return result;

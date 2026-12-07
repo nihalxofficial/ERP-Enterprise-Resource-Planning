@@ -4,10 +4,7 @@ import type {
   AttendanceRecord,
   CustomerNote,
   EmployeeTask,
-  LowStockAlert,
   OperationsPageData,
-  OrderActivity,
-  OrderAssignment,
   StockMovement,
 } from "@/types";
 
@@ -21,14 +18,6 @@ function query(params: Record<string, string | number | undefined>): string {
   return search.toString();
 }
 
-export function getOrderAssignments(id: number): Promise<OrderAssignment[]> {
-  return backendFetch<OrderAssignment[]>(`/orders/${id}/assignments`);
-}
-
-export function getOrderActivity(id: number): Promise<OrderActivity[]> {
-  return backendFetch<OrderActivity[]>(`/orders/${id}/activity`);
-}
-
 export function getStockMovements(filters: {
   q?: string;
   type?: string;
@@ -37,16 +26,6 @@ export function getStockMovements(filters: {
 }): Promise<OperationsPageData<StockMovement>> {
   return backendFetch<OperationsPageData<StockMovement>>(
     `/inventory/movements?${query(filters)}`,
-  );
-}
-
-export function getLowStockAlerts(filters: {
-  q?: string;
-  status?: string;
-  page?: number;
-}): Promise<OperationsPageData<LowStockAlert>> {
-  return backendFetch<OperationsPageData<LowStockAlert>>(
-    `/inventory/low-stock?${query(filters)}`,
   );
 }
 
