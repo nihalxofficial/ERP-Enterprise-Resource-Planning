@@ -8,10 +8,11 @@ A modern e-commerce operations and courier management ERP web application built 
 | :--- | :--- |
 | [1. Overview](#1-overview) | Purpose and high-level summary of the application |
 | [2. Core Features & Functionality](#2-core-features--functionality) | Operational modules available to admins and staff |
-| [3. Architecture & Page Pattern](#3-architecture--page-pattern) | Server/Client separation, data flow, and UI standards |
-| [4. Security & Access Control](#4-security--access-control) | Authentication, role-based access, and secret isolation |
-| [5. Tech Stack](#5-tech-stack) | Frameworks, styling, and tooling |
-| [6. Getting Started](#6-getting-started) | Prerequisites and local setup |
+| [3. Navigation & Workspace UX](#3-navigation--workspace-ux) | Quick search, responsive layout, and user feedback |
+| [4. Architecture & Page Pattern](#4-architecture--page-pattern) | Server/Client separation and data flow |
+| [5. Security, Roles & Access Control](#5-security-roles--access-control) | Authentication, role matrix, and password security |
+| [6. Tech Stack](#6-tech-stack) | Frameworks, UI libraries, and tooling |
+| [7. Deployment & Environments](#7-deployment--environments) | Running locally and deploying to production |
 
 ---
 
@@ -25,23 +26,32 @@ The frontend acts strictly as a presentation and interaction layer: all data agg
 
 ## 2. Core Features & Functionality
 
-- **Executive Dashboard:** Real-time store and courier overview metrics, delivery success ratios, recent order activity, top products, top customers, and stock health indicators with flexible date-range filtering.
-- **Order Management:** Searchable and filterable order ledger, order creation, customer/status editing, internal & customer notes, bulk status updates, employee assignment, and automated courier dispatch triggers.
+- **Executive Dashboard:** Real-time store and courier overview metrics, delivery success ratios, recent order activity, top products, top customers, stock health indicators, and today's due reminders with flexible date-range filtering.
+- **Order Management:** Searchable and filterable order ledger, order creation, customer/status editing, internal & customer-facing order notes, bulk status updates, and automated courier dispatch triggers.
 - **Products & Inventory:** Catalog management for simple and variable products, product variations and category management, bulk stock & status operations, complete stock movement audit history, and return-to-stock restocking.
 - **Customer Directory:** Aggregated buyer profiles with repeat-buyer and cancellation segmentation, order timelines, internal customer notes, and courier delivery/cancellation risk insights.
 - **Courier Operations:** Parcel booking (single & bulk), live parcel tracking, return and pickup request management, order edit & resend workflows, delivery reminders, and barcode scan-to-receive tracking.
 - **Accounts & Reports:** Revenue vs. Cost of Goods Sold (COGS) profit analysis, expense ledger, courier settlements, and operational performance reports.
 - **Team & Operations:** Employee directory, attendance check-in/check-out tracking, and task assignment workflows.
 - **Administration & Settings:**
-  - **Platform Integrations:** Configure store & courier platform credentials with masked secret inputs, live connection ping tests, and connect/disconnect controls.
-  - **Backup & Restore:** Create compressed database snapshots, configure daily/weekly automatic backup schedules with retention limits, download portable backups, and restore snapshots safely.
-  - **Account Security & Navigation:** Better Auth password updates with automatic revocation of other active sessions, plus keyboard-accessible (`Ctrl+K`) RBAC-filtered dashboard page search in the top navigation bar.
-  - **Role Permissions:** Granular permission matrix controlling module and action access across roles.
+  - **Platform Integrations:** Configure store & courier platform credentials with masked secret inputs, show/hide toggles, live connection ping tests, and connect/disconnect controls.
+  - **Backup & Restore:** Create compressed database snapshots, configure daily/weekly automatic backup schedules with retention limits, download portable `.json` backups, and restore snapshots safely.
+  - **Role Permissions:** Granular 32-permission matrix controlling module and action access across roles.
   - **Activity Log:** Searchable audit trail recording operational and administrative mutations.
+  - **Password Management:** Self-service password update page for signed-in admins and employees, validating password strength and automatically revoking other active sessions.
 
 ---
 
-## 3. Architecture & Page Pattern
+## 3. Navigation & Workspace UX
+
+- **Global Dashboard Page Search:** Top-bar quick search (`Ctrl+K` / `Cmd+K`) with keyboard navigation (`↑`, `↓`, `Enter`, `Esc`) to jump directly to any dashboard page or subpage. Results are automatically filtered by the signed-in user's permissions.
+- **Collapsible Sidebar & Subnavigation:** Responsive desktop sidebar and mobile drawer with active-route highlighting and permission-filtered sublinks.
+- **Clear Session Controls:** High-visibility red Sign-Out action in the top navigation bar and quick account link to password settings.
+- **Consistent Feedback & States:** Unified loading skeletons, explicit toast notifications on mutations, empty-state messaging, and `N/A` fallbacks when external metrics are unavailable.
+
+---
+
+## 4. Architecture & Page Pattern
 
 The frontend follows a clean **Server Component → Client Component** pattern:
 
@@ -51,16 +61,23 @@ The frontend follows a clean **Server Component → Client Component** pattern:
 
 ---
 
-## 4. Security & Access Control
+## 5. Security, Roles & Access Control
 
-- **Session & JWT Authentication:** Powered by Better Auth with secure session cookies and short-lived JWT tokens verified by the backend.
-- **Role-Based Access Control (RBAC):** Supports `admin`, `employee`, and `user` roles with granular per-action permissions enforced on both the server-rendered pages and the backend service.
+- **Session & JWT Authentication:** Powered by Better Auth with secure session cookies, one-way hashed passwords, and short-lived JWT tokens verified by the backend.
+- **Password Update Flow:** Authenticated users can update their own password using Better Auth's `changePassword` flow, which verifies the current password and signs out all other active sessions.
+- **Role Matrix:**
+
+| Role | Dashboard Access | Operational Modules | Admin Settings & Deletes |
+| :--- | :--- | :--- | :--- |
+| **Admin** | Full | Full access | Full access (Permissions, Stores, Backup, Employees) |
+| **Employee** | Allowed | Controlled by `RolePermission` matrix | Restricted by default |
+| **User** | Blocked | Redirected to Unauthorized | None |
+
 - **Zero Client-Side Secrets:** Store keys, courier secrets, database credentials, and encryption keys never enter client bundles or browser storage.
-- **Auditability:** All administrative and operational mutations are logged with actor identity, role, and action summary.
 
 ---
 
-## 5. Tech Stack
+## 6. Tech Stack
 
 - **Framework:** Next.js 16 (App Router, Turbopack, Cache Components)
 - **Language:** TypeScript
@@ -69,7 +86,7 @@ The frontend follows a clean **Server Component → Client Component** pattern:
 
 ---
 
-## 6. Getting Started
+## 7. Deployment & Environments
 
 ### Prerequisites
 - Node.js `22.x` or later
@@ -87,7 +104,12 @@ npm install
 
 # Start development server
 npm run dev
+
+# Typecheck & production build
+npx tsc --noEmit
+npm run build
 ```
 
-### Documentation
-Detailed module-by-module documentation is available in [docs/documentation/index.html](./docs/documentation/index.html).
+### Hosting Compatibility
+- **Frontend:** Ready for Vercel or any Node.js hosting platform.
+- **Documentation:** Detailed module-by-module documentation is available in [docs/documentation/index.html](./docs/documentation/index.html).
