@@ -39,7 +39,7 @@ async function serverFetch<T>(
 
   if (!response.ok) {
     const message = messageFrom(data);
-    throw new Error(`HTTP ${response.status}${message ? `: ${message}` : ""}`);
+    throw new Error(message || `Request failed (HTTP ${response.status}).`);
   }
 
   return data as T;

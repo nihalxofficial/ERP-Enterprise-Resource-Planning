@@ -163,6 +163,8 @@ export default function ProductVariationDialog({
 
       if (variation) {
         const originalImage = (variation.image?.src ?? "").trim();
+        const originalSku = (variation.sku ?? "").trim();
+        const nextSku = form.sku.trim();
         const result = await updateProductVariationSafe(
           product.id,
           variation.id,
@@ -172,7 +174,7 @@ export default function ProductVariationDialog({
               option:
                 attributes[attribute.name] ?? attribute.options[0] ?? "",
             })),
-            sku: form.sku,
+            ...(nextSku !== originalSku ? { sku: nextSku } : {}),
             ...shared,
             ...(trimmedImage !== originalImage
               ? {
@@ -426,8 +428,8 @@ export default function ProductVariationDialog({
                           setForm((current) => ({ ...current, sku: value }))
                         }
                       >
-                        <Label>SKU</Label>
-                        <Input placeholder="Optional" />
+                        <Label>SKU (unique, optional)</Label>
+                        <Input placeholder="Leave blank or enter a unique SKU" />
                       </TextField>
                     </div>
                   )}

@@ -227,6 +227,22 @@ export default function ProductCreateForm({
           })
         : undefined;
 
+      if (variants) {
+        const seenSkus = new Set<string>();
+        const parentSku = form.sku.trim().toLowerCase();
+        if (parentSku) seenSkus.add(parentSku);
+        for (const variant of variants) {
+          const vSku = variant.sku?.trim().toLowerCase();
+          if (!vSku) continue;
+          if (seenSkus.has(vSku)) {
+            throw new Error(
+              `Duplicate SKU "${variant.sku}". Each variation SKU must be unique and different from the parent SKU.`,
+            );
+          }
+          seenSkus.add(vSku);
+        }
+      }
+
       const result = await createProductSafe({
         name: form.name,
         sku: form.sku,
