@@ -72,6 +72,17 @@ function buildCombinations(
   );
 }
 
+function ownVariationSku(
+  variationSku?: string | null,
+  parentSku?: string | null,
+): string {
+  const v = (variationSku ?? "").trim();
+  const p = (parentSku ?? "").trim();
+  if (!v) return "";
+  if (p && v.toLowerCase() === p.toLowerCase()) return "";
+  return v;
+}
+
 export default function ProductVariationDialog({
   open,
   product,
@@ -101,7 +112,7 @@ export default function ProductVariationDialog({
       ),
   );
   const [form, setForm] = useState(() => ({
-    sku: variation?.sku ?? "",
+    sku: ownVariationSku(variation?.sku, product.sku),
     status: (variation?.status ?? "publish") as string,
     regularPrice:
       variation?.regular_price ||
@@ -163,7 +174,7 @@ export default function ProductVariationDialog({
 
       if (variation) {
         const originalImage = (variation.image?.src ?? "").trim();
-        const originalSku = (variation.sku ?? "").trim();
+        const originalSku = ownVariationSku(variation.sku, product.sku);
         const nextSku = form.sku.trim();
         const result = await updateProductVariationSafe(
           product.id,

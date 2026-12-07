@@ -56,6 +56,17 @@ function variationLabel(variation: WooProductVariation): string {
     .join(" · ");
 }
 
+function ownVariationSku(
+  variationSku?: string | null,
+  parentSku?: string | null,
+): string {
+  const v = (variationSku ?? "").trim();
+  const p = (parentSku ?? "").trim();
+  if (!v) return "";
+  if (p && v.toLowerCase() === p.toLowerCase()) return "";
+  return v;
+}
+
 function formatDate(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
@@ -478,7 +489,7 @@ const threshold = product.lowStockAmount ?? 2;
                         </div>
                       </td>
                       <td className="px-4 py-3 text-[11px] text-slate-500">
-                        {variation.sku || "—"}
+                        {ownVariationSku(variation.sku, product.sku) || "—"}
                       </td>
                       <td className="px-4 py-3 text-right text-xs text-slate-700 tabular-nums">
                         {formatMoney(Number(variation.price) || 0, currencySymbol)}
