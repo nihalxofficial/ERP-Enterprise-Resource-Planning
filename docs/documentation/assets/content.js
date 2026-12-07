@@ -1,0 +1,443 @@
+/* Commerce ERP documentation content. Every page reflects the current codebase. */
+const S = (title, html) => ({ title, html });
+const page = (title, subtitle, badge, sections) => ({ title, subtitle, badge, sections });
+
+const orderStatusPage = (label, value, note) =>
+  page(
+    `Orders — ${label}`,
+    `Orders filtered to WooCommerce status “${value}”. ${note}`,
+    "Orders",
+    [
+      S("Overview", `<p>This is the <strong>${label}</strong> view of the Orders table. It uses the same page as All Orders with <code>?status=${value}</code> in the URL; the Express backend applies the status filter before returning data.</p>`),
+      S("Filtering and pagination", `<p>The status filter is part of URL search params. Search, sort and page remain available. Pagination is backend-driven; changing filters resets the page to 1.</p>`),
+      S("Actions", `<p>Row actions: view, edit, and assignment. Bulk status changes are available when rows are selected. Order deletion is intentionally not available.</p>`),
+      S("Dependencies", `<p>Status changes appear immediately in WooCommerce, dashboard counts, revenue/profit ranges, reports and the order activity feed. Auto-book runs when status becomes <code>processing</code> and the active store has auto-book enabled.</p>`),
+    ],
+  );
+
+const stockFilterPage = (label, value, explanation) =>
+  page(
+    `Inventory — ${label}`,
+    `WooCommerce products filtered by stock state “${value}”. ${explanation}`,
+    "Inventory",
+    [
+      S("Overview", `<p>This view reuses the Products page with <code>?stock=${value}</code>. WooCommerce supplies live products; the Express backend normalizes and paginates them.</p>`),
+      S("Columns and actions", `<p>Product, SKU, price, stock, status, type, categories and actions. Stock adjustments and product edits are available from the product detail/edit screens.</p>`),
+      S("Business rules", `<p>Stock is managed by WooCommerce. Low stock is based on <code>low_stock_amount</code>, with fallback threshold <code>2</code> when a product has no low-stock value.</p>`),
+      S("Related pages", `<p>Stock changes create Product History records and may create/resolve Low Stock alerts. Revenue/profit use product cost records, not stock state.</p>`),
+    ],
+  );
+
+const customerFilterPage = (label, value, note) =>
+  page(
+    `Customers — ${label}`,
+    `WooCommerce customer list filtered by “${value}”. ${note}`,
+    "Customers",
+    [
+      S("Overview", `<p>This is the same Customers page with <code>?filter=${value}</code>. The backend derives customer summaries from WooCommerce orders, not from a local customer table.</p>`),
+      S("Table behavior", `<p>Search by customer identity, order count/spend columns, sort, and backend pagination. Clicking a customer opens the detail page.</p>`),
+      S("Detail page", `<p>Shows contact details, previous orders, cancellations, fraud score when SteadFast returns one, and internal staff notes.</p>`),
+    ],
+  );
+
+window.ERP_DOCS = {
+  nav: [
+    { label: "Start", items: [
+      { id: "overview", title: "Overview" },
+      { id: "getting-started", title: "Getting Started" },
+      { id: "auth", title: "Login, Register & Roles" },
+    ]},
+    { label: "Overview", items: [{ id: "dashboard", title: "Dashboard" }]},
+    { label: "Commerce", items: [
+      { title: "Orders", children: [
+        { id: "orders", title: "All Orders" },
+        { id: "order-add", title: "Add Order" },
+        { id: "order-pending", title: "Pending" },
+        { id: "order-processing", title: "Processing" },
+        { id: "order-on-hold", title: "On Hold" },
+        { id: "order-completed", title: "Completed" },
+        { id: "order-cancelled", title: "Cancelled" },
+        { id: "order-refunded", title: "Refunded" },
+        { id: "order-failed", title: "Failed" },
+      ]},
+      { title: "Inventory", children: [
+        { id: "products", title: "All Products" },
+        { id: "product-add", title: "Add Product" },
+        { id: "categories", title: "All Categories" },
+        { id: "category-add", title: "Add Category" },
+        { id: "products-instock", title: "In Stock" },
+        { id: "products-low", title: "Low Stock" },
+        { id: "products-out", title: "Out of Stock" },
+        { id: "return-restock", title: "Return Restock" },
+        { id: "product-history", title: "Product History" },
+      ]},
+      { title: "Customers", children: [
+        { id: "customers", title: "All Customers" },
+        { id: "customers-repeat", title: "Repeat Buyers" },
+        { id: "customers-cancelled", title: "Cancellations" },
+        { id: "customers-single", title: "Single Order" },
+        { id: "customer-detail", title: "Customer Detail" },
+      ]},
+      { title: "Courier", children: [
+        { id: "courier", title: "All Bookings" },
+        { id: "courier-add", title: "Add Booking" },
+        { id: "tracking", title: "Tracking" },
+        { id: "returns", title: "Return Requests" },
+        { id: "pickups", title: "Pickup Request" },
+        { id: "manage-resend", title: "Order Edit & Resend" },
+        { id: "reminders", title: "Reminders" },
+        { id: "scan", title: "Barcode Scan" },
+      ]},
+    ]},
+    { label: "Finance", items: [
+      { title: "Accounts", children: [
+        { id: "accounts", title: "Overview" },
+        { id: "revenue", title: "Revenue" },
+        { id: "profit", title: "Profit" },
+        { id: "settlements", title: "Settlements" },
+        { id: "expenses", title: "Expenses" },
+      ]},
+      { id: "reports", title: "Reports" },
+    ]},
+    { label: "Workspace", items: [
+      { title: "Employees", children: [
+        { id: "employees", title: "All Employees" },
+        { id: "attendance", title: "Attendance" },
+        { id: "tasks", title: "Tasks" },
+      ]},
+      { title: "Settings", children: [
+        { id: "settings", title: "Settings Overview" },
+        { id: "permissions", title: "Permissions" },
+        { id: "activity", title: "Activity Log" },
+        { id: "stores", title: "Stores" },
+        { id: "backup", title: "Backup" },
+      ]},
+    ]},
+    { label: "Manual", items: [
+      { id: "features", title: "Features & Functionality" },
+      { id: "workflows", title: "Business Workflows" },
+      { id: "dependencies", title: "Page Dependencies" },
+      { id: "data-model", title: "Data & Database" },
+      { id: "security", title: "Security & Permissions" },
+      { id: "integrations", title: "Integrations" },
+      { id: "troubleshooting", title: "Troubleshooting" },
+      { id: "faq", title: "FAQ" },
+      { id: "glossary", title: "Glossary" },
+      { id: "coverage", title: "Coverage & Accuracy" },
+    ]},
+  ],
+
+  pages: {
+    overview: page("Commerce ERP", "Official operational manual for the current ERP implementation. It explains every page, action, backend flow, database dependency and external integration that actually exists.", "System manual", [
+      S("What this system is", `<p>A Next.js operations dashboard backed by Express and PostgreSQL. WooCommerce is the source of inventory/orders/customers. SteadFast is the courier source. The ERP stores workflow data such as expenses, reminders, assignments, attendance, tasks, permissions, activity and backup snapshots.</p>`),
+      S("Architecture", `<div class="flow"><span class="flow-step">Next.js pages</span><span class="flow-arrow">→</span><span class="flow-step">Server Actions / lib/api</span><span class="flow-arrow">→</span><span class="flow-step">Express JWT + RBAC</span><span class="flow-arrow">→</span><span class="flow-step">Services</span><span class="flow-arrow">→</span><span class="flow-step">PostgreSQL / Woo / SteadFast</span></div><p>The dashboard client never talks directly to Express for reads; server components and Server Actions call the backend through helpers.</p>`),
+      S("Roles in this build", `<div class="table-wrap"><table><thead><tr><th>Role</th><th>Access</th></tr></thead><tbody><tr><td><code>admin</code></td><td>All pages and permissions.</td></tr><tr><td><code>employee</code></td><td>Dashboard and operational pages; deletes and permission management are off by default.</td></tr><tr><td><code>user</code></td><td>Login/register only; dashboard is blocked.</td></tr></tbody></table></div>`),
+      S("Actual status", `<div class="callout success"><div class="callout-title">Production-ready core</div><p>Auth, orders, products, customers, courier, accounts, reports, employees, settings and database-backed workflows are implemented and connected.</p></div><div class="callout warn"><div class="callout-title">Known limitations</div><p>Stock remains Woo absolute-write based with conflict detection; backups stay in the same PostgreSQL DB; no separate client role exists; live Woo/SteadFast writes were not destructively tested during documentation.</p></div>`),
+    ]),
+
+    "getting-started": page("Getting Started", "Set up the ERP, sign in, understand the two applications, and configure the active store.", "Start here", [
+      S("Applications", `<div class="metric-grid"><div class="mini-card"><strong>Frontend</strong><span>Next.js 16 · App Router · Better Auth</span></div><div class="mini-card"><strong>Backend</strong><span>Express 5 · Prisma 7 · PostgreSQL</span></div><div class="mini-card"><strong>External</strong><span>WooCommerce REST · SteadFast API</span></div></div>`),
+      S("Environment", `<p>Frontend env: <code>DATABASE_URL</code>, <code>BETTER_AUTH_SECRET</code>, <code>BETTER_AUTH_URL</code>, <code>ERP_SERVER_URL</code>. Backend env includes database, WooCommerce, SteadFast, WordPress upload, <code>ENCRYPTION_KEY</code> and <code>CRON_SECRET</code>.</p><div class="callout danger"><div class="callout-title">Never expose secrets</div><p>Never put Woo/SteadFast secrets in frontend code or public env variables.</p></div>`),
+      S("Run locally", `<pre><code>cd erp &amp;&amp; npm run dev
+cd erp-server &amp;&amp; npm run dev</code></pre><p>Frontend: <code>http://localhost:3000</code>. Backend: <code>http://localhost:5000</code>. Health: <code>GET /api/health</code>.</p>`),
+      S("First login", `<ol><li>Register at <code>/auth/register</code>.</li><li>New accounts start as <code>user</code> and cannot open the dashboard.</li><li>An admin must promote the account to <code>employee</code> or <code>admin</code> in Employees.</li><li>Sign in at <code>/auth/login</code>.</li></ol>`),
+      S("Configure store", `<p>Go to Settings → Stores. Save WooCommerce and SteadFast credentials, test connections, and enable Auto-book if Processing orders should create SteadFast parcels automatically.</p>`),
+    ]),
+
+    auth: page("Login, Register & Roles", "Authentication uses Better Auth with email/password, JWT and database sessions. Login and registration are separate pages.", "Security", [
+      S("Pages", `<div class="table-wrap"><table><thead><tr><th>Route</th><th>Purpose</th></tr></thead><tbody><tr><td><code>/auth/login</code></td><td>Sign in. User role is sent to <code>/unauthorized</code>.</td></tr><tr><td><code>/auth/register</code></td><td>Create account with default role <code>user</code>.</td></tr><tr><td><code>/unauthorized</code></td><td>Role/access denial page.</td></tr></tbody></table></div>`),
+      S("Session guard", `<p>The dashboard layout calls <code>getUserSession()</code> and <code>requireAuth("admin","employee")</code>. <code>proxy.ts</code> also checks the session before protected routes. Session and permission lookups are request-cached.</p>`),
+      S("JWT to Express", `<p>Frontend server helpers request a Better Auth JWT, cache it per request, and send <code>Authorization: Bearer …</code>. Express verifies the token through JWKS using <code>jose-cjs</code>, loads the current user and checks active status.</p>`),
+      S("Role changes", `<p>Admins can change roles on Employees. Admin accounts and self-role changes are locked. Existing sessions are invalidated if a user is deleted; role changes apply on the next request from the database.</p>`),
+      S("Logout", `<p>Public and dashboard navigation include sign-out. <code>authClient.signOut()</code> clears the session and returns to home.</p>`),
+    ]),
+
+    dashboard: page("Dashboard", "Operational overview of WooCommerce sales, SteadFast courier outcomes, product counts and today’s reminders.", "Overview", [
+      S("Cards", `<div class="card-grid"><div class="mini-card"><strong>Revenue / orders</strong><span>Live WooCommerce sales report for the selected range.</span></div><div class="mini-card"><strong>Gross / net profit</strong><span>Product-cost based; expenses subtracted for net profit.</span></div><div class="mini-card"><strong>Courier totals</strong><span>Delivered, partial, cancelled, pending from SteadFast.</span></div><div class="mini-card"><strong>Today’s reminders</strong><span>PostgreSQL reminders due today in store timezone.</span></div></div>`),
+      S("Range and refresh", `<p>Range selection updates URL params; the server page refetches. Refresh re-renders the server page. No client-side financial calculation is used.</p>`),
+      S("Dependencies", `<p>Revenue and order cards depend on Woo. Courier cards depend on SteadFast. Reminders depend on the ERP database. Profit depends on product costs and expenses.</p>`),
+      S("Failure behavior", `<p>External API warnings are shown in the page. Customer/order pages remain available if one source fails. Auto-book/status synchronization is separate and may be delayed.</p>`),
+    ]),
+
+    orders: page("Orders", "WooCommerce order management: search, status filters, sorting, pagination, detail, edit, assignment, bulk status and resend.", "Commerce", [
+      S("Table", `<p>Columns include order, customer, status, total, items, payment, date and actions. Search, status, sort and page are URL params; Express applies filters and pagination.</p>`),
+      S("Row actions", `<p><strong>View</strong> opens the detail dialog. <strong>Edit</strong> opens the order form. <strong>Assignment</strong> and <strong>activity</strong> are inside Details. <strong>Delete is not available</strong> by design.</p>`),
+      S("Bulk status", `<p>Select rows, choose a status, and apply. The backend updates each order, optionally auto-books Processing orders, and returns per-order failures. Bulk requires <code>bulkManage</code>.</p>`),
+      S("Create and edit flow", `<div class="flow"><span class="flow-step">Form</span><span class="flow-arrow">→</span><span class="flow-step">Server Action</span><span class="flow-arrow">→</span><span class="flow-step">Express</span><span class="flow-arrow">→</span><span class="flow-step">Woo REST</span><span class="flow-arrow">→</span><span class="flow-step">Revalidate</span></div><p>Edits write both billing and shipping. Country is fixed to BD; district code is mapped from the visible district name.</p>`),
+      S("Resend", `<p>Resend is performed from Courier → Order Edit &amp; Resend, using <code>resendParcel</code>. It creates a new consignment; Woo order data is updated first.</p>`),
+      S("Permissions", `<p><code>viewOrders</code>, <code>manageOrder</code>, <code>bulkManage</code>, <code>bulkDelete</code>, <code>resendParcel</code>. Admin has all; employee defaults exclude deletes.</p>`),
+    ]),
+
+    "order-add": page("Add Order", "Create a WooCommerce order with customer, address, product, quantity, status and note.", "Commerce", [
+      S("Form", `<p>Required: customer name, email, phone, address, city, district, product. Country is fixed Bangladesh and stored as <code>BD</code>. District selector sends the Woo district code.</p>`),
+      S("Submit flow", `<p><code>createOrder</code> Server Action → Express <code>POST /orders</code> → Woo. If status is <code>processing</code> and auto-book is enabled, the backend immediately tries to book a SteadFast parcel.</p>`),
+      S("Validation and errors", `<p>Woo/Express validation errors are returned as toasts. If booking fails, the order is still created; the failure appears in Activity Log and CourierBooking failure state.</p>`),
+      S("After success", `<p>Redirects to Orders and refreshes the list. The new order appears according to its Woo status and date range.</p>`),
+    ]),
+
+    "order-pending": orderStatusPage("Pending", "pending", "Usually payment or confirmation is still pending."),
+    "order-processing": orderStatusPage("Processing", "processing", "This is the status that can trigger auto-booking."),
+    "order-on-hold": orderStatusPage("On Hold", "on-hold", "Not treated as a completed sale for profit calculations."),
+    "order-completed": orderStatusPage("Completed", "completed", "Included in revenue/profit status calculations."),
+    "order-cancelled": orderStatusPage("Cancelled", "cancelled", "Excluded from profit order aggregation."),
+    "order-refunded": orderStatusPage("Refunded", "refunded", "Excluded from profit order aggregation."),
+    "order-failed": orderStatusPage("Failed", "failed", "Excluded from profit order aggregation."),
+
+    products: page("Inventory — All Products", "WooCommerce product and variation management with live stock, categories, pricing and cost records.", "Commerce", [
+      S("Table", `<p>Product, SKU, type, price, stock, status and category. Search, stock/type filters, sort and pagination run in Express/Woo.</p>`),
+      S("Product detail", `<p>View/edit product fields, image, description, categories, pricing, stock, variations, stock adjustment and low-stock information. Variations can be created, edited and deleted.</p>`),
+      S("Stock adjustment", `<p>Single-product/variation stock uses <code>adjustStock</code>. It reads Woo stock, applies the delta, writes, verifies, and records a conflict in Activity Log if another system changed stock.</p><div class="callout warn"><div class="callout-title">Concurrency</div><p>Woo REST has no atomic relative stock endpoint. ERP changes are serialized, but a simultaneous live order can still produce an oversell window.</p></div>`),
+      S("Cost and profit", `<p>Product cost is stored in <code>ProductCost</code>. Missing cost excludes costed revenue and lowers COGS coverage; it is not silently replaced.</p>`),
+      S("History", `<p>Stock/price changes create Product History logs with actor, time and before/after values.</p>`),
+    ]),
+
+    "product-add": page("Add Product", "Create simple or variable WooCommerce products, upload images, assign categories and optionally create variations.", "Commerce", [
+      S("Fields", `<p>Name, SKU, type, status, prices, stock management, low-stock threshold, description, image, categories and variation combinations.</p>`),
+      S("Variations", `<p>Variable products accept attribute option lists and combinations. The backend creates the product, then creates variations and stores product cost.</p>`),
+      S("Failure behavior", `<p>If product creation succeeds but variation/cost creation fails, the response includes warnings; the product remains in Woo.</p>`),
+    ]),
+
+    categories: page("Inventory — Categories", "Manage WooCommerce product categories and parent relationships.", "Commerce", [
+      S("Table", `<p>Category name, slug, parent, count and actions. Categories are WooCommerce data.</p>`),
+      S("Create / edit / delete", `<p>Admin/employee with <code>manageCategories</code> can create/update; delete requires <code>deleteCategory</code>. Deleting a category does not delete products.</p>`),
+      S("Dependencies", `<p>Category changes affect product forms, product filters and Woo storefront navigation.</p>`),
+    ]),
+
+    "category-add": page("Add Category", "Create a WooCommerce category with name, parent, description and image.", "Commerce", [
+      S("Flow", `<p>Form → <code>createProductCategory</code> Server Action → Express → Woo. Image upload goes through the Next upload action → Express → WordPress media.</p>`),
+      S("Notes", `<p>Slug is generated by WooCommerce. Parent category uses the selected Woo category. Category count updates after products are assigned.</p>`),
+    ]),
+
+    "products-instock": stockFilterPage("In Stock", "instock", "Products Woo marks as in stock."),
+    "products-low": stockFilterPage("Low Stock", "low", "Products at or below the configured low-stock threshold."),
+    "products-out": stockFilterPage("Out of Stock", "outofstock", "Products Woo marks as out of stock."),
+
+    "return-restock": page("Return Restock", "Review cancelled/returned Woo orders and restore product stock, with duplicate-restock protection.", "Inventory", [
+      S("Stats", `<div class="metric-grid"><div class="mini-card"><strong>Return Orders</strong><span>Cancelled orders available to review.</span></div><div class="mini-card"><strong>Return Units</strong><span>Line-item quantity total.</span></div><div class="mini-card"><strong>Selected Units</strong><span>Units in selected orders.</span></div></div>`),
+      S("Bulk selection", `<p>Select rows or select all, then use Bulk restore. Each line item calls the stock-in path for simple products or variations.</p>`),
+      S("Duplicate guard", `<p><code>ReceivedLog.stockRestored</code> is checked. Already-restocked orders are excluded from candidates; successful restock marks the order/ReceivedLog.</p><div class="callout warn"><div class="callout-title">Woo cancel behavior</div><p>Depending on Woo settings, cancellation may already restore stock. Confirm store policy before using ERP restock to avoid double stock.</p></div>`),
+      S("Flow", `<div class="flow"><span class="flow-step">Cancelled Woo order</span><span class="flow-arrow">→</span><span class="flow-step">Return Restock</span><span class="flow-arrow">→</span><span class="flow-step">restoreProductStocks</span><span class="flow-arrow">→</span><span class="flow-step">Woo stock + Product History</span></div>`),
+    ]),
+
+    "product-history": page("Product History", "Read-only audit of stock and price changes with actor, time and before/after values.", "Inventory", [
+      S("Table", `<p>When, product, change, type, before, after, changed by and note. Stock rows show quantity and stock values; price rows show price before/after.</p>`),
+      S("Filters", `<p>Search left; type filter and sort on the top-right. Types: in, out, adjust, return restock, price.</p>`),
+      S("Sources", `<p>Product edits, stock adjustment, bulk stock, return restock and price changes write <code>StockLog</code>. Reconciliation conflicts are recorded in Activity Log.</p>`),
+    ]),
+
+    customers: page("Customers", "WooCommerce customer directory derived from customer/order data with repeat, cancellation and single-order views.", "Commerce", [
+      S("Filters", `<p>All, Repeat Buyers, Cancellations, Single Order. Search and sort are URL params; Express paginates.</p>`),
+      S("Detail", `<p>Open a customer for contact details, previous orders, cancellations, SteadFast fraud score and internal notes.</p>`),
+      S("Data source", `<p>Customer identity and order history come from WooCommerce. Notes and fraud lookup are ERP/SteadFast-side.</p>`),
+    ]),
+    "customers-repeat": customerFilterPage("Repeat Buyers", "repeat", "Customers with more than one order."),
+    "customers-cancelled": customerFilterPage("Cancellations", "cancelled", "Customers with at least one cancelled order."),
+    "customers-single": customerFilterPage("Single Order", "single", "Customers with exactly one order."),
+
+    "customer-detail": page("Customer Detail", "One customer’s contact information, history, cancellations, fraud score and staff notes.", "Commerce", [
+      S("Sections", `<p>Profile, stats, previous orders, cancelled orders, fraud score and internal notes. Order rows navigate back to Orders.</p>`),
+      S("Internal notes", `<p>Staff-only notes are stored in PostgreSQL. Add/delete uses Server Actions and Activity Log audit. Notes are not shown to the customer.</p>`),
+      S("Fraud score", `<p>Optional SteadFast phone lookup. If SteadFast is not configured or has no match, the record can be empty; it is not invented.</p>`),
+    ]),
+
+    courier: page("Courier — All Bookings", "SteadFast active parcel states: In Review, Delivery Processing, COD Processing and Return Requests.", "Commerce", [
+      S("Table", `<p>Consignment, invoice, recipient, phone, COD, status, tracking and action. Pagination is backend-driven.</p>`),
+      S("Data limit", `<p>SteadFast exposes active states, not a complete historical delivered list. The ERP also keeps booking claim/history data locally where implemented.</p>`),
+      S("Actions", `<p>Track, manage/edit, return request and scan workflows link from this area.</p>`),
+    ]),
+
+    "courier-add": page("Add Booking", "Create one SteadFast parcel or bulk-book unbooked Woo processing orders.", "Commerce", [
+      S("Single booking", `<p>Invoice, recipient, phone, address and COD. Phone is normalized/validated as 11-digit BD; address is required. A booking claim is created before the SteadFast request.</p>`),
+      S("Bulk booking", `<p>Unbooked processing orders are paginated from Woo. Bulk booking uses the same claim-safe booking flow; invalid/duplicate rows fail individually.</p>`),
+      S("COD rules", `<p>COD is total only for COD orders; prepaid orders send 0. Manual free-form booking must supply the intended COD.</p>`),
+      S("Failure behavior", `<p>Failed SteadFast requests leave a failed <code>CourierBooking</code>; retry checks status by invoice before rebooking.</p>`),
+    ]),
+
+    tracking: page("Tracking", "Look up a SteadFast parcel by consignment ID, invoice or tracking code.", "Commerce", [
+      S("Search", `<p>Choose mode, enter value, submit. The backend calls SteadFast tracking and returns recipient, status, COD, tracking and delivery timeline if available.</p>`),
+      S("Limitations", `<p>Rider name/phone and some history may be unavailable from the SteadFast API. The page does not fabricate missing fields.</p>`),
+    ]),
+
+    returns: page("Return Requests", "Create and review SteadFast return requests.", "Commerce", [
+      S("Create", `<p>Select consignment/invoice, enter a reason and submit. The backend calls the SteadFast return-request API.</p>`),
+      S("After request", `<p>Successful requests are listed; a “Scan returned parcel” action opens Barcode Scan prefilled with the request target.</p>`),
+      S("List", `<p>Existing return requests load from SteadFast. This is the real return workflow, not an ERP-only ticket.</p>`),
+    ]),
+
+    pickups: page("Pickup Request", "Request a SteadFast pickup for a parcel pickup address.", "Commerce", [
+      S("Fields", `<p>Pickup address and note. Submit calls the SteadFast pickup API.</p>`),
+      S("Result", `<p>Success/error is shown as toast. Pickup details remain in SteadFast; the ERP does not invent a local pickup history.</p>`),
+    ]),
+
+    "manage-resend": page("Order Edit & Resend", "Load a Woo order, correct customer/address/COD/note, save to Woo, then resend as a new SteadFast parcel.", "Commerce", [
+      S("Edit first", `<p>Search order ID. Edits update Woo billing and shipping, not the already-booked SteadFast parcel. Country is BD; state code is normalized.</p>`),
+      S("Resend", `<p>Resend creates a new invoice suffix and a new claim, then calls the dedicated <code>/courier/resend</code> endpoint requiring <code>resendParcel</code>.</p>`),
+      S("Duplicate protection", `<p>CourierBooking invoice claims prevent duplicate booking. If the original parcel must not be used, this creates a new consignment rather than editing SteadFast.</p>`),
+    ]),
+
+    reminders: page("Reminders", "PostgreSQL exchange and reschedule follow-ups with due date/time and completion status.", "Commerce", [
+      S("Table", `<p>Type, reference, due time, status and note. Stats show pending, done and today count.</p>`),
+      S("Create/update/delete", `<p>Server Actions write to PostgreSQL. Due date is selected with HeroUI date/time controls; the backend stores the ISO timestamp.</p>`),
+      S("Dashboard", `<p>Today’s pending reminders appear on Dashboard using store timezone.</p>`),
+    ]),
+
+    scan: page("Barcode Scan", "Scan a SteadFast consignment barcode, verify live status and mark a returned parcel received.", "Commerce", [
+      S("Scan", `<p>Enter/scan consignment ID, submit. The backend looks up SteadFast tracking and shows current status/timeline.</p>`),
+      S("Mark received", `<p>After a successful lookup, “Mark received &amp; open restock” creates a received log (deduplicated by consignment/invoice) and navigates to Return Restock with the invoice.</p>`),
+      S("Validation", `<p>Consignment/invoice is required; return charge is numeric and non-negative. A duplicate received scan returns 409 instead of creating another expense.</p>`),
+      S("Return charge", `<p>A positive return charge creates a <code>Return</code> expense in the same transaction as the received log.</p>`),
+    ]),
+
+    accounts: page("Accounts — Overview", "Revenue, cost, gross profit, expenses, net profit, COD and SteadFast settlement position for a date range.", "Finance", [
+      S("Formulas", `<div class="table-wrap"><table><thead><tr><th>Metric</th><th>Formula / source</th></tr></thead><tbody><tr><td>Revenue</td><td>WooCommerce sales report for selected range.</td></tr><tr><td>COGS</td><td>Sold quantity × product cost. Missing cost excluded.</td></tr><tr><td>Gross profit</td><td>Costed revenue − COGS.</td></tr><tr><td>Expenses</td><td>PostgreSQL Expense entries in store-timezone date range.</td></tr><tr><td>Return charges</td><td>Expense category “Return”.</td></tr><tr><td>Net profit</td><td>Gross profit − expenses.</td></tr></tbody></table></div>`),
+      S("Order status filter", `<p>Order aggregation counts only Woo statuses <code>processing</code>, <code>completed</code> and <code>on-hold</code>. Cancelled/refunded/failed/pending are excluded.</p>`),
+      S("Limitations", `<p>SteadFast payouts are settlements, not courier-charge accounting. Courier charges require manual expense entry unless a charge API is available.</p>`),
+    ]),
+
+    revenue: page("Accounts — Revenue", "Sales totals and product-level revenue for the selected range.", "Finance", [
+      S("Source", `<p>WooCommerce sales report. Date range follows store timezone boundaries.</p>`),
+      S("Use", `<p>Compare revenue across ranges; drill into product revenue and units sold. Profit pages additionally subtract COGS and expenses.</p>`),
+    ]),
+
+    profit: page("Accounts — Profit", "Gross/net profit, COGS coverage, expenses and product profitability.", "Finance", [
+      S("Calculations", `<p>Gross profit uses costed revenue only. Net profit subtracts recorded expenses. COGS coverage shows how much revenue has known product cost.</p>`),
+      S("Missing costs", `<p>Products without <code>ProductCost</code> are excluded from costed revenue/profit and reduce coverage; the UI shows warnings/flags rather than guessing cost.</p>`),
+      S("Status scope", `<p>Only processing/completed/on-hold orders are included in order-level profit aggregation.</p>`),
+    ]),
+
+    settlements: page("Accounts — Settlements", "SteadFast balance, payouts and parcel-state settlement context.", "Finance", [
+      S("Data", `<p>Balance and payout data come from SteadFast. Payout is a settlement, not a courier charge.</p>`),
+      S("Use", `<p>Reconcile amount received from SteadFast against delivered COD. Missing API values are shown as unavailable, not zero.</p>`),
+    ]),
+
+    expenses: page("Accounts — Expenses", "Create and delete PostgreSQL expense entries used by net profit.", "Finance", [
+      S("Fields", `<p>Date, category, amount, payment method, reference, note and creator. Amount must be numeric/non-negative.</p>`),
+      S("Effects", `<p>Expense total reduces net profit in the selected range. Return-category expenses count as return charges. Creating/deleting is written to Activity Log.</p>`),
+      S("Permissions", `<p><code>viewAccounts</code>, <code>manageExpense</code>, <code>deleteExpense</code>.</p>`),
+    ]),
+
+    reports: page("Reports", "Sales trend, courier outcomes, operation counts, employee performance and full CSV export.", "Finance", [
+      S("Range", `<p>7 days, 30 days, 6 months or 1 year. Range is URL state and backend-calculated using store timezone.</p>`),
+      S("Cards and tables", `<p>Sales/order totals, delivery success, cancel rate, exchange/reschedule reminders, received parcels, return charges, barcode return ratio and employee performance.</p>`),
+      S("CSV", `<p>Export includes metadata (range/from/to/generated at/currency), summary, courier, operations, sales by period and employee performance—not only the chart.</p>`),
+      S("Permissions", `<p><code>viewReports</code>; employees have it by default.</p>`),
+    ]),
+
+    employees: page("Employees", "Admin user account list, profile editing and role management; attendance/tasks are permission-aware subpages.", "Workspace", [
+      S("Table", `<p>Name/email, role, status, department, joined, last login and profile action. Search, role/status filters, sort and pagination are backend-driven.</p>`),
+      S("Role management", `<p>Admins change user ↔ employee. Admin accounts and self-role changes are locked. New registrations are <code>user</code>.</p>`),
+      S("Profile edit", `<p>Edit name, phone, department, designation, employee code and active/suspended status. Admin profiles are protected.</p>`),
+      S("Permissions", `<p>List/role/profile requires <code>manageEmployees</code>. Attendance and tasks require <code>viewDashboard</code>.</p>`),
+    ]),
+
+    attendance: page("Employees — Attendance", "Daily attendance with date filter and store-timezone date keys.", "Workspace", [
+      S("Table", `<p>Employee, department, check-in, check-out and status. Admin can check in/out another employee for the selected date; employees can act only for themselves.</p>`),
+      S("Date filter", `<p>HeroUI date picker. Date key uses store timezone (<code>Asia/Dhaka</code>), not Vercel UTC.</p>`),
+      S("Rules", `<p>One record per user/date; check-in first, then check-out. Dates other than today are read-only for self-service actions.</p>`),
+    ]),
+
+    tasks: page("Employees — Tasks", "Work assignment board. Admins assign tasks; employees update their own task status.", "Workspace", [
+      S("Create", `<p>Admin selects employee, title and details. Task is stored in PostgreSQL and Activity Log records assignment.</p>`),
+      S("Status", `<p>To do, In progress, Done, Cancelled. Employees can update only their own tasks; admin can update all.</p>`),
+      S("Date filter", `<p>Filters tasks by creation date using store-timezone day boundaries.</p>`),
+    ]),
+
+    settings: page("Settings", "Permission-aware settings hub: permissions, activity, stores and backup.", "Workspace", [
+      S("Access", `<p>Employees can open Settings and see pages allowed by their permissions. Permissions page requires <code>managePermissions</code>; activity requires <code>viewActivity</code>; stores requires <code>manageStore</code>; backup requires <code>manageBackup</code>.</p>`),
+      S("Landing", `<p>The card grid is filtered by current permissions, matching sidebar sublinks.</p>`),
+    ]),
+
+    permissions: page("Settings — Permissions", "Role-permission matrix with roles as columns and permissions as rows.", "Workspace", [
+      S("Matrix", `<p>Admin sees roles as columns. Each cell is a toggle; save per role. There are 32 permissions covering view, manage, delete, bulk and settings actions.</p>`),
+      S("Defaults", `<p>Admin all true. Employee operational access, Activity/Stores/Backup true, delete/permission management false. User none.</p>`),
+      S("Enforcement", `<p>Express reads <code>RolePermission</code> for every protected route; admin is short-circuited. Backend cache is 60 seconds. Disabled permission returns 403.</p>`),
+      S("Protection", `<p>Admin cannot remove its own <code>managePermissions</code>; invalid role names are rejected.</p>`),
+    ]),
+
+    activity: page("Settings — Activity Log", "Audit trail for dashboard actions, failures and system operations.", "Workspace", [
+      S("Columns", `<p>When, actor, role, action, entity. Failure actions include error detail. Page/role/date filters sit at top-right.</p>`),
+      S("What is logged", `<p>Successful and failed write API actions; webhook failures; auto-book failures; SteadFast booking failures; stock conflicts; Woo reconcile runs; DB failures (best effort).</p>`),
+      S("What is not logged", `<p>Successful GET/read requests and failures before authentication. If the DB is completely unavailable, DB failure logging cannot persist and only server console remains.</p>`),
+    ]),
+
+    stores: page("Settings — Stores", "WooCommerce/SteadFast connection settings, auto-book and connection tests.", "Workspace", [
+      S("WooCommerce", `<p>Store domain, consumer key/secret, webhook secret. Secrets are masked; save/test/disconnect supported. Credentials are used server-side only.</p>`),
+      S("SteadFast", `<p>API key, secret, base URL, auto-book toggle. Auto-book applies when an order becomes Processing through ERP/webhook/reconcile.</p>`),
+      S("Duplicates", `<p>Seed logic uses fixed initial store id and catches unique race; duplicate Primary Store creation is prevented.</p>`),
+    ]),
+
+    backup: page("Settings — Backup", "Manual/scheduled PostgreSQL snapshots, download/restore and schedule settings.", "Workspace", [
+      S("Create", `<p>Backup writes compressed JSON into <code>BackupLog.payload</code>. Requires <code>ENCRYPTION_KEY</code>. Includes operational tables, users/accounts/sessions and activity logs.</p>`),
+      S("Restore", `<p>Creates a pre-restore safety backup, validates all required tables, then replaces data in a transaction. Sessions are not restored; users must log in again.</p>`),
+      S("Retention", `<p>Only successful backups count for retention; old failed rows are deleted separately.</p><div class="callout warn"><div class="callout-title">Storage limitation</div><p>Backups are in the same database. A full DB/server loss also loses backups.</p></div>`),
+      S("Cron", `<p><code>/api/backups/cron</code> accepts GET/POST, requires <code>CRON_SECRET</code> and uses timing-safe comparison.</p>`),
+    ]),
+
+    features: page("Features & Functionality", "Implemented capability inventory, including what is intentionally absent.", "Manual", [
+      S("Implemented", `<ul><li>Auth, roles, permissions and route/API guards.</li><li>Orders CRUD except delete, status changes, assignment/activity, bulk status, resend.</li><li>Products, variations, categories, stock, product history, return restock.</li><li>Customers, fraud lookup, internal notes.</li><li>Courier booking/tracking/return/pickup/resend/reminders/scan.</li><li>Accounts, expenses, profit, settlements, reports/CSV.</li><li>Employees, attendance, tasks, settings, stores, activity, backup.</li></ul>`),
+      S("Not implemented / removed", `<ul><li>Order delete (removed intentionally).</li><li>Low Stock Alerts page (removed; low-stock filter remains).</li><li>Courier Operations &amp; Logs page (removed).</li><li>Separate client role.</li><li>External-storage backup.</li><li>Atomic Woo stock relative update without a WordPress endpoint.</li></ul>`),
+    ]),
+
+    workflows: page("Business Workflows", "End-to-end process maps for the main operations.", "Manual", [
+      S("Order → delivery", `<div class="flow"><span class="flow-step">Create/edit order</span><span class="flow-arrow">→</span><span class="flow-step">Woo status Processing</span><span class="flow-arrow">→</span><span class="flow-step">Auto-book or manual booking</span><span class="flow-arrow">→</span><span class="flow-step">SteadFast tracking</span><span class="flow-arrow">→</span><span class="flow-step">Reconcile status to Woo</span><span class="flow-arrow">→</span><span class="flow-step">Dashboard/reports update</span></div>`),
+      S("Return → restock", `<div class="flow"><span class="flow-step">Return request</span><span class="flow-arrow">→</span><span class="flow-step">Barcode scan</span><span class="flow-arrow">→</span><span class="flow-step">Received log + return expense</span><span class="flow-arrow">→</span><span class="flow-step">Return Restock</span><span class="flow-arrow">→</span><span class="flow-step">Woo stock + history</span></div>`),
+      S("Expense → profit", `<div class="flow"><span class="flow-step">Expense entry</span><span class="flow-arrow">→</span><span class="flow-step">PostgreSQL Expense</span><span class="flow-arrow">→</span><span class="flow-step">Store-timezone range sum</span><span class="flow-arrow">→</span><span class="flow-step">Gross profit − expenses</span><span class="flow-arrow">→</span><span class="flow-step">Net profit/reports</span></div>`),
+      S("Failure recovery", `<p>Failed bookings stay failed with a claim; retry checks SteadFast by invoice. Missed Woo processing orders are recovered by the reconcile cron. Webhook/API failures create Activity Log entries.</p>`),
+    ]),
+
+    dependencies: page("Page Dependencies & Impact Analysis", "How changes on one page propagate across the ERP, database and external systems.", "Manual", [
+      S("Order changes", `<p>Order status/address/price changes affect Orders, Dashboard, Accounts revenue/profit, Reports, Courier resend/booking and Woo storefront. Activity log records write actions; auto-book can run on Processing.</p>`),
+      S("Product/stock changes", `<p>Product/stock changes affect Inventory lists, stock filters, Product History, Low Stock state, courier booking availability, Accounts COGS/profit and Reports. Woo is the stock source.</p>`),
+      S("Customer notes", `<p>Only Customer Detail and Activity Log are affected; Woo customer data is unchanged.</p>`),
+      S("Expenses", `<p>Expense create/delete changes Accounts expenses/net profit, Reports/CSV and Activity Log. It does not change Woo revenue.</p>`),
+      S("Courier operations", `<p>Bookings/resends affect SteadFast and Woo metadata; received logs may create Return expenses and block duplicate restock; reconcile changes Woo status metadata.</p>`),
+      S("Permissions", `<p>Permission changes affect sidebar visibility, page guards and API authorization after the backend 60-second cache expires.</p>`),
+    ]),
+
+    "data-model": page("Data & Database", "PostgreSQL models and ownership boundaries.", "Manual", [
+      S("Models", `<div class="table-wrap"><table><thead><tr><th>Group</th><th>Models</th></tr></thead><tbody><tr><td>Auth</td><td>User, Session, Account, Verification, Jwks</td></tr><tr><td>Access</td><td>Role, RolePermission, Employee, Attendance, UserAttendance, EmployeeTask</td></tr><tr><td>Commerce</td><td>Expense, ProductCost, Reminder, OrderNote, StockLog, LowStockAlert, OrderAssignment, OrderActivity, CustomerNote, CourierBooking, ReceivedLog</td></tr><tr><td>Config/ops</td><td>Store, WooCommerceStore, SteadFastStore, ShopifyStore, Setting, Notification, ActivityLog, BackupLog</td></tr></tbody></table></div>`),
+      S("Source of truth", `<p>WooCommerce owns orders/products/customers and stock. SteadFast owns parcel status. PostgreSQL owns ERP workflow data, assignments, notes, attendance, tasks, permissions, expenses, reminders and audit.</p>`),
+      S("Data integrity", `<p>Unique claims: CourierBooking.invoice, RolePermission.role, LowStockAlert.alertKey, settings keys. Restore validates all required tables before replacement.</p>`),
+    ]),
+
+    security: page("Security & Permissions", "Authentication, authorization, middleware and secret handling.", "Manual", [
+      S("Authentication", `<p>Better Auth email/password + JWT plugin. Frontend session helpers are request-cached. Express verifies JWT with JWKS using <code>jose-cjs</code> and reloads the user/role from PostgreSQL.</p>`),
+      S("Authorization", `<p>Global <code>requireAuth</code> + <code>requireRole("admin","employee")</code>; route-level <code>requirePermission</code>. Frontend layout/settings guards are additional, not the only layer.</p>`),
+      S("Transport hardening", `<p>Express uses Helmet, CORS restricted to <code>CLIENT_URL</code>, 600-request/15-min API rate limit, JSON body limit, Zod validation and centralized error mapping.</p>`),
+      S("Secrets", `<p>Woo/SteadFast credentials are server-side. Store secrets are encrypted with <code>ENCRYPTION_KEY</code>; backup requires the key. Cron uses <code>CRON_SECRET</code> with timing-safe comparison.</p>`),
+      S("Known gaps", `<p>Some secrets such as Woo consumer key / SF API key are stored plaintext in DB. Activity log may contain operational error details. Stock remains absolute-write based.</p>`),
+    ]),
+
+    integrations: page("Integrations", "WooCommerce, SteadFast, WordPress media and webhook behavior.", "Manual", [
+      S("WooCommerce", `<p>REST consumer key/secret. Used for orders, products, variations, categories, customers, sales reports, stock and webhooks. Base URL/key/secret come from the active store (DB) with env fallback.</p>`),
+      S("SteadFast", `<p>API key/secret and base URL. Used for booking, bulk booking, tracking, return requests and pickup requests. Status synchronization runs via the reconcile cron.</p>`),
+      S("Webhook", `<p>Woo sends signed <code>order.created/updated/deleted</code> events to Express <code>/api/webhooks/woo</code>. Signature is HMAC SHA-256 timing-safe. Processing triggers auto-book when enabled.</p><div class="callout warn"><div class="callout-title">Woo retry limitation</div><p>Woo core does not automatically retry the same failed delivery; after repeated failures it can disable the webhook. The ERP reconcile cron recovers missed processing auto-books.</p></div>`),
+      S("WordPress media", `<p>Image upload goes Next Server Action → Express → WordPress media using application password. Filename and magic-byte image checks are applied.</p>`),
+    ]),
+
+    troubleshooting: page("Troubleshooting", "Common failures, likely causes and safe recovery actions.", "Manual", [
+      S("Login/dashboard", `<p><strong>Redirect loop to login:</strong> check Better Auth URL/secret/cookies. <strong>Unauthorized:</strong> user role or missing permission; admin must promote/change permission. <strong>Employee cannot see users:</strong> expected without manageEmployees.</p>`),
+      S("Data not showing", `<p>Check active store connection, selected date range, Woo status filter, store timezone, and whether the record is derived from Woo/SteadFast vs PostgreSQL. Reports with zero range may simply have no matching orders.</p>`),
+      S("Booking/resend failed", `<p>Check 11-digit phone/address, invoice uniqueness, CourierBooking failed claim, auto-book disabled, and SteadFast response. Retry is safe because failed claims are retained and status-by-invoice is checked.</p>`),
+      S("Restock appears already done", `<p>Return Restock excludes orders with <code>ReceivedLog.stockRestored</code>. Check Woo cancellation stock policy before forcing duplicate restoration.</p>`),
+      S("Cron not running", `<p>Set <code>CRON_SECRET</code> in Vercel and local env; endpoint accepts GET/POST. Without secret both backup and reconcile return 401.</p>`),
+      S("Backup/restore", `<p>Requires <code>ENCRYPTION_KEY</code>. Restore reject incomplete snapshots before deleting data and creates a safety backup. Same-DB backup cannot survive full database loss.</p>`),
+    ]),
+
+    faq: page("FAQ", "Operational answers based on the current implementation.", "Manual", [
+      S("Access", `<details><summary>Why can a new account not open Dashboard?</summary><p>Registration defaults to <code>user</code>. An admin must promote it to employee in Employees.</p></details><details><summary>Can employees edit permissions?</summary><p>No by default. <code>managePermissions</code> is false; admin can grant it.</p></details>`),
+      S("Orders", `<details><summary>Can I delete an order?</summary><p>No. The delete endpoint/UI/permission were removed. Use Woo status cancelled/refunded instead.</p></details><details><summary>Does adding a Processing order auto-book?</summary><p>Only if the active store has Auto-book enabled and the booking passes phone/address/claim validation.</p></details>`),
+      S("Money", `<details><summary>Why is net profit different from revenue?</summary><p>Net profit subtracts COGS and recorded expenses; revenue is Woo sales. Only valid order statuses count in profit aggregation.</p></details><details><summary>Why is COGS coverage below 100%?</summary><p>Some products have no ProductCost record. Missing costs are excluded, not guessed.</p></details>`),
+      S("Backup", `<details><summary>Is backup a full disaster recovery copy?</summary><p>No. It is stored in the same PostgreSQL DB; full DB loss loses it. It is encrypted at secret-field level and requires ENCRYPTION_KEY, but payload remains same-DB.</p></details>`),
+    ]),
+
+    glossary: page("Glossary", "Terms used throughout this manual.", "Manual", [
+      S("Terms", `<div class="table-wrap"><table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td>Source of truth</td><td>System that owns the authoritative record.</td></tr><tr><td>Server Action</td><td>Next.js server mutation called directly from a client component.</td></tr><tr><td>RBAC</td><td>Role-based access control using RolePermission.</td></tr><tr><td>JWT/JWKS</td><td>Signed session token and public-key verification.</td></tr><tr><td>CourierBooking claim</td><td>Unique invoice reservation preventing duplicate SteadFast booking.</td></tr><tr><td>Gross/Net profit</td><td>Gross = costed revenue − COGS; net = gross − expenses.</td></tr><tr><td>Received log</td><td>Parcel receipt record that can create a Return expense and block duplicate restock.</td></tr><tr><td>Reconcile</td><td>Cron job that recovers missed Woo processing bookings and SteadFast status changes.</td></tr><tr><td>Stock conflict</td><td>Post-write stock differs from expected value; logged for review.</td></tr></tbody></table></div>`),
+    ]),
+
+    coverage: page("Coverage & Accuracy Report", "Checklist of every actual ERP page and its documentation status.", "Manual", [
+      S("Coverage checklist", `<div class="table-wrap"><table><thead><tr><th>Area</th><th>Pages documented</th><th>Status</th></tr></thead><tbody><tr><td>Start</td><td>Overview, Getting Started, Auth</td><td>Documented</td></tr><tr><td>Overview</td><td>Dashboard</td><td>Documented</td></tr><tr><td>Orders</td><td>All, Add, 7 status views</td><td>Documented</td></tr><tr><td>Inventory</td><td>All, Add, Categories, Add Category, In/Low/Out, Return Restock, Product History</td><td>Documented</td></tr><tr><td>Customers</td><td>All, Repeat, Cancellations, Single, Detail</td><td>Documented</td></tr><tr><td>Courier</td><td>All Bookings, Add, Tracking, Returns, Pickups, Manage/Resend, Reminders, Scan</td><td>Documented</td></tr><tr><td>Accounts</td><td>Overview, Revenue, Profit, Settlements, Expenses</td><td>Documented</td></tr><tr><td>Reports</td><td>Reports/CSV</td><td>Documented</td></tr><tr><td>Employees</td><td>All, Attendance, Tasks</td><td>Documented</td></tr><tr><td>Settings</td><td>Overview, Permissions, Activity, Stores, Backup</td><td>Documented</td></tr><tr><td>Reference</td><td>Features, Workflows, Dependencies, Data, Security, Integrations, Troubleshooting, FAQ, Glossary</td><td>Documented</td></tr></tbody></table></div>`),
+      S("Accuracy notes", `<ul><li>Statuses reflect the actual code, including known limitations.</li><li>No fake external API capability is documented.</li><li>Removed pages/features are explicitly marked removed.</li><li>External live writes were not destructively tested; reads and configured connections were verified.</li></ul>`),
+    ]),
+  },
+};
