@@ -13,7 +13,7 @@ import {
   TextArea,
   TextField,
 } from "@heroui/react";
-import { Layers, Plus } from "lucide-react";
+import { Layers, Plus, Trash2 } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
@@ -22,7 +22,7 @@ import ProductVariationDialog from "@/components/products/ProductVariationDialog
 import {
   loadProductCost,
   saveProductCost,
-  updateProduct,
+  updateProductSafe,
 } from "@/lib/action/products";
 import { stripHtml } from "@/lib/format";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
@@ -68,6 +68,15 @@ export default function ProductEditDialog({
     imageUrl: product?.image ?? "",
     categoryIds: product?.categoryIds ?? ([] as number[]),
   }));
+  const [attributeDrafts, setAttributeDrafts] = useState<
+    Array<{ id: string; name: string; optionsText: string }>
+  >(() =>
+    (product?.attributeOptions ?? []).map((attr, idx) => ({
+      id: `attr-${idx}-${attr.name}`,
+      name: attr.name,
+      optionsText: attr.options.join(", "),
+    })),
+  );
   const totalVariationStock = (product?.variations ?? []).reduce(
     (sum, variation) => sum + (variation.stock_quantity ?? 0),
     0,
@@ -118,7 +127,26 @@ export default function ProductEditDialog({
     setError("");
 
     try {
-      await updateProduct(product.id, {
+      const attributesPayload = isVariableMode
+        ? attributeDrafts
+            .map((attr, index) => ({
+              name: attr.name.trim(),
+              options: Array.from(
+                new Set(
+                  attr.optionsText
+                    .split(",")
+                    .map((item) => item.trim())
+                    .filter(Boolean),
+                ),
+              ),
+              position: index,
+              visible: true,
+              variation: true,
+            }))
+            .filter((attr) => attr.name.length > 0 && attr.options.length > 0)
+        : undefined;
+
+      const result = await updateProductSafe(product.id, {
         name: form.name,
         sku: form.sku,
         status: form.status as ProductDetail["status"],
@@ -127,19 +155,25 @@ export default function ProductEditDialog({
           ? {
               regularPrice: form.regularPrice.trim(),
               salePrice: form.salePrice.trim(),
+              manageStock: form.manageStock,
+              ...(form.manageStock
+                ? { stockQuantity: Number(form.stockQuantity) || 0 }
+                : {}),
+              lowStockAmount: Number(form.lowStockAmount) || 0,
             }
-          : {}),
-        manageStock: form.manageStock,
-        ...(form.manageStock
-          ? { stockQuantity: Number(form.stockQuantity) || 0 }
-          : {}),
-        lowStockAmount: Number(form.lowStockAmount) || 0,
+          : {
+              manageStock: false,
+              attributes: attributesPayload,
+            }),
         description: form.description,
         categoryIds: form.categoryIds,
         ...(form.imageUrl !== (product.image ?? "")
           ? { imageUrl: form.imageUrl }
           : {}),
       });
+      if (!result.ok) {
+        throw new Error(result.error);
+      }
       await saveProductCost(product.id, Number(form.cost) || 0);
       toast.success("Product updated.");
       onSaved();
@@ -317,46 +351,136 @@ export default function ProductEditDialog({
                     />
                   </div>
 
-                  <div className="sm:col-span-2">
-                    <Checkbox
-                      aria-label="Manage stock"
-                      name="manageStock"
-                      isSelected={form.manageStock}
-                      onChange={(isSelected) =>
-                        setField("manageStock", isSelected)
-                      }
-                    >
-                      <Checkbox.Content>
-                        <Checkbox.Control>
-                          <Checkbox.Indicator />
-                        </Checkbox.Control>
-                        Manage stock
-                      </Checkbox.Content>
-                    </Checkbox>
-                  </div>
-
-                  {form.manageStock && (
+                  {!isVariableMode && (
                     <>
-                      <TextField
-                        name="stockQuantity"
-                        type="number"
-                        value={form.stockQuantity}
-                        onChange={(value) => setField("stockQuantity", value)}
-                      >
-                        <Label>Stock quantity</Label>
-                        <Input min={0} />
-                      </TextField>
+                      <div className="sm:col-span-2">
+                        <Checkbox
+                          aria-label="Manage stock"
+                          name="manageStock"
+                          isSelected={form.manageStock}
+                          onChange={(isSelected) =>
+                            setField("manageStock", isSelected)
+                          }
+                        >
+                          <Checkbox.Content>
+                            <Checkbox.Control>
+                              <Checkbox.Indicator />
+                            </Checkbox.Control>
+                            Manage stock
+                          </Checkbox.Content>
+                        </Checkbox>
+                      </div>
 
-                      <TextField
-                        name="lowStockAmount"
-                        type="number"
-                        value={form.lowStockAmount}
-                        onChange={(value) => setField("lowStockAmount", value)}
-                      >
-                        <Label>Low stock threshold</Label>
-                        <Input min={0} />
-                      </TextField>
+                      {form.manageStock && (
+                        <>
+                          <TextField
+                            name="stockQuantity"
+                            type="number"
+                            value={form.stockQuantity}
+                            onChange={(value) => setField("stockQuantity", value)}
+                          >
+                            <Label>Stock quantity</Label>
+                            <Input min={0} />
+                          </TextField>
+
+                          <TextField
+                            name="lowStockAmount"
+                            type="number"
+                            value={form.lowStockAmount}
+                            onChange={(value) => setField("lowStockAmount", value)}
+                          >
+                            <Label>Low stock threshold</Label>
+                            <Input min={0} />
+                          </TextField>
+                        </>
+                      )}
                     </>
+                  )}
+
+                  {isVariableMode && (
+                    <div className="sm:col-span-2 space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                          Attributes
+                        </p>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() =>
+                            setAttributeDrafts((current) => [
+                              ...current,
+                              {
+                                id: `attr-${Date.now()}`,
+                                name: "",
+                                optionsText: "",
+                              },
+                            ])
+                          }
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          Add attribute
+                        </Button>
+                      </div>
+                      {attributeDrafts.length === 0 ? (
+                        <p className="text-[11px] text-slate-500">
+                          No attributes yet. Add an attribute (e.g. Size, Color) to create variations.
+                        </p>
+                      ) : (
+                        <div className="space-y-2">
+                          {attributeDrafts.map((attr, idx) => (
+                            <div
+                              key={attr.id}
+                              className="grid grid-cols-1 gap-2 sm:grid-cols-[150px_1fr_auto] sm:items-end"
+                            >
+                              <TextField
+                                name={`edit-attr-name-${idx}`}
+                                value={attr.name}
+                                onChange={(value) =>
+                                  setAttributeDrafts((current) =>
+                                    current.map((item) =>
+                                      item.id === attr.id
+                                        ? { ...item, name: value }
+                                        : item,
+                                    ),
+                                  )
+                                }
+                              >
+                                <Label>Name</Label>
+                                <Input placeholder="e.g. Size" />
+                              </TextField>
+                              <TextField
+                                name={`edit-attr-options-${idx}`}
+                                value={attr.optionsText}
+                                onChange={(value) =>
+                                  setAttributeDrafts((current) =>
+                                    current.map((item) =>
+                                      item.id === attr.id
+                                        ? { ...item, optionsText: value }
+                                        : item,
+                                    ),
+                                  )
+                                }
+                              >
+                                <Label>Options (comma separated)</Label>
+                                <Input placeholder="S, M, L" />
+                              </TextField>
+                              <Button
+                                isIconOnly
+                                variant="dangerSoft"
+                                aria-label="Remove attribute"
+                                onClick={() =>
+                                  setAttributeDrafts((current) =>
+                                    current.filter((item) => item.id !== attr.id),
+                                  )
+                                }
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   )}
 
                   {product.type === "variable" && form.type === "variable" && (
@@ -465,7 +589,12 @@ export default function ProductEditDialog({
           open
           product={product}
           variation={null}
-          defaultPrice={form.regularPrice}
+          defaultPrice={String(
+            product.variations[0]?.regular_price ||
+              product.variations[0]?.price ||
+              (product.regularPrice > 0 ? product.regularPrice : "") ||
+              "",
+          )}
           defaultSalePrice={form.salePrice}
           onClose={() => setAddVariationOpen(false)}
           onSaved={() => {

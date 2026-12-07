@@ -38,6 +38,53 @@ export async function loadProductCategories(): Promise<WooProductCategory[]> {
   return getProductCategories();
 }
 
+export type ProductActionResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; error: string };
+
+async function runSafeAction<T>(
+  fn: () => Promise<T>,
+): Promise<ProductActionResult<T>> {
+  try {
+    return { ok: true, data: await fn() };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Operation failed.",
+    };
+  }
+}
+
+export async function createProductSafe(
+  input: ProductCreateInput,
+): Promise<ProductActionResult<ProductCreateResult>> {
+  return runSafeAction(() => createProduct(input));
+}
+
+export async function updateProductSafe(
+  id: number,
+  input: ProductUpdateInput,
+): Promise<ProductActionResult<ProductDetail>> {
+  return runSafeAction(() => updateProduct(id, input));
+}
+
+export async function createProductVariationSafe(
+  productId: number,
+  input: ProductVariationInput,
+): Promise<ProductActionResult<WooProductVariation>> {
+  return runSafeAction(() => createProductVariation(productId, input));
+}
+
+export async function updateProductVariationSafe(
+  productId: number,
+  variationId: number,
+  input: ProductVariationInput,
+): Promise<ProductActionResult<WooProductVariation>> {
+  return runSafeAction(() =>
+    updateProductVariation(productId, variationId, input),
+  );
+}
+
 export async function createProduct(
   input: ProductCreateInput,
 ): Promise<ProductCreateResult> {

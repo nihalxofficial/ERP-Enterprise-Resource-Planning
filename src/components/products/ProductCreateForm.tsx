@@ -12,23 +12,38 @@ import {
   TextArea,
   TextField,
 } from "@heroui/react";
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, ImagePlus, Plus, Trash2 } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
 import ProductCategoryPicker from "@/components/products/ProductCategoryPicker";
-import { createProduct, saveProductCost } from "@/lib/action/products";
+import { createProductSafe, saveProductCost } from "@/lib/action/products";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type {
   ProductDetail,
   WooProductAttribute,
   WooProductCategory,
+  WooProductVariationAttribute,
 } from "@/types";
 
 const TYPE_OPTIONS = [
   { value: "simple", label: "Simple product" },
-  { value: "variable", label: "Variable product (size / color)" },
+  { value: "variable", label: "Variable product (attributes & variations)" },
 ];
+
+interface AttributeDraft {
+  id: string;
+  name: string;
+  optionsText: string;
+}
+
+interface VariantOverride {
+  sku?: string;
+  regularPrice?: string;
+  salePrice?: string;
+  stockQuantity?: string;
+  imageUrl?: string;
+}
 
 function parseOptions(value: string): string[] {
   return Array.from(
@@ -38,6 +53,31 @@ function parseOptions(value: string): string[] {
         .map((item) => item.trim())
         .filter(Boolean),
     ),
+  );
+}
+
+function variationKey(attributes: WooProductVariationAttribute[]): string {
+  return attributes.map((attr) => `${attr.name}:${attr.option}`).join("|");
+}
+
+function buildAttributeCombinations(
+  attributeDrafts: AttributeDraft[],
+): WooProductVariationAttribute[][] {
+  const active = attributeDrafts
+    .map((attr) => ({
+      name: attr.name.trim(),
+      options: parseOptions(attr.optionsText),
+    }))
+    .filter((attr) => attr.name.length > 0 && attr.options.length > 0);
+
+  if (active.length === 0) return [];
+
+  return active.reduce<WooProductVariationAttribute[][]>(
+    (acc, attr) =>
+      acc.flatMap((combo) =>
+        attr.options.map((option) => [...combo, { name: attr.name, option }]),
+      ),
+    [[]],
   );
 }
 
@@ -61,11 +101,19 @@ export default function ProductCreateForm({
     description: "",
     imageUrl: "",
     categoryIds: [] as number[],
-    sizes: "",
-    colors: "",
   });
+  const [attributeDrafts, setAttributeDrafts] = useState<AttributeDraft[]>([
+    { id: "attr-size", name: "Size", optionsText: "" },
+    { id: "attr-color", name: "Color", optionsText: "" },
+  ]);
+  const [variantOverrides, setVariantOverrides] = useState<
+    Record<string, VariantOverride>
+  >({});
+  const [imageEditorKey, setImageEditorKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  const isVariable = form.type === "variable";
 
   const setField = <K extends keyof typeof form>(
     key: K,
@@ -74,91 +122,151 @@ export default function ProductCreateForm({
     setForm((current) => ({ ...current, [key]: value }));
   };
 
-  const sizes = useMemo(() => parseOptions(form.sizes), [form.sizes]);
-  const colors = useMemo(() => parseOptions(form.colors), [form.colors]);
-
   const combinations = useMemo(() => {
-    if (form.type !== "variable") return [];
-    const sizeList = sizes.length > 0 ? sizes : [""];
-    const colorList = colors.length > 0 ? colors : [""];
+    if (!isVariable) return [];
+    return buildAttributeCombinations(attributeDrafts);
+  }, [isVariable, attributeDrafts]);
 
-    return sizeList.flatMap((size) =>
-      colorList.map((color) => ({ size, color })),
-    );
-  }, [form.type, sizes, colors]);
+  const setOverride = (
+    key: string,
+    field: keyof VariantOverride,
+    value: string,
+  ) => {
+    setVariantOverrides((current) => ({
+      ...current,
+      [key]: { ...current[key], [field]: value },
+    }));
+  };
 
   const submit = async () => {
     setSaving(true);
     setError("");
 
     try {
-      if (form.type === "variable" && (sizes.length === 0 && colors.length === 0)) {
-        throw new Error("Add at least one size or color option.");
+      const reg = Number(form.regularPrice);
+      const sale = form.salePrice.trim() !== "" ? Number(form.salePrice) : null;
+
+      if (!form.name.trim()) {
+        throw new Error("Product name is required.");
       }
 
-      if (form.type === "variable" && combinations.length > 100) {
+      if (!form.regularPrice.trim() || !Number.isFinite(reg) || reg < 0) {
+        throw new Error(
+          isVariable
+            ? "Enter a valid default regular price for variations."
+            : "Enter a valid regular price.",
+        );
+      }
+
+      if (sale !== null && (!Number.isFinite(sale) || sale < 0 || sale >= reg)) {
+        throw new Error(
+          "Sale price must be zero or more and less than regular price.",
+        );
+      }
+
+      const activeAttributes = attributeDrafts
+        .map((attr, index) => ({
+          name: attr.name.trim(),
+          options: parseOptions(attr.optionsText),
+          position: index,
+          visible: true,
+          variation: true,
+        }))
+        .filter((attr) => attr.name.length > 0 && attr.options.length > 0);
+
+      if (isVariable && activeAttributes.length === 0) {
+        throw new Error(
+          "Add at least one attribute name and comma-separated option.",
+        );
+      }
+
+      if (isVariable && combinations.length > 100) {
         throw new Error("Keep variations at 100 or fewer.");
       }
 
-      const attributes: WooProductAttribute[] = [];
-      if (form.type === "variable") {
-        if (sizes.length > 0) {
-          attributes.push({
-            name: "Size",
-            options: sizes,
-            position: 0,
-            visible: true,
-            variation: true,
-          });
-        }
-        if (colors.length > 0) {
-          attributes.push({
-            name: "Color",
-            options: colors,
-            position: 1,
-            visible: true,
-            variation: true,
-          });
-        }
-      }
+      const attributes: WooProductAttribute[] = activeAttributes;
 
-      const variants =
-        form.type === "variable"
-          ? combinations.map((combination) => ({
-              attributes: [
-                ...(combination.size
-                  ? [{ name: "Size", option: combination.size }]
-                  : []),
-                ...(combination.color
-                  ? [{ name: "Color", option: combination.color }]
-                  : []),
-              ],
-              stockQuantity: Number(form.stockQuantity) || 0,
-            }))
-          : undefined;
+      const variants = isVariable
+        ? combinations.map((combination) => {
+            const key = variationKey(combination);
+            const override = variantOverrides[key] ?? {};
+            const vRegStr = (override.regularPrice ?? form.regularPrice).trim();
+            const vSaleStr = (override.salePrice ?? form.salePrice).trim();
+            const vReg = Number(vRegStr);
+            const vSale = vSaleStr !== "" ? Number(vSaleStr) : null;
 
-      const payload = await createProduct({
+            if (!vRegStr || !Number.isFinite(vReg) || vReg < 0) {
+              throw new Error(
+                `Invalid regular price for variation "${combination.map((c) => c.option).join(" / ")}".`,
+              );
+            }
+            if (vSale !== null && (!Number.isFinite(vSale) || vSale < 0 || vSale >= vReg)) {
+              throw new Error(
+                `Sale price must be less than regular price for "${combination.map((c) => c.option).join(" / ")}".`,
+              );
+            }
+
+            return {
+              attributes: combination,
+              sku: override.sku?.trim() || undefined,
+              regularPrice: vRegStr,
+              salePrice: vSaleStr,
+              manageStock: form.manageStock,
+              stockQuantity:
+                Number(override.stockQuantity ?? form.stockQuantity) || 0,
+              lowStockAmount: Number(form.lowStockAmount) || 0,
+              imageUrl: override.imageUrl?.trim() || undefined,
+            };
+          })
+        : undefined;
+
+      const result = await createProductSafe({
         name: form.name,
         sku: form.sku,
         type: form.type as "simple" | "variable",
         status: form.status as ProductDetail["status"],
-        regularPrice: form.regularPrice,
-        salePrice: form.salePrice,
-        manageStock: form.manageStock,
-        stockQuantity: Number(form.stockQuantity) || 0,
-        lowStockAmount: Number(form.lowStockAmount) || 0,
+        ...(!isVariable
+          ? {
+              regularPrice: form.regularPrice.trim(),
+              salePrice: form.salePrice.trim(),
+              manageStock: form.manageStock,
+              stockQuantity: Number(form.stockQuantity) || 0,
+              lowStockAmount: Number(form.lowStockAmount) || 0,
+            }
+          : {
+              manageStock: false,
+            }),
         description: form.description,
         imageUrl: form.imageUrl,
         categoryIds: form.categoryIds,
-        ...(form.type === "variable" ? { attributes, variants } : {}),
+        ...(isVariable ? { attributes, variants } : {}),
       });
+
+      if (!result.ok) {
+        throw new Error(result.error);
+      }
+
+      const payload = result.data;
 
       if (payload.product?.id) {
         await saveProductCost(payload.product.id, Number(form.cost) || 0);
       }
 
-      toast.success("Product created.");
-      router.push("/products");
+      if (payload.warnings?.length) {
+        toast.warning(
+          `Product created, but ${payload.warnings.length} variation(s) had warnings: ${payload.warnings[0]}`,
+        );
+      } else {
+        toast.success(
+          isVariable
+            ? `Variable product created with ${payload.variationsCreated} variation(s).`
+            : "Product created.",
+        );
+      }
+
+      router.push(
+        payload.product?.id ? `/products/${payload.product.id}` : "/products",
+      );
       router.refresh();
     } catch (requestError) {
       const message =
@@ -173,13 +281,9 @@ export default function ProductCreateForm({
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto max-w-4xl space-y-5">
       <div>
-        <Button
-          variant="ghost"
-          size="sm"
-          href="/products"
-        >
+        <Button variant="ghost" size="sm" href="/products">
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to inventory
         </Button>
@@ -187,8 +291,9 @@ export default function ProductCreateForm({
           Add product
         </h1>
         <p className="mt-0.5 text-[11px] text-slate-500">
-          Creates a live WooCommerce product. Variable products create size/color
-          variations.
+          {isVariable
+            ? "Creates a WooCommerce variable product with attributes and per-variation pricing, stock, SKU, and images."
+            : "Creates a live WooCommerce simple product."}
         </p>
       </div>
 
@@ -211,7 +316,7 @@ export default function ProductCreateForm({
             value={form.sku}
             onChange={(value) => setField("sku", value)}
           >
-            <Label>SKU</Label>
+            <Label>{isVariable ? "Parent SKU (optional)" : "SKU"}</Label>
             <Input placeholder="Optional" />
           </TextField>
 
@@ -303,7 +408,9 @@ export default function ProductCreateForm({
             value={form.regularPrice}
             onChange={(value) => setField("regularPrice", value)}
           >
-            <Label>Regular price</Label>
+            <Label>
+              {isVariable ? "Default variation regular price" : "Regular price"}
+            </Label>
             <Input min={0} step="0.01" />
           </TextField>
 
@@ -313,48 +420,11 @@ export default function ProductCreateForm({
             value={form.salePrice}
             onChange={(value) => setField("salePrice", value)}
           >
-            <Label>Sale price</Label>
+            <Label>
+              {isVariable ? "Default variation sale price" : "Sale price"}
+            </Label>
             <Input min={0} step="0.01" />
           </TextField>
-
-          {form.type === "variable" && (
-            <>
-              <TextField
-                name="sizes"
-                value={form.sizes}
-                onChange={(value) => setField("sizes", value)}
-              >
-                <Label>Sizes (comma separated)</Label>
-                <Input placeholder="S, M, L, XL" />
-              </TextField>
-
-              <TextField
-                name="colors"
-                value={form.colors}
-                onChange={(value) => setField("colors", value)}
-              >
-                <Label>Colors (comma separated)</Label>
-                <Input placeholder="Black, White" />
-              </TextField>
-
-              <div className="sm:col-span-2">
-                <p className="text-[11px] text-slate-500">
-                  {combinations.length} variation
-                  {combinations.length === 1 ? "" : "s"} will be created.
-                  {combinations.length > 0 &&
-                    ` ${combinations
-                      .slice(0, 4)
-                      .map(
-                        (combination) =>
-                          `${combination.size || "Any"} / ${
-                            combination.color || "Any"
-                          }`,
-                      )
-                      .join(", ")}${combinations.length > 4 ? "…" : ""}`}
-                </p>
-              </div>
-            </>
-          )}
 
           <div className="sm:col-span-2">
             <Checkbox
@@ -367,7 +437,9 @@ export default function ProductCreateForm({
                 <Checkbox.Control>
                   <Checkbox.Indicator />
                 </Checkbox.Control>
-                Manage stock
+                {isVariable
+                  ? "Manage stock per variation"
+                  : "Manage stock"}
               </Checkbox.Content>
             </Checkbox>
           </div>
@@ -381,8 +453,8 @@ export default function ProductCreateForm({
                 onChange={(value) => setField("stockQuantity", value)}
               >
                 <Label>
-                  {form.type === "variable"
-                    ? "Initial stock per variation"
+                  {isVariable
+                    ? "Default stock per variation"
                     : "Stock quantity"}
                 </Label>
                 <Input min={0} />
@@ -398,6 +470,221 @@ export default function ProductCreateForm({
                 <Input min={0} />
               </TextField>
             </>
+          )}
+
+          {isVariable && (
+            <div className="sm:col-span-2 space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-bold text-slate-900">
+                    Attributes & Variations
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    Define product attributes (e.g. Size, Color, Weight). WooCommerce creates one variation per combination.
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() =>
+                    setAttributeDrafts((current) => [
+                      ...current,
+                      {
+                        id: `attr-${Date.now()}`,
+                        name: "",
+                        optionsText: "",
+                      },
+                    ])
+                  }
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add attribute
+                </Button>
+              </div>
+
+              <div className="space-y-2.5">
+                {attributeDrafts.map((attr, index) => (
+                  <div
+                    key={attr.id}
+                    className="grid grid-cols-1 gap-2 sm:grid-cols-[180px_1fr_auto] sm:items-end"
+                  >
+                    <TextField
+                      name={`attr-name-${index}`}
+                      value={attr.name}
+                      onChange={(value) =>
+                        setAttributeDrafts((current) =>
+                          current.map((item) =>
+                            item.id === attr.id ? { ...item, name: value } : item,
+                          ),
+                        )
+                      }
+                    >
+                      <Label>Attribute name</Label>
+                      <Input placeholder="e.g. Size" />
+                    </TextField>
+
+                    <TextField
+                      name={`attr-options-${index}`}
+                      value={attr.optionsText}
+                      onChange={(value) =>
+                        setAttributeDrafts((current) =>
+                          current.map((item) =>
+                            item.id === attr.id
+                              ? { ...item, optionsText: value }
+                              : item,
+                          ),
+                        )
+                      }
+                    >
+                      <Label>Options (comma separated)</Label>
+                      <Input placeholder="e.g. S, M, L, XL" />
+                    </TextField>
+
+                    {attributeDrafts.length > 1 && (
+                      <Button
+                        isIconOnly
+                        variant="dangerSoft"
+                        aria-label="Remove attribute"
+                        onClick={() =>
+                          setAttributeDrafts((current) =>
+                            current.filter((item) => item.id !== attr.id),
+                          )
+                        }
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <p className="text-[11px] font-medium text-slate-600">
+                {combinations.length} variation
+                {combinations.length === 1 ? "" : "s"} will be created
+                {combinations.length > 100 ? " (maximum 100 allowed)" : ""}.
+              </p>
+
+              {combinations.length > 0 && combinations.length <= 100 && (
+                <div className="max-h-80 overflow-auto rounded-lg border border-slate-200 bg-white">
+                  <table className="w-full min-w-[600px] text-left text-xs">
+                    <thead className="sticky top-0 bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+                      <tr>
+                        <th className="px-3 py-2 font-bold">Variation</th>
+                        <th className="px-3 py-2 font-bold">SKU</th>
+                        <th className="px-3 py-2 font-bold">Regular price</th>
+                        <th className="px-3 py-2 font-bold">Sale price</th>
+                        {form.manageStock && (
+                          <th className="px-3 py-2 font-bold">Stock</th>
+                        )}
+                        <th className="px-3 py-2 text-right font-bold">Image</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {combinations.map((combination) => {
+                        const key = variationKey(combination);
+                        const override = variantOverrides[key] ?? {};
+                        const label = combination
+                          .map((c) => `${c.name}: ${c.option}`)
+                          .join(" · ");
+                        const showImageEditor = imageEditorKey === key;
+
+                        return (
+                          <tr key={key} className="align-top">
+                            <td className="px-3 py-2 font-medium text-slate-800">
+                              <div>{label}</div>
+                              {showImageEditor && (
+                                <div className="mt-2 min-w-[260px]">
+                                  <ImageUploadField
+                                    value={override.imageUrl ?? ""}
+                                    onChange={(value) =>
+                                      setOverride(key, "imageUrl", value)
+                                    }
+                                  />
+                                </div>
+                              )}
+                            </td>
+                            <td className="px-3 py-2">
+                              <Input
+                                aria-label={`SKU for ${label}`}
+                                placeholder="Optional"
+                                value={override.sku ?? ""}
+                                onChange={(e) =>
+                                  setOverride(key, "sku", e.target.value)
+                                }
+                              />
+                            </td>
+                            <td className="px-3 py-2">
+                              <Input
+                                type="number"
+                                min={0}
+                                step="0.01"
+                                aria-label={`Regular price for ${label}`}
+                                placeholder={form.regularPrice || "0"}
+                                value={override.regularPrice ?? ""}
+                                onChange={(e) =>
+                                  setOverride(
+                                    key,
+                                    "regularPrice",
+                                    e.target.value,
+                                  )
+                                }
+                              />
+                            </td>
+                            <td className="px-3 py-2">
+                              <Input
+                                type="number"
+                                min={0}
+                                step="0.01"
+                                aria-label={`Sale price for ${label}`}
+                                placeholder={form.salePrice || "—"}
+                                value={override.salePrice ?? ""}
+                                onChange={(e) =>
+                                  setOverride(key, "salePrice", e.target.value)
+                                }
+                              />
+                            </td>
+                            {form.manageStock && (
+                              <td className="px-3 py-2">
+                                <Input
+                                  type="number"
+                                  min={0}
+                                  aria-label={`Stock for ${label}`}
+                                  placeholder={form.stockQuantity || "0"}
+                                  value={override.stockQuantity ?? ""}
+                                  onChange={(e) =>
+                                    setOverride(
+                                      key,
+                                      "stockQuantity",
+                                      e.target.value,
+                                    )
+                                  }
+                                />
+                              </td>
+                            )}
+                            <td className="px-3 py-2 text-right">
+                              <Button
+                                size="sm"
+                                variant={
+                                  override.imageUrl ? "primary" : "tertiary"
+                                }
+                                onClick={() =>
+                                  setImageEditorKey(
+                                    showImageEditor ? null : key,
+                                  )
+                                }
+                              >
+                                <ImagePlus className="h-3.5 w-3.5" />
+                                {override.imageUrl ? "Set" : "Image"}
+                              </Button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           )}
 
           <div className="sm:col-span-2">

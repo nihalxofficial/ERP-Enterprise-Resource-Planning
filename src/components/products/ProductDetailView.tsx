@@ -446,6 +446,16 @@ const threshold = product.lowStockAmount ?? 2;
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
+                {product.variations.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-8 text-center text-xs text-slate-500"
+                    >
+                      No variations yet. Click <span className="font-semibold">Add variation</span> to create one.
+                    </td>
+                  </tr>
+                ) : null}
                 {product.variations.map((variation) => {
                   const stock = stockLabel(variation.stock_quantity ?? null, threshold);
                   return (
@@ -546,9 +556,10 @@ const threshold = product.lowStockAmount ?? 2;
           product={product}
           variation={variationDialog.variation}
           defaultPrice={String(
-            product.regularPrice ||
-              product.price ||
+            product.variations[0]?.regular_price ||
               product.variations[0]?.price ||
+              (product.regularPrice > 0 ? product.regularPrice : "") ||
+              (product.price > 0 ? product.price : "") ||
               "",
           )}
           defaultSalePrice={
