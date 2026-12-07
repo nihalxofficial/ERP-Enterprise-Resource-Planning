@@ -8,6 +8,7 @@ import {
   Input,
   Label,
   ListBox,
+  Modal,
   Select,
   TextArea,
   TextField,
@@ -43,6 +44,7 @@ interface VariantOverride {
   salePrice?: string;
   stockQuantity?: string;
   imageUrl?: string;
+  imageId?: number | null;
 }
 
 function parseOptions(value: string): string[] {
@@ -100,6 +102,7 @@ export default function ProductCreateForm({
     lowStockAmount: "2",
     description: "",
     imageUrl: "",
+    imageId: null as number | null,
     categoryIds: [] as number[],
   });
   const [attributeDrafts, setAttributeDrafts] = useState<AttributeDraft[]>([
@@ -109,7 +112,10 @@ export default function ProductCreateForm({
   const [variantOverrides, setVariantOverrides] = useState<
     Record<string, VariantOverride>
   >({});
-  const [imageEditorKey, setImageEditorKey] = useState<string | null>(null);
+  const [imageModal, setImageModal] = useState<{
+    key: string;
+    label: string;
+  } | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -216,6 +222,7 @@ export default function ProductCreateForm({
                 Number(override.stockQuantity ?? form.stockQuantity) || 0,
               lowStockAmount: Number(form.lowStockAmount) || 0,
               imageUrl: override.imageUrl?.trim() || undefined,
+              imageId: override.imageId ?? undefined,
             };
           })
         : undefined;
@@ -238,6 +245,7 @@ export default function ProductCreateForm({
             }),
         description: form.description,
         imageUrl: form.imageUrl,
+        imageId: form.imageId ?? undefined,
         categoryIds: form.categoryIds,
         ...(isVariable ? { attributes, variants } : {}),
       });
@@ -386,6 +394,7 @@ export default function ProductCreateForm({
             <ImageUploadField
               value={form.imageUrl}
               onChange={(value) => setField("imageUrl", value)}
+              onUploaded={(id) => setField("imageId", id)}
             />
           </div>
 
@@ -586,22 +595,20 @@ export default function ProductCreateForm({
                         const label = combination
                           .map((c) => `${c.name}: ${c.option}`)
                           .join(" · ");
-                        const showImageEditor = imageEditorKey === key;
 
                         return (
-                          <tr key={key} className="align-top">
+                          <tr key={key} className="align-middle">
                             <td className="px-3 py-2 font-medium text-slate-800">
-                              <div>{label}</div>
-                              {showImageEditor && (
-                                <div className="mt-2 min-w-[260px]">
-                                  <ImageUploadField
-                                    value={override.imageUrl ?? ""}
-                                    onChange={(value) =>
-                                      setOverride(key, "imageUrl", value)
-                                    }
+                              <div className="flex items-center gap-2">
+                                {override.imageUrl ? (
+                                  <img
+                                    src={override.imageUrl}
+                                    alt={label}
+                                    className="h-6 w-6 rounded border border-slate-200 object-cover"
                                   />
-                                </div>
-                              )}
+                                ) : null}
+                                <span>{label}</span>
+                              </div>
                             </td>
                             <td className="px-3 py-2">
                               <Input
@@ -667,11 +674,7 @@ export default function ProductCreateForm({
                                 variant={
                                   override.imageUrl ? "primary" : "tertiary"
                                 }
-                                onClick={() =>
-                                  setImageEditorKey(
-                                    showImageEditor ? null : key,
-                                  )
-                                }
+                                onClick={() => setImageModal({ key, label })}
                               >
                                 <ImagePlus className="h-3.5 w-3.5" />
                                 {override.imageUrl ? "Set" : "Image"}
@@ -720,6 +723,64 @@ export default function ProductCreateForm({
           </Button>
         </div>
       </Card>
+
+      {imageModal && (
+        <Modal.Backdrop
+          isOpen
+          onOpenChange={(isOpen) => {
+            if (!isOpen) setImageModal(null);
+          }}
+        >
+          <Modal.Container>
+            <Modal.Dialog className="sm:max-w-[460px]">
+              <Modal.CloseTrigger />
+              <Modal.Header>
+                <Modal.Heading>Variation image</Modal.Heading>
+                <p className="text-[11px] text-slate-500">{imageModal.label}</p>
+              </Modal.Header>
+              <Modal.Body>
+                <ImageUploadField
+                  value={variantOverrides[imageModal.key]?.imageUrl ?? ""}
+                  onChange={(value) =>
+                    setOverride(imageModal.key, "imageUrl", value)
+                  }
+                  onUploaded={(id) =>
+                    setVariantOverrides((current) => ({
+                      ...current,
+                      [imageModal.key]: {
+                        ...current[imageModal.key],
+                        imageId: id,
+                      },
+                    }))
+                  }
+                />
+              </Modal.Body>
+              <Modal.Footer>
+                {variantOverrides[imageModal.key]?.imageUrl ? (
+                  <Button
+                    variant="dangerSoft"
+                    onClick={() => {
+                      setVariantOverrides((current) => ({
+                        ...current,
+                        [imageModal.key]: {
+                          ...current[imageModal.key],
+                          imageUrl: "",
+                          imageId: null,
+                        },
+                      }));
+                    }}
+                  >
+                    Clear
+                  </Button>
+                ) : null}
+                <Button variant="primary" onClick={() => setImageModal(null)}>
+                  Done
+                </Button>
+              </Modal.Footer>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      )}
     </div>
   );
 }

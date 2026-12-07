@@ -8,16 +8,21 @@ import { uploadImage } from "@/lib/action/uploads";
 interface ImageUploadFieldProps {
   value: string;
   onChange: (value: string) => void;
+  onUploaded?: (id: number | null) => void;
 }
 
 export default function ImageUploadField({
   value,
   onChange,
+  onUploaded,
 }: ImageUploadFieldProps) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
 
-  const uploadFile = async (file: File | undefined) => {
+  const uploadFile = async (
+    file: File | undefined,
+    inputElement?: HTMLInputElement,
+  ) => {
     if (!file) return;
 
     setUploading(true);
@@ -29,11 +34,12 @@ export default function ImageUploadField({
 
       const payload = await uploadImage(body);
 
-      if (!payload.url) {
-        throw new Error("Image could not be uploaded.");
+      if (!payload.ok) {
+        throw new Error(payload.error);
       }
 
       onChange(payload.url);
+      onUploaded?.(payload.id ?? null);
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -42,6 +48,9 @@ export default function ImageUploadField({
       );
     } finally {
       setUploading(false);
+      if (inputElement) {
+        inputElement.value = "";
+      }
     }
   };
 
@@ -50,7 +59,10 @@ export default function ImageUploadField({
       <TextField
         name="imageUrl"
         value={value}
-        onChange={(next) => onChange(next)}
+        onChange={(next) => {
+          onChange(next);
+          onUploaded?.(null);
+        }}
       >
         <Label>Image URL</Label>
         <Input placeholder="https://example.com/product.jpg" />
@@ -66,7 +78,9 @@ export default function ImageUploadField({
             accept="image/jpeg,image/png,image/webp,image/gif"
             className="sr-only"
             disabled={uploading}
-            onChange={(event) => uploadFile(event.target.files?.[0])}
+            onChange={(event) =>
+              uploadFile(event.target.files?.[0], event.currentTarget)
+            }
           />
         </label>
         <span className="text-[10px] text-slate-400">

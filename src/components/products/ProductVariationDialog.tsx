@@ -117,6 +117,7 @@ export default function ProductVariationDialog({
         : "0",
     lowStockAmount: "2",
     imageUrl: variation?.image?.src ?? "",
+    imageId: variation?.image?.id ?? (null as number | null),
   }));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -174,7 +175,10 @@ export default function ProductVariationDialog({
             sku: form.sku,
             ...shared,
             ...(trimmedImage !== originalImage
-              ? { imageUrl: trimmedImage }
+              ? {
+                  imageUrl: trimmedImage,
+                  ...(form.imageId ? { imageId: form.imageId } : {}),
+                }
               : {}),
           },
         );
@@ -236,7 +240,12 @@ export default function ProductVariationDialog({
               ? { sku: form.sku.trim() }
               : {}),
             ...shared,
-            ...(trimmedImage ? { imageUrl: trimmedImage } : {}),
+            ...(trimmedImage
+              ? {
+                  imageUrl: trimmedImage,
+                  ...(form.imageId ? { imageId: form.imageId } : {}),
+                }
+              : {}),
           });
           if (!result.ok) {
             failures.push(result.error);
@@ -468,6 +477,9 @@ export default function ProductVariationDialog({
                       value={form.imageUrl}
                       onChange={(value) =>
                         setForm((current) => ({ ...current, imageUrl: value }))
+                      }
+                      onUploaded={(id) =>
+                        setForm((current) => ({ ...current, imageId: id }))
                       }
                     />
                   </div>

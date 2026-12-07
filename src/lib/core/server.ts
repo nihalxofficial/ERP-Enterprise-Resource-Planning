@@ -29,7 +29,7 @@ async function serverFetch<T>(
     ...init,
     headers,
     cache: "no-store",
-    signal: AbortSignal.timeout(15_000),
+    signal: AbortSignal.timeout(35_000),
   });
 
   if (response.status === 401) redirect("/auth/login");
