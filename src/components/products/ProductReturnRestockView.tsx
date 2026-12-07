@@ -56,6 +56,7 @@ export default function ProductReturnRestockView({
         productId: item.productId,
         variationId: item.variationId,
         quantity: item.quantity,
+        orderNumber: row.orderNumber,
       })),
     );
     if (items.length === 0) return;
