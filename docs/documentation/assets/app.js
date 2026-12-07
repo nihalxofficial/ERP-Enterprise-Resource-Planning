@@ -194,6 +194,10 @@
       });
     });
 
+    content.classList.remove("page-enter");
+    void content.offsetWidth;
+    content.classList.add("page-enter");
+
     window.scrollTo({ top: 0, behavior: "auto" });
     sidebarEl.classList.remove("open");
     scrim.classList.remove("open");
