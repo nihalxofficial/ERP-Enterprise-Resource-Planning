@@ -155,6 +155,19 @@
       ${next ? `<a class="page-nav-link next" href="#/${flat[index + 1]}" data-nav-link><span class="page-nav-label">Next</span><span class="page-nav-title">${next.title}</span></a>` : ""}
     `;
 
+    // FAQ accordion with animated open/close
+    content.querySelectorAll(".faq-item").forEach((item) => {
+      const question = item.querySelector(".faq-question");
+      const answer = item.querySelector(".faq-answer");
+      if (!question || !answer) return;
+      question.setAttribute("aria-expanded", "false");
+      question.addEventListener("click", () => {
+        const open = item.classList.toggle("open");
+        question.setAttribute("aria-expanded", String(open));
+        answer.style.maxHeight = open ? `${answer.scrollHeight}px` : "0px";
+      });
+    });
+
     // Copy buttons for code blocks
     content.querySelectorAll("pre").forEach((pre) => {
       const button = document.createElement("button");

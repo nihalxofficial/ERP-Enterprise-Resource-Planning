@@ -464,3 +464,13 @@ tr:last-child td { border-bottom: 0; }
   .content-layout { display: block; padding: 0; max-width: none; }
   .doc-section, .doc-hero { break-inside: avoid; box-shadow: none; }
 }
+
+.faq-item { border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); margin: 9px 0; overflow: hidden; }
+.faq-question { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; border: 0; background: transparent; color: var(--text); padding: 12px 14px; text-align: left; font-size: 12px; font-weight: 700; cursor: pointer; }
+.faq-question:hover { background: color-mix(in srgb, var(--brand) 5%, transparent); }
+.faq-icon { flex: 0 0 auto; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; border: 1px solid var(--line); color: var(--muted); font-size: 15px; transition: transform .25s ease, color .25s ease, background .25s ease; }
+.faq-item.open .faq-icon { transform: rotate(45deg); color: var(--brand); background: var(--brand-soft); }
+.faq-answer { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .28s ease, opacity .2s ease; }
+.faq-item.open .faq-answer { opacity: 1; }
+.faq-answer > div { padding: 0 14px 13px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.faq-answer p { margin: 0; }
