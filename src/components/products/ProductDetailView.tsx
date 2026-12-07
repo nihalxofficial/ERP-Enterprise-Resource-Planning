@@ -451,7 +451,14 @@ const threshold = product.lowStockAmount ?? 2;
                   return (
                     <tr key={variation.id} className="hover:bg-slate-50">
                       <td className="px-4 py-3 text-xs text-slate-700">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {variation.image?.src ? (
+                            <img
+                              src={variation.image.src}
+                              alt={variationLabel(variation) || `Variation #${variation.id}`}
+                              className="h-7 w-7 rounded border border-slate-200 object-cover"
+                            />
+                          ) : null}
                           <span>{variationLabel(variation) || `#${variation.id}`}</span>
                           {variation.status && variation.status !== "publish" && (
                             <Chip color={statusColor(variation.status)} size="sm" variant="soft">

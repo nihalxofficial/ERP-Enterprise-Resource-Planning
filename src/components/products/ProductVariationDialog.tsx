@@ -13,6 +13,7 @@ import {
 } from "@heroui/react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import ImageUploadField from "@/components/ui/ImageUploadField";
 import {
   createProductVariation,
   updateProductVariation,
@@ -109,6 +110,7 @@ export default function ProductVariationDialog({
         ? String(variation.stock_quantity)
         : "0",
     lowStockAmount: "2",
+    imageUrl: variation?.image?.src ?? "",
   }));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -124,6 +126,7 @@ export default function ProductVariationDialog({
         manageStock: form.manageStock,
         stockQuantity: Number(form.stockQuantity) || 0,
         lowStockAmount: Number(form.lowStockAmount) || 0,
+        imageUrl: form.imageUrl,
       };
 
       if (variation) {
@@ -342,6 +345,15 @@ export default function ProductVariationDialog({
                       </ListBox>
                     </Select.Popover>
                   </Select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <ImageUploadField
+                    value={form.imageUrl}
+                    onChange={(value) =>
+                      setForm((current) => ({ ...current, imageUrl: value }))
+                    }
+                  />
                 </div>
 
                 <div className="sm:col-span-2">
