@@ -15,6 +15,7 @@ async function serverFetch<T>(
   url: string,
   init: RequestInit = {},
   requireAuth = false,
+  redirectOnForbidden = true,
 ): Promise<T> {
   const headers = new Headers(init.headers);
 
@@ -32,7 +33,7 @@ async function serverFetch<T>(
   });
 
   if (response.status === 401) redirect("/auth/login");
-  if (response.status === 403) redirect("/unauthorized");
+  if (response.status === 403 && redirectOnForbidden) redirect("/unauthorized");
 
   const data = (await response.json().catch(() => null)) as unknown;
 
@@ -58,6 +59,7 @@ async function serverMutation<T>(
       body: data === null ? undefined : JSON.stringify(data),
     },
     requireAuth,
+    false,
   );
 }
 

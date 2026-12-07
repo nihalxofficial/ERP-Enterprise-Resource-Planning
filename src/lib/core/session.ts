@@ -1,23 +1,63 @@
+import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-export async function getUserSession(requestHeaders?: Headers) {
+const ADMIN_PERMISSION_KEYS = [
+  "viewDashboard",
+  "viewOrders",
+  "manageOrder",
+  "bulkManage",
+  "bulkDelete",
+  "viewProducts",
+  "manageProduct",
+  "deleteProduct",
+  "adjustStock",
+  "returnStock",
+  "manageVariations",
+  "deleteVariation",
+  "manageCategories",
+  "deleteCategory",
+  "viewCustomers",
+  "viewCourier",
+  "bookParcel",
+  "resendParcel",
+  "trackParcel",
+  "manageReturns",
+  "managePickups",
+  "manageReminders",
+  "scanReceive",
+  "viewAccounts",
+  "manageExpense",
+  "deleteExpense",
+  "viewReports",
+  "manageEmployees",
+  "managePermissions",
+  "viewActivity",
+  "manageBackup",
+  "manageStore",
+];
+
+const ADMIN_PERMISSIONS = Object.fromEntries(
+  ADMIN_PERMISSION_KEYS.map((key) => [key, true]),
+) as Record<string, boolean>;
+
+export const getUserSession = cache(async (requestHeaders?: Headers) => {
   const session = await auth.api.getSession({
     headers: requestHeaders ?? (await headers()),
   });
 
   return session?.user;
-}
+});
 
-export async function getToken(): Promise<string | null> {
+export const getToken = cache(async (): Promise<string | null> => {
   const token = await auth.api.getToken({
     headers: await headers(),
   });
 
   return token?.token ?? null;
-}
+});
 
 async function requireUser() {
   const user = await getUserSession();
@@ -39,16 +79,22 @@ export async function requireAuth(...roles: string[]) {
   return user;
 }
 
-export async function getCurrentPermissions() {
+export const getCurrentPermissions = cache(async () => {
   const user = await requireUser();
+
+  if (user.role === "admin") {
+    return { user, permissions: ADMIN_PERMISSIONS };
+  }
+
   const row = await prisma.rolePermission.findUnique({
     where: { role: user.role },
   });
+
   return {
     user,
     permissions: (row ?? {}) as unknown as Record<string, unknown>,
   };
-}
+});
 
 export async function requirePermission(permission: string) {
   const { user, permissions } = await getCurrentPermissions();
