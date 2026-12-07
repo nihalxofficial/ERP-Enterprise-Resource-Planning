@@ -3,6 +3,7 @@ import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import CourierAddView from "@/components/courier/CourierAddView";
 import { backendFetch } from "@/lib/core/server";
+import { requirePermission } from "@/lib/core/session";
 import { getCurrencySymbol } from "@/lib/currency";
 import type { UnbookedWooOrder } from "@/types";
 
@@ -12,6 +13,7 @@ function getUnbookedWooOrders(): Promise<UnbookedWooOrder[]> {
 
 async function CourierAddContent() {
   await connection();
+  await requirePermission("bookParcel");
   const currencySymbol = await getCurrencySymbol();
   const unbookedOrders = await getUnbookedWooOrders();
 
