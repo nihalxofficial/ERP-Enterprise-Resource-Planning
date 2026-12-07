@@ -15,7 +15,9 @@ import {
 import { ArrowLeft, Plus } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import FilterSelect from "@/components/ui/FilterSelect";
 import { createOrder } from "@/lib/action/orders";
+import { BD_STATE_OPTIONS } from "@/lib/bd-districts";
 import type { OrderProductOption, WooOrderStatus } from "@/types";
 
 const STATUS_OPTIONS: WooOrderStatus[] = [
@@ -44,7 +46,7 @@ export default function OrderCreateForm({
     phone: "",
     address: "",
     city: "",
-    state: "",
+    state: "BD-13",
     postcode: "",
     country: "Bangladesh",
     productId: products[0] ? String(products[0].id) : "",
@@ -190,14 +192,13 @@ export default function OrderCreateForm({
               <Input />
             </TextField>
 
-            <TextField
-              name="state"
+            <FilterSelect
+              label="District / State"
+              className="w-full"
               value={form.state}
+              options={[...BD_STATE_OPTIONS]}
               onChange={(value) => setField("state", value)}
-            >
-              <Label>State / zone</Label>
-              <Input />
-            </TextField>
+            />
 
             <TextField
               name="postcode"
@@ -208,13 +209,9 @@ export default function OrderCreateForm({
               <Input />
             </TextField>
 
-            <TextField
-              name="country"
-              value={form.country}
-              onChange={(value) => setField("country", value)}
-            >
+            <TextField name="country" value="Bangladesh" isReadOnly>
               <Label>Country</Label>
-              <Input />
+              <Input readOnly />
             </TextField>
           </div>
 

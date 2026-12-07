@@ -13,7 +13,9 @@ import {
 } from "@heroui/react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import FilterSelect from "@/components/ui/FilterSelect";
 import { updateOrder } from "@/lib/action/orders";
+import { BD_STATE_OPTIONS, toBdStateCode } from "@/lib/bd-districts";
 import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
 import type { OrderDetail, WooOrderStatus } from "@/types";
 
@@ -40,9 +42,9 @@ export default function OrderEditDialog({
     phone: order?.phone ?? "",
     address: order?.address1 ?? "",
     city: order?.city ?? "",
-    state: order?.state ?? "",
+    state: toBdStateCode(order?.state ?? ""),
     postcode: order?.postcode ?? "",
-    country: order?.country ?? "",
+    country: "Bangladesh",
   }));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -199,14 +201,13 @@ export default function OrderEditDialog({
                     <Input />
                   </TextField>
 
-                  <TextField
-                    name="state"
+                  <FilterSelect
+                    label="District / State"
+                    className="w-full"
                     value={form.state}
+                    options={[...BD_STATE_OPTIONS]}
                     onChange={(value) => setField("state", value)}
-                  >
-                    <Label>State / zone</Label>
-                    <Input />
-                  </TextField>
+                  />
 
                   <TextField
                     name="postcode"
@@ -217,13 +218,9 @@ export default function OrderEditDialog({
                     <Input />
                   </TextField>
 
-                  <TextField
-                    name="country"
-                    value={form.country}
-                    onChange={(value) => setField("country", value)}
-                  >
+                  <TextField name="country" value="Bangladesh" isReadOnly>
                     <Label>Country</Label>
-                    <Input />
+                    <Input readOnly />
                   </TextField>
                 </div>
 
