@@ -176,7 +176,7 @@ export default function Navbar({ onMenuClick, user, permissions }: NavbarProps) 
           <div ref={containerRef} className="relative hidden md:block">
             <SearchField
               aria-label="Search dashboard pages"
-              className="w-56 xl:w-64"
+              className="w-64 xl:w-72"
               value={query}
               onChange={(val) => {
                 setQuery(val);
@@ -193,7 +193,7 @@ export default function Navbar({ onMenuClick, user, permissions }: NavbarProps) 
                 <SearchField.Input
                   ref={inputRef}
                   placeholder="Search pages..."
-                  className="text-[13px]"
+                  className="min-w-0 flex-1 text-[13px]"
                   onFocus={() => {
                     setActiveIndex(0);
                     setOpen(true);

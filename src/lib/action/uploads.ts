@@ -11,8 +11,15 @@ export async function uploadImage(
     throw new Error("Image file is required.");
   }
 
+  const outbound = new FormData();
+  const buffer = await file.arrayBuffer();
+  const safeFile = new File([buffer], file.name || "image.png", {
+    type: file.type || "image/png",
+  });
+  outbound.append("image", safeFile);
+
   return backendFetch<{ url: string; id: number | null }>("/uploads", {
     method: "POST",
-    body: form,
+    body: outbound,
   });
 }
