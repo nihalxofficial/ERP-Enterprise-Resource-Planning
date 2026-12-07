@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import {
   Activity,
   DatabaseBackup,
+  KeyRound,
   ShieldCheck,
   Store,
 } from "lucide-react";
@@ -43,12 +44,22 @@ const CARDS = [
     Icon: DatabaseBackup,
     implemented: true,
   },
+  {
+    href: "/settings/password",
+    permission: "",
+    title: "Password",
+    copy: "Update your account password and revoke other active sessions.",
+    Icon: KeyRound,
+    implemented: true,
+  },
 ];
 
 async function SettingsContent() {
   await connection();
   const { permissions } = await getCurrentPermissions();
-  const cards = CARDS.filter((card) => Boolean(permissions[card.permission]));
+  const cards = CARDS.filter(
+    (card) => !card.permission || Boolean(permissions[card.permission]),
+  );
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
@@ -57,7 +68,7 @@ async function SettingsContent() {
           Settings
         </h1>
         <p className="mt-0.5 text-[11px] text-slate-500">
-          Workspace access, audit, store, and backup settings.
+          Workspace access, password, audit, store, and backup settings.
         </p>
       </div>
 

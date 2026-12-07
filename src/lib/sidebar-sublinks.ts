@@ -188,6 +188,11 @@ const SETTINGS_SUBLINKS: SidebarSublink[] = [
     path: "/settings/backup",
     permission: "manageBackup",
   },
+  {
+    label: "Password",
+    href: "/settings/password",
+    path: "/settings/password",
+  },
 ];
 
 export const NAV_SUBLINKS: Record<string, SidebarSublink[]> = {
