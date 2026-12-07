@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Avatar } from "@heroui/react";
-import { ChevronRight, Menu, Search } from "lucide-react";
+import { Avatar, SearchField } from "@heroui/react";
+import { ChevronRight, Menu } from "lucide-react";
 import erpLogo from "@/assets/erp-logo.png";
 import SignOutButton from "@/components/auth/SignOutButton";
 import { NAV_SUBLINKS } from "@/lib/sidebar-sublinks";
@@ -174,48 +174,61 @@ export default function Navbar({ onMenuClick, user, permissions }: NavbarProps) 
 
         <div className="flex items-center gap-2 sm:gap-3">
           <div ref={containerRef} className="relative hidden md:block">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              ref={inputRef}
-              type="search"
+            <SearchField
               aria-label="Search dashboard pages"
-              placeholder="Search pages..."
+              className="w-56 xl:w-64"
               value={query}
-              onFocus={() => {
+              onChange={(val) => {
+                setQuery(val);
                 setActiveIndex(0);
                 setOpen(true);
               }}
-              onChange={(event) => {
-                setQuery(event.target.value);
+              onClear={() => {
+                setQuery("");
                 setActiveIndex(0);
-                setOpen(true);
               }}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  setOpen(false);
-                  inputRef.current?.blur();
-                } else if (event.key === "ArrowDown") {
-                  event.preventDefault();
-                  setActiveIndex((prev) =>
-                    results.length > 0 ? (prev + 1) % results.length : 0,
-                  );
-                } else if (event.key === "ArrowUp") {
-                  event.preventDefault();
-                  setActiveIndex((prev) =>
-                    results.length > 0
-                      ? (prev - 1 + results.length) % results.length
-                      : 0,
-                  );
-                } else if (event.key === "Enter" && results[activeIndex]) {
-                  event.preventDefault();
-                  navigateTo(results[activeIndex].href);
-                }
-              }}
-              className="soft-inset h-9 w-56 rounded-xl border border-slate-200/80 bg-slate-50/80 pl-9 pr-12 text-[13px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 xl:w-64"
-            />
-            <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 xl:block">
-              Ctrl K
-            </kbd>
+            >
+              <SearchField.Group className="h-9 rounded-xl border border-slate-200/80 bg-slate-50/80 pr-2">
+                <SearchField.SearchIcon />
+                <SearchField.Input
+                  ref={inputRef}
+                  placeholder="Search pages..."
+                  className="text-[13px]"
+                  onFocus={() => {
+                    setActiveIndex(0);
+                    setOpen(true);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") {
+                      setOpen(false);
+                      inputRef.current?.blur();
+                    } else if (event.key === "ArrowDown") {
+                      event.preventDefault();
+                      setActiveIndex((prev) =>
+                        results.length > 0 ? (prev + 1) % results.length : 0,
+                      );
+                    } else if (event.key === "ArrowUp") {
+                      event.preventDefault();
+                      setActiveIndex((prev) =>
+                        results.length > 0
+                          ? (prev - 1 + results.length) % results.length
+                          : 0,
+                      );
+                    } else if (event.key === "Enter" && results[activeIndex]) {
+                      event.preventDefault();
+                      navigateTo(results[activeIndex].href);
+                    }
+                  }}
+                />
+                {query ? (
+                  <SearchField.ClearButton />
+                ) : (
+                  <kbd className="pointer-events-none hidden rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 xl:inline-block">
+                    Ctrl K
+                  </kbd>
+                )}
+              </SearchField.Group>
+            </SearchField>
 
             {open && (
               <div className="absolute right-0 top-11 z-50 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
