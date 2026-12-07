@@ -28,7 +28,7 @@ The frontend acts strictly as a presentation and interaction layer: all data agg
 
 - **Executive Dashboard:** Real-time store and courier overview metrics, delivery success ratios, recent order activity, top products, top customers, stock health indicators, and today's due reminders with flexible date-range filtering.
 - **Order Management:** Searchable and filterable order ledger, order creation, customer/status editing, internal & customer-facing order notes, bulk status updates, and automated courier dispatch triggers.
-- **Products & Inventory:** Catalog management for simple and variable products, product variations and category management, bulk stock & status operations, complete stock movement audit history, and return-to-stock restocking.
+- **Products & Inventory:** Catalog management for simple and variable products (dynamic attributes, batch variation creation, per-variation pricing/stock/SKU/images), category management, bulk stock & status operations, complete stock movement audit history, and return-to-stock restocking.
 - **Customer Directory:** Aggregated buyer profiles with repeat-buyer and cancellation segmentation, order timelines, internal customer notes, and courier delivery/cancellation risk insights.
 - **Courier Operations:** Parcel booking (single & bulk), live parcel tracking, return and pickup request management, order edit & resend workflows, delivery reminders, and barcode scan-to-receive tracking.
 - **Accounts & Reports:** Revenue vs. Cost of Goods Sold (COGS) profit analysis, expense ledger, courier settlements, and operational performance reports.
@@ -48,6 +48,19 @@ The frontend acts strictly as a presentation and interaction layer: all data agg
 - **Collapsible Sidebar & Subnavigation:** Responsive desktop sidebar and mobile drawer with active-route highlighting and permission-filtered sublinks.
 - **Clear Session Controls:** High-visibility red Sign-Out action in the top navigation bar and quick account link to password settings.
 - **Consistent Feedback & States:** Unified loading skeletons, explicit toast notifications on mutations, empty-state messaging, and `N/A` fallbacks when external metrics are unavailable.
+
+### Product Management Flow (Simple vs. Variable)
+
+1. **Simple Product (`/products/new` → Type: `Simple product`):**
+   - Configure name, optional SKU, status, categories, main image (WordPress Media upload or URL), ERP cost, regular/sale price, stock management (`Stock quantity`, `Low stock threshold`), and description.
+   - Managed from `/products` (Edit dialog / Bulk stock & status) or `/products/[id]` (Edit product & Stock In/Out adjustments).
+2. **Variable Product (`/products/new` → Type: `Variable product`):**
+   - **Parent Setup:** Enter name, optional parent SKU, status, categories, main image, ERP cost, and description (pricing and stock are managed per variation, not on the parent).
+   - **Attributes & Options:** Add, rename, or remove attributes (e.g. `Size`, `Color`, `Weight`) with comma-separated options to generate variation combinations.
+   - **Per-Variation Overrides:** Set default variation pricing/stock, then customize individual variation `SKU` (unique, optional), `Regular price`, `Sale price`, `Stock`, and click **Image** to upload/assign a variation image in a modal.
+   - **Where to Manage Afterward (`/products/[id]`):**
+     - **Edit Product:** Update parent details or add/edit product **Attributes** (or convert `variable` → `simple`).
+     - **Variations Table:** Add new variations (with clickable attribute option chips), edit per-variation price/SKU/status/stock/image, delete variations, or adjust stock per variation (**In** / **Out**).
 
 ---
 
