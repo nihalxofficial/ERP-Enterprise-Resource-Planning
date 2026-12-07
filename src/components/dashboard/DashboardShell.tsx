@@ -32,7 +32,11 @@ export default function DashboardShell({
         />
       </Suspense>
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <Navbar user={user} onMenuClick={() => setSidebarOpen(true)} />
+        <Navbar
+          user={user}
+          permissions={permissions}
+          onMenuClick={() => setSidebarOpen(true)}
+        />
         <main className="relative flex-1 px-4 py-6 sm:px-6 sm:py-7 lg:px-8 lg:py-9">
           {children}
         </main>

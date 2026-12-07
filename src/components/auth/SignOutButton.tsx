@@ -36,7 +36,7 @@ export default function SignOutButton({
         title="Sign out"
         disabled={loading}
         onClick={signOut}
-        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-white/70 bg-white/70 text-slate-500 shadow-[0_10px_24px_-20px_rgba(15,23,42,0.5)] backdrop-blur transition hover:bg-white hover:text-rose-600 disabled:opacity-50"
+        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 shadow-sm transition hover:bg-rose-600 hover:text-white disabled:opacity-50"
       >
         <LogOut className="h-3.5 w-3.5" />
       </button>

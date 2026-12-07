@@ -1,10 +1,14 @@
 "use client";
 
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Avatar } from "@heroui/react";
+import { ChevronRight, Menu, Search } from "lucide-react";
 import erpLogo from "@/assets/erp-logo.png";
-import { Bell, ChevronDown, ChevronRight, Menu, Search } from "lucide-react";
 import SignOutButton from "@/components/auth/SignOutButton";
+import { NAV_SUBLINKS } from "@/lib/sidebar-sublinks";
 
 interface NavbarProps {
   onMenuClick: () => void;
@@ -13,9 +17,39 @@ interface NavbarProps {
     email: string;
     role: string;
   };
+  permissions: Record<string, unknown>;
 }
 
-export default function Navbar({ onMenuClick, user }: NavbarProps) {
+interface SearchPageItem {
+  label: string;
+  section: string;
+  href: string;
+}
+
+const SECTION_LABELS: Record<string, string> = {
+  orders: "Orders",
+  products: "Inventory",
+  customers: "Customers",
+  courier: "Courier",
+  accounts: "Accounts",
+  employees: "Employees",
+  settings: "Settings",
+};
+
+const TOP_LEVEL_PAGES: Array<SearchPageItem & { permission?: string }> = [
+  { label: "Dashboard", section: "Overview", href: "/dashboard", permission: "viewDashboard" },
+  { label: "Reports", section: "Analytics", href: "/reports", permission: "viewReports" },
+  { label: "Settings", section: "System", href: "/settings" },
+];
+
+export default function Navbar({ onMenuClick, user, permissions }: NavbarProps) {
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
   const initials =
     user.name
       .split(/\s+/)
@@ -23,6 +57,80 @@ export default function Navbar({ onMenuClick, user }: NavbarProps) {
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase())
       .join("") || "U";
+
+  const searchablePages = useMemo<SearchPageItem[]>(() => {
+    const items: SearchPageItem[] = [];
+
+    for (const page of TOP_LEVEL_PAGES) {
+      if (!page.permission || Boolean(permissions[page.permission])) {
+        items.push({
+          label: page.label,
+          section: page.section,
+          href: page.href,
+        });
+      }
+    }
+
+    for (const [key, links] of Object.entries(NAV_SUBLINKS)) {
+      const section = SECTION_LABELS[key] ?? key;
+      for (const link of links) {
+        if (link.permission && !Boolean(permissions[link.permission])) {
+          continue;
+        }
+        items.push({
+          label: link.label,
+          section,
+          href: link.href,
+        });
+      }
+    }
+
+    return items;
+  }, [permissions]);
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return searchablePages.slice(0, 8);
+    return searchablePages
+      .filter(
+        (item) =>
+          item.label.toLowerCase().includes(q) ||
+          item.section.toLowerCase().includes(q) ||
+          item.href.toLowerCase().includes(q),
+      )
+      .slice(0, 10);
+  }, [query, searchablePages]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        inputRef.current?.focus();
+        setOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const onClickOutside = (event: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, []);
+
+  const navigateTo = (href: string) => {
+    setOpen(false);
+    setQuery("");
+    router.push(href);
+  };
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 shadow-[0_12px_30px_-28px_rgba(15,23,42,0.45)] backdrop-blur-xl">
@@ -65,34 +173,95 @@ export default function Navbar({ onMenuClick, user }: NavbarProps) {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="relative hidden md:block">
+          <div ref={containerRef} className="relative hidden md:block">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
+              ref={inputRef}
               type="search"
-              aria-label="Search orders and parcels"
-              placeholder="Search orders, parcels..."
+              aria-label="Search dashboard pages"
+              placeholder="Search pages..."
+              value={query}
+              onFocus={() => {
+                setActiveIndex(0);
+                setOpen(true);
+              }}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setActiveIndex(0);
+                setOpen(true);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  setOpen(false);
+                  inputRef.current?.blur();
+                } else if (event.key === "ArrowDown") {
+                  event.preventDefault();
+                  setActiveIndex((prev) =>
+                    results.length > 0 ? (prev + 1) % results.length : 0,
+                  );
+                } else if (event.key === "ArrowUp") {
+                  event.preventDefault();
+                  setActiveIndex((prev) =>
+                    results.length > 0
+                      ? (prev - 1 + results.length) % results.length
+                      : 0,
+                  );
+                } else if (event.key === "Enter" && results[activeIndex]) {
+                  event.preventDefault();
+                  navigateTo(results[activeIndex].href);
+                }
+              }}
               className="soft-inset h-9 w-56 rounded-xl border border-slate-200/80 bg-slate-50/80 pl-9 pr-12 text-[13px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 xl:w-64"
             />
             <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 xl:block">
-              ⌘K
+              Ctrl K
             </kbd>
-          </div>
 
-          <button
-            type="button"
-            className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 shadow-sm hover:bg-slate-50"
-            aria-label="Notifications"
-          >
-            <Bell className="h-4 w-4" />
-            <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />
-          </button>
+            {open && (
+              <div className="absolute right-0 top-11 z-50 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                {results.length === 0 ? (
+                  <p className="px-3 py-4 text-center text-xs text-slate-400">
+                    No matching pages found.
+                  </p>
+                ) : (
+                  <ul className="max-h-72 divide-y divide-slate-100 overflow-y-auto py-1">
+                    {results.map((item, idx) => (
+                      <li key={item.href}>
+                        <button
+                          type="button"
+                          onMouseEnter={() => setActiveIndex(idx)}
+                          onClick={() => navigateTo(item.href)}
+                          className={`flex w-full cursor-pointer items-center justify-between px-3 py-2 text-left text-xs transition ${
+                            idx === activeIndex
+                              ? "bg-indigo-50 text-indigo-700"
+                              : "text-slate-700 hover:bg-slate-50"
+                          }`}
+                        >
+                          <div>
+                            <p className="font-semibold">{item.label}</p>
+                            <p className="text-[10px] text-slate-400">
+                              {item.section}
+                            </p>
+                          </div>
+                          <span className="text-[10px] font-mono text-slate-400">
+                            {item.href}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
 
           <SignOutButton variant="icon" />
 
           <span className="hidden h-6 w-px bg-slate-200 sm:block" />
 
-          <button
-            type="button"
+          <Link
+            href="/settings/password"
+            title="Account & password settings"
             className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-transparent py-1 pl-1 pr-1.5 hover:bg-slate-50 sm:pr-2.5"
           >
             <span className="relative">
@@ -111,8 +280,7 @@ export default function Navbar({ onMenuClick, user }: NavbarProps) {
                 {user.role}
               </span>
             </span>
-            <ChevronDown className="hidden h-3.5 w-3.5 text-slate-400 lg:block" />
-          </button>
+          </Link>
         </div>
       </div>
     </header>
