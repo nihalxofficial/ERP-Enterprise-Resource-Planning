@@ -15,6 +15,7 @@ import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
 import { updateProductCategory } from "@/lib/action/products";
+import { getErrorMessage } from "@/lib/core/errors";
 import type { WooProductCategory } from "@/types";
 
 interface ProductCategoryEditDialogProps {
@@ -63,10 +64,10 @@ export default function ProductCategoryEditDialog({
       toast.success("Category updated.");
       onSaved();
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Category could not be updated.";
+      const message = getErrorMessage(
+        requestError,
+        "Category could not be updated.",
+      );
       setError(message);
       toast.error(message);
     } finally {

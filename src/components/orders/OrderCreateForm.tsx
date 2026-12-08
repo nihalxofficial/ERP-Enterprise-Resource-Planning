@@ -17,6 +17,7 @@ import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { createOrder } from "@/lib/action/orders";
+import { getErrorMessage } from "@/lib/core/errors";
 import { BD_STATE_OPTIONS } from "@/lib/bd-districts";
 import type { OrderProductOption, WooOrderStatus } from "@/types";
 
@@ -93,10 +94,10 @@ export default function OrderCreateForm({
       router.push("/orders");
       router.refresh();
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Order could not be created.";
+      const message = getErrorMessage(
+        requestError,
+        "Order could not be created.",
+      );
       setError(message);
       toast.error(message);
     } finally {

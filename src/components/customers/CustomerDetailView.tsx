@@ -24,6 +24,7 @@ import {
   createCustomerNote,
   deleteCustomerNote,
 } from "@/lib/action/operations";
+import { getErrorMessage } from "@/lib/core/errors";
 import { formatMoney } from "@/lib/format";
 import type {
   CustomerDetail,
@@ -150,9 +151,7 @@ export default function CustomerDetailView({
       toast.success("Customer note added.");
     } catch (requestError) {
       toast.error(
-        requestError instanceof Error
-          ? requestError.message
-          : "Note could not be added.",
+        getErrorMessage(requestError, "Note could not be added."),
       );
     } finally {
       setNoteSaving(false);
@@ -166,9 +165,7 @@ export default function CustomerDetailView({
       toast.success("Customer note deleted.");
     } catch (requestError) {
       toast.error(
-        requestError instanceof Error
-          ? requestError.message
-          : "Note could not be deleted.",
+        getErrorMessage(requestError, "Note could not be deleted."),
       );
     }
   };

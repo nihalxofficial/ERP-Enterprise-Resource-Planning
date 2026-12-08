@@ -23,6 +23,7 @@ import StatCard from "@/components/ui/StatCard";
 import TablePagination from "@/components/ui/TablePagination";
 import { EXPENSE_CATEGORIES } from "@/lib/expense-categories";
 import { createExpense, deleteExpense } from "@/lib/action/expenses";
+import { getErrorMessage } from "@/lib/core/errors";
 import { formatMoney } from "@/lib/format";
 import type { ExpenseItem, ExpensesData } from "@/types";
 
@@ -96,10 +97,10 @@ export default function ExpensesView({
       setDateValue(parseDate(next.date));
       toast.success("Expense created.");
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Expense could not be created.";
+      const message = getErrorMessage(
+        requestError,
+        "Expense could not be created.",
+      );
       setError(message);
       toast.error(message);
     } finally {
@@ -121,10 +122,10 @@ export default function ExpensesView({
       setDeleteTarget(null);
       toast.success("Expense deleted.");
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Expense could not be deleted.";
+      const message = getErrorMessage(
+        requestError,
+        "Expense could not be deleted.",
+      );
       setError(message);
       toast.error(message);
     } finally {

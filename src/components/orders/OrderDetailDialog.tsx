@@ -14,6 +14,7 @@ import {
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import { createOrderNote } from "@/lib/action/orders";
+import { getErrorMessage } from "@/lib/core/errors";
 import type { OrderDetail } from "@/types";
 
 type ChipColor = "default" | "accent" | "success" | "warning" | "danger";
@@ -77,10 +78,10 @@ export default function OrderDetailDialog({
       toast.success("Note added.");
       onUpdated();
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Note could not be added.";
+      const message = getErrorMessage(
+        requestError,
+        "Note could not be added.",
+      );
       setError(message);
       toast.error(message);
     } finally {

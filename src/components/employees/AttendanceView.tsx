@@ -13,6 +13,7 @@ import { CalendarCheck, LogIn, LogOut } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import { checkIn, checkOut } from "@/lib/action/operations";
+import { getErrorMessage } from "@/lib/core/errors";
 import type { AttendanceRecord } from "@/types";
 
 function timeLabel(value: string | null) {
@@ -54,7 +55,7 @@ export default function AttendanceView({
       toast.success(action === "in" ? "Checked in." : "Checked out.");
       startTransition(() => router.refresh());
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Attendance failed.");
+      toast.error(getErrorMessage(error, "Attendance failed."));
     }
   };
 

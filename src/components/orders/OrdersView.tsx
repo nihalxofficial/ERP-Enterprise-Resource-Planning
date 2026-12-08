@@ -15,6 +15,7 @@ import {
   bulkUpdateOrders,
   loadOrderDetail,
 } from "@/lib/action/orders";
+import { getErrorMessage } from "@/lib/core/errors";
 import {
   ORDER_FILTER_OPTIONS,
   ORDER_STATUS_OPTIONS,
@@ -167,10 +168,10 @@ export default function OrdersView({
       setSelectedIds([]);
       refreshList();
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Orders could not be updated.";
+      const message = getErrorMessage(
+        requestError,
+        "Orders could not be updated.",
+      );
       setError(message);
       toast.error(message);
     } finally {
@@ -189,9 +190,7 @@ export default function OrdersView({
     } catch (requestError) {
       setDetailOpen(false);
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Order could not be loaded.",
+        getErrorMessage(requestError, "Order could not be loaded."),
       );
     } finally {
       setDetailLoading(false);
@@ -209,9 +208,7 @@ export default function OrdersView({
     } catch (requestError) {
       setEditOpen(false);
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Order could not be loaded.",
+        getErrorMessage(requestError, "Order could not be loaded."),
       );
     } finally {
       setEditLoading(false);

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { createSafeError } from "@/lib/core/errors";
 import { backendMutation } from "@/lib/core/server";
 import { requireAuth } from "@/lib/core/session";
 
@@ -94,7 +95,7 @@ export async function checkIn(userId?: string) {
   const actor = await requireAuth("admin", "employee");
   const targetId = userId || actor.id;
   if (targetId !== actor.id && actor.role !== "admin") {
-    throw new Error("You can only check in yourself.");
+    throw createSafeError("You can only check in yourself.");
   }
   const record = await backendMutation(
     "/users/attendance/check-in",
@@ -109,7 +110,7 @@ export async function checkOut(userId?: string) {
   const actor = await requireAuth("admin", "employee");
   const targetId = userId || actor.id;
   if (targetId !== actor.id && actor.role !== "admin") {
-    throw new Error("You can only check out yourself.");
+    throw createSafeError("You can only check out yourself.");
   }
   const record = await backendMutation(
     "/users/attendance/check-out",

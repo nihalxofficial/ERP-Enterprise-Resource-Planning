@@ -15,6 +15,7 @@ import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { updateOrder } from "@/lib/action/orders";
+import { getErrorMessage } from "@/lib/core/errors";
 import { BD_STATE_OPTIONS, toBdStateCode } from "@/lib/bd-districts";
 import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
 import type { OrderDetail, WooOrderStatus } from "@/types";
@@ -71,10 +72,10 @@ export default function OrderEditDialog({
       toast.success("Order updated.");
       onSaved();
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Order could not be updated.";
+      const message = getErrorMessage(
+        requestError,
+        "Order could not be updated.",
+      );
       setError(message);
       toast.error(message);
     } finally {

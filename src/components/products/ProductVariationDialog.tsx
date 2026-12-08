@@ -19,6 +19,7 @@ import {
   updateProductSafe,
   updateProductVariationSafe,
 } from "@/lib/action/products";
+import { getErrorMessage } from "@/lib/core/errors";
 import type {
   ProductDetail,
   WooProductAttribute,
@@ -275,10 +276,10 @@ export default function ProductVariationDialog({
       toast.success(variation ? "Variation updated." : "Variations created.");
       onSaved();
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Variation could not be saved.";
+      const message = getErrorMessage(
+        requestError,
+        "Variation could not be saved.",
+      );
       setError(message);
       toast.error(message);
     } finally {

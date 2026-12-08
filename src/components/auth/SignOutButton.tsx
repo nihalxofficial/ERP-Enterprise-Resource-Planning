@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { toast } from "react-toastify";
 import { authClient } from "@/lib/auth-client";
+import { getErrorMessage } from "@/lib/core/errors";
 
 export default function SignOutButton({
   variant = "text",
@@ -22,7 +23,7 @@ export default function SignOutButton({
       router.push("/");
       router.refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Sign out failed.");
+      toast.error(getErrorMessage(error, "Sign out failed."));
     } finally {
       setLoading(false);
     }

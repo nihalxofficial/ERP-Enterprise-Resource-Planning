@@ -24,6 +24,7 @@ import {
   saveProductCost,
   updateProductSafe,
 } from "@/lib/action/products";
+import { getErrorMessage } from "@/lib/core/errors";
 import { stripHtml } from "@/lib/format";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type { ProductDetail } from "@/types";
@@ -178,10 +179,10 @@ export default function ProductEditDialog({
       toast.success("Product updated.");
       onSaved();
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Product could not be updated.";
+      const message = getErrorMessage(
+        requestError,
+        "Product could not be updated.",
+      );
       setError(message);
       toast.error(message);
     } finally {

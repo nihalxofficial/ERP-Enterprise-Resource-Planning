@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Input, Label, TextField } from "@heroui/react";
 import { Upload } from "lucide-react";
 import { uploadImage } from "@/lib/action/uploads";
+import { getErrorMessage } from "@/lib/core/errors";
 
 interface ImageUploadFieldProps {
   value: string;
@@ -42,9 +43,7 @@ export default function ImageUploadField({
       onUploaded?.(payload.id ?? null);
     } catch (requestError) {
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Image could not be uploaded.",
+        getErrorMessage(requestError, "Image could not be uploaded."),
       );
     } finally {
       setUploading(false);

@@ -1,12 +1,17 @@
 // Server-only HTTP helpers. All requests bypass the Next.js data cache.
 
 import { redirect } from "next/navigation";
+import { createSafeError } from "@/lib/core/errors";
 import { getToken } from "@/lib/core/session";
 
 function messageFrom(data: unknown): string {
   if (data && typeof data === "object") {
-    if ("error" in data) return String(data.error);
-    if ("message" in data) return String(data.message);
+    const record = data as Record<string, unknown>;
+    const primary = [record.error, record.message, record.details].find(
+      (value): value is string =>
+        typeof value === "string" && value.trim().length > 0,
+    );
+    if (primary) return primary;
   }
   return "";
 }
@@ -39,7 +44,10 @@ async function serverFetch<T>(
 
   if (!response.ok) {
     const message = messageFrom(data);
-    throw new Error(message || `Request failed (HTTP ${response.status}).`);
+    throw createSafeError(
+      message || `Request failed (HTTP ${response.status}).`,
+      data,
+    );
   }
 
   return data as T;

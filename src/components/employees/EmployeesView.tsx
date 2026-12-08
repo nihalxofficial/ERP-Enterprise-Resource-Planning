@@ -19,6 +19,7 @@ import FilterSelect from "@/components/ui/FilterSelect";
 import StatCard from "@/components/ui/StatCard";
 import TablePagination from "@/components/ui/TablePagination";
 import { updateUserRole } from "@/lib/action/users";
+import { getErrorMessage } from "@/lib/core/errors";
 import type {
   ManagedUser,
   ManagedUsersPageData,
@@ -123,10 +124,10 @@ export default function EmployeesView({
       toast.success(`${user.email} is now ${role}.`);
       startTransition(() => router.refresh());
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Role could not be updated.";
+      const message = getErrorMessage(
+        requestError,
+        "Role could not be updated.",
+      );
       setError(message);
       toast.error(message);
     } finally {

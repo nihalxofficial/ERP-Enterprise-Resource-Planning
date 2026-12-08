@@ -24,6 +24,7 @@ import {
   runBackup,
   updateBackupSchedule,
 } from "@/lib/action/backups";
+import { getErrorMessage } from "@/lib/core/errors";
 import type {
   BackupFrequency,
   BackupScheduleConfig,
@@ -105,9 +106,7 @@ export default function BackupView({
         `Backup created (${created.recordCount} records, ${formatBytes(created.size)}).`,
       );
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Backup failed.",
-      );
+      toast.error(getErrorMessage(error, "Backup failed."));
     } finally {
       setBusy(null);
     }
@@ -123,9 +122,7 @@ export default function BackupView({
       setSchedule(updated);
       toast.success("Auto-backup schedule saved.");
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not save schedule.",
-      );
+      toast.error(getErrorMessage(error, "Could not save schedule."));
     } finally {
       setBusy(null);
     }
@@ -146,9 +143,7 @@ export default function BackupView({
       URL.revokeObjectURL(url);
       toast.success(`Downloaded ${data.fileName}`);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Download failed.",
-      );
+      toast.error(getErrorMessage(error, "Download failed."));
     } finally {
       setBusy(null);
     }
@@ -197,7 +192,7 @@ export default function BackupView({
       }
       setConfirmAction(null);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Action failed.");
+      toast.error(getErrorMessage(error, "Action failed."));
     } finally {
       setBusy(null);
     }

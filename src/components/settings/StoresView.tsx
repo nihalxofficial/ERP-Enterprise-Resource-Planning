@@ -24,6 +24,7 @@ import {
   updateStore,
   type ConnectionTestResult,
 } from "@/lib/action/stores";
+import { getErrorMessage } from "@/lib/core/errors";
 import type { StoreIntegrationItem, StoresPageData } from "@/lib/api/stores";
 
 function statusBadge(status: string) {
@@ -184,9 +185,7 @@ export default function StoresView({
       toast.success("WooCommerce credentials saved.");
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Could not save WooCommerce credentials.",
+        getErrorMessage(error, "Could not save WooCommerce credentials."),
       );
     } finally {
       setBusy(null);
@@ -219,7 +218,7 @@ export default function StoresView({
       }
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "WooCommerce test failed.",
+        getErrorMessage(error, "WooCommerce test failed."),
       );
     } finally {
       setBusy(null);
@@ -246,9 +245,7 @@ export default function StoresView({
       toast.success("SteadFast credentials saved.");
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Could not save SteadFast credentials.",
+        getErrorMessage(error, "Could not save SteadFast credentials."),
       );
     } finally {
       setBusy(null);
@@ -281,7 +278,7 @@ export default function StoresView({
       }
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "SteadFast test failed.",
+        getErrorMessage(error, "SteadFast test failed."),
       );
     } finally {
       setBusy(null);
@@ -305,9 +302,7 @@ export default function StoresView({
       }
       setConfirmDisconnect(null);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Disconnect failed.",
-      );
+      toast.error(getErrorMessage(error, "Disconnect failed."));
     } finally {
       setBusy(null);
     }

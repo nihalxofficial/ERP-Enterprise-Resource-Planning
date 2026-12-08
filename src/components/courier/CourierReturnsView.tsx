@@ -7,6 +7,7 @@ import { ArrowLeft, RotateCcw, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { createSteadfastReturnRequest } from "@/lib/action/courier";
+import { getErrorMessage } from "@/lib/core/errors";
 import type { SteadfastReturnRequestItem } from "@/types";
 
 function formatDate(value: string): string {
@@ -67,9 +68,7 @@ export default function CourierReturnsView({
       router.refresh();
     } catch (requestError) {
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Return request failed.",
+        getErrorMessage(requestError, "Return request failed."),
       );
     } finally {
       setSaving(false);

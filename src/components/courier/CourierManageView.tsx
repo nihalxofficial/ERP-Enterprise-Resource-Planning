@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { resendSteadfastOrder } from "@/lib/action/courier";
 import { loadOrderDetail, updateOrder } from "@/lib/action/orders";
+import { getErrorMessage } from "@/lib/core/errors";
 import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
 import type { OrderDetail, WooOrderStatus } from "@/types";
 
@@ -76,9 +77,7 @@ export default function CourierManageView() {
     } catch (requestError) {
       setOrder(null);
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Order could not be loaded.",
+        getErrorMessage(requestError, "Order could not be loaded."),
       );
     } finally {
       setLoading(false);
@@ -110,9 +109,7 @@ export default function CourierManageView() {
       );
     } catch (requestError) {
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Order could not be updated.",
+        getErrorMessage(requestError, "Order could not be updated."),
       );
     } finally {
       setSaving(false);
@@ -143,9 +140,7 @@ export default function CourierManageView() {
       );
     } catch (requestError) {
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Parcel resend failed.",
+        getErrorMessage(requestError, "Parcel resend failed."),
       );
     } finally {
       setResending(false);

@@ -16,6 +16,7 @@ import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
 import { createProductCategory } from "@/lib/action/products";
+import { getErrorMessage } from "@/lib/core/errors";
 import type { WooProductCategory } from "@/types";
 
 export default function ProductCategoryAddView({
@@ -52,10 +53,10 @@ export default function ProductCategoryAddView({
       router.push("/products/categories");
       router.refresh();
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Category could not be created.";
+      const message = getErrorMessage(
+        requestError,
+        "Category could not be created.",
+      );
       setError(message);
       toast.error(message);
     } finally {

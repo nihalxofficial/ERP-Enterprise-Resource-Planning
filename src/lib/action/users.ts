@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { createSafeError } from "@/lib/core/errors";
 import { backendMutation } from "@/lib/core/server";
 import { requireAuth } from "@/lib/core/session";
 import type { UserRole } from "@/types";
@@ -14,11 +15,11 @@ export async function updateUserRole(
   const actor = await requireAuth("admin");
 
   if (userId === actor.id) {
-    throw new Error("You cannot change your own role.");
+    throw createSafeError("You cannot change your own role.");
   }
 
   if (!ASSIGNABLE_ROLES.includes(role)) {
-    throw new Error("Only User and Employee roles can be assigned.");
+    throw createSafeError("Only User and Employee roles can be assigned.");
   }
 
   const updated = await backendMutation<{ id: string; role: UserRole }>(

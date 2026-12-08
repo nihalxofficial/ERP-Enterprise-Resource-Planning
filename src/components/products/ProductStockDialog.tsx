@@ -13,6 +13,7 @@ import {
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import { bulkUpdateProductStock } from "@/lib/action/products";
+import { getErrorMessage } from "@/lib/core/errors";
 
 const ACTIONS = [
   { value: "add", label: "Stock in (add)" },
@@ -74,9 +75,7 @@ export default function ProductStockDialog({
       onClose();
     } catch (requestError) {
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Stock could not be updated.",
+        getErrorMessage(requestError, "Stock could not be updated."),
       );
     } finally {
       setSaving(false);

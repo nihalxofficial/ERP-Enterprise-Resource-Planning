@@ -6,6 +6,7 @@ import { ShieldCheck } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import { updateRolePermissions } from "@/lib/action/permissions";
+import { getErrorMessage } from "@/lib/core/errors";
 import type { PermissionsData } from "@/types";
 
 export default function PermissionsView({
@@ -36,9 +37,7 @@ export default function PermissionsView({
       toast.success(`${role} permissions saved.`);
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Permissions could not be saved.",
+        getErrorMessage(error, "Permissions could not be saved."),
       );
     } finally {
       setSavingRole(null);

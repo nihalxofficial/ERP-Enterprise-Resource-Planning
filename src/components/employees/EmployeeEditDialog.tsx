@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { updateEmployeeDetails } from "@/lib/action/operations";
+import { getErrorMessage } from "@/lib/core/errors";
 import type { ManagedUser } from "@/types";
 
 export default function EmployeeEditDialog({
@@ -39,7 +40,7 @@ export default function EmployeeEditDialog({
       toast.success("Employee profile updated.");
       onClose();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Update failed.");
+      toast.error(getErrorMessage(error, "Update failed."));
     } finally {
       setSaving(false);
     }

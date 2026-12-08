@@ -40,6 +40,7 @@ import {
   deleteReminder,
   updateReminderStatus,
 } from "@/lib/action/reminders";
+import { getErrorMessage } from "@/lib/core/errors";
 import type { ReminderItem, RemindersData } from "@/types";
 
 const TYPES = [
@@ -142,10 +143,10 @@ export default function CourierRemindersView({
       resetForm();
       toast.success("Reminder created.");
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Reminder could not be created.";
+      const message = getErrorMessage(
+        requestError,
+        "Reminder could not be created.",
+      );
       setError(message);
       toast.error(message);
     } finally {
@@ -164,10 +165,10 @@ export default function CourierRemindersView({
       }));
       toast.success(`Reminder marked ${status}.`);
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Reminder could not be updated.";
+      const message = getErrorMessage(
+        requestError,
+        "Reminder could not be updated.",
+      );
       setError(message);
       toast.error(message);
     }
@@ -185,10 +186,10 @@ export default function CourierRemindersView({
       setDeleteTarget(null);
       toast.success("Reminder deleted.");
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Reminder could not be deleted.";
+      const message = getErrorMessage(
+        requestError,
+        "Reminder could not be deleted.",
+      );
       setError(message);
       toast.error(message);
     } finally {

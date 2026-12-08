@@ -27,6 +27,7 @@ import {
   updateProductStock,
   updateProductVariationStock,
 } from "@/lib/action/products";
+import { getErrorMessage } from "@/lib/core/errors";
 import { formatMoney, stripHtml } from "@/lib/format";
 import type { ProductDetail, WooProductVariation } from "@/types";
 
@@ -247,10 +248,10 @@ const threshold = product.lowStockAmount ?? 2;
       await refresh();
       toast.success("Stock updated.");
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Stock could not be updated.";
+      const message = getErrorMessage(
+        requestError,
+        "Stock could not be updated.",
+      );
       setError(message);
       toast.error(message);
     } finally {
@@ -270,10 +271,10 @@ const threshold = product.lowStockAmount ?? 2;
       await refresh();
       toast.success("Variation deleted.");
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Variation could not be deleted.";
+      const message = getErrorMessage(
+        requestError,
+        "Variation could not be deleted.",
+      );
       setError(message);
       toast.error(message);
     } finally {

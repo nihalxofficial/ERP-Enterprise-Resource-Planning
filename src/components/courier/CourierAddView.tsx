@@ -9,6 +9,7 @@ import {
   createSteadfastBulkOrders,
   createSteadfastOrder,
 } from "@/lib/action/courier";
+import { getErrorMessage } from "@/lib/core/errors";
 import { formatMoney } from "@/lib/format";
 import type { UnbookedWooOrder } from "@/types";
 
@@ -81,9 +82,7 @@ export default function CourierAddView({
       router.refresh();
     } catch (requestError) {
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Parcel could not be booked.",
+        getErrorMessage(requestError, "Parcel could not be booked."),
       );
     } finally {
       setSaving(false);
@@ -116,9 +115,7 @@ export default function CourierAddView({
       router.refresh();
     } catch (requestError) {
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Bulk booking failed.",
+        getErrorMessage(requestError, "Bulk booking failed."),
       );
     } finally {
       setBulkSaving(false);

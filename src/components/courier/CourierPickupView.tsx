@@ -5,6 +5,7 @@ import { Card, Input, Label, TextArea, TextField } from "@heroui/react";
 import { ArrowLeft, Truck } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { createSteadfastPickupRequest } from "@/lib/action/courier";
+import { getErrorMessage } from "@/lib/core/errors";
 
 export default function CourierPickupView() {
   const [address, setAddress] = useState("");
@@ -34,9 +35,7 @@ export default function CourierPickupView() {
       setSuccess(payload.message ?? "Pickup request submitted to SteadFast.");
     } catch (requestError) {
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Pickup request failed.",
+        getErrorMessage(requestError, "Pickup request failed."),
       );
     } finally {
       setSaving(false);

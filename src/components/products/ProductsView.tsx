@@ -17,6 +17,7 @@ import {
   deleteProduct,
   loadProductDetail,
 } from "@/lib/action/products";
+import { getErrorMessage } from "@/lib/core/errors";
 import {
   PRODUCT_SORT_OPTIONS,
   PRODUCT_STATUS_OPTIONS,
@@ -97,9 +98,7 @@ export default function ProductsView({
     } catch (requestError) {
       setEditOpen(false);
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Product could not be loaded.",
+        getErrorMessage(requestError, "Product could not be loaded."),
       );
     } finally {
       setEditLoading(false);
@@ -131,10 +130,10 @@ export default function ProductsView({
       setSelectedIds([]);
       refreshList();
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Products could not be updated.";
+      const message = getErrorMessage(
+        requestError,
+        "Products could not be updated.",
+      );
       setError(message);
       toast.error(message);
     } finally {
@@ -154,10 +153,10 @@ export default function ProductsView({
       toast.success("Product deleted.");
       refreshList();
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Product could not be deleted.";
+      const message = getErrorMessage(
+        requestError,
+        "Product could not be deleted.",
+      );
       setError(message);
       toast.error(message);
     } finally {

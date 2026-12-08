@@ -7,6 +7,7 @@ import { ArrowLeft, Boxes, PackageCheck, RotateCcw } from "lucide-react";
 import Button from "@/components/ui/Button";
 import StatCard from "@/components/ui/StatCard";
 import { restoreProductStocks } from "@/lib/action/products";
+import { getErrorMessage } from "@/lib/core/errors";
 import type { ReturnRestockRow } from "@/types";
 
 function formatDate(value: string): string {
@@ -81,9 +82,7 @@ export default function ProductReturnRestockView({
       router.refresh();
     } catch (requestError) {
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Stock could not be restored.",
+        getErrorMessage(requestError, "Stock could not be restored."),
       );
     } finally {
       setBusyId(null);

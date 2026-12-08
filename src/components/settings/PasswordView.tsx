@@ -12,6 +12,7 @@ import {
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import { authClient } from "@/lib/auth-client";
+import { getErrorMessage } from "@/lib/core/errors";
 
 const PASSWORD_HINT =
   "At least 8 characters with uppercase, lowercase and a special character.";
@@ -95,10 +96,10 @@ export default function PasswordView() {
       setSuccess("Password updated. Other sessions have been signed out.");
       toast.success("Password updated.");
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Password could not be updated.";
+      const message = getErrorMessage(
+        requestError,
+        "Password could not be updated.",
+      );
       setError(message);
       toast.error(message);
     } finally {

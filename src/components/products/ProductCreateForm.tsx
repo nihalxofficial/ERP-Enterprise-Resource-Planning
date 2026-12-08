@@ -19,6 +19,7 @@ import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
 import ProductCategoryPicker from "@/components/products/ProductCategoryPicker";
 import { createProductSafe, saveProductCost } from "@/lib/action/products";
+import { getErrorMessage } from "@/lib/core/errors";
 import { PRODUCT_STATUS_OPTIONS } from "@/lib/product-options";
 import type {
   ProductDetail,
@@ -293,10 +294,10 @@ export default function ProductCreateForm({
       );
       router.refresh();
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Product could not be created.";
+      const message = getErrorMessage(
+        requestError,
+        "Product could not be created.",
+      );
       setError(message);
       toast.error(message);
     } finally {

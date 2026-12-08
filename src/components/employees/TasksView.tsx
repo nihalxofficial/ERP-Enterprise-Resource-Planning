@@ -12,6 +12,7 @@ import {
   createEmployeeTask,
   updateEmployeeTaskStatus,
 } from "@/lib/action/operations";
+import { getErrorMessage } from "@/lib/core/errors";
 import type { EmployeeTask, ManagedUser } from "@/types";
 
 const STATUS_OPTIONS = [
@@ -52,7 +53,7 @@ export default function TasksView({
       toast.success("Task assigned.");
       startTransition(() => router.refresh());
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Task failed.");
+      toast.error(getErrorMessage(error, "Task failed."));
     } finally {
       setSaving(false);
     }
@@ -70,7 +71,7 @@ export default function TasksView({
       toast.success("Task updated.");
       startTransition(() => router.refresh());
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Update failed.");
+      toast.error(getErrorMessage(error, "Update failed."));
     }
   };
 

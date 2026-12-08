@@ -6,6 +6,7 @@ import { ArrowLeft, MapPin, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { lookupSteadfastTracking } from "@/lib/action/courier";
+import { getErrorMessage } from "@/lib/core/errors";
 import type { SteadfastTrackingResult } from "@/types";
 
 const MODE_OPTIONS = [
@@ -53,9 +54,10 @@ export default function CourierTrackingView({
     } catch (requestError) {
       setResult(null);
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Tracking status could not be loaded.",
+        getErrorMessage(
+          requestError,
+          "Tracking status could not be loaded.",
+        ),
       );
     } finally {
       setLoading(false);

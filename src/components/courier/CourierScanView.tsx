@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import { createReceivedLog } from "@/lib/action/operations";
 import { lookupSteadfastTracking } from "@/lib/action/courier";
+import { getErrorMessage } from "@/lib/core/errors";
 import type { SteadfastTrackingResult } from "@/types";
 
 export default function CourierScanView({
@@ -38,9 +39,7 @@ export default function CourierScanView({
     } catch (requestError) {
       setResult(null);
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Parcel could not be found.",
+        getErrorMessage(requestError, "Parcel could not be found."),
       );
     } finally {
       setLoading(false);
@@ -63,9 +62,7 @@ export default function CourierScanView({
       router.refresh();
     } catch (requestError) {
       toast.error(
-        requestError instanceof Error
-          ? requestError.message
-          : "Received log could not be saved.",
+        getErrorMessage(requestError, "Received log could not be saved."),
       );
     } finally {
       setReceiving(false);

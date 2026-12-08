@@ -12,6 +12,7 @@ import {
   deleteProductCategory,
   loadProductCategories,
 } from "@/lib/action/products";
+import { getErrorMessage } from "@/lib/core/errors";
 import type { WooProductCategory } from "@/types";
 
 export default function ProductCategoriesView({
@@ -47,10 +48,10 @@ export default function ProductCategoriesView({
       await refresh();
       toast.success("Category deleted.");
     } catch (requestError) {
-      const message =
-        requestError instanceof Error
-          ? requestError.message
-          : "Category could not be deleted.";
+      const message = getErrorMessage(
+        requestError,
+        "Category could not be deleted.",
+      );
       setError(message);
       toast.error(message);
     } finally {
