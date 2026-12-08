@@ -88,13 +88,10 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .brand-mark {
   width: 38px;
   height: 38px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  color: white;
-  font-weight: 800;
-  background: linear-gradient(135deg, var(--brand), var(--brand-2));
-  box-shadow: 0 12px 28px -16px color-mix(in srgb, var(--brand) 80%, transparent);
+  display: block;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: contain;
 }
 .brand-copy strong { display: block; font-size: 14px; letter-spacing: -0.01em; }
 .brand-copy small { display: block; color: var(--muted); font-size: 10px; margin-top: 1px; }
