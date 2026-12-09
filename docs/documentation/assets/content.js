@@ -247,7 +247,7 @@ cd erp-server &amp;&amp; npm run dev</code></pre><p>Frontend: <code>http://local
 
     "courier-add": page("Add Booking", "Create one SteadFast parcel or bulk-book unbooked Woo processing orders.", "Commerce", [
       S("Single booking", `<p>Invoice, recipient, phone, address and COD. Phone is normalized/validated as 11-digit BD; address is required. A booking claim is created before the SteadFast request.</p>`),
-      S("Bulk booking", `<p>Up to 500 unbooked processing orders are loaded (100 per page, latest first). Selection is sent to SteadFast’s <code>POST /create_order/bulk-order/extended</code>; per-invoice failures are returned with human-readable field errors. Booked invoices are blocked; failed/pending claims are retried.</p>`),
+      S("Bulk booking", `<p>Supports up to 500 parcels per request. The picker lists only <strong>unbooked Woo <code>processing</code> orders</strong> (100 per page, up to 1,000 scanned, latest first); already-booked processing orders are excluded. Select all selects every eligible row, not a fixed 50. Selection is sent to SteadFast’s <code>POST /create_order/bulk-order/extended</code>; failed rows stay selected, turn red, and show their own error message. Booked invoices are blocked; failed/pending claims are retried.</p>`),
       S("COD rules", `<p>COD is total only for COD orders; prepaid orders send 0. Manual free-form booking must supply the intended COD.</p>`),
       S("Failure behavior", `<p>Failed SteadFast requests leave a failed <code>CourierBooking</code>; retry checks status by invoice before rebooking.</p>`),
     ]),
