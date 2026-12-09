@@ -30,6 +30,7 @@ export default function CourierAddView({
     note: "",
   });
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkErrors, setBulkErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [bulkSaving, setBulkSaving] = useState(false);
   const [error, setError] = useState("");
@@ -96,6 +97,7 @@ export default function CourierAddView({
     setBulkSaving(true);
     setError("");
     setResultMessage("");
+    setBulkErrors({});
 
     try {
       const payload = await createSteadfastBulkOrders(
@@ -109,16 +111,23 @@ export default function CourierAddView({
         })),
       );
 
-      const failures = payload.results
-        .filter((item) => item.status !== "success")
-        .slice(0, 3)
-        .map((item) => `${item.invoice || "—"}: ${item.error}`);
+      const errorsByInvoice: Record<string, string> = {};
+      const failedOrderIds: number[] = [];
+
+      for (const item of payload.results) {
+        if (item.status === "success") continue;
+        errorsByInvoice[item.invoice] = item.error || "Booking failed.";
+        const order = chosen.find((entry) => entry.number === item.invoice);
+        if (order) failedOrderIds.push(order.id);
+      }
+
+      setBulkErrors(errorsByInvoice);
+      setSelectedIds(failedOrderIds);
       setResultMessage(
         `Bulk booking finished: ${payload.succeeded ?? 0} succeeded, ${
           payload.failed ?? 0
-        } failed.${failures.length ? ` ${failures.join(" | ")}` : ""}`,
+        } failed.${failedOrderIds.length ? " Failed rows are highlighted below." : ""}`,
       );
-      setSelectedIds([]);
       router.refresh();
     } catch (requestError) {
       setError(
@@ -289,47 +298,61 @@ export default function CourierAddView({
             </p>
           ) : (
             <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
-              {unbookedOrders.map((order) => (
-                <div
-                  key={order.id}
-                  className="flex items-start justify-between gap-2 soft-inset rounded-xl border border-slate-200/70 bg-white/70 p-3 text-xs hover:bg-slate-50"
-                >
-                  <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                    <Checkbox
-                      aria-label={`Select order #${order.number}`}
-                      isSelected={selectedIds.includes(order.id)}
-                      onChange={(isSelected) =>
-                        setSelectedIds((current) =>
-                          isSelected
-                            ? [...current, order.id]
-                            : current.filter((id) => id !== order.id),
-                        )
-                      }
-                    >
-                      <Checkbox.Content>
-                        <Checkbox.Control>
-                          <Checkbox.Indicator />
-                        </Checkbox.Control>
-                      </Checkbox.Content>
-                    </Checkbox>
-                    <div className="min-w-0">
-                      <p className="font-semibold text-slate-800">
-                        #{order.number} · {order.customerName}
-                      </p>
-                      <p className="truncate text-[11px] text-slate-500">
-                        {order.phone} · {formatMoney(order.codAmount, currencySymbol)}
-                      </p>
-                    </div>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="tertiary"
-                    onClick={() => prefillFromOrder(order)}
+              {unbookedOrders.map((order) => {
+                const rowError = bulkErrors[order.number];
+
+                return (
+                  <div
+                    key={order.id}
+                    className={`flex items-start justify-between gap-2 soft-inset rounded-xl border p-3 text-xs ${
+                      rowError
+                        ? "border-rose-300 bg-rose-50/80"
+                        : "border-slate-200/70 bg-white/70 hover:bg-slate-50"
+                    }`}
                   >
-                    Fill
-                  </Button>
-                </div>
-              ))}
+                    <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                      <Checkbox
+                        aria-label={`Select order #${order.number}`}
+                        isSelected={selectedIds.includes(order.id)}
+                        onChange={(isSelected) =>
+                          setSelectedIds((current) =>
+                            isSelected
+                              ? [...current, order.id]
+                              : current.filter((id) => id !== order.id),
+                          )
+                        }
+                      >
+                        <Checkbox.Content>
+                          <Checkbox.Control>
+                            <Checkbox.Indicator />
+                          </Checkbox.Control>
+                        </Checkbox.Content>
+                      </Checkbox>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-slate-800">
+                          #{order.number} · {order.customerName}
+                        </p>
+                        <p className="truncate text-[11px] text-slate-500">
+                          {order.phone} ·{" "}
+                          {formatMoney(order.codAmount, currencySymbol)}
+                        </p>
+                        {rowError && (
+                          <p className="mt-1 text-[11px] font-medium leading-4 text-rose-600">
+                            {rowError}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="tertiary"
+                      onClick={() => prefillFromOrder(order)}
+                    >
+                      Fill
+                    </Button>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
