@@ -29,6 +29,12 @@ function stateColor(
   return "default";
 }
 
+function humanizeStatus(value: string): string {
+  return value
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
 function formatDate(value: string): string {
   if (!value) return "—";
   const date = new Date(value);
@@ -159,6 +165,11 @@ export default function CourierBookingsView({
                         <Chip size="sm" variant="soft" color={stateColor(row.stateLabel)}>
                           <Chip.Label>{row.stateLabel}</Chip.Label>
                         </Chip>
+                        {row.webhookStatus && (
+                          <p className="mt-1 text-[10px] font-medium text-emerald-600">
+                            Webhook: {humanizeStatus(row.webhookStatus)}
+                          </p>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-right text-xs font-semibold text-slate-800 tabular-nums">
                         {formatMoney(row.codAmount, data.currencySymbol)}
