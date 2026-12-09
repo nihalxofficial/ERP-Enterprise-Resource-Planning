@@ -125,6 +125,7 @@ export default function CourierManageView() {
     try {
       const result = await resendSteadfastOrder({
         invoice: `${order.number}-R-${Date.now().toString().slice(-6)}`,
+        orderId: order.id,
         recipientName:
           `${order.firstName} ${order.lastName}`.trim() || "Customer",
         recipientPhone: order.phone,
