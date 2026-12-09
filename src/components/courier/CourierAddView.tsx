@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, Checkbox, Input, Label, TextArea, TextField } from "@heroui/react";
 import { ArrowLeft, PackagePlus, Send } from "lucide-react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import {
   createSteadfastBulkOrders,
@@ -128,6 +129,22 @@ export default function CourierAddView({
           payload.failed ?? 0
         } failed.${failedOrderIds.length ? " Failed rows are highlighted below." : ""}`,
       );
+
+      if ((payload.succeeded ?? 0) > 0) {
+        toast.success(
+          `${payload.succeeded} booking${
+            payload.succeeded === 1 ? "" : "s"
+          } successful.`,
+        );
+      }
+      if ((payload.failed ?? 0) > 0) {
+        toast.error(
+          `${payload.failed} booking${
+            payload.failed === 1 ? "" : "s"
+          } failed. Check the highlighted rows.`,
+        );
+      }
+
       router.refresh();
     } catch (requestError) {
       setError(
