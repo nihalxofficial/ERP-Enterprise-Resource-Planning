@@ -101,6 +101,7 @@ export default function CourierAddView({
       const payload = await createSteadfastBulkOrders(
         chosen.map((order) => ({
           invoice: order.number,
+          orderId: order.id,
           recipientName: order.customerName,
           recipientPhone: order.phone,
           recipientAddress: order.address,
@@ -108,8 +109,14 @@ export default function CourierAddView({
         })),
       );
 
+      const failures = payload.results
+        .filter((item) => item.status !== "success")
+        .slice(0, 3)
+        .map((item) => `${item.invoice || "—"}: ${item.error}`);
       setResultMessage(
-        `Bulk booking finished: ${payload.succeeded ?? 0} succeeded, ${payload.failed ?? 0} failed.`,
+        `Bulk booking finished: ${payload.succeeded ?? 0} succeeded, ${
+          payload.failed ?? 0
+        } failed.${failures.length ? ` ${failures.join(" | ")}` : ""}`,
       );
       setSelectedIds([]);
       router.refresh();
