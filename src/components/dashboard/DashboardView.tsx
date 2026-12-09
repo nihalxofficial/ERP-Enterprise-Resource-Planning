@@ -673,7 +673,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
               />
               <div className="flex items-center gap-2 sm:justify-end">
                 <span className="text-[10px] text-slate-400">
-                  {data.steadfastRange.startDate} â†’ {data.steadfastRange.endDate}
+                  {data.steadfastRange.startDate} → {data.steadfastRange.endDate}
                 </span>
                 <Chip size="sm" variant="primary" className="text-[9px]">
                   {data.steadfastRange.label}
@@ -874,7 +874,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-amber-700">
-                      Range: {data.steadfastRange.startDate} â†’{" "}
+                      Range: {data.steadfastRange.startDate} →{" "}
                       {data.steadfastRange.endDate}
                     </span>
                     {data.steadfastBalance !== null &&
