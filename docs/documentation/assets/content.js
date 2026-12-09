@@ -269,9 +269,13 @@ cd erp-server &amp;&amp; npm run dev</code></pre><p>Frontend: <code>http://local
       S("Permissions", `<p><code>manageReturns</code>.</p>`),
     ]),
 
-    pickups: page("Pickup Request", "Request a SteadFast pickup for a parcel pickup address.", "Commerce", [
-      S("Fields", `<p>Pickup address and note. Submit calls the SteadFast pickup API.</p>`),
-      S("Result", `<p>Success/error is shown as toast. Pickup details remain in SteadFast; the ERP does not invent a local pickup history.</p>`),
+    pickups: page("Pickup Request", "Request a SteadFast rider pickup with the required police station, address and contact number.", "Commerce", [
+      S("Required fields", `<p>Police station (loaded from SteadFast <code>GET /police_stations</code>), pickup address and an 11-digit contact number. The backend sends <code>police_station_id</code>, <code>address</code> and <code>contact_number</code> to <code>POST /create_pickup_request</code>.</p>`),
+      S("Optional fields", `<p>Estimated parcel quantity (<code>estim_qty</code>) and note. The SteadFast API also accepts a saved <code>address_id</code>, but the ERP form does not expose it.</p>`),
+      S("Form", `<p>Address, police station selector, contact number, estimated quantity and note. Address, police station and contact number are required.</p>`),
+      S("Submit flow", `<div class="flow"><span class="flow-step">Pickup form</span><span class="flow-arrow">→</span><span class="flow-step">Server Action</span><span class="flow-arrow">→</span><span class="flow-step">Express</span><span class="flow-arrow">→</span><span class="flow-step">SteadFast create_pickup_request</span></div><p>Success shows the SteadFast message. The ERP does not store a local pickup history.</p>`),
+      S("Validation and errors", `<p>Contact number must match <code>01XXXXXXXXX</code>; police station is required; estimated quantity must be a whole number. Missing SteadFast credentials/police stations and API errors are shown in the form instead of an HTTP code.</p>`),
+      S("Permissions", `<p><code>managePickups</code> for both the police-station list and the pickup request.</p>`),
     ]),
 
     "manage-resend": page("Order Edit & Resend", "Load a Woo order, correct customer/address/COD/note, save to Woo, then resend as a new SteadFast parcel.", "Commerce", [
@@ -443,7 +447,7 @@ cd erp-server &amp;&amp; npm run dev</code></pre><p>Frontend: <code>http://local
 
     integrations: page("Integrations", "WooCommerce, SteadFast, WordPress media and webhook behavior.", "Manual", [
       S("WooCommerce", `<p>REST consumer key/secret. Used for orders, products, variations, categories, customers, sales reports, stock and webhooks. Base URL/key/secret come from the active store (DB) with env fallback.</p>`),
-      S("SteadFast", `<p>API key/secret and base URL. Used for booking, bulk booking, tracking, return requests and pickup requests. Status synchronization runs via the reconcile cron. Return requests use <code>POST /create_return_request</code> and <code>GET /get_return_requests</code>; their statuses are pending, approved, processing, completed and cancelled.</p>`),
+      S("SteadFast", `<p>API key/secret and base URL. Used for booking, bulk booking, tracking, return requests, pickup requests and police-station lookup. Status synchronization runs via the reconcile cron. Return requests use <code>POST /create_return_request</code> and <code>GET /get_return_requests</code>; statuses are pending, approved, processing, completed and cancelled. Pickup requests require <code>police_station_id</code> from <code>GET /police_stations</code> plus <code>address</code> and <code>contact_number</code>.</p>`),
       S("Webhook", `<p>Woo sends signed <code>order.created/updated/deleted</code> events to Express <code>/api/webhooks/woo</code>. Signature is HMAC SHA-256 timing-safe. Processing triggers auto-book when enabled.</p><div class="callout warn"><div class="callout-title">Woo retry limitation</div><p>Woo core does not automatically retry the same failed delivery; after repeated failures it can disable the webhook. The ERP reconcile cron recovers missed processing auto-books.</p></div>`),
       S("WordPress media", `<p>Image upload goes Next Server Action → Express → WordPress media using application password. Filename and magic-byte image checks are applied.</p>`),
     ]),
