@@ -19,6 +19,16 @@ const STATE_OPTIONS = [
   { value: "return_requests", label: "Return requests" },
 ];
 
+function stateColor(
+  label: string,
+): "success" | "warning" | "accent" | "danger" | "default" {
+  if (label === "Return Requests") return "danger";
+  if (label === "In Review") return "warning";
+  if (label === "Delivery Processing") return "accent";
+  if (label === "COD Processing") return "success";
+  return "default";
+}
+
 function formatDate(value: string): string {
   if (!value) return "—";
   const date = new Date(value);
@@ -146,7 +156,7 @@ export default function CourierBookingsView({
                         </p>
                       </td>
                       <td className="px-4 py-3">
-                        <Chip size="sm" variant="soft" color="accent">
+                        <Chip size="sm" variant="soft" color={stateColor(row.stateLabel)}>
                           <Chip.Label>{row.stateLabel}</Chip.Label>
                         </Chip>
                       </td>

@@ -6,7 +6,6 @@ import { requireAuth } from "@/lib/core/session";
 import type {
   OrderBulkResult,
   OrderBulkUpdateInput,
-  OrderCreateInput,
   OrderDetail,
   OrderNoteInput,
   OrderUpdateInput,
@@ -15,16 +14,6 @@ import type {
 
 export async function loadOrderDetail(id: number): Promise<OrderDetail> {
   return getOrderDetail(id);
-}
-
-export async function createOrder(
-  input: OrderCreateInput,
-): Promise<{ id: number; number: string }> {
-  return backendMutation<{ id: number; number: string }>(
-    "/orders",
-    input,
-    "POST",
-  );
 }
 
 export async function updateOrder(

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { SearchField } from "@heroui/react";
-import { Plus, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
@@ -254,14 +254,6 @@ export default function OrdersView({
           >
             <RefreshCw className="h-3.5 w-3.5" />
             {isPending ? "Loading" : "Refresh"}
-          </Button>
-
-          <Button
-            variant="primary"
-            href="/orders/add"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            New order
           </Button>
         </div>
       </div>

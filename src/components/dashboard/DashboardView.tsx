@@ -67,6 +67,7 @@ const SF_METRIC_ICONS: Record<
   Cancelled: XCircle,
   "Current Balance": Wallet,
   "In Transit": Truck,
+  "Active Returns": RotateCcw,
 };
 
 function StoreOverview({
@@ -761,6 +762,12 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                   </tbody>
                 </table>
               </div>
+              <p className="mt-3 text-[10px] leading-5 text-slate-500">
+                Return Requests here are parcels currently in SteadFast&apos;s
+                return state. Newly submitted requests can stay Pending; they are
+                counted in Active Returns above and listed under Courier →
+                Return Requests.
+              </p>
             </div>
           )}
           

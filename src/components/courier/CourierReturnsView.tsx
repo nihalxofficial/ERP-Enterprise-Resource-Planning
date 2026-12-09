@@ -27,6 +27,33 @@ const TARGET_OPTIONS = [
   { value: "trackingCode", label: "Tracking Code" },
 ];
 
+type ChipColor = "success" | "warning" | "accent" | "danger" | "default";
+
+function returnStatusMeta(status: string): {
+  label: string;
+  color: ChipColor;
+} {
+  switch (status.trim().toLowerCase()) {
+    case "approved":
+      return { label: "Approved", color: "success" };
+    case "processing":
+      return { label: "Processing", color: "accent" };
+    case "completed":
+      return { label: "Completed", color: "success" };
+    case "cancelled":
+      return { label: "Cancelled", color: "danger" };
+    case "pending":
+      return { label: "Pending", color: "warning" };
+    default: {
+      const label = status.trim();
+      return {
+        label: label ? label[0].toUpperCase() + label.slice(1) : "Pending",
+        color: "default",
+      };
+    }
+  }
+}
+
 export default function CourierReturnsView({
   initialRequests,
 }: {
@@ -64,7 +91,9 @@ export default function CourierReturnsView({
       setScanTarget(targetValue.trim());
       setTargetValue("");
       setReason("");
-      setSuccess("Return request submitted to SteadFast.");
+      setSuccess(
+        `Return request submitted to SteadFast. Status: ${returnStatusMeta(payload.status).label}.`,
+      );
       router.refresh();
     } catch (requestError) {
       setError(
@@ -197,42 +226,45 @@ export default function CourierReturnsView({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {requests.map((item, idx) => (
-                    <tr key={`${item.id}-${idx}`} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-800">
-                        {item.consignmentId || `#${item.id}`}
-                      </td>
-                      <td className="px-4 py-3 text-xs text-slate-600">
-                        {item.reason}
-                      </td>
-                      <td className="px-4 py-3">
-                        <Chip size="sm" variant="soft" color="warning">
-                          <Chip.Label>{item.status}</Chip.Label>
-                        </Chip>
-                      </td>
-                      <td className="px-4 py-3 text-[11px] text-slate-500">
-                        {formatDate(item.createdAt)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex justify-end">
-                          <Button
-                            size="sm"
-                            variant="tertiary"
-                            disabled={!item.consignmentId}
-                            aria-label={`Track ${item.consignmentId || item.id}`}
-                            onClick={() =>
-                              router.push(
-                                `/courier/tracking?mode=cid&q=${encodeURIComponent(item.consignmentId)}`,
-                              )
-                            }
-                          >
-                            <Search className="h-3.5 w-3.5" />
-                            Track
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                  {requests.map((item, idx) => {
+                    const status = returnStatusMeta(item.status);
+                    return (
+                      <tr key={`${item.id}-${idx}`} className="hover:bg-slate-50">
+                        <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-800">
+                          {item.consignmentId || `#${item.id}`}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-slate-600">
+                          {item.reason}
+                        </td>
+                        <td className="px-4 py-3">
+                          <Chip size="sm" variant="soft" color={status.color}>
+                            <Chip.Label>{status.label}</Chip.Label>
+                          </Chip>
+                        </td>
+                        <td className="px-4 py-3 text-[11px] text-slate-500">
+                          {formatDate(item.createdAt)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex justify-end">
+                            <Button
+                              size="sm"
+                              variant="tertiary"
+                              disabled={!item.consignmentId}
+                              aria-label={`Track ${item.consignmentId || item.id}`}
+                              onClick={() =>
+                                router.push(
+                                  `/courier/tracking?mode=cid&q=${encodeURIComponent(item.consignmentId)}`,
+                                )
+                              }
+                            >
+                              <Search className="h-3.5 w-3.5" />
+                              Track
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

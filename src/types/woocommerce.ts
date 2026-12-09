@@ -472,12 +472,6 @@ export interface OrderStats {
   updatedAt: string;
 }
 
-export interface OrderProductOption {
-  id: number;
-  name: string;
-  price: number;
-}
-
 export type OrderSortKey =
   | "date-desc"
   | "date-asc"
@@ -504,23 +498,6 @@ export interface OrderListPageData {
   currencySymbol: string;
   filters: OrderListFilters;
   warnings: string[];
-}
-
-export interface OrderCreateInput {
-  firstName: string;
-  lastName?: string;
-  email?: string;
-  phone?: string;
-  address: string;
-  city?: string;
-  state?: string;
-  postcode?: string;
-  country?: string;
-  productId: number;
-  quantity: number;
-  status?: WooOrderStatus;
-  customerNote?: string;
-  paymentMethod?: string;
 }
 
 export interface OrderUpdateInput {

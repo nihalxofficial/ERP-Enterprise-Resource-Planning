@@ -15,7 +15,6 @@ const ORDER_SUBLINKS: SidebarSublink[] = [
     path: "/orders",
     match: { status: "any" },
   },
-  { label: "Add Order", href: "/orders/add", path: "/orders/add" },
   ...ORDER_STATUS_OPTIONS.map((status) => ({
     label: status.label,
     href: `/orders?status=${status.value}`,
@@ -216,10 +215,6 @@ export function getActiveOrderSublink(
   pathname: string,
   searchParams: { get(name: string): string | null },
 ): SidebarSublink | undefined {
-  if (pathname === "/orders/add") {
-    return byHref(ORDER_SUBLINKS, "/orders/add");
-  }
-
   if (pathname !== "/orders") {
     return undefined;
   }
