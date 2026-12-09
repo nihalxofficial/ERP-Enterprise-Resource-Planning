@@ -1,7 +1,7 @@
 "use server";
 
 import { getSteadfastTrackingStatus } from "@/lib/api/courier";
-import { backendMutation } from "@/lib/core/server";
+import { backendFetch, backendMutation } from "@/lib/core/server";
 import type {
   SteadfastTrackingResult,
   SteadfastCreateOrderInput,
@@ -9,6 +9,7 @@ import type {
   SteadfastPickupRequestInput,
   SteadfastPickupRequestResult,
   SteadfastReturnRequestInput,
+  SteadfastReturnRequestDetail,
   SteadfastReturnRequestItem,
 } from "@/types";
 
@@ -94,4 +95,10 @@ export async function createSteadfastPickupRequest(
     input,
     "POST",
   );
+}
+
+export async function loadReturnRequestDetail(
+  id: number,
+): Promise<SteadfastReturnRequestDetail> {
+  return backendFetch<SteadfastReturnRequestDetail>(`/courier/returns/${id}`);
 }

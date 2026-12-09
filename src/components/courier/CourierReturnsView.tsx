@@ -2,13 +2,19 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, Chip, Input, Label, TextField } from "@heroui/react";
-import { ArrowLeft, RotateCcw, Search } from "lucide-react";
+import { Card, Chip, Input, Label, Modal, TextField } from "@heroui/react";
+import { ArrowLeft, Info, RotateCcw, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { createSteadfastReturnRequest } from "@/lib/action/courier";
+import {
+  createSteadfastReturnRequest,
+  loadReturnRequestDetail,
+} from "@/lib/action/courier";
 import { getErrorMessage } from "@/lib/core/errors";
-import type { SteadfastReturnRequestItem } from "@/types";
+import type {
+  SteadfastReturnRequestDetail,
+  SteadfastReturnRequestItem,
+} from "@/types";
 
 function formatDate(value: string): string {
   if (!value) return "—";
@@ -19,6 +25,13 @@ function formatDate(value: string): string {
     month: "short",
     year: "numeric",
   });
+}
+
+function humanizeStatus(value: string): string {
+  if (!value) return "—";
+  return value
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
 const TARGET_OPTIONS = [
@@ -70,6 +83,14 @@ export default function CourierReturnsView({
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [scanTarget, setScanTarget] = useState("");
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detail, setDetail] = useState<SteadfastReturnRequestDetail | null>(
+    null,
+  );
+  const [detailError, setDetailError] = useState("");
+  const [selectedRequest, setSelectedRequest] =
+    useState<SteadfastReturnRequestItem | null>(null);
 
   const submit = async () => {
     if (!targetValue.trim()) {
@@ -96,22 +117,67 @@ export default function CourierReturnsView({
       );
       router.refresh();
     } catch (requestError) {
-      setError(
-        getErrorMessage(requestError, "Return request failed."),
-      );
+      setError(getErrorMessage(requestError, "Return request failed."));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const trackingTarget = (request: {
+    consignmentId?: string | null;
+    invoice?: string | null;
+    trackingCode?: string | null;
+  }) => {
+    if (request.consignmentId) {
+      return { mode: "cid" as const, value: request.consignmentId };
+    }
+    if (request.invoice) {
+      return { mode: "invoice" as const, value: request.invoice };
+    }
+    if (request.trackingCode) {
+      return { mode: "tracking" as const, value: request.trackingCode };
+    }
+    return null;
+  };
+
+  const trackRequest = (request: {
+    consignmentId?: string | null;
+    invoice?: string | null;
+    trackingCode?: string | null;
+  }) => {
+    const target = trackingTarget(request);
+    if (!target) return;
+    router.push(
+      `/courier/tracking?mode=${target.mode}&q=${encodeURIComponent(target.value)}`,
+    );
+  };
+
+  const openDetail = async (request: SteadfastReturnRequestItem) => {
+    setSelectedRequest(request);
+    setDetailOpen(true);
+    setDetail(null);
+    setDetailError("");
+    setDetailLoading(true);
+
+    try {
+      const data = await loadReturnRequestDetail(request.id);
+      setDetail(data);
+    } catch (requestError) {
+      setDetailError(
+        getErrorMessage(
+          requestError,
+          "Return request details could not be loaded.",
+        ),
+      );
+    } finally {
+      setDetailLoading(false);
     }
   };
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <div>
-        <Button
-          variant="ghost"
-          size="sm"
-          href="/courier"
-        >
+        <Button variant="ghost" size="sm" href="/courier">
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to bookings
         </Button>
@@ -119,7 +185,8 @@ export default function CourierReturnsView({
           Return requests
         </h1>
         <p className="mt-0.5 text-xs text-slate-500">
-          Request a parcel return before delivery and view SteadFast return requests.
+          Request a parcel return before delivery and view SteadFast return
+          requests.
         </p>
       </div>
 
@@ -214,10 +281,11 @@ export default function CourierReturnsView({
             <div className="overflow-x-auto">
               <table
                 aria-label="SteadFast return requests"
-                className="w-full min-w-[580px] text-left text-sm"
+                className="w-full min-w-[760px] text-left text-sm"
               >
                 <thead>
                   <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
+                    <th className="px-4 py-3 font-bold">Request</th>
                     <th className="px-4 py-3 font-bold">Consignment</th>
                     <th className="px-4 py-3 font-bold">Reason</th>
                     <th className="px-4 py-3 font-bold">Status</th>
@@ -229,9 +297,15 @@ export default function CourierReturnsView({
                   {requests.map((item, idx) => {
                     const status = returnStatusMeta(item.status);
                     return (
-                      <tr key={`${item.id}-${idx}`} className="hover:bg-slate-50">
+                      <tr
+                        key={`${item.id}-${idx}`}
+                        className="hover:bg-slate-50"
+                      >
+                        <td className="px-4 py-3 font-mono text-[11px] font-semibold text-slate-700">
+                          #{item.id}
+                        </td>
                         <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-800">
-                          {item.consignmentId || `#${item.id}`}
+                          {item.consignmentId || "—"}
                         </td>
                         <td className="px-4 py-3 text-xs text-slate-600">
                           {item.reason}
@@ -245,17 +319,26 @@ export default function CourierReturnsView({
                           {formatDate(item.createdAt)}
                         </td>
                         <td className="px-4 py-3">
-                          <div className="flex justify-end">
+                          <div className="flex justify-end gap-1.5">
                             <Button
                               size="sm"
                               variant="tertiary"
-                              disabled={!item.consignmentId}
-                              aria-label={`Track ${item.consignmentId || item.id}`}
-                              onClick={() =>
-                                router.push(
-                                  `/courier/tracking?mode=cid&q=${encodeURIComponent(item.consignmentId)}`,
-                                )
+                              aria-label={`Details for return request ${item.id}`}
+                              onClick={() => openDetail(item)}
+                            >
+                              <Info className="h-3.5 w-3.5" />
+                              Details
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="tertiary"
+                              disabled={
+                                !item.consignmentId &&
+                                !item.invoice &&
+                                !item.trackingCode
                               }
+                              aria-label={`Track ${item.consignmentId || item.invoice || item.trackingCode || item.id}`}
+                              onClick={() => trackRequest(item)}
                             >
                               <Search className="h-3.5 w-3.5" />
                               Track
@@ -271,6 +354,169 @@ export default function CourierReturnsView({
           )}
         </div>
       </div>
+
+      <Modal.Backdrop
+        isOpen={detailOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDetailOpen(false);
+          }
+        }}
+      >
+        <Modal.Container>
+          <Modal.Dialog className="sm:max-w-[680px]">
+            <Modal.CloseTrigger />
+            <Modal.Header>
+              <Modal.Heading>
+                Return request #{selectedRequest?.id ?? "—"}
+              </Modal.Heading>
+              <p className="text-[11px] text-slate-500">
+                SteadFast return request and parcel details.
+              </p>
+            </Modal.Header>
+            <Modal.Body>
+              {detailLoading ? (
+                <p className="py-6 text-center text-xs text-slate-500">
+                  Loading return request details...
+                </p>
+              ) : detailError ? (
+                <Card className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-[11px] text-rose-700 shadow-none">
+                  {detailError}
+                </Card>
+              ) : detail ? (
+                <div className="space-y-4 text-xs">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        Status
+                      </p>
+                      <Chip
+                        size="sm"
+                        variant="soft"
+                        color={returnStatusMeta(detail.status).color}
+                        className="mt-1"
+                      >
+                        <Chip.Label>
+                          {returnStatusMeta(detail.status).label}
+                        </Chip.Label>
+                      </Chip>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        Return ID
+                      </p>
+                      <p className="mt-1 font-mono font-semibold text-slate-800">
+                        #{detail.id}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        Consignment
+                      </p>
+                      <p className="mt-1 font-mono text-slate-700">
+                        {detail.consignmentId || "—"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        Invoice
+                      </p>
+                      <p className="mt-1 font-mono text-slate-700">
+                        {detail.invoice || "—"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        Tracking code
+                      </p>
+                      <p className="mt-1 font-mono text-slate-700">
+                        {detail.trackingCode || "—"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        Created
+                      </p>
+                      <p className="mt-1 text-slate-700">
+                        {formatDate(detail.createdAt)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        Updated
+                      </p>
+                      <p className="mt-1 text-slate-700">
+                        {formatDate(detail.updatedAt)}
+                      </p>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        Reason
+                      </p>
+                      <p className="mt-1 text-slate-700">
+                        {detail.reason || "—"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      Parcel
+                    </h3>
+                    <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                      <p>
+                        <span className="text-slate-500">Recipient: </span>
+                        {detail.parcel.recipientName || "—"}
+                      </p>
+                      <p>
+                        <span className="text-slate-500">Phone: </span>
+                        {detail.parcel.recipientPhone || "—"}
+                      </p>
+                      <p className="sm:col-span-2">
+                        <span className="text-slate-500">Address: </span>
+                        {detail.parcel.recipientAddress || "—"}
+                      </p>
+                      <p>
+                        <span className="text-slate-500">COD: </span>
+                        {detail.parcel.codAmount.toLocaleString("en-US")}
+                      </p>
+                      <p>
+                        <span className="text-slate-500">Delivery: </span>
+                        {humanizeStatus(detail.parcel.deliveryStatus)}
+                      </p>
+                      <p>
+                        <span className="text-slate-500">Return: </span>
+                        {humanizeStatus(detail.parcel.returnStatus)}
+                      </p>
+                      <p>
+                        <span className="text-slate-500">Parcel invoice: </span>
+                        {detail.parcel.invoice || "—"}
+                      </p>
+                      <p>
+                        <span className="text-slate-500">
+                          Parcel tracking:{" "}
+                        </span>
+                        {detail.parcel.trackingCode || "—"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end">
+                    <Button
+                      variant="secondary"
+                      disabled={!trackingTarget(detail)}
+                      onClick={() => trackRequest(detail)}
+                    >
+                      <Search className="h-3.5 w-3.5" />
+                      Track parcel
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
+            </Modal.Body>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </div>
   );
 }

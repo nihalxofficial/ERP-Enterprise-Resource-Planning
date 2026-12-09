@@ -15,6 +15,74 @@ const MODE_OPTIONS = [
   { value: "tracking", label: "Tracking Code" },
 ];
 
+type ChipColor = "default" | "accent" | "success" | "warning" | "danger";
+
+function humanizeStatus(value: string): string {
+  if (!value) return "—";
+  return value
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+function deliveryStatusMeta(status: string): {
+  label: string;
+  color: ChipColor;
+} {
+  switch (status.trim().toLowerCase()) {
+    case "delivered":
+      return { label: "Delivered", color: "success" };
+    case "partial_delivered":
+      return { label: "Partial Delivered", color: "warning" };
+    case "cancelled":
+      return { label: "Cancelled", color: "danger" };
+    case "in_review":
+      return { label: "In Review", color: "default" };
+    case "pending":
+      return { label: "Pending", color: "warning" };
+    case "hold":
+      return { label: "On Hold", color: "warning" };
+    case "delivered_approval_pending":
+      return { label: "Delivered (approval pending)", color: "warning" };
+    case "partial_delivered_approval_pending":
+      return {
+        label: "Partial Delivered (approval pending)",
+        color: "warning",
+      };
+    case "cancelled_approval_pending":
+      return { label: "Cancelled (approval pending)", color: "warning" };
+    case "unknown_approval_pending":
+      return { label: "Unknown (approval pending)", color: "warning" };
+    case "exceptional":
+      return { label: "Exceptional", color: "danger" };
+    case "unknown":
+      return { label: "Unknown", color: "default" };
+    default:
+      return { label: humanizeStatus(status), color: "default" };
+  }
+}
+
+const RETURN_STATUS_LABELS: Record<string, string> = {
+  partial_delivered_return_proccessing: "Partial Delivered — Return Processing",
+  partial_delivered_return_processing: "Partial Delivered — Return Processing",
+  partial_delivered_return_rider_assigned:
+    "Partial Delivered — Rider Assigned",
+  partial_delivered_return_received: "Partial Delivered — Return Received",
+  cancelled_return_proccessing: "Cancelled — Return Processing",
+  cancelled_return_processing: "Cancelled — Return Processing",
+  cancelled_return_rider_assigned: "Cancelled — Rider Assigned",
+  cancelled_return_received: "Cancelled — Return Received",
+};
+
+function returnStatusMeta(status: string): {
+  label: string;
+  color: ChipColor;
+} {
+  const label =
+    RETURN_STATUS_LABELS[status.trim().toLowerCase()] ??
+    humanizeStatus(status);
+  return { label, color: "warning" };
+}
+
 export default function CourierTrackingView({
   initialMode = "cid",
   initialQuery = "",
@@ -139,15 +207,46 @@ export default function CourierTrackingView({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <Chip size="sm" color="accent" variant="soft">
-                <Chip.Label>{result.deliveryStatus}</Chip.Label>
+              <Chip
+                size="sm"
+                color={deliveryStatusMeta(result.deliveryStatus).color}
+                variant="soft"
+              >
+                <Chip.Label>
+                  {deliveryStatusMeta(result.deliveryStatus).label}
+                </Chip.Label>
               </Chip>
               {result.returnStatus && (
-                <Chip size="sm" color="warning" variant="soft">
-                  <Chip.Label>{result.returnStatus}</Chip.Label>
+                <Chip
+                  size="sm"
+                  color={returnStatusMeta(result.returnStatus).color}
+                  variant="soft"
+                >
+                  <Chip.Label>
+                    {returnStatusMeta(result.returnStatus).label}
+                  </Chip.Label>
                 </Chip>
               )}
             </div>
+          </div>
+
+          <div className="grid gap-2 text-[11px] text-slate-600 sm:grid-cols-3">
+            {result.consignmentId && (
+              <p>
+                Consignment:{" "}
+                <span className="font-mono">{result.consignmentId}</span>
+              </p>
+            )}
+            {result.invoice && (
+              <p>
+                Invoice: <span className="font-mono">{result.invoice}</span>
+              </p>
+            )}
+            {result.trackingCode && (
+              <p>
+                Tracking: <span className="font-mono">{result.trackingCode}</span>
+              </p>
+            )}
           </div>
 
           {result.steps.length > 0 ? (

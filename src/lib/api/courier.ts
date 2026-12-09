@@ -1,6 +1,7 @@
 import { backendFetch } from "@/lib/core/server";
 import type {
   SteadfastPoliceStationOption,
+  SteadfastReturnRequestDetail,
   SteadfastReturnRequestItem,
   SteadfastTrackingResult,
 } from "@/types";
@@ -20,6 +21,14 @@ export async function getSteadfastReturnRequests(
 ): Promise<SteadfastReturnRequestItem[]> {
   return backendFetch<SteadfastReturnRequestItem[]>(
     `/courier/returns?page=${page}`,
+  );
+}
+
+export async function getSteadfastReturnRequestDetail(
+  id: number | string,
+): Promise<SteadfastReturnRequestDetail> {
+  return backendFetch<SteadfastReturnRequestDetail>(
+    `/courier/returns/${encodeURIComponent(String(id))}`,
   );
 }
 
