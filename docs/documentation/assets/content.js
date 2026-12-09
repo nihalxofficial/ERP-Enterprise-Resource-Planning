@@ -254,7 +254,7 @@ cd erp-server &amp;&amp; npm run dev</code></pre><p>Frontend: <code>http://local
 
     tracking: page("Tracking", "Look up a SteadFast parcel by consignment ID, invoice or tracking code.", "Commerce", [
       S("Search", `<p>Choose mode, enter value, submit. The backend calls SteadFast tracking and returns recipient, status, COD, tracking and delivery timeline if available.</p>`),
-      S("Status sources", `<p>Consignment lookup uses <code>GET /status_with_return_status_by_cid/{id}</code> (includes return status). Invoice lookup uses <code>GET /status_by_invoice/{invoice}</code>; tracking-code lookup uses <code>GET /status_by_trackingcode/{code}</code>. Invoice lookups also load <code>GET /trackings_by_invoice/{invoice}</code> for the full step timeline. Delivery and return statuses are shown with readable labels, including <code>*_approval_pending</code> and the cancelled/partial return states.</p>`),
+      S("Status sources", `<p>Consignment lookup uses <code>GET /status_with_return_status_by_cid/{id}</code>. For a returning parcel SteadFast can put the return status inside <code>delivery_status</code> (for example <code>cancelled_return_rider_assigned</code>); the ERP shows the base delivery status and the return status as separate chips. Invoice lookup uses <code>GET /status_by_invoice/{invoice}</code>; tracking-code lookup uses <code>GET /status_by_trackingcode/{code}</code>. Invoice lookups also load <code>GET /trackings_by_invoice/{invoice}</code> for the full step timeline.</p>`),
       S("Limitations", `<p>Rider name/phone and some history may be unavailable from the SteadFast API. The page does not fabricate missing fields.</p>`),
     ]),
 
