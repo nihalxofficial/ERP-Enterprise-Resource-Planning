@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { ChangeEvent } from "react";
-import { Label, ListBox, Select } from "@heroui/react";
+import { Input, Label, ListBox, Modal, Select, TextField } from "@heroui/react";
 import {
   CheckCircle2,
   Clock,
@@ -85,14 +85,20 @@ export default function BackupView({
 
   const [pendingUpload, setPendingUpload] = useState<{
     fileName: string;
-    snapshot: unknown;
+    content: string;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [downloadTarget, setDownloadTarget] = useState<BackupSummary | null>(
+    null,
+  );
+  const [downloadPassword, setDownloadPassword] = useState("");
+  const [downloading, setDownloading] = useState(false);
 
   const [confirmAction, setConfirmAction] = useState<
     | { type: "delete"; item: BackupSummary }
     | { type: "restore-id"; item: BackupSummary }
-    | { type: "restore-file"; fileName: string; snapshot: unknown }
+    | { type: "restore-file"; fileName: string; content: string }
     | null
   >(null);
 
@@ -128,11 +134,19 @@ export default function BackupView({
     }
   };
 
-  const handleDownload = async (item: BackupSummary) => {
-    setBusy(`download-${item.id}`);
+  const handleDownloadConfirm = async () => {
+    if (!downloadTarget) return;
+    if (!downloadPassword.trim()) {
+      toast.error("Enter your account password.");
+      return;
+    }
+
+    setDownloading(true);
     try {
-      const data = await downloadBackup(item.id);
-      const blob = new Blob([data.content], { type: "application/json" });
+      const data = await downloadBackup(downloadTarget.id, downloadPassword);
+      const blob = new Blob([data.content], {
+        type: "application/octet-stream",
+      });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
@@ -141,11 +155,13 @@ export default function BackupView({
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(url);
-      toast.success(`Downloaded ${data.fileName}`);
+      toast.success(`Encrypted backup downloaded: ${data.fileName}`);
+      setDownloadTarget(null);
+      setDownloadPassword("");
     } catch (error) {
       toast.error(getErrorMessage(error, "Download failed."));
     } finally {
-      setBusy(null);
+      setDownloading(false);
     }
   };
 
@@ -153,20 +169,19 @@ export default function BackupView({
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const text = await file.text();
-      const parsed = JSON.parse(text) as { version?: number; tables?: unknown };
-      if (parsed.version !== 1 || !parsed.tables) {
-        toast.error("Invalid ERP backup JSON file.");
+      const content = await file.text();
+      if (!content.trim()) {
+        toast.error("Backup file is empty.");
         return;
       }
-      setPendingUpload({ fileName: file.name, snapshot: parsed });
+      setPendingUpload({ fileName: file.name, content });
       setConfirmAction({
         type: "restore-file",
         fileName: file.name,
-        snapshot: parsed,
+        content,
       });
     } catch {
-      toast.error("Could not parse JSON backup file.");
+      toast.error("Could not read backup file.");
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
@@ -186,7 +201,7 @@ export default function BackupView({
         const res = await restoreBackupById(confirmAction.item.id);
         toast.success(`Database restored (${res.restoredRecords} records).`);
       } else if (confirmAction.type === "restore-file") {
-        const res = await restoreBackupFromJson(confirmAction.snapshot);
+        const res = await restoreBackupFromJson(confirmAction.content);
         setPendingUpload(null);
         toast.success(`Database restored from file (${res.restoredRecords} records).`);
       }
@@ -401,7 +416,10 @@ export default function BackupView({
                               variant="secondary"
                               size="sm"
                               disabled={busy !== null}
-                              onClick={() => handleDownload(item)}
+                              onClick={() => {
+                                setDownloadTarget(item);
+                                setDownloadPassword("");
+                              }}
                             >
                               <Download className="h-3.5 w-3.5" />
                               {busy === `download-${item.id}`
@@ -456,7 +474,7 @@ export default function BackupView({
         description={
           confirmAction?.type === "delete"
             ? "This permanently deletes the selected backup snapshot."
-            : "This replaces current ERP tables (stores, expenses, settings, permissions, logs, employees) with the snapshot data. Active login sessions are preserved."
+            : "This replaces current ERP tables (stores, expenses, settings, permissions, logs, employees) with the snapshot data. Active login sessions are cleared and must sign in again."
         }
         confirmLabel={
           confirmAction?.type === "delete" ? "Delete backup" : "Restore data"
@@ -468,6 +486,61 @@ export default function BackupView({
         }}
         onConfirm={handleConfirm}
       />
+
+      <Modal.Backdrop
+        isOpen={downloadTarget !== null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            setDownloadTarget(null);
+            setDownloadPassword("");
+          }
+        }}
+      >
+        <Modal.Container>
+          <Modal.Dialog className="sm:max-w-[420px]">
+            <Modal.CloseTrigger />
+            <Modal.Header>
+              <Modal.Heading>Download encrypted backup</Modal.Heading>
+              <p className="text-[11px] text-slate-500">
+                Enter your account password to download{" "}
+                {downloadTarget?.fileName ?? "this backup"}. The file stays
+                encrypted at rest.
+              </p>
+            </Modal.Header>
+            <Modal.Body>
+              <TextField
+                isRequired
+                name="backupPassword"
+                value={downloadPassword}
+                onChange={setDownloadPassword}
+              >
+                <Label>Account password</Label>
+                <Input type="password" placeholder="Your login password" />
+              </TextField>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setDownloadTarget(null);
+                  setDownloadPassword("");
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                disabled={downloading}
+                onClick={handleDownloadConfirm}
+              >
+                {downloading ? "Downloading..." : "Download"}
+              </Button>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </div>
   );
 }

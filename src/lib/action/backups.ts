@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { auth } from "@/lib/auth";
 import { backendFetch, backendMutation } from "@/lib/core/server";
+import { getUserSession } from "@/lib/core/session";
 import type {
   BackupFrequency,
   BackupScheduleConfig,
@@ -38,11 +40,27 @@ export async function updateBackupSchedule(input: {
   return result;
 }
 
-export async function downloadBackup(id: number): Promise<{
+export async function downloadBackup(
+  id: number,
+  password: string,
+): Promise<{
   fileName: string;
   content: string;
   size: number;
 }> {
+  const user = await getUserSession();
+  if (!user?.email) {
+    throw new Error("Authentication required.");
+  }
+
+  try {
+    await auth.api.signInEmail({
+      body: { email: user.email, password },
+    });
+  } catch {
+    throw new Error("Incorrect password.");
+  }
+
   return backendFetch<{
     fileName: string;
     content: string;
@@ -63,11 +81,11 @@ export async function restoreBackupById(
 }
 
 export async function restoreBackupFromJson(
-  snapshot: unknown,
+  content: string,
 ): Promise<{ restoredRecords: number }> {
   const result = await backendMutation<{ restoredRecords: number }>(
     "/backups/restore-file",
-    snapshot,
+    { content },
     "POST",
   );
   revalidateAll();
