@@ -18,6 +18,26 @@ export async function lookupSteadfastTracking(
   return getSteadfastTrackingStatus(mode, query);
 }
 
+export async function lookupSteadfastTrackingSafe(
+  mode: "cid" | "invoice" | "tracking",
+  query: string,
+): Promise<
+  | { ok: true; data: SteadfastTrackingResult }
+  | { ok: false; error: string }
+> {
+  try {
+    return { ok: true, data: await getSteadfastTrackingStatus(mode, query) };
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Tracking status could not be loaded.",
+    };
+  }
+}
+
 export async function createSteadfastOrder(
   input: SteadfastCreateOrderInput,
 ): Promise<SteadfastCreateOrderResult> {

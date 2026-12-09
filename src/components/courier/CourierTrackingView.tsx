@@ -5,7 +5,7 @@ import { Card, Chip, Input, Label, TextField } from "@heroui/react";
 import { ArrowLeft, MapPin, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { lookupSteadfastTracking } from "@/lib/action/courier";
+import { lookupSteadfastTrackingSafe } from "@/lib/action/courier";
 import { getErrorMessage } from "@/lib/core/errors";
 import type { SteadfastTrackingResult } from "@/types";
 
@@ -43,9 +43,15 @@ export default function CourierTrackingView({
 
     try {
       const params = new URLSearchParams({ mode, q: query.trim() });
-      const payload = await lookupSteadfastTracking(mode, query.trim());
+      const response = await lookupSteadfastTrackingSafe(mode, query.trim());
 
-      setResult(payload);
+      if (!response.ok) {
+        setResult(null);
+        setError(response.error);
+        return;
+      }
+
+      setResult(response.data);
       window.history.replaceState(
         null,
         "",

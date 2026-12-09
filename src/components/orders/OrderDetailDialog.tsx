@@ -15,6 +15,7 @@ import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import { createOrderNote } from "@/lib/action/orders";
 import { getErrorMessage } from "@/lib/core/errors";
+import { stripHtml } from "@/lib/format";
 import type { OrderDetail } from "@/types";
 
 type ChipColor = "default" | "accent" | "success" | "warning" | "danger";
@@ -240,8 +241,8 @@ export default function OrderDetailDialog({
                         <p className="text-[10px] text-slate-400">
                           {item.dateLabel}
                         </p>
-                        <p className="mt-1 text-xs leading-relaxed text-slate-700">
-                          {item.note}
+                        <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-700">
+                          {stripHtml(item.note)}
                         </p>
                         {item.customerNote && (
                           <Chip
