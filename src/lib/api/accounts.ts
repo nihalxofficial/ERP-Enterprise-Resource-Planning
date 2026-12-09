@@ -1,5 +1,9 @@
 import { backendFetch } from "@/lib/core/server";
-import type { AccountsData, AccountsRangeKey } from "@/types";
+import type {
+  AccountsData,
+  AccountsPaymentDetail,
+  AccountsRangeKey,
+} from "@/types";
 
 function normalizeRange(value?: string | string[]): AccountsRangeKey {
   const raw = Array.isArray(value) ? value[0] : value;
@@ -17,7 +21,21 @@ function normalizeRange(value?: string | string[]): AccountsRangeKey {
 
 export async function getAccountsData(
   rangeValue?: string | string[],
+  pageValue?: string | string[],
 ): Promise<AccountsData> {
   const range = normalizeRange(rangeValue);
-  return backendFetch<AccountsData>(`/accounts?range=${encodeURIComponent(range)}`);
+  const pageNumber = Number(Array.isArray(pageValue) ? pageValue[0] : pageValue);
+  const query = new URLSearchParams({ range });
+  if (Number.isInteger(pageNumber) && pageNumber > 1) {
+    query.set("page", String(pageNumber));
+  }
+  return backendFetch<AccountsData>(`/accounts?${query.toString()}`);
+}
+
+export async function getPaymentDetail(
+  paymentId: string,
+): Promise<AccountsPaymentDetail> {
+  return backendFetch<AccountsPaymentDetail>(
+    `/accounts/payments/${encodeURIComponent(paymentId)}`,
+  );
 }
