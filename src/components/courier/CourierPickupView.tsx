@@ -1,22 +1,65 @@
 "use client";
 
 import { useState } from "react";
-import { Card, Input, Label, TextArea, TextField } from "@heroui/react";
+import {
+  Card,
+  Input,
+  Label,
+  ListBox,
+  Select,
+  TextArea,
+  TextField,
+} from "@heroui/react";
 import { ArrowLeft, Truck } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { createSteadfastPickupRequest } from "@/lib/action/courier";
 import { getErrorMessage } from "@/lib/core/errors";
+import type { SteadfastPoliceStationOption } from "@/types";
 
-export default function CourierPickupView() {
+function stationLabel(station: SteadfastPoliceStationOption): string {
+  return station.district
+    ? `${station.name} — ${station.district}`
+    : station.name;
+}
+
+export default function CourierPickupView({
+  policeStations,
+  stationsError = "",
+}: {
+  policeStations: SteadfastPoliceStationOption[];
+  stationsError?: string;
+}) {
   const [address, setAddress] = useState("");
+  const [policeStationId, setPoliceStationId] = useState("");
+  const [contactNumber, setContactNumber] = useState("");
+  const [estimQty, setEstimQty] = useState("");
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
   const submit = async () => {
-    if (!address.trim()) {
+    const trimmedAddress = address.trim();
+    const trimmedContact = contactNumber.trim();
+    const trimmedQty = estimQty.trim();
+
+    if (!trimmedAddress) {
       setError("Pickup address is required.");
+      return;
+    }
+
+    if (!policeStationId) {
+      setError("Select the police station for the pickup address.");
+      return;
+    }
+
+    if (!/^01\d{9}$/.test(trimmedContact)) {
+      setError("Enter a valid 11-digit contact number (e.g. 01722743076).");
+      return;
+    }
+
+    if (trimmedQty && !/^\d+$/.test(trimmedQty)) {
+      setError("Estimated quantity must be a whole number.");
       return;
     }
 
@@ -26,17 +69,21 @@ export default function CourierPickupView() {
 
     try {
       const payload = await createSteadfastPickupRequest({
-        address: address.trim(),
+        address: trimmedAddress,
+        policeStationId: Number(policeStationId),
+        contactNumber: trimmedContact,
+        ...(trimmedQty ? { estimQty: Number(trimmedQty) } : {}),
         note: note.trim(),
       });
 
       setAddress("");
+      setPoliceStationId("");
+      setContactNumber("");
+      setEstimQty("");
       setNote("");
       setSuccess(payload.message ?? "Pickup request submitted to SteadFast.");
     } catch (requestError) {
-      setError(
-        getErrorMessage(requestError, "Pickup request failed."),
-      );
+      setError(getErrorMessage(requestError, "Pickup request failed."));
     } finally {
       setSaving(false);
     }
@@ -45,11 +92,7 @@ export default function CourierPickupView() {
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <div>
-        <Button
-          variant="ghost"
-          size="sm"
-          href="/courier"
-        >
+        <Button variant="ghost" size="sm" href="/courier">
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to bookings
         </Button>
@@ -57,7 +100,8 @@ export default function CourierPickupView() {
           Pickup request
         </h1>
         <p className="mt-0.5 text-xs text-slate-500">
-          Ask a SteadFast rider to collect booked parcels from your warehouse or shop address.
+          Ask a SteadFast rider to collect booked parcels from your warehouse or
+          shop address.
         </p>
       </div>
 
@@ -85,10 +129,73 @@ export default function CourierPickupView() {
             />
           </TextField>
 
+          <Select
+            fullWidth
+            isDisabled={policeStations.length === 0}
+            aria-label="Police station"
+            placeholder="Select police station"
+            value={policeStationId}
+            onChange={(value) => setPoliceStationId(String(value ?? ""))}
+          >
+            <Label>Police station</Label>
+            <Select.Trigger>
+              <Select.Value />
+              <Select.Indicator />
+            </Select.Trigger>
+            <Select.Popover>
+              <ListBox>
+                {policeStations.map((station) => (
+                  <ListBox.Item
+                    key={station.id}
+                    id={String(station.id)}
+                    textValue={stationLabel(station)}
+                  >
+                    {stationLabel(station)}
+                    <ListBox.ItemIndicator />
+                  </ListBox.Item>
+                ))}
+              </ListBox>
+            </Select.Popover>
+          </Select>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <TextField
+              isRequired
+              name="contactNumber"
+              value={contactNumber}
+              onChange={setContactNumber}
+            >
+              <Label>Contact number</Label>
+              <Input inputMode="tel" placeholder="01XXXXXXXXX" maxLength={11} />
+            </TextField>
+
+            <TextField name="estimQty" value={estimQty} onChange={setEstimQty}>
+              <Label>Estimated parcels (optional)</Label>
+              <Input
+                type="number"
+                inputMode="numeric"
+                min={0}
+                placeholder="e.g. 12"
+              />
+            </TextField>
+          </div>
+
           <TextField name="note" value={note} onChange={setNote}>
             <Label>Note (optional)</Label>
             <Input placeholder="e.g. 12 parcels ready at reception" />
           </TextField>
+
+          {stationsError && (
+            <Card className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-700 shadow-none">
+              {stationsError}
+            </Card>
+          )}
+
+          {!stationsError && policeStations.length === 0 && (
+            <Card className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-700 shadow-none">
+              No SteadFast police stations are available for the active store.
+            </Card>
+          )}
 
           {error && (
             <Card className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-[11px] text-rose-700 shadow-none">
@@ -103,7 +210,12 @@ export default function CourierPickupView() {
           )}
 
           <div className="flex justify-end">
-            <Button variant="primary" isPending={saving} onClick={submit}>
+            <Button
+              variant="primary"
+              isPending={saving}
+              disabled={policeStations.length === 0}
+              onClick={submit}
+            >
               Request pickup
             </Button>
           </div>
