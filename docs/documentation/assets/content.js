@@ -166,7 +166,8 @@ cd erp-server &amp;&amp; npm run dev</code></pre><p>Frontend: <code>http://local
       S("Row actions", `<p><strong>View</strong> opens the detail dialog. <strong>Edit</strong> opens the order form. <strong>Assignment</strong> and <strong>activity</strong> are inside Details. <strong>Delete is not available</strong> by design.</p>`),
       S("Bulk status", `<p>Select rows, choose a status, and apply. The backend updates each order, optionally auto-books Processing orders, and returns per-order failures. Bulk requires <code>bulkManage</code>.</p>`),
       S("Edit flow", `<div class="flow"><span class="flow-step">Edit form</span><span class="flow-arrow">→</span><span class="flow-step">Server Action</span><span class="flow-arrow">→</span><span class="flow-step">Express</span><span class="flow-arrow">→</span><span class="flow-step">Woo REST</span><span class="flow-arrow">→</span><span class="flow-step">Revalidate</span></div><p>Edits write both billing and shipping. Country is fixed to BD; district code is mapped from the visible district name. Order creation is handled in WooCommerce, not this ERP.</p>`),
-      S("Resend", `<p>Resend is performed from Courier → Order Edit &amp; Resend, using <code>resendParcel</code>. It creates a new consignment; Woo order data is updated first.</p>`),
+      S("Refunds", `<p>Choosing status <code>refunded</code> opens refund fields (amount, reason, gateway refund). Saving calls WooCommerce <code>POST /orders/{id}/refunds</code>; a full refund lets Woo mark the order refunded, while a partial refund keeps the current status. The refund is recorded in order activity.</p>`),
+      S("Resend", `<p>Resend is performed from Courier → Order Edit &amp; Resend, using <code>resendParcel</code>. It creates a new consignment only when the order has no active CID; otherwise it is blocked with the active CID/status reason. Woo metadata is updated to the new CID.</p>`),
       S("Permissions", `<p><code>viewOrders</code>, <code>manageOrder</code>, <code>bulkManage</code>, <code>bulkDelete</code>, <code>resendParcel</code>. Admin has all; employee defaults exclude deletes.</p>`),
     ]),
 
@@ -372,15 +373,15 @@ cd erp-server &amp;&amp; npm run dev</code></pre><p>Frontend: <code>http://local
     ]),
 
     permissions: page("Settings — Permissions", "Role-permission matrix with roles as columns and permissions as rows.", "Workspace", [
-      S("Matrix", `<p>Admin sees roles as columns. Each cell is a toggle; save per role. There are 32 permissions covering view, manage, delete, bulk and settings actions.</p>`),
-      S("Defaults", `<p>Admin all true. Employee operational access, Activity/Stores/Backup true, delete/permission management false. User none.</p>`),
-      S("Enforcement", `<p>Express reads <code>RolePermission</code> for every protected route; admin is short-circuited. Backend cache is 60 seconds. Disabled permission returns 403.</p>`),
-      S("Protection", `<p>Admin cannot remove its own <code>managePermissions</code>; invalid role names are rejected.</p>`),
+      S("Matrix", `<p>Admin sees roles as columns. Each cell is a toggle; save per role. Admin-only capabilities (Employees, Stores, Backup, Permissions) are not part of the role matrix.</p>`),
+      S("Defaults", `<p>Admin all true. Employee operational access with no deletes. User none. Admin-only routes use role checks instead of assignable permissions.</p>`),
+      S("Enforcement", `<p>Express reads <code>RolePermission</code> for operational routes; admin-only routes require the admin role. Backend cache is 60 seconds. Disabled permission returns 403.</p>`),
+      S("Protection", `<p>Employees, Stores, Backup and Permission Management are admin-only on the API and hidden from non-admin UI. Permission changes are logged with the changed keys.</p>`),
     ]),
 
     activity: page("Settings — Activity Log", "Audit trail for dashboard actions, failures and system operations.", "Workspace", [
       S("Columns", `<p>When, actor, role, action, entity. Failure actions include error detail. Page/role/date filters sit at top-right.</p>`),
-      S("What is logged", `<p>Successful and failed write API actions; webhook successes/failures; auto-book failures; SteadFast booking failures; stock conflicts; Woo reconcile runs; DB failures (best effort).</p>`),
+      S("What is logged", `<p>Successful and failed write API actions; webhook successes/failures; auto-book failures; SteadFast booking failures; refunds created; parcel resend blocked/resent with old/new CID; role permission changes with changed keys; backup download/restore; stock conflicts; Woo reconcile runs; DB failures (best effort).</p>`),
       S("What is not logged", `<p>Successful GET/read requests and failures before authentication. If the DB is completely unavailable, DB failure logging cannot persist and only server console remains.</p>`),
     ]),
 
@@ -391,8 +392,9 @@ cd erp-server &amp;&amp; npm run dev</code></pre><p>Frontend: <code>http://local
     ]),
 
     backup: page("Settings — Backup", "Manual/scheduled PostgreSQL snapshots, download/restore and schedule settings.", "Workspace", [
-      S("Create", `<p>Backup writes compressed JSON into <code>BackupLog.payload</code>. Requires <code>ENCRYPTION_KEY</code>. Includes operational tables, users/accounts/sessions and activity logs.</p>`),
-      S("Restore", `<p>Creates a pre-restore safety backup, validates all required tables, then replaces data in a transaction. Sessions are not restored; users must log in again.</p>`),
+      S("Create", `<p>Backup writes an AES-256-GCM encrypted snapshot (via <code>ENCRYPTION_KEY</code>) into <code>BackupLog.payload</code>. It includes operational tables, users, accounts and activity logs; sessions are excluded.</p>`),
+      S("Restore", `<p>Creates a pre-restore safety backup, decrypts and validates the snapshot, then replaces data in a transaction. Sessions are cleared, so users must sign in again.</p>`),
+      S("Download", `<p>Download requires the admin account password (verified through Better Auth) and returns an encrypted <code>.enc</code> file. Upload that file to restore; the server decrypts it with <code>ENCRYPTION_KEY</code>.</p>`),
       S("Retention", `<p>Only successful backups count for retention; old failed rows are deleted separately.</p><div class="callout warn"><div class="callout-title">Storage limitation</div><p>Backups are in the same database. A full DB/server loss also loses backups.</p></div>`),
       S("Cron", `<p><code>/api/backups/cron</code> accepts GET/POST, requires <code>CRON_SECRET</code> and uses timing-safe comparison.</p>`),
     ]),
