@@ -147,9 +147,13 @@ export default function CourierAddView({
 
       router.refresh();
     } catch (requestError) {
-      setError(
-        getErrorMessage(requestError, "Bulk booking failed."),
+      const message = getErrorMessage(requestError, "Bulk booking failed.");
+      setError(message);
+      setBulkErrors(
+        Object.fromEntries(chosen.map((order) => [order.number, message])),
       );
+      setSelectedIds(chosen.map((order) => order.id));
+      toast.error(message);
     } finally {
       setBulkSaving(false);
     }
