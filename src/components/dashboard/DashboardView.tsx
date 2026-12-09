@@ -62,7 +62,6 @@ const SF_METRIC_ICONS: Record<
   "Booked Today": Clock,
   Booked: ShoppingBag,
   Delivered: PackageCheck,
-  "Delivery Success": CheckCircle2,
   "Partial Delivery": RotateCcw,
   Cancelled: XCircle,
   "Current Balance": Wallet,
