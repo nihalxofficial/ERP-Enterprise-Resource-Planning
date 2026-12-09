@@ -79,6 +79,13 @@ export async function requireAuth(...roles: string[]) {
   return user;
 }
 
+const ADMIN_ONLY_KEYS = [
+  "manageEmployees",
+  "managePermissions",
+  "manageBackup",
+  "manageStore",
+];
+
 export const getCurrentPermissions = cache(async () => {
   const user = await requireUser();
 
@@ -90,10 +97,12 @@ export const getCurrentPermissions = cache(async () => {
     where: { role: user.role },
   });
 
-  return {
-    user,
-    permissions: (row ?? {}) as unknown as Record<string, unknown>,
-  };
+  const permissions = { ...((row ?? {}) as Record<string, unknown>) };
+  for (const key of ADMIN_ONLY_KEYS) {
+    delete permissions[key];
+  }
+
+  return { user, permissions };
 });
 
 export async function requirePermission(permission: string) {
