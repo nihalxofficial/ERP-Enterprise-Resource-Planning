@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { backendFetch, backendMutation } from "@/lib/core/server";
+import { createSafeError } from "@/lib/core/errors";
 import { getUserSession } from "@/lib/core/session";
 import type {
   BackupFrequency,
@@ -50,7 +51,7 @@ export async function downloadBackup(
 }> {
   const user = await getUserSession();
   if (!user?.email) {
-    throw new Error("Authentication required.");
+    throw createSafeError("Authentication required.");
   }
 
   try {
@@ -58,7 +59,7 @@ export async function downloadBackup(
       body: { email: user.email, password },
     });
   } catch {
-    throw new Error("Incorrect password.");
+    throw createSafeError("Incorrect password. Please try again.");
   }
 
   return backendFetch<{
