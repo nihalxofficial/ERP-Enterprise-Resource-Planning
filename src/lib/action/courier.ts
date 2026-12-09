@@ -7,6 +7,7 @@ import type {
   SteadfastCreateOrderInput,
   SteadfastCreateOrderResult,
   SteadfastPickupRequestInput,
+  SteadfastPickupRequestResult,
   SteadfastReturnRequestInput,
   SteadfastReturnRequestItem,
 } from "@/types";
@@ -87,8 +88,8 @@ export async function createSteadfastReturnRequest(
 
 export async function createSteadfastPickupRequest(
   input: SteadfastPickupRequestInput,
-): Promise<{ status: string; message: string }> {
-  return backendMutation<{ status: string; message: string }>(
+): Promise<SteadfastPickupRequestResult> {
+  return backendMutation<SteadfastPickupRequestResult>(
     "/courier/pickups",
     input,
     "POST",

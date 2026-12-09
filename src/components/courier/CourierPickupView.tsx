@@ -22,6 +22,23 @@ function stationLabel(station: SteadfastPoliceStationOption): string {
     : station.name;
 }
 
+function stationSearchText(station: SteadfastPoliceStationOption): string {
+  return [station.name, station.district, station.searchTags]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function pickupTime(value?: string): string {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleString("en-BD", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+}
+
 export default function CourierPickupView({
   policeStations,
   stationsError = "",
@@ -31,12 +48,20 @@ export default function CourierPickupView({
 }) {
   const [address, setAddress] = useState("");
   const [policeStationId, setPoliceStationId] = useState("");
+  const [stationSearch, setStationSearch] = useState("");
   const [contactNumber, setContactNumber] = useState("");
   const [estimQty, setEstimQty] = useState("");
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const stationQuery = stationSearch.trim().toLowerCase();
+  const filteredStations = stationQuery
+    ? policeStations.filter((station) =>
+        stationSearchText(station).toLowerCase().includes(stationQuery),
+      )
+    : policeStations;
 
   const submit = async () => {
     const trimmedAddress = address.trim();
@@ -78,10 +103,24 @@ export default function CourierPickupView({
 
       setAddress("");
       setPoliceStationId("");
+      setStationSearch("");
       setContactNumber("");
       setEstimQty("");
       setNote("");
-      setSuccess(payload.message ?? "Pickup request submitted to SteadFast.");
+      setSuccess(
+        [
+          payload.message,
+          payload.pickupId ? `Pickup ID: ${payload.pickupId}` : "",
+          payload.createdAt ? `Requested: ${pickupTime(payload.createdAt)}` : "",
+          `Status: ${
+            payload.status
+              ? payload.status[0].toUpperCase() + payload.status.slice(1)
+              : "Pending"
+          }`,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      );
     } catch (requestError) {
       setError(getErrorMessage(requestError, "Pickup request failed."));
     } finally {
@@ -129,8 +168,18 @@ export default function CourierPickupView({
             />
           </TextField>
 
+          <TextField
+            name="stationSearch"
+            value={stationSearch}
+            onChange={setStationSearch}
+          >
+            <Label>Find police station</Label>
+            <Input placeholder="Type thana, district or Bangla name..." />
+          </TextField>
+
           <Select
             fullWidth
+            isRequired
             isDisabled={policeStations.length === 0}
             aria-label="Police station"
             placeholder="Select police station"
@@ -144,7 +193,7 @@ export default function CourierPickupView({
             </Select.Trigger>
             <Select.Popover>
               <ListBox>
-                {policeStations.map((station) => (
+                {filteredStations.map((station) => (
                   <ListBox.Item
                     key={station.id}
                     id={String(station.id)}
@@ -157,6 +206,12 @@ export default function CourierPickupView({
               </ListBox>
             </Select.Popover>
           </Select>
+
+          {stationQuery && filteredStations.length === 0 && (
+            <p className="text-[11px] text-slate-500">
+              No police station matches your search.
+            </p>
+          )}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <TextField
