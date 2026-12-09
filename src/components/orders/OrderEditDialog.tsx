@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import {
   Card,
+Checkbox,
   Input,
   Label,
   ListBox,
@@ -14,7 +15,7 @@ import {
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { updateOrder } from "@/lib/action/orders";
+import { refundOrder, updateOrder } from "@/lib/action/orders";
 import { getErrorMessage } from "@/lib/core/errors";
 import { BD_STATE_OPTIONS, toBdStateCode } from "@/lib/bd-districts";
 import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
@@ -47,8 +48,13 @@ export default function OrderEditDialog({
     postcode: order?.postcode ?? "",
     country: "Bangladesh",
   }));
-  const [saving, setSaving] = useState(false);
+const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [refundAmount, setRefundAmount] = useState(() =>
+    order?.total ? String(order.total) : "",
+  );
+  const [refundReason, setRefundReason] = useState("");
+  const [apiRefund, setApiRefund] = useState(true);
 
   const setField = (key: keyof typeof form, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -61,15 +67,38 @@ export default function OrderEditDialog({
       return;
     }
 
-    setSaving(true);
+setSaving(true);
     setError("");
 
     try {
-      await updateOrder(order.id, {
-        ...form,
-        status: form.status as WooOrderStatus,
-      });
-      toast.success("Order updated.");
+      const refunding = form.status === "refunded";
+
+      if (refunding) {
+        const amount = Number(refundAmount);
+        if (!Number.isFinite(amount) || amount <= 0) {
+          setError("Enter a valid refund amount.");
+          setSaving(false);
+          return;
+        }
+
+        await refundOrder(order.id, {
+          amount,
+          reason: refundReason.trim() || undefined,
+          apiRefund,
+        });
+        await updateOrder(order.id, {
+          ...form,
+          status: undefined,
+        });
+        toast.success("Refund created through WooCommerce.");
+      } else {
+        await updateOrder(order.id, {
+          ...form,
+          status: form.status as WooOrderStatus,
+        });
+        toast.success("Order updated.");
+      }
+
       onSaved();
     } catch (requestError) {
       const message = getErrorMessage(
@@ -142,6 +171,53 @@ export default function OrderEditDialog({
                       </ListBox>
                     </Select.Popover>
                   </Select>
+
+                  {form.status === "refunded" && (
+                    <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/60 p-3 sm:col-span-2">
+                      <p className="text-[11px] font-bold text-amber-800">
+                        Refund through WooCommerce
+                      </p>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <TextField
+                          isRequired
+                          name="refundAmount"
+                          value={refundAmount}
+                          onChange={setRefundAmount}
+                        >
+                          <Label>Refund amount</Label>
+                          <Input type="number" min={0} step="0.01" />
+                        </TextField>
+                        <TextField
+                          name="refundReason"
+                          value={refundReason}
+                          onChange={setRefundReason}
+                        >
+                          <Label>Reason (optional)</Label>
+                          <Input placeholder="Customer return / damaged item" />
+                        </TextField>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Checkbox
+                          aria-label="Send refund to payment gateway"
+                          isSelected={apiRefund}
+                          onChange={setApiRefund}
+                        >
+                          <Checkbox.Content>
+                            <Checkbox.Control>
+                              <Checkbox.Indicator />
+                            </Checkbox.Control>
+                          </Checkbox.Content>
+                        </Checkbox>
+                        <span className="text-[11px] text-amber-800">
+                          Send refund to the payment gateway
+                        </span>
+                      </div>
+                      <p className="text-[10px] leading-4 text-amber-700">
+                        Full refund lets WooCommerce mark the order refunded.
+                        Partial refund keeps the current order status.
+                      </p>
+                    </div>
+                  )}
 
                   <TextField
                     name="phone"

@@ -31,6 +31,17 @@ export async function updateOrder(
   return backendMutation(`/orders/${id}`, input, "PATCH");
 }
 
+export async function refundOrder(
+  id: number,
+  input: { amount: number; reason?: string; apiRefund?: boolean },
+): Promise<{ id: number; amount: number }> {
+  return backendMutation<{ id: number; amount: number }>(
+    `/orders/${id}/refund`,
+    input,
+    "POST",
+  );
+}
+
 export async function bulkUpdateOrders(
   input: OrderBulkUpdateInput,
 ): Promise<OrderBulkResult> {
