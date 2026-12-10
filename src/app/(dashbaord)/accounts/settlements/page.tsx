@@ -75,8 +75,8 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
     {
       label: "Payouts Received",
       value: formatMoney(data.payoutsTotal, data.currencySymbol),
-      hint: "Current payout page",
-      formula: "Sum of amounts on the current SteadFast /payments page.",
+      hint: "Range total",
+      formula: "Sum of synced SteadFast payouts (PayoutSync) in the selected range.",
       Icon: Banknote,
       iconClass: "bg-sky-50 text-sky-600",
     },
