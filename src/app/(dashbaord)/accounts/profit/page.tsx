@@ -58,10 +58,27 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
     {
       label: "Net Profit",
       value: formatMoney(data.netProfit, data.currencySymbol),
-      hint: "Gross profit minus expenses",
-      formula: "Gross profit minus recorded expenses.",
+      hint: "Cash-basis",
+      formula:
+        "SteadFast payouts + wallet money − refunds − delivered product cost − other expenses (fees already inside net payout).",
       Icon: TrendingUp,
       iconClass: "bg-emerald-50 text-emerald-600",
+    },
+    {
+      label: "Payouts Received",
+      value: formatMoney(data.payoutReceived, data.currencySymbol),
+      hint: "Synced payouts",
+      formula: "Sum of synced SteadFast payouts in the selected range.",
+      Icon: Wallet,
+      iconClass: "bg-sky-50 text-sky-600",
+    },
+    {
+      label: "Receivable",
+      value: formatMoney(data.receivable, data.currencySymbol),
+      hint: "Delivered COD unpaid",
+      formula: "Delivered COD minus payouts received in the range.",
+      Icon: Receipt,
+      iconClass: "bg-indigo-50 text-indigo-600",
     },
   ];
 
@@ -71,7 +88,8 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
         <div>
           <h1 className="text-xl font-extrabold tracking-tight text-slate-900">Profit</h1>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            COGS-based gross profit. Missing product costs are excluded and flagged.
+            Cash-basis profit: payouts and wallet money received, minus refunds,
+            delivered product cost and other expenses.
           </p>
         </div>
         <AccountsRangeTabs active={data.range.key} basePath="/accounts/profit" />

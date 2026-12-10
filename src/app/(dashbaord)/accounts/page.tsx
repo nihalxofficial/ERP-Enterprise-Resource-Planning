@@ -44,8 +44,9 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
     {
       label: "Net Profit",
       value: formatMoney(data.netProfit, data.currencySymbol),
-      hint: "Gross profit minus expenses",
-      formula: "Gross profit minus recorded expenses for the selected range.",
+      hint: "Cash-basis",
+      formula:
+        "SteadFast payouts + wallet money − refunds − delivered product cost − other expenses.",
       Icon: TrendingUp,
       iconClass: "bg-emerald-50 text-emerald-600",
     },
