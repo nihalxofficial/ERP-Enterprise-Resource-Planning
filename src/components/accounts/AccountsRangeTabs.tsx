@@ -2,11 +2,13 @@ import Link from "next/link";
 import type { AccountsRangeKey } from "@/types";
 
 const OPTIONS: Array<{ key: AccountsRangeKey; label: string }> = [
+  { key: "today", label: "Today" },
   { key: "7days", label: "7 days" },
   { key: "30days", label: "30 days" },
   { key: "90days", label: "90 days" },
   { key: "6months", label: "6 months" },
   { key: "1year", label: "1 year" },
+  { key: "all", label: "All" },
 ];
 
 export default function AccountsRangeTabs({
