@@ -17,6 +17,7 @@ import FilterSelect from "@/components/ui/FilterSelect";
 import { refundOrder, updateOrder } from "@/lib/action/orders";
 import { getErrorMessage } from "@/lib/core/errors";
 import { BD_STATE_OPTIONS, toBdStateCode } from "@/lib/bd-districts";
+import { formatMoney } from "@/lib/format";
 import { EDITABLE_ORDER_STATUS_OPTIONS } from "@/lib/order-status";
 import type { OrderDetail, WooOrderStatus } from "@/types";
 
@@ -35,22 +36,25 @@ export default function OrderEditDialog({
   onClose,
   onSaved,
 }: OrderEditDialogProps) {
-  const [form, setForm] = useState(() => ({
+const [form, setForm] = useState(() => ({
     status: order?.status ?? "pending",
     firstName: order?.firstName ?? "",
     lastName: order?.lastName ?? "",
     email: order?.email ?? "",
     phone: order?.phone ?? "",
+    company: order?.company ?? "",
     address: order?.address1 ?? "",
+    address2: order?.address2 ?? "",
     city: order?.city ?? "",
     state: toBdStateCode(order?.state ?? ""),
     postcode: order?.postcode ?? "",
     country: "Bangladesh",
+    customerNote: order?.customerNote ?? "",
   }));
 const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [refundAmount, setRefundAmount] = useState(() =>
-    order?.total ? String(order.total) : "",
+    order ? String(Math.max(0, order.total - order.refundedTotal)) : "",
   );
   const [refundReason, setRefundReason] = useState("");
   const [refunding, setRefunding] = useState(false);
@@ -146,7 +150,46 @@ const [saving, setSaving] = useState(false);
                 Loading order…
               </p>
             ) : (
-              <form id="edit-order-form" className="space-y-4" onSubmit={submit}>
+<form id="edit-order-form" className="space-y-4" onSubmit={submit}>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-2">
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                      Order total
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold text-slate-900 tabular-nums">
+                      {formatMoney(order.total, order.currencySymbol)}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-2">
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                      COD amount
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold text-slate-900 tabular-nums">
+                      {order.codCap === 0
+                        ? order.paid
+                          ? "Paid"
+                          : "No COD"
+                        : formatMoney(order.codCap, order.currencySymbol)}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-2">
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                      Payment
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold text-slate-900">
+                      {order.paid ? "Paid" : "Unpaid"}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-2">
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                      Refunded
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold text-slate-900 tabular-nums">
+                      {formatMoney(order.refundedTotal, order.currencySymbol)}
+                    </p>
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Select
                     fullWidth
@@ -238,7 +281,7 @@ const [saving, setSaving] = useState(false);
                     <Input />
                   </TextField>
 
-                  <TextField
+<TextField
                     name="lastName"
                     value={form.lastName}
                     onChange={(value) => setField("lastName", value)}
@@ -246,6 +289,17 @@ const [saving, setSaving] = useState(false);
                     <Label>Last name</Label>
                     <Input />
                   </TextField>
+
+                  <div className="sm:col-span-2">
+                    <TextField
+                      name="company"
+                      value={form.company}
+                      onChange={(value) => setField("company", value)}
+                    >
+                      <Label>Company (optional)</Label>
+                      <Input />
+                    </TextField>
+                  </div>
 
                   <div className="sm:col-span-2">
                     <TextField
@@ -266,6 +320,17 @@ const [saving, setSaving] = useState(false);
                       onChange={(value) => setField("address", value)}
                     >
                       <Label>Address</Label>
+                      <Input />
+                    </TextField>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <TextField
+                      name="address2"
+                      value={form.address2}
+                      onChange={(value) => setField("address2", value)}
+                    >
+                      <Label>Address line 2 (optional)</Label>
                       <Input />
                     </TextField>
                   </div>
@@ -296,10 +361,21 @@ const [saving, setSaving] = useState(false);
                     <Input />
                   </TextField>
 
-                  <TextField name="country" value="Bangladesh" isReadOnly>
+<TextField name="country" value="Bangladesh" isReadOnly>
                     <Label>Country</Label>
                     <Input readOnly />
                   </TextField>
+
+                  <div className="sm:col-span-2">
+                    <TextField
+                      name="customerNote"
+                      value={form.customerNote}
+                      onChange={(value) => setField("customerNote", value)}
+                    >
+                      <Label>Customer note</Label>
+                      <Input placeholder="Note shown to the customer" />
+                    </TextField>
+                  </div>
                 </div>
 
                 {error && (

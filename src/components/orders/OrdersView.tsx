@@ -9,7 +9,6 @@ import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import OrderStats from "./OrderStats";
 import OrdersTable from "./OrdersTable";
-import OrderDetailDialog from "./OrderDetailDialog";
 import OrderEditDialog from "./OrderEditDialog";
 import {
   bulkUpdateOrders,
@@ -80,10 +79,6 @@ export default function OrdersView({
   const filters = initialData.filters;
   const [search, setSearch] = useState(initialData.filters.search);
   const [error, setError] = useState("");
-
-  const [detailOpen, setDetailOpen] = useState(false);
-  const [detail, setDetail] = useState<OrderDetail | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
 
   const [editOpen, setEditOpen] = useState(false);
   const [editOrder, setEditOrder] = useState<OrderDetail | null>(null);
@@ -179,22 +174,8 @@ export default function OrdersView({
     }
   };
 
-  const openDetail = async (id: number) => {
-    setDetailOpen(true);
-    setDetailLoading(true);
-    setDetail(null);
-
-    try {
-      const payload = await loadOrderDetail(id);
-      setDetail(payload);
-    } catch (requestError) {
-      setDetailOpen(false);
-      setError(
-        getErrorMessage(requestError, "Order could not be loaded."),
-      );
-    } finally {
-      setDetailLoading(false);
-    }
+  const openDetail = (id: number) => {
+    router.push(`/orders/${id}`);
   };
 
   const openEdit = async (id: number) => {
@@ -216,14 +197,6 @@ export default function OrdersView({
   };
 
 
-
-  const refreshDetail = async (id: number) => {
-    try {
-      setDetail(await loadOrderDetail(id));
-    } catch {
-      // Keep the last detail view if the note refresh fails.
-    }
-  };
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
@@ -374,23 +347,6 @@ export default function OrdersView({
           onEdit={openEdit}
         />
       </section>
-
-      <OrderDetailDialog
-        key={detail?.id ?? "detail-empty"}
-        open={detailOpen}
-        order={detail}
-        loading={detailLoading}
-        onClose={() => {
-          setDetailOpen(false);
-          setDetail(null);
-        }}
-        onUpdated={() => {
-          if (detail) {
-            refreshDetail(detail.id);
-          }
-          refreshList();
-        }}
-      />
 
       <OrderEditDialog
         key={editOrder?.id ?? "edit-empty"}
