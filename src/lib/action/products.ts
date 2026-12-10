@@ -244,6 +244,7 @@ interface RestockItem {
   variationId?: number;
   quantity: number;
   orderNumber?: string;
+  orderId?: number;
 }
 
 export async function restoreProductStocks(items: RestockItem[]) {
