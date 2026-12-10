@@ -216,7 +216,7 @@ export default function ReportsView({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {stats.map(({ label, value, hint, formula, Icon, iconClass }) => (
           <StatCard
             key={label}
