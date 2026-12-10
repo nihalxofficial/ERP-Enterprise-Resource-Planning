@@ -67,7 +67,7 @@ export default function CourierManageView() {
         city: data.city ?? "",
         state: data.state ?? "",
         postcode: data.postcode ?? "",
-        total: Number(data.total) || 0,
+        total: Number(data.codCap) || 0,
         note: data.customerNote ?? "",
         itemsSummary: (data.items ?? [])
           .map((item) => `${item.name} × ${item.quantity}`)

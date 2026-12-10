@@ -438,6 +438,7 @@ export interface OrderDetail {
   number: string;
   status: string;
   total: number;
+  codCap: number;
   subtotal: number;
   shippingTotal: number;
   discountTotal: number;
