@@ -27,7 +27,7 @@ The frontend acts strictly as a presentation and interaction layer: all data agg
 ## 2. Core Features & Functionality
 
 - **Executive Dashboard:** Real-time store and courier overview metrics, order overview, stock health indicators, recent order activity, SteadFast overview/parcel states, and today's due reminders with flexible date-range filtering.
-- **Order Management:** Searchable and filterable order ledger, customer/status editing, internal & customer-facing order notes, bulk status updates, and automated courier dispatch triggers.
+- **Order Management:** Searchable and filterable order ledger, a dedicated order detail page (order total, COD amount, refunds, payment/paid state, SteadFast courier data, line-item SKUs/prices, notes and activity), customer/status editing, internal & customer-facing order notes, bulk status updates, and automated courier dispatch triggers.
 - **Products & Inventory:** Catalog management for simple and variable products (dynamic attributes, batch variation creation, per-variation pricing/stock/SKU/images), category management, bulk stock & status operations, complete stock movement audit history, and return-to-stock restocking.
 - **Customer Directory:** Aggregated buyer profiles with repeat-buyer and cancellation segmentation, order timelines, internal customer notes, and courier delivery/cancellation risk insights.
 - **Courier Operations:** Parcel booking (single & bulk, COD capped server-side to the unpaid balance), live parcel tracking, return and pickup request management, order edit & resend under a per-order lock (a still-active previous parcel prompts a confirmation override instead of a hard block), delivery reminders, and barcode scan-to-receive that feeds Return Restock whatever the Woo status.
