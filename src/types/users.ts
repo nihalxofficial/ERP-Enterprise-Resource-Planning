@@ -26,6 +26,8 @@ export interface ManagedUsersPageData {
     admins: number;
     employees: number;
     users: number;
+    active: number;
+    suspended: number;
   };
 }
 

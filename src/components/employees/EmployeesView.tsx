@@ -9,8 +9,10 @@ import {
   ListTodo,
   Pencil,
   ShieldCheck,
+  UserCheck,
   UserCog,
   Users,
+  UserX,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import EmployeeEditDialog from "@/components/employees/EmployeeEditDialog";
@@ -173,7 +175,7 @@ export default function EmployeesView({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <StatCard
           label="Total Accounts"
           value={String(initialData.stats.total)}
@@ -197,6 +199,22 @@ export default function EmployeesView({
           formula="Accounts with role user (no dashboard access)."
           iconClassName="bg-slate-100 text-slate-600"
           icon={<UserCog className="h-[18px] w-[18px]" />}
+        />
+        <StatCard
+          label="Active"
+          value={String(initialData.stats.active)}
+          hint="Active accounts"
+          formula="Accounts with status active."
+          iconClassName="bg-emerald-50 text-emerald-600"
+          icon={<UserCheck className="h-[18px] w-[18px]" />}
+        />
+        <StatCard
+          label="Suspended"
+          value={String(initialData.stats.suspended)}
+          hint="Suspended accounts"
+          formula="Accounts with status suspended."
+          iconClassName="bg-rose-50 text-rose-600"
+          icon={<UserX className="h-[18px] w-[18px]" />}
         />
       </div>
 
