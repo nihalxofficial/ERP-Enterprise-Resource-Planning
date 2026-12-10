@@ -69,7 +69,11 @@ export default function ProductReturnRestockView({
     try {
       const payload = await restoreProductStocks(items);
 
-      if ((payload.failed ?? 0) > 0) {
+      if (payload.skipped) {
+        setError(
+          "This return has already been restocked. Stock was not changed.",
+        );
+      } else if ((payload.failed ?? 0) > 0) {
         setError(
           `Restored ${payload.succeeded ?? 0} item(s), ${payload.failed} failed: ${(payload.errors ?? []).slice(0, 2).join("; ")}`,
         );

@@ -251,6 +251,7 @@ export async function restoreProductStocks(items: RestockItem[]) {
     succeeded: number;
     failed: number;
     errors: string[];
+    skipped?: boolean;
   }>("/products/restock", { items }, "POST");
 }
 
