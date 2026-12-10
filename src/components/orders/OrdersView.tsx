@@ -17,8 +17,8 @@ import {
 } from "@/lib/action/orders";
 import { getErrorMessage } from "@/lib/core/errors";
 import {
+  EDITABLE_ORDER_STATUS_OPTIONS,
   ORDER_FILTER_OPTIONS,
-  ORDER_STATUS_OPTIONS,
 } from "@/lib/order-status";
 import type {
   DashboardRangeKey,
@@ -301,7 +301,7 @@ export default function OrdersView({
                 label="Bulk action"
                 className="w-full sm:w-[190px]"
                 value={bulkStatus}
-                options={ORDER_STATUS_OPTIONS}
+                options={EDITABLE_ORDER_STATUS_OPTIONS}
                 onChange={(value) => setBulkStatus(value as WooOrderStatus)}
               />
 

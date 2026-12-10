@@ -19,6 +19,10 @@ export const ORDER_STATUS_OPTIONS: OrderStatusOption[] = [
   { value: "failed", label: "Failed" },
 ];
 
+export const EDITABLE_ORDER_STATUS_OPTIONS = ORDER_STATUS_OPTIONS.filter(
+  (option) => option.value !== "refunded",
+);
+
 export const ORDER_FILTER_OPTIONS: Array<{
   value: string;
   label: string;
