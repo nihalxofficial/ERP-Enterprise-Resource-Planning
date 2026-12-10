@@ -23,6 +23,7 @@ export default function CourierAddView({
 }) {
   const router = useRouter();
   const [form, setForm] = useState({
+    orderId: 0,
     invoice: "",
     recipientName: "",
     recipientPhone: "",
@@ -45,6 +46,7 @@ export default function CourierAddView({
 
   const prefillFromOrder = (order: UnbookedWooOrder) => {
     setForm({
+      orderId: order.id,
       invoice: order.number,
       recipientName: order.customerName,
       recipientPhone: order.phone,
@@ -60,6 +62,7 @@ export default function CourierAddView({
 
     try {
       const result = await createSteadfastOrder({
+        orderId: form.orderId || undefined,
         invoice: form.invoice,
         recipientName: form.recipientName,
         recipientPhone: form.recipientPhone,
@@ -72,6 +75,7 @@ export default function CourierAddView({
         `Booked parcel! Consignment ID: ${result.consignmentId} · Tracking: ${result.trackingCode}`,
       );
       setForm({
+        orderId: 0,
         invoice: "",
         recipientName: "",
         recipientPhone: "",
