@@ -3,15 +3,9 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
-  Legend,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -34,6 +28,14 @@ import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
+import {
+  DeliveryAnalytics,
+  SalesAnalytics,
+} from "@/components/dashboard/DashboardAnalytics";
+import {
+  TopCustomers,
+  TopProducts,
+} from "@/components/dashboard/DashboardView";
 import { formatMoney } from "@/lib/format";
 import type { ReportRangeKey, ReportsData } from "@/types";
 
@@ -93,6 +95,36 @@ export default function ReportsView({
       ["Received Parcels", initialData.operationStats.receivedCount],
       ["Return Charges", initialData.operationStats.returnChargeTotal],
       ["Barcode Return Ratio (%)", initialData.operationStats.barcodeReturnRatio],
+      [],
+      ["Top Products", "Quantity", "Revenue"],
+      ...initialData.topProducts.map((row) => [
+        row.name,
+        row.quantity,
+        row.revenue,
+      ]),
+      [],
+      ["Top Customers", "Orders", "Spend"],
+      ...initialData.topCustomers.map((row) => [
+        row.name,
+        row.orders,
+        row.spend,
+      ]),
+      [],
+      ["Delivery Ratios", "Percentage", "Note"],
+      ...initialData.delivery.map((row) => [
+        row.label,
+        row.percentage ?? "",
+        row.note,
+      ]),
+      [],
+      ["Sales Analytics", "Period", "Amount"],
+      ...(["daily", "weekly", "monthly"] as const).flatMap((period) =>
+        initialData.sales[period].map((point) => [
+          point.label,
+          period,
+          point.amount,
+        ]),
+      ),
       [],
       ["Sales by Period", "Sales", "Orders"],
       ...initialData.salesSeries.map((row) => [
@@ -209,13 +241,6 @@ export default function ReportsView({
     },
   ];
 
-  const courierPieData = [
-    { name: "Delivered", value: initialData.courierStats.delivered, color: "#10b981" },
-    { name: "Partial", value: initialData.courierStats.partial, color: "#f59e0b" },
-    { name: "Cancelled", value: initialData.courierStats.cancelled, color: "#f43f5e" },
-    { name: "Pending", value: initialData.courierStats.pending, color: "#6366f1" },
-  ];
-
   const operationsData = [
     { name: "Exchange", value: initialData.operationStats.exchangeCount },
     { name: "Reschedule", value: initialData.operationStats.rescheduleCount },
@@ -279,102 +304,31 @@ export default function ReportsView({
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5 lg:col-span-2">
-          <div className="mb-4 flex items-center gap-2">
-            <h2 className="text-sm font-bold text-slate-900">Sales Trend</h2>
-            <FormulaHint
-              label="Sales Trend"
-              formula="WooCommerce sales totals across the selected date range."
-            />
-          </div>
+        <SalesAnalytics
+          sales={initialData.sales}
+          salesAvailable={initialData.salesAvailable}
+          salesNote={initialData.salesNote}
+          currencySymbol={initialData.currencySymbol}
+        />
 
-          {initialData.salesSeries.length > 0 ? (
-            <div className="h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={initialData.salesSeries}>
-                  <defs>
-                    <linearGradient id="reportSalesGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#6366f1" stopOpacity={0.02} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <Tooltip
-                    formatter={(value) => [
-                      formatMoney(Number(value ?? 0), initialData.currencySymbol),
-                      "Sales",
-                    ]}
-                    contentStyle={{
-                      borderRadius: 12,
-                      border: "1px solid #e2e8f0",
-                      boxShadow:
-                        "0 18px 40px -26px rgba(15,23,42,0.35)",
-                      fontSize: 11,
-                    }}
-                    labelStyle={{
-                      color: "#64748b",
-                      fontSize: 10,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.06em",
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="sales"
-                    stroke="#6366f1"
-                    strokeWidth={2.5}
-                    fill="url(#reportSalesGrad)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          ) : (
-            <p className="py-16 text-center text-xs text-slate-500">
-              No sales data in the selected range.
-            </p>
-          )}
-        </div>
+        <DeliveryAnalytics
+          delivery={initialData.delivery}
+          note={initialData.deliveryNote}
+          rangeLabel={initialData.rangeLabel}
+        />
+      </div>
 
-        <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5">
-          <div className="mb-4 flex items-center gap-2">
-            <h2 className="text-sm font-bold text-slate-900">
-              Courier Outcomes
-            </h2>
-            <FormulaHint
-              label="Courier Outcomes"
-              formula="Parcel counts from SteadFast /stats for the selected date range."
-            />
-          </div>
-
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={courierPieData}
-                  dataKey="value"
-                  nameKey="name"
-                  innerRadius={48}
-                  outerRadius={78}
-                  paddingAngle={2}
-                >
-                  {courierPieData.map((entry) => (
-                    <Cell key={entry.name} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: 12,
-                    border: "1px solid #e2e8f0",
-                    fontSize: 11,
-                  }}
-                />
-                <Legend wrapperStyle={{ fontSize: 10 }} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <TopProducts
+          products={initialData.topProducts}
+          note={`${initialData.rangeLabel} · by quantity`}
+          currencySymbol={initialData.currencySymbol}
+        />
+        <TopCustomers
+          customers={initialData.topCustomers}
+          currencySymbol={initialData.currencySymbol}
+          rangeLabel={initialData.rangeLabel}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">

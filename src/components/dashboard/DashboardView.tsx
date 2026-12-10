@@ -43,7 +43,6 @@ import {
   statusChipClass,
   TONE_STYLES,
 } from "./dashboard-shared";
-import { DeliveryAnalytics, SalesAnalytics } from "./DashboardAnalytics";
 
 const ORDER_ICONS: Record<
   OrderMetricKey,
@@ -192,7 +191,7 @@ function StoreOverview({
   );
 }
 
-function TopProducts({
+export function TopProducts({
   products,
   note,
   currencySymbol,
@@ -493,7 +492,7 @@ function StockHealthCard({ health }: { health: StockHealth }) {
   );
 }
 
-function TopCustomers({
+export function TopCustomers({
   customers,
   currencySymbol,
   rangeLabel,
@@ -594,18 +593,6 @@ function StoreActivity({
           />
         </div>
         <StockHealthCard health={data.stockHealth} />
-        <div className="lg:col-span-2">
-          <TopProducts
-            products={data.topProducts}
-            note={data.topProductsNote}
-            currencySymbol={data.currencySymbol}
-          />
-        </div>
-        <TopCustomers
-          customers={data.topCustomers}
-          currencySymbol={data.currencySymbol}
-          rangeLabel={data.wooRange.label}
-        />
       </div>
     </section>
   );
@@ -929,14 +916,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
         </section>
       )}
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <SalesAnalytics data={data} />
-        <DeliveryAnalytics
-          delivery={data.delivery}
-          note={data.deliveryNote}
-          rangeLabel={data.steadfastRange.label}
-        />
-      </div>
+      
 
       <section className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">

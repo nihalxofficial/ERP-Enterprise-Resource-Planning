@@ -80,6 +80,13 @@ export interface ReportsData {
   currencySymbol: string;
   totalSales: number;
   totalOrders: number;
+  topProducts: DashboardData["topProducts"];
+  topCustomers: DashboardData["topCustomers"];
+  sales: DashboardData["sales"];
+  salesAvailable: boolean;
+  salesNote?: string;
+  delivery: DashboardData["delivery"];
+  deliveryNote: string;
   salesSeries: Array<{ label: string; sales: number; orders: number }>;
   courierStats: {
     total: number;

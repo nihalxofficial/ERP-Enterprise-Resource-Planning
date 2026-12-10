@@ -20,9 +20,19 @@ import { formatMoney, RATIO_BAR_STYLES, SourceBadge } from "./dashboard-shared";
 
 const DELIVERY_PIE_COLORS = ["#10b981", "#f43f5e", "#f59e0b"];
 
-export function SalesAnalytics({ data }: { data: DashboardData }) {
+export function SalesAnalytics({
+  sales,
+  salesAvailable,
+  salesNote,
+  currencySymbol,
+}: {
+  sales: DashboardData["sales"];
+  salesAvailable: boolean;
+  salesNote?: string;
+  currencySymbol: string;
+}) {
   const [period, setPeriod] = useState<SalesPeriod>("daily");
-  const activeSales = data.sales[period];
+  const activeSales = sales[period];
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card lg:col-span-2">
@@ -35,7 +45,7 @@ export function SalesAnalytics({ data }: { data: DashboardData }) {
             <SourceBadge source="woo" />
           </div>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            Daily, Weekly, and Monthly sales performance in {data.currencySymbol}
+            Daily, Weekly, and Monthly sales performance in {currencySymbol}
           </p>
         </div>
         <Tabs
@@ -73,7 +83,7 @@ export function SalesAnalytics({ data }: { data: DashboardData }) {
       </div>
 
       <div className="p-3 pt-5 sm:p-5 sm:pt-6">
-        {data.salesAvailable ? (
+        {salesAvailable ? (
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
@@ -117,8 +127,8 @@ export function SalesAnalytics({ data }: { data: DashboardData }) {
                   width={58}
                   tickFormatter={(value: number) =>
                     value >= 100000
-                      ? `${data.currencySymbol}${(value / 100000).toFixed(1)}L`
-                      : `${data.currencySymbol}${Math.round(value / 1000)}k`
+                      ? `${currencySymbol}${(value / 100000).toFixed(1)}L`
+                      : `${currencySymbol}${Math.round(value / 1000)}k`
                   }
                 />
                 <Tooltip
@@ -139,7 +149,7 @@ export function SalesAnalytics({ data }: { data: DashboardData }) {
                         <p className="mt-0.5 text-sm font-bold text-slate-900">
                           {formatMoney(
                             Number(payload[0]?.value ?? 0),
-                            data.currencySymbol,
+                            currencySymbol,
                           )}
                         </p>
                       </div>
@@ -171,7 +181,7 @@ export function SalesAnalytics({ data }: { data: DashboardData }) {
               Sales data unavailable
             </p>
             <p className="max-w-sm text-xs leading-relaxed text-slate-500">
-              {data.salesNote}
+              {salesNote ?? ""}
             </p>
           </div>
         )}
