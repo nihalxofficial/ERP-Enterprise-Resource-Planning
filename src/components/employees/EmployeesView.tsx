@@ -178,6 +178,7 @@ export default function EmployeesView({
           label="Total Accounts"
           value={String(initialData.stats.total)}
           hint="Registered users"
+          formula="All user accounts (admin + employee + user)."
           iconClassName="bg-indigo-50 text-indigo-600"
           icon={<Users className="h-[18px] w-[18px]" />}
         />
@@ -185,6 +186,7 @@ export default function EmployeesView({
           label="Employees"
           value={String(initialData.stats.employees)}
           hint="Dashboard access"
+          formula="Accounts with role employee or admin (dashboard access)."
           iconClassName="bg-emerald-50 text-emerald-600"
           icon={<ShieldCheck className="h-[18px] w-[18px]" />}
         />
@@ -192,6 +194,7 @@ export default function EmployeesView({
           label="Users"
           value={String(initialData.stats.users)}
           hint="Awaiting promotion"
+          formula="Accounts with role user (no dashboard access)."
           iconClassName="bg-slate-100 text-slate-600"
           icon={<UserCog className="h-[18px] w-[18px]" />}
         />

@@ -238,10 +238,10 @@ export default function CourierRemindersView({
       )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Pending" value={String(pending)} hint="Waiting" iconClassName="bg-amber-50 text-amber-600" icon={<Clock className="h-[18px] w-[18px]" />} />
-        <StatCard label="Due Today" value={String(today)} hint="Today" iconClassName="bg-rose-50 text-rose-600" icon={<CalendarClock className="h-[18px] w-[18px]" />} />
-        <StatCard label="Done" value={String(done)} hint="Completed" iconClassName="bg-emerald-50 text-emerald-600" icon={<Check className="h-[18px] w-[18px]" />} />
-        <StatCard label="Total" value={String(data.items.length)} hint="All reminders" iconClassName="bg-indigo-50 text-indigo-600" icon={<CalendarClock className="h-[18px] w-[18px]" />} />
+        <StatCard label="Pending" value={String(pending)} hint="Waiting" formula="Reminders with status pending." iconClassName="bg-amber-50 text-amber-600" icon={<Clock className="h-[18px] w-[18px]" />} />
+        <StatCard label="Due Today" value={String(today)} hint="Today" formula="Reminders due today in store timezone." iconClassName="bg-rose-50 text-rose-600" icon={<CalendarClock className="h-[18px] w-[18px]" />} />
+        <StatCard label="Done" value={String(done)} hint="Completed" formula="Reminders with status done." iconClassName="bg-emerald-50 text-emerald-600" icon={<Check className="h-[18px] w-[18px]" />} />
+        <StatCard label="Total" value={String(data.items.length)} hint="All reminders" formula="All reminders returned by the API." iconClassName="bg-indigo-50 text-indigo-600" icon={<CalendarClock className="h-[18px] w-[18px]" />} />
       </div>
 
       <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">

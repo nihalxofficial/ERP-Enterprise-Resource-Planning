@@ -170,6 +170,7 @@ export default function ExpensesView({
           label="Total Expenses"
           value={formatMoney(data.totalAmount, currencySymbol)}
           hint="All recorded expenses"
+          formula="Sum of all expense amounts in the selected range."
           iconClassName="bg-rose-50 text-rose-600"
           icon={<Wallet className="h-[18px] w-[18px]" />}
         />
@@ -177,6 +178,7 @@ export default function ExpensesView({
           label="Entries"
           value={String(data.items.length)}
           hint="Expense records"
+          formula="Number of expense records in the selected range."
           iconClassName="bg-indigo-50 text-indigo-600"
           icon={<Receipt className="h-[18px] w-[18px]" />}
         />
@@ -184,6 +186,7 @@ export default function ExpensesView({
           label="Categories"
           value={String(categories)}
           hint="Used categories"
+          formula="Distinct expense categories used in the selected range."
           iconClassName="bg-sky-50 text-sky-600"
           icon={<Receipt className="h-[18px] w-[18px]" />}
         />

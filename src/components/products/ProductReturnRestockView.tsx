@@ -150,8 +150,8 @@ export default function ProductReturnRestockView({
         <StatCard
           label="Return Orders"
           value={initialRows.length.toLocaleString("en-US")}
-          hint="Cancelled/returned orders"
-          formula="Count of recent WooCommerce cancelled orders."
+          hint="Ready to restock"
+          formula="Received parcels awaiting restock plus recent cancelled orders."
           iconClassName="bg-rose-50 text-rose-600"
           icon={<RotateCcw className="h-[18px] w-[18px]" />}
         />

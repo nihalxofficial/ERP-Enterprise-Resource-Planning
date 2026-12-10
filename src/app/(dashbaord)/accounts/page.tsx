@@ -31,7 +31,7 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
       label: "Order Revenue",
       value: formatMoney(data.revenue, data.currencySymbol),
       hint: data.range.label,
-      formula: "WooCommerce sales report total_sales for the selected range.",
+      formula: "Delivered (completed) order total in range minus refunds.",
       Icon: Wallet,
       iconClass: "bg-indigo-50 text-indigo-600",
     },
@@ -184,17 +184,17 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
               {
                 label: "Order revenue",
                 value: formatMoney(data.revenue, data.currencySymbol),
-                formula: "WooCommerce sales report total_sales.",
+                formula: "Net revenue (delivered order total − refunds) for the month.",
               },
               {
                 label: "Product revenue",
                 value: formatMoney(data.productRevenue, data.currencySymbol),
-                formula: "Sum of scanned order line-item totals.",
+                formula: "Sum of product line-item totals for the month.",
               },
               {
                 label: "Known COGS",
                 value: formatMoney(data.cogs, data.currencySymbol),
-                formula: "Σ(quantity × product cost) for products with cost data.",
+                formula: "Σ(quantity × product cost) for delivered orders with cost data.",
               },
               {
                 label: "Gross profit",
