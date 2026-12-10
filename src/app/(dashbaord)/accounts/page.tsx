@@ -1,3 +1,5 @@
+export const maxDuration = 60;
+
 import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
