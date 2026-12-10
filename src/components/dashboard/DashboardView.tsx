@@ -97,7 +97,6 @@ function StoreOverview({
           return (
             <div
               key={stat.key}
-              title={stat.note}
               style={{ animationDelay: `${index * 50}ms` }}
               className="group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 p-4 soft-card soft-card-hover"
             >
@@ -127,9 +126,12 @@ function StoreOverview({
               >
                 {formatCount(stat.value)}
               </p>
-              <p className="relative mt-1.5 truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                {stat.label}
-              </p>
+              <div className="relative mt-1.5 flex items-center gap-1">
+                <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                  {stat.label}
+                </p>
+                <FormulaHint label={stat.label} formula={stat.note} />
+              </div>
             </div>
           );
         })}
@@ -144,7 +146,6 @@ function StoreOverview({
           return (
             <div
               key={item.label}
-              title={item.note}
               style={{
                 animationDelay: `${(orderOverview.length + index) * 50}ms`,
               }}
@@ -180,9 +181,12 @@ function StoreOverview({
               >
                 {formatMoney(item.amount, currencySymbol)}
               </p>
-              <p className="relative mt-1.5 truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                {item.label}
-              </p>
+              <div className="relative mt-1.5 flex items-center gap-1">
+                <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                  {item.label}
+                </p>
+                <FormulaHint label={item.label} formula={item.note} />
+              </div>
             </div>
           );
         })}
@@ -509,6 +513,10 @@ export function TopCustomers({
             <h3 className="text-sm font-bold tracking-tight text-slate-900">
               Top Customers
             </h3>
+            <FormulaHint
+              label="Top Customers"
+              formula="Top customers by spend from WooCommerce orders in the selected range."
+            />
             <SourceBadge source="woo" />
           </div>
           <p className="mt-0.5 text-[11px] text-slate-500">{rangeLabel}</p>
@@ -692,7 +700,6 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
               return (
                 <div
                   key={metric.label}
-                  title={metric.note}
                   style={{ animationDelay: `${index * 50}ms` }}
                   className="group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 p-4 soft-card soft-card-hover"
                 >
@@ -715,9 +722,12 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                   >
                     {available ? metric.value?.toLocaleString() : "N/A"}
                   </p>
-                  <p className="relative mt-1.5 truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                    {metric.label}
-                  </p>
+                  <div className="relative mt-1.5 flex items-center gap-1">
+                    <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                      {metric.label}
+                    </p>
+                    <FormulaHint label={metric.label} formula={metric.note} />
+                  </div>
                   {metric.subtitle && (
                     <p className="relative mt-0.5 truncate text-[9px] text-slate-400">
                       {metric.subtitle}

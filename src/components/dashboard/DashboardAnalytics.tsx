@@ -16,6 +16,7 @@ import {
 } from "recharts";
 import { BarChart3, ShieldCheck } from "lucide-react";
 import type { DashboardData, DeliveryRatioMetric, SalesPeriod } from "@/types";
+import FormulaHint from "@/components/ui/FormulaHint";
 import { formatMoney, RATIO_BAR_STYLES, SourceBadge } from "./dashboard-shared";
 
 const DELIVERY_PIE_COLORS = ["#10b981", "#f43f5e", "#f59e0b"];
@@ -299,7 +300,6 @@ export function DeliveryAnalytics({
               <div
                 key={ratio.label}
                 className="space-y-2"
-                title={ratio.note}
               >
                 <div className="flex items-center justify-between text-xs">
                   <span className="flex items-center gap-2 font-semibold text-slate-600">
@@ -309,6 +309,7 @@ export function DeliveryAnalytics({
                       }`}
                     />
                     {ratio.label}
+                    <FormulaHint label={ratio.label} formula={ratio.note} />
                   </span>
                   <span
                     className={`font-bold tabular-nums ${
