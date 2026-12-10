@@ -99,7 +99,13 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
 
       {data.missingCostProducts > 0 && (
         <div className="soft-card rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-[11px] text-amber-800">
-          {data.missingCostProducts} product(s) have no cost data. Their revenue is excluded from profit and coverage.
+          {data.missingCostProducts} product(s) have no cost data, so net profit
+          may be overstated.{" "}
+          {data.productRows
+            .filter((row) => !row.costKnown)
+            .slice(0, 3)
+            .map((row) => row.name)
+            .join(", ")}
         </div>
       )}
 
