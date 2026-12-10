@@ -34,7 +34,6 @@ export default function CourierAddView({
   const [bulkErrors, setBulkErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [bulkSaving, setBulkSaving] = useState(false);
-  const [error, setError] = useState("");
   const [resultMessage, setResultMessage] = useState("");
 
   const setField = <K extends keyof typeof form>(
@@ -57,7 +56,6 @@ export default function CourierAddView({
 
   const submitSingle = async () => {
     setSaving(true);
-    setError("");
     setResultMessage("");
 
     try {
@@ -83,7 +81,7 @@ export default function CourierAddView({
       });
       router.refresh();
     } catch (requestError) {
-      setError(
+      toast.error(
         getErrorMessage(requestError, "Parcel could not be booked."),
       );
     } finally {
@@ -96,7 +94,6 @@ export default function CourierAddView({
     if (chosen.length === 0) return;
 
     setBulkSaving(true);
-    setError("");
     setResultMessage("");
     setBulkErrors({});
 
@@ -148,7 +145,6 @@ export default function CourierAddView({
       router.refresh();
     } catch (requestError) {
       const message = getErrorMessage(requestError, "Bulk booking failed.");
-      setError(message);
       setBulkErrors(
         Object.fromEntries(chosen.map((order) => [order.number, message])),
       );
@@ -177,12 +173,6 @@ export default function CourierAddView({
           Book a single parcel or bulk-book confirmed WooCommerce orders to SteadFast.
         </p>
       </div>
-
-      {error && (
-        <Card className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 shadow-none">
-          {error}
-        </Card>
-      )}
 
       {resultMessage && (
         <Card className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 shadow-none">
