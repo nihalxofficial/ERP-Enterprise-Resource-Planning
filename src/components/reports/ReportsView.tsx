@@ -5,7 +5,13 @@ import { useRouter } from "next/navigation";
 import {
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -14,10 +20,13 @@ import {
 import {
   CheckCircle2,
   Download,
+  PackageCheck,
+  Percent,
   RefreshCw,
-  Repeat2,
   RotateCcw,
   ScanLine,
+  ShoppingBag,
+  TrendingUp,
   Wallet,
   XCircle,
 } from "lucide-react";
@@ -49,6 +58,11 @@ export default function ReportsView({
     });
   };
 
+  const averageOrder =
+    initialData.totalOrders > 0
+      ? initialData.totalSales / initialData.totalOrders
+      : 0;
+
   const exportCsv = () => {
     const rows: Array<Array<string | number>> = [
       ["Commerce ERP Report"],
@@ -61,6 +75,7 @@ export default function ReportsView({
       ["Summary", "Value"],
       ["Total Sales", initialData.totalSales],
       ["Total Orders", initialData.totalOrders],
+      ["Average Order", averageOrder],
       ["Delivery Success Rate (%)", initialData.courierStats.successRate],
       ["Cancel Ratio (%)", initialData.courierStats.cancelRate],
       [],
@@ -121,24 +136,58 @@ export default function ReportsView({
       iconClass: "bg-indigo-50 text-indigo-600",
     },
     {
-      label: "Delivery Success Rate",
-      value:
-        initialData.courierStats.successRate !== null
-          ? `${initialData.courierStats.successRate}%`
-          : "—",
-      hint: `${initialData.courierStats.delivered} delivered`,
-      formula: "SteadFast delivered / (delivered + partial + cancelled) × 100.",
+      label: "Total Orders",
+      value: initialData.totalOrders.toLocaleString("en-US"),
+      hint: initialData.rangeLabel,
+      formula: "WooCommerce orders in the range (sales report).",
+      Icon: ShoppingBag,
+      iconClass: "bg-sky-50 text-sky-600",
+    },
+    {
+      label: "Average Order",
+      value: formatMoney(averageOrder, initialData.currencySymbol),
+      hint: "Sales / orders",
+      formula: "Total sales ÷ total orders.",
+      Icon: TrendingUp,
+      iconClass: "bg-emerald-50 text-emerald-600",
+    },
+    {
+      label: "Delivered",
+      value: initialData.courierStats.delivered.toLocaleString("en-US"),
+      hint: "SteadFast range",
+      formula: "SteadFast delivered parcels in the selected range.",
       Icon: CheckCircle2,
       iconClass: "bg-emerald-50 text-emerald-600",
     },
     {
+      label: "Partial Delivery",
+      value: initialData.courierStats.partial.toLocaleString("en-US"),
+      hint: "SteadFast range",
+      formula: "SteadFast partial deliveries in the selected range.",
+      Icon: PackageCheck,
+      iconClass: "bg-amber-50 text-amber-600",
+    },
+    {
+      label: "Cancelled",
+      value: initialData.courierStats.cancelled.toLocaleString("en-US"),
+      hint: "SteadFast range",
+      formula: "SteadFast cancelled parcels in the selected range.",
+      Icon: XCircle,
+      iconClass: "bg-rose-50 text-rose-600",
+    },
+    {
+      label: "Delivery Success Rate",
+      value: `${initialData.courierStats.successRate}%`,
+      hint: `${initialData.courierStats.delivered} delivered`,
+      formula: "Delivered ÷ (delivered + partial + cancelled) × 100.",
+      Icon: Percent,
+      iconClass: "bg-emerald-50 text-emerald-600",
+    },
+    {
       label: "Cancel Ratio",
-      value:
-        initialData.courierStats.cancelRate !== null
-          ? `${initialData.courierStats.cancelRate}%`
-          : "—",
+      value: `${initialData.courierStats.cancelRate}%`,
       hint: `${initialData.courierStats.cancelled} cancelled`,
-      formula: "SteadFast cancelled / (delivered + partial + cancelled) × 100.",
+      formula: "Cancelled ÷ (delivered + partial + cancelled) × 100.",
       Icon: XCircle,
       iconClass: "bg-rose-50 text-rose-600",
     },
@@ -146,32 +195,31 @@ export default function ReportsView({
       label: "Return Requests",
       value: initialData.courierStats.returnRequestsCount.toLocaleString("en-US"),
       hint: "SteadFast active queue",
-      formula: "Active return requests from SteadFast /get_return_requests.",
+      formula: "Active return requests from /get_return_requests.",
       Icon: RotateCcw,
       iconClass: "bg-amber-50 text-amber-600",
     },
     {
-      label: "Exchange + Reschedule",
-      value: String(
-        initialData.operationStats.exchangeCount +
-          initialData.operationStats.rescheduleCount,
-      ),
-      hint: `${initialData.operationStats.exchangeCount} exchange · ${initialData.operationStats.rescheduleCount} reschedule`,
-      formula: "Reminder counts by type in the selected range.",
-      Icon: Repeat2,
-      iconClass: "bg-sky-50 text-sky-600",
-    },
-    {
-      label: "Barcode Return Ratio",
-      value:
-        initialData.operationStats.barcodeReturnRatio !== null
-          ? `${initialData.operationStats.barcodeReturnRatio}%`
-          : "—",
-      hint: `${initialData.operationStats.receivedCount} received · ${formatMoney(initialData.operationStats.returnChargeTotal, initialData.currencySymbol)} charges`,
-      formula: "Received scans with a return charge / all received scans × 100.",
+      label: "Received Parcels",
+      value: initialData.operationStats.receivedCount.toLocaleString("en-US"),
+      hint: `${formatMoney(initialData.operationStats.returnChargeTotal, initialData.currencySymbol)} charges`,
+      formula: "Received scans in range; charges sum the Return expenses.",
       Icon: ScanLine,
-      iconClass: "bg-amber-50 text-amber-600",
+      iconClass: "bg-indigo-50 text-indigo-600",
     },
+  ];
+
+  const courierPieData = [
+    { name: "Delivered", value: initialData.courierStats.delivered, color: "#10b981" },
+    { name: "Partial", value: initialData.courierStats.partial, color: "#f59e0b" },
+    { name: "Cancelled", value: initialData.courierStats.cancelled, color: "#f43f5e" },
+    { name: "Pending", value: initialData.courierStats.pending, color: "#6366f1" },
+  ];
+
+  const operationsData = [
+    { name: "Exchange", value: initialData.operationStats.exchangeCount },
+    { name: "Reschedule", value: initialData.operationStats.rescheduleCount },
+    { name: "Received", value: initialData.operationStats.receivedCount },
   ];
 
   return (
@@ -216,7 +264,7 @@ export default function ReportsView({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {stats.map(({ label, value, hint, formula, Icon, iconClass }) => (
           <StatCard
             key={label}
@@ -300,26 +348,108 @@ export default function ReportsView({
             />
           </div>
 
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={courierPieData}
+                  dataKey="value"
+                  nameKey="name"
+                  innerRadius={48}
+                  outerRadius={78}
+                  paddingAngle={2}
+                >
+                  {courierPieData.map((entry) => (
+                    <Cell key={entry.name} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: 12,
+                    border: "1px solid #e2e8f0",
+                    fontSize: 11,
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: 10 }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5 lg:col-span-2">
+          <div className="mb-4 flex items-center gap-2">
+            <h2 className="text-sm font-bold text-slate-900">Operations</h2>
+            <FormulaHint
+              label="Operations"
+              formula="Exchange, reschedule and received counts in the selected range."
+            />
+          </div>
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={operationsData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fill: "#64748b", fontSize: 11 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fill: "#64748b", fontSize: 11 }}
+                  axisLine={false}
+                  tickLine={false}
+                  allowDecimals={false}
+                />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: 12,
+                    border: "1px solid #e2e8f0",
+                    fontSize: 11,
+                  }}
+                />
+                <Bar dataKey="value" fill="#6366f1" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5">
+          <div className="mb-4 flex items-center gap-2">
+            <h2 className="text-sm font-bold text-slate-900">Returns &amp; COD</h2>
+            <FormulaHint
+              label="Returns & COD"
+              formula="Received scans, return charges, barcode return ratio and active return requests."
+            />
+          </div>
           <div className="space-y-3 text-xs">
             <div className="flex justify-between rounded-lg bg-slate-50 px-3 py-2.5">
-              <span className="text-slate-600">Total Booked</span>
-              <span className="font-bold text-slate-900">{initialData.courierStats.total}</span>
-            </div>
-            <div className="flex justify-between rounded-lg bg-emerald-50 px-3 py-2.5">
-              <span className="text-emerald-700">Delivered</span>
-              <span className="font-bold text-emerald-800">{initialData.courierStats.delivered}</span>
-            </div>
-            <div className="flex justify-between rounded-lg bg-amber-50 px-3 py-2.5">
-              <span className="text-amber-700">Partial</span>
-              <span className="font-bold text-amber-800">{initialData.courierStats.partial}</span>
+              <span className="text-slate-600">Received parcels</span>
+              <span className="font-bold text-slate-900">
+                {initialData.operationStats.receivedCount}
+              </span>
             </div>
             <div className="flex justify-between rounded-lg bg-rose-50 px-3 py-2.5">
-              <span className="text-rose-700">Cancelled</span>
-              <span className="font-bold text-rose-800">{initialData.courierStats.cancelled}</span>
+              <span className="text-rose-700">Return charges</span>
+              <span className="font-bold text-rose-800">
+                {formatMoney(
+                  initialData.operationStats.returnChargeTotal,
+                  initialData.currencySymbol,
+                )}
+              </span>
+            </div>
+            <div className="flex justify-between rounded-lg bg-amber-50 px-3 py-2.5">
+              <span className="text-amber-700">Barcode return ratio</span>
+              <span className="font-bold text-amber-800">
+                {initialData.operationStats.barcodeReturnRatio}%
+              </span>
             </div>
             <div className="flex justify-between rounded-lg bg-indigo-50 px-3 py-2.5">
-              <span className="text-indigo-700">Pending</span>
-              <span className="font-bold text-indigo-800">{initialData.courierStats.pending}</span>
+              <span className="text-indigo-700">Active return requests</span>
+              <span className="font-bold text-indigo-800">
+                {initialData.courierStats.returnRequestsCount}
+              </span>
             </div>
           </div>
         </div>
