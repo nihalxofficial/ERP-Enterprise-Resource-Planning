@@ -158,7 +158,7 @@ cd erp-server &amp;&amp; npm run dev</code></pre><p>Frontend: <code>http://local
       S("Active Returns vs parcel states", `<p><strong>Active Returns</strong> counts SteadFast return requests on the latest <code>GET /get_return_requests</code> page whose status is <code>pending</code>, <code>approved</code> or <code>processing</code>. The <strong>Parcel States Summary</strong> row “Return Requests” is different: it counts parcels currently in SteadFast’s <code>return_requests</code> parcel state. A newly created return request can stay <code>pending</code> while the parcel remains in its previous state, so the two numbers may differ.</p>`),
       S("COD processing completion", `<p>The <strong>COD Processing</strong> card is the live queue of delivered parcels whose COD is still being settled. A payout row in <strong>Accounts → Settlements</strong> is the definitive “COD processing complete” signal for the parcels included in that payout. The ERP does not send an automatic notification for a new payout; the daily reconcile only updates <code>CourierBooking.lastStatus</code> and Woo metadata.</p>`),
       S("Range and refresh", `<p>Range selection updates URL params; the server page refetches. Refresh re-renders the server page. No client-side financial calculation is used.</p>`),
-      S("Moved to Reports", `<p>Top Products, Top Customers, Sales Analytics and Delivery Analytics now live on the Reports page. The Dashboard keeps the KPI cards, order overview, stock health, recent orders, SteadFast overview and reminders.</p>`),
+      
       S("Dependencies", `<p>Revenue and order cards depend on Woo. Courier cards depend on SteadFast. Reminders depend on the ERP database. Profit depends on product costs and expenses.</p>`),
       S("Failure behavior", `<p>External API warnings are shown in the page. Customer/order pages remain available if one source fails. Auto-book/status synchronization is separate and may be delayed.</p>`),
     ]),
@@ -346,7 +346,7 @@ cd erp-server &amp;&amp; npm run dev</code></pre><p>Frontend: <code>http://local
 
     employees: page("Employees", "Admin user account list, profile editing and role management; attendance/tasks are permission-aware subpages.", "Workspace", [
       S("Table", `<p>Name/email, role, status, department, joined, last login and profile action.</p>`),
-      S("Toolbar", `<p>Search is top-left; role/status filters and sort are top-right, matching the other tables. Pagination is backend-driven.</p>`),
+      
       S("Last login", `<p>Recorded on every sign-in through a Better Auth session-create hook; older logins fall back to the latest session time. Accounts that never signed in show “—”.</p>`),
       S("Role management", `<p>Admins change user ↔ employee. Admin accounts and self-role changes are locked. New registrations are <code>user</code>.</p>`),
       S("Profile edit", `<p>Edit name, phone, department, designation, employee code and active/suspended status. Admin profiles are protected.</p>`),
