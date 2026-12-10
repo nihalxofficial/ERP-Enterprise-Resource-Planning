@@ -11,6 +11,18 @@ export const auth = betterAuth({
     enabled: true,
   },
   plugins: [jwt()],
+  databaseHooks: {
+    session: {
+      create: {
+        after: async (session) => {
+          await prisma.user.update({
+            where: { id: session.userId },
+            data: { lastLoginAt: new Date() },
+          });
+        },
+      },
+    },
+  },
   user: {
     additionalFields: {
       role: {

@@ -202,24 +202,25 @@ export default function EmployeesView({
 
       <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">
         <div className="border-b border-slate-100 px-5 py-4">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <SearchField
-                aria-label="Search users"
-                className="w-64"
-                value={search}
-                onChange={setSearch}
-                onSubmit={(value) =>
-                  navigate({ ...filters, q: value.trim(), page: 1 })
-                }
-                onClear={() => navigate({ ...filters, q: "", page: 1 })}
-              >
-                <SearchField.Group>
-                  <SearchField.SearchIcon />
-                  <SearchField.Input placeholder="Name, email, phone, code…" />
-                  <SearchField.ClearButton />
-                </SearchField.Group>
-              </SearchField>
+              aria-label="Search users"
+              className="w-full sm:w-64"
+              value={search}
+              onChange={setSearch}
+              onSubmit={(value) =>
+                navigate({ ...filters, q: value.trim(), page: 1 })
+              }
+              onClear={() => navigate({ ...filters, q: "", page: 1 })}
+            >
+              <SearchField.Group>
+                <SearchField.SearchIcon />
+                <SearchField.Input placeholder="Name, email, phone, code…" />
+                <SearchField.ClearButton />
+              </SearchField.Group>
+            </SearchField>
 
+            <div className="flex flex-wrap items-center gap-2">
               <FilterSelect
                 hideLabel
                 label="Filter role"
@@ -262,6 +263,7 @@ export default function EmployeesView({
                 }
               />
             </div>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
