@@ -73,6 +73,7 @@ export interface SteadfastCreateOrderInput {
   note?: string;
   orderId?: number;
   originalInvoice?: string;
+  force?: boolean;
 }
 
 export interface SteadfastCreateOrderResult {

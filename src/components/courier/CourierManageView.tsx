@@ -4,12 +4,17 @@ import { useState } from "react";
 import { Card, Chip, Input, Label, TextArea, TextField } from "@heroui/react";
 import { ArrowLeft, Pencil, Search, Send } from "lucide-react";
 import Button from "@/components/ui/Button";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { resendSteadfastOrder } from "@/lib/action/courier";
 import { loadOrderDetail, updateOrder } from "@/lib/action/orders";
 import { getErrorMessage } from "@/lib/core/errors";
 import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
-import type { OrderDetail, WooOrderStatus } from "@/types";
+import type {
+  OrderDetail,
+  SteadfastCreateOrderInput,
+  WooOrderStatus,
+} from "@/types";
 
 interface EditableOrder {
   id: number;
@@ -34,6 +39,8 @@ export default function CourierManageView() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [resending, setResending] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmMessage, setConfirmMessage] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -116,29 +123,39 @@ export default function CourierManageView() {
     }
   };
 
-  const resendParcel = async () => {
+  const runResend = async (force: boolean) => {
     if (!order) return;
+    const current = order;
     setResending(true);
     setError("");
     setSuccess("");
 
+    const input: SteadfastCreateOrderInput = {
+      invoice: `${current.number}-R-${Date.now().toString().slice(-6)}`,
+      orderId: current.id,
+      originalInvoice: current.number,
+      recipientName:
+        `${current.firstName} ${current.lastName}`.trim() || "Customer",
+      recipientPhone: current.phone,
+      recipientAddress: [current.address, current.city, current.state]
+        .filter(Boolean)
+        .join(", "),
+      codAmount: current.total,
+      note: current.note,
+      force,
+    };
+
     try {
-      const result = await resendSteadfastOrder({
-        invoice: `${order.number}-R-${Date.now().toString().slice(-6)}`,
-        orderId: order.id,
-        originalInvoice: order.number,
-        recipientName:
-          `${order.firstName} ${order.lastName}`.trim() || "Customer",
-        recipientPhone: order.phone,
-        recipientAddress: [order.address, order.city, order.state]
-          .filter(Boolean)
-          .join(", "),
-        codAmount: order.total,
-        note: order.note,
-      });
+      const outcome = await resendSteadfastOrder(input);
+
+      if (outcome.status === "needs-confirmation") {
+        setConfirmMessage(outcome.message);
+        setConfirmOpen(true);
+        return;
+      }
 
       setSuccess(
-        `Parcel resent! New Consignment ID: ${result.consignmentId} · Tracking: ${result.trackingCode}`,
+        `Parcel resent! New Consignment ID: ${outcome.result.consignmentId} · Tracking: ${outcome.result.trackingCode}`,
       );
     } catch (requestError) {
       setError(
@@ -147,6 +164,10 @@ export default function CourierManageView() {
     } finally {
       setResending(false);
     }
+  };
+
+  const resendParcel = () => {
+    void runResend(false);
   };
 
   return (
@@ -337,6 +358,23 @@ export default function CourierManageView() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Previous parcel still active"
+        description={
+          confirmMessage ||
+          "The previous parcel has not returned yet. Resend anyway?"
+        }
+        confirmLabel="Resend anyway"
+        status="warning"
+        busy={resending}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={() => {
+          setConfirmOpen(false);
+          void runResend(true);
+        }}
+      />
     </div>
   );
 }

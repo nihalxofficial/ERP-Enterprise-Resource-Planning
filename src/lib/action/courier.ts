@@ -1,7 +1,12 @@
 "use server";
 
 import { getSteadfastTrackingStatus } from "@/lib/api/courier";
-import { backendFetch, backendMutation } from "@/lib/core/server";
+import {
+  backendFetch,
+  backendMutation,
+  backendMutationOutcome,
+} from "@/lib/core/server";
+import { createSafeError } from "@/lib/core/errors";
 import type {
   SteadfastTrackingResult,
   SteadfastCreateOrderInput,
@@ -50,14 +55,31 @@ export async function createSteadfastOrder(
   );
 }
 
+// The previous parcel may still be active (delivered, cancelled or returned is
+// not yet final). Instead of a hard block, the server asks for confirmation;
+// the caller re-sends with `force: true` after the admin confirms.
+export type SteadfastResendOutcome =
+  | { status: "ok"; result: SteadfastCreateOrderResult }
+  | { status: "needs-confirmation"; message: string };
+
 export async function resendSteadfastOrder(
   input: SteadfastCreateOrderInput,
-): Promise<SteadfastCreateOrderResult> {
-  return backendMutation<SteadfastCreateOrderResult>(
+): Promise<SteadfastResendOutcome> {
+  const outcome = await backendMutationOutcome<SteadfastCreateOrderResult>(
     "/courier/resend",
     input,
     "POST",
   );
+
+  if (outcome.ok) {
+    return { status: "ok", result: outcome.data };
+  }
+
+  if (outcome.status === 409 && outcome.code === "ACTIVE_PARCEL") {
+    return { status: "needs-confirmation", message: outcome.message };
+  }
+
+  throw createSafeError(outcome.message, { status: outcome.status });
 }
 
 export async function createSteadfastBulkOrders(

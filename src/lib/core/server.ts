@@ -106,3 +106,54 @@ export async function backendMutation<T>(
   );
   return response.data;
 }
+
+// Like backendMutation, but returns the outcome instead of throwing on an
+// expected non-OK response, so a caller can branch on a structured `code`
+// (for example a confirmation gate) before deciding to surface an error.
+export async function backendMutationOutcome<T>(
+  path: string,
+  data: unknown = null,
+  method: "POST" | "PATCH" | "PUT" | "DELETE" = "POST",
+): Promise<
+  | { ok: true; data: T }
+  | { ok: false; status: number; message: string; code?: string }
+> {
+  const token = await getToken();
+  if (!token) redirect("/auth/login");
+
+  const response = await fetch(erpServerUrl(path), {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: data === null ? undefined : JSON.stringify(data),
+    cache: "no-store",
+    signal: AbortSignal.timeout(35_000),
+  });
+
+  if (response.status === 401) redirect("/auth/login");
+
+  const payload = (await response.json().catch(() => null)) as unknown;
+  const record =
+    payload && typeof payload === "object"
+      ? (payload as Record<string, unknown>)
+      : {};
+
+  if (response.ok) {
+    return { ok: true, data: record.data as T };
+  }
+
+  const details =
+    record.details && typeof record.details === "object"
+      ? (record.details as Record<string, unknown>)
+      : {};
+
+  return {
+    ok: false,
+    status: response.status,
+    message:
+      messageFrom(record) || `Request failed (HTTP ${response.status}).`,
+    code: typeof details.code === "string" ? details.code : undefined,
+  };
+}
