@@ -22,7 +22,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       label: "Revenue",
       value: formatMoney(data.revenue, data.currencySymbol),
       hint: data.range.label,
-      formula: "WooCommerce sales report total_sales.",
+      formula: "Delivered (completed) order total in range, minus refunds.",
       Icon: Wallet,
       iconClass: "bg-indigo-50 text-indigo-600",
     },
@@ -30,7 +30,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       label: "Orders",
       value: data.orders.toLocaleString("en-US"),
       hint: data.range.label,
-      formula: "WooCommerce sales report total_orders.",
+      formula: "Delivered (completed) orders in range.",
       Icon: ShoppingBag,
       iconClass: "bg-sky-50 text-sky-600",
     },
@@ -46,7 +46,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       label: "Product Revenue",
       value: formatMoney(data.productRevenue, data.currencySymbol),
       hint: "Line items scanned",
-      formula: "Sum of scanned order line-item totals.",
+      formula: "Sum of line-item totals for delivered (completed) orders in range.",
       Icon: Wallet,
       iconClass: "bg-amber-50 text-amber-600",
     },
@@ -57,7 +57,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-xl font-extrabold tracking-tight text-slate-900">Revenue</h1>
-          <p className="mt-0.5 text-[11px] text-slate-500">WooCommerce sales for {data.range.label.toLowerCase()}.</p>
+          <p className="mt-0.5 text-[11px] text-slate-500">Delivered order revenue, COGS and monthly trend for {data.range.label.toLowerCase()}.</p>
         </div>
         <AccountsRangeTabs active={data.range.key} basePath="/accounts/revenue" />
       </div>
