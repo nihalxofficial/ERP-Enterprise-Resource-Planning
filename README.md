@@ -30,12 +30,12 @@ The frontend acts strictly as a presentation and interaction layer: all data agg
 - **Order Management:** Searchable and filterable order ledger, order creation, customer/status editing, internal & customer-facing order notes, bulk status updates, and automated courier dispatch triggers.
 - **Products & Inventory:** Catalog management for simple and variable products (dynamic attributes, batch variation creation, per-variation pricing/stock/SKU/images), category management, bulk stock & status operations, complete stock movement audit history, and return-to-stock restocking.
 - **Customer Directory:** Aggregated buyer profiles with repeat-buyer and cancellation segmentation, order timelines, internal customer notes, and courier delivery/cancellation risk insights.
-- **Courier Operations:** Parcel booking (single & bulk), live parcel tracking, return and pickup request management, order edit & resend workflows, delivery reminders, and barcode scan-to-receive tracking.
-- **Accounts & Reports:** Revenue vs. Cost of Goods Sold (COGS) profit analysis, expense ledger, courier settlements, and operational performance reports.
+- **Courier Operations:** Parcel booking (single & bulk, COD capped server-side to the unpaid balance), live parcel tracking, return and pickup request management, order edit & resend under a per-order lock, delivery reminders, and barcode scan-to-receive that feeds Return Restock whatever the Woo status.
+- **Accounts & Reports:** Payout-based cash net profit (SteadFast net payouts + gross wallet receipts − refunds once − delivered product cost − other expenses), revenue/COGS analysis, expense ledger, courier settlements with all payout pages synced, and operational performance reports.
 - **Team & Operations:** Employee directory, attendance check-in/check-out tracking, and task assignment workflows.
 - **Administration & Settings:**
   - **Platform Integrations:** Configure store & courier platform credentials with masked secret inputs, show/hide toggles, live connection ping tests, and connect/disconnect controls.
-  - **Backup & Restore:** Create compressed database snapshots, configure daily/weekly automatic backup schedules with retention limits, download portable `.json` backups, and restore snapshots safely.
+  - **Backup & Restore:** Create compressed database snapshots, configure daily/weekly automatic backup schedules with retention limits, download portable encrypted `.json.enc` backups, and restore snapshots safely.
   - **Role Permissions:** Granular 32-permission matrix controlling module and action access across roles.
   - **Activity Log:** Searchable audit trail recording operational and administrative mutations.
   - **Password Management:** Self-service password update page for signed-in admins and employees, validating password strength and automatically revoking other active sessions.
