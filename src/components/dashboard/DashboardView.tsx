@@ -67,6 +67,8 @@ const SF_METRIC_ICONS: Record<
   "Current Balance": Wallet,
   "In Transit": Truck,
   "Active Returns": RotateCcw,
+  "Net Profit": TrendingUp,
+  Receivable: Wallet,
 };
 
 function StoreOverview({
@@ -645,7 +647,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
 
       <StoreOverview
         orderOverview={data.orderOverview}
-        financial={data.financial}
+        financial={data.financial.filter((item) => item.source === "woo")}
         currencySymbol={data.currencySymbol}
       />
 
@@ -683,8 +685,19 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
           </div>
 
           {/* Steadfast Metrics Cards */}
-<div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {data.steadfastMetrics.map((metric, index) => {
+<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {[
+              ...data.steadfastMetrics,
+              ...data.financial
+                .filter((item) => item.source === "sf")
+                .map((item) => ({
+                  label: item.label,
+                  value: item.amount,
+                  subtitle: item.subtitle,
+                  note: item.note,
+                  tone: "indigo" as MetricTone,
+                })),
+            ].map((metric, index) => {
               const style = TONE_STYLES[metric.tone];
               const available = metric.value !== null;
               const Icon = SF_METRIC_ICONS[metric.label] ?? ShoppingBag;
