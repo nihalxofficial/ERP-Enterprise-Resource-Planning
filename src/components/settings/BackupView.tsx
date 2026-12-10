@@ -233,7 +233,7 @@ export default function BackupView({
           <input
             ref={fileInputRef}
             type="file"
-            accept=".json,application/json"
+            accept=".json,.enc,application/json"
             onChange={handleFileSelected}
             className="hidden"
           />
