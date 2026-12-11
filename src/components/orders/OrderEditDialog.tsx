@@ -15,6 +15,7 @@ import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { refundOrder, updateOrder } from "@/lib/action/orders";
+import { createSteadfastOrder } from "@/lib/action/courier";
 import { getErrorMessage } from "@/lib/core/errors";
 import { BD_STATE_OPTIONS, toBdStateCode } from "@/lib/bd-districts";
 import { formatMoney } from "@/lib/format";
@@ -26,17 +27,11 @@ interface OrderEditDialogProps {
   order: OrderDetail | null;
   loading: boolean;
   onClose: () => void;
-  onSaved: () => void;
+  onUpdated?: (order?: OrderDetail) => void;
 }
 
-export default function OrderEditDialog({
-  open,
-  order,
-  loading,
-  onClose,
-  onSaved,
-}: OrderEditDialogProps) {
-const [form, setForm] = useState(() => ({
+function buildForm(order: OrderDetail | null) {
+  return {
     status: order?.status ?? "pending",
     firstName: order?.firstName ?? "",
     lastName: order?.lastName ?? "",
@@ -50,14 +45,28 @@ const [form, setForm] = useState(() => ({
     postcode: order?.postcode ?? "",
     country: "Bangladesh",
     customerNote: order?.customerNote ?? "",
-  }));
-const [saving, setSaving] = useState(false);
+  };
+}
+
+export default function OrderEditDialog({
+  open,
+  order,
+  loading,
+  onClose,
+  onUpdated,
+}: OrderEditDialogProps) {
+  const [saved, setSaved] = useState<OrderDetail | null>(order);
+  const [form, setForm] = useState(() => buildForm(order));
+  const [saving, setSaving] = useState(false);
+  const [booking, setBooking] = useState(false);
   const [error, setError] = useState("");
   const [refundAmount, setRefundAmount] = useState(() =>
     order ? String(Math.max(0, order.total - order.refundedTotal)) : "",
   );
   const [refundReason, setRefundReason] = useState("");
   const [refunding, setRefunding] = useState(false);
+
+  const dirty = JSON.stringify(form) !== JSON.stringify(buildForm(saved));
 
   const setField = (key: keyof typeof form, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -74,12 +83,17 @@ const [saving, setSaving] = useState(false);
     setError("");
 
     try {
-      await updateOrder(order.id, {
+      const updated = await updateOrder(order.id, {
         ...form,
         status: form.status as WooOrderStatus,
       });
-      toast.success("Order updated.");
-      onSaved();
+      setSaved(updated);
+      setForm(buildForm(updated));
+      setRefundAmount(
+        String(Math.max(0, updated.total - updated.refundedTotal)),
+      );
+      toast.success("Saved to WooCommerce.");
+      onUpdated?.(updated);
     } catch (requestError) {
       const message = getErrorMessage(
         requestError,
@@ -89,6 +103,70 @@ const [saving, setSaving] = useState(false);
       toast.error(message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const createBooking = async () => {
+    if (!saved) return;
+
+    if (dirty) {
+      toast.error("Save to WooCommerce first, then create the booking.");
+      return;
+    }
+    if (saved.status !== "processing") {
+      toast.warning("Only processing orders can be booked. Set status to Processing and save first.");
+      return;
+    }
+    if (saved.courier.consignmentId || saved.courier.trackingCode) {
+      toast.info(
+        `Already booked${saved.courier.consignmentId ? `: ${saved.courier.consignmentId}` : ""}.`,
+      );
+      return;
+    }
+
+    setBooking(true);
+    try {
+      const address = [
+        saved.address1,
+        saved.address2,
+        saved.city,
+        saved.state,
+        saved.postcode,
+        saved.country,
+      ]
+        .filter(Boolean)
+        .join(", ");
+
+      const result = await createSteadfastOrder({
+        invoice: saved.number,
+        orderId: saved.id,
+        originalInvoice: saved.number,
+        recipientName: saved.customerName || "Customer",
+        recipientPhone: saved.phone,
+        recipientAddress: address,
+        codAmount: saved.codCap,
+        note: saved.customerNote,
+      });
+
+      const next: OrderDetail = {
+        ...saved,
+        courier: {
+          consignmentId: String(result.consignmentId ?? ""),
+          trackingCode: result.trackingCode ?? "",
+          status: "booked",
+        },
+      };
+      setSaved(next);
+      toast.success(
+        `Parcel booked. Consignment ${result.consignmentId}${
+          result.trackingCode ? ` · ${result.trackingCode}` : ""
+        }.`,
+      );
+      onUpdated?.(next);
+    } catch (requestError) {
+      toast.error(getErrorMessage(requestError, "Booking failed."));
+    } finally {
+      setBooking(false);
     }
   };
 
@@ -110,7 +188,7 @@ const [saving, setSaving] = useState(false);
         reason: refundReason.trim() || undefined,
       });
       toast.success("Refund created through WooCommerce.");
-      onSaved();
+      onUpdated?.();
     } catch (requestError) {
       const message = getErrorMessage(
         requestError,
@@ -389,7 +467,16 @@ const [saving, setSaving] = useState(false);
 
           <Modal.Footer>
             <Button variant="tertiary" onClick={onClose}>
-              Cancel
+              Close
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              isPending={booking}
+              disabled={loading || !saved || dirty}
+              onClick={createBooking}
+            >
+              Create Booking
             </Button>
             <Button
               type="submit"
@@ -398,7 +485,7 @@ const [saving, setSaving] = useState(false);
               isPending={saving}
               disabled={loading || !order}
             >
-              Save changes
+              Save to WooCommerce
             </Button>
           </Modal.Footer>
         </Modal.Dialog>

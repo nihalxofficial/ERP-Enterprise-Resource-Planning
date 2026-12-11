@@ -549,10 +549,7 @@ export default function OrderDetailView({
         order={detail}
         loading={false}
         onClose={() => setEditOpen(false)}
-        onSaved={() => {
-          setEditOpen(false);
-          router.refresh();
-        }}
+        onUpdated={() => router.refresh()}
       />
     </div>
   );

@@ -357,9 +357,7 @@ export default function OrdersView({
           setEditOpen(false);
           setEditOrder(null);
         }}
-        onSaved={() => {
-          setEditOpen(false);
-          setEditOrder(null);
+        onUpdated={() => {
           refreshList();
         }}
       />
