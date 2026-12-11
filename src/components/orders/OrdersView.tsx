@@ -32,6 +32,7 @@ import type {
 
 const RANGE_OPTIONS = [
   { value: "today", label: "Today" },
+  { value: "yesterday", label: "Yesterday" },
   { value: "7days", label: "Last 7 days" },
   { value: "30days", label: "Last 30 days" },
   { value: "6months", label: "Last 6 months" },

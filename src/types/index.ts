@@ -56,6 +56,7 @@ interface IntegrationStatus {
 
 export type DashboardRangeKey =
   | "today"
+  | "yesterday"
   | "7days"
   | "30days"
   | "6months"
