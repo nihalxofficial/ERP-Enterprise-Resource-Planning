@@ -3,7 +3,7 @@ import DashboardLoading from "@/components/ui/DashboardLoading";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import OrderDetailView from "@/components/orders/OrderDetailView";
-import { getOrderDetail, getOrderTimeline } from "@/lib/api/orders";
+import { getOrderAssignments, getOrderDetail, getOrderTimeline } from "@/lib/api/orders";
 import { requirePermission } from "@/lib/core/session";
 import type { OrderDetail, OrderTimelineItem } from "@/types";
 
@@ -38,11 +38,20 @@ async function OrderDetailContent({
     notFound();
   }
 
-  const timeline = await getOrderTimeline(id).catch(
-    () => [] as OrderTimelineItem[],
-  );
+  const [timeline, assignments] = await Promise.all([
+    getOrderTimeline(id).catch(() => [] as OrderTimelineItem[]),
+    getOrderAssignments(id).catch(() => []),
+  ]);
+  const assigneeName =
+    assignments[0]?.assigneeName || assignments[0]?.assigneeId || "";
 
-  return <OrderDetailView detail={detail} timeline={timeline} />;
+  return (
+    <OrderDetailView
+      detail={detail}
+      timeline={timeline}
+      assigneeName={assigneeName}
+    />
+  );
 }
 
 export default function OrderDetailPage({

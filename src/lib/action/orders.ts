@@ -72,6 +72,23 @@ export async function updateAssignmentStatus(
   );
 }
 
+export interface BulkAssignRow {
+  id: number;
+  ok: boolean;
+  reason?: string;
+}
+
+export async function bulkAssignOrders(
+  ids: number[],
+  input: { assigneeId: string; assigneeName?: string; note?: string },
+): Promise<BulkAssignRow[]> {
+  return backendMutation<BulkAssignRow[]>(
+    "/orders/bulk-assign",
+    { ids, ...input },
+    "POST",
+  );
+}
+
 
 
 export async function createOrderNote(

@@ -125,9 +125,11 @@ function StatCard({
 export default function OrderDetailView({
   detail,
   timeline,
+  assigneeName = "",
 }: {
   detail: OrderDetail;
   timeline: OrderTimelineItem[];
+  assigneeName?: string;
 }) {
   const router = useRouter();
   const [note, setNote] = useState("");
@@ -235,6 +237,11 @@ export default function OrderDetailView({
                         : "Unpaid"}
                   </Chip.Label>
                 </Chip>
+                {assigneeName && (
+                  <Chip color="accent" size="sm" variant="soft">
+                    <Chip.Label>Assigned: {assigneeName}</Chip.Label>
+                  </Chip>
+                )}
               </div>
             </div>
 

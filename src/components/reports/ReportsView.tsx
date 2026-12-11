@@ -37,7 +37,11 @@ import {
   TopProducts,
 } from "@/components/dashboard/DashboardView";
 import { formatMoney } from "@/lib/format";
-import type { ReportRangeKey, ReportsData } from "@/types";
+import type {
+  EmployeePerformance,
+  ReportRangeKey,
+  ReportsData,
+} from "@/types";
 
 const RANGE_OPTIONS = [
   { value: "7days", label: "Last 7 days" },
@@ -48,8 +52,10 @@ const RANGE_OPTIONS = [
 
 export default function ReportsView({
   initialData,
+  performance = [],
 }: {
   initialData: ReportsData;
+  performance?: EmployeePerformance[];
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -418,34 +424,35 @@ export default function ReportsView({
             <thead className="bg-slate-50/80 text-[10px] uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-3 py-2 font-bold">Employee</th>
-                <th className="px-3 py-2 text-right font-bold">Assigned</th>
-                <th className="px-3 py-2 text-right font-bold">Completed</th>
+                <th className="px-3 py-2 text-right font-bold">Tasks</th>
+                <th className="px-3 py-2 text-right font-bold">Assignments</th>
                 <th className="px-3 py-2 text-right font-bold">Completion</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {initialData.employeePerformance.map((employee) => (
-                <tr key={employee.name}>
-                  <td className="px-3 py-2.5 font-semibold text-slate-800">
-                    {employee.name}
+              {performance.map((row) => (
+                <tr key={row.userId}>
+                  <td className="px-3 py-2.5">
+                    <p className="font-semibold text-slate-800">{row.name}</p>
+                    <p className="text-[10px] text-slate-400">{row.email}</p>
                   </td>
                   <td className="px-3 py-2.5 text-right text-slate-600">
-                    {employee.assigned}
+                    {row.tasksDone}/{row.tasksTotal}
                   </td>
                   <td className="px-3 py-2.5 text-right text-slate-600">
-                    {employee.completed}
+                    {row.assignmentsDone}/{row.assignmentsTotal}
                   </td>
                   <td className="px-3 py-2.5 text-right font-bold text-emerald-600">
-                    {employee.assigned > 0
-                      ? `${Math.round((employee.completed / employee.assigned) * 100)}%`
+                    {row.tasksTotal + row.assignmentsTotal > 0
+                      ? `${row.completionRate}%`
                       : "—"}
                   </td>
                 </tr>
               ))}
-              {initialData.employeePerformance.length === 0 && (
+              {performance.length === 0 && (
                 <tr>
                   <td colSpan={4} className="px-3 py-8 text-center text-slate-500">
-                    No assignment or task data for this range.
+                    No assignment or task data.
                   </td>
                 </tr>
               )}

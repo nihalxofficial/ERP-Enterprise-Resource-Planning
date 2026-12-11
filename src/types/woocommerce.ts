@@ -508,6 +508,19 @@ export interface OrderAssignmentView extends OrderAssignmentItem {
   orderStatus: string;
 }
 
+export interface EmployeePerformance {
+  userId: string;
+  name: string;
+  email: string;
+  tasksTotal: number;
+  tasksDone: number;
+  tasksPending: number;
+  assignmentsTotal: number;
+  assignmentsDone: number;
+  assignmentsPending: number;
+  completionRate: number;
+}
+
 export interface OrderTimelineItem {
   id: number;
   orderId: number;

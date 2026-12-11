@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { SearchField } from "@heroui/react";
+import { Input, Label, SearchField, TextField } from "@heroui/react";
 import {
   CheckCircle2,
   Clock,
@@ -21,6 +21,7 @@ import OrderStats from "./OrderStats";
 import OrdersTable from "./OrdersTable";
 import OrderEditDialog from "./OrderEditDialog";
 import {
+  bulkAssignOrders,
   bulkUpdateOrders,
   loadOrderDetail,
 } from "@/lib/action/orders";
@@ -116,6 +117,8 @@ export default function OrdersView({
   );
   const [bulkStatus, setBulkStatus] =
     useState<WooOrderStatus>("processing");
+  const [bulkAssigneeId, setBulkAssigneeId] = useState("");
+  const [bulkAssignNote, setBulkAssignNote] = useState("");
   const [bulkLoading, setBulkLoading] = useState(false);
 
   const navigate = (next: OrderListFilters) => {
@@ -183,6 +186,41 @@ export default function OrdersView({
       refreshList();
     } catch (requestError) {
       const message = getErrorMessage(requestError, "Bulk booking failed.");
+      setError(message);
+      toast.error(message);
+    } finally {
+      setBulkLoading(false);
+    }
+  };
+
+  const bulkAssign = async () => {
+    if (selectedIds.length === 0) return;
+    if (!bulkAssigneeId) {
+      toast.error("Select an employee to assign.");
+      return;
+    }
+
+    const employee = employees.find((item) => item.id === bulkAssigneeId);
+    setBulkLoading(true);
+    setError("");
+
+    try {
+      const results = await bulkAssignOrders(selectedIds, {
+        assigneeId: bulkAssigneeId,
+        assigneeName: employee?.name,
+        note: bulkAssignNote.trim() || undefined,
+      });
+      const ok = results.filter((row) => row.ok).length;
+      const failed = results.length - ok;
+
+      if (ok > 0) toast.success(`${ok} order(s) assigned.`);
+      if (failed > 0) toast.error(`${failed} assignment(s) failed.`);
+
+      setBulkAssignNote("");
+      setSelectedIds([]);
+      refreshList();
+    } catch (requestError) {
+      const message = getErrorMessage(requestError, "Bulk assign failed.");
       setError(message);
       toast.error(message);
     } finally {
@@ -363,6 +401,39 @@ export default function OrdersView({
                 onClick={() => setSelectedIds([])}
               >
                 Clear
+              </Button>
+
+              <span className="hidden h-5 w-px bg-indigo-200 sm:block" />
+
+              <FilterSelect
+                label="Assign to"
+                className="w-full sm:w-[170px]"
+                value={bulkAssigneeId}
+                options={[
+                  { value: "", label: "Select employee" },
+                  ...employees.map((employee) => ({
+                    value: employee.id,
+                    label: employee.name,
+                  })),
+                ]}
+                onChange={setBulkAssigneeId}
+              />
+
+              <TextField
+                name="bulkAssignNote"
+                value={bulkAssignNote}
+                onChange={setBulkAssignNote}
+              >
+                <Label>Assign note</Label>
+                <Input placeholder="Note for the employee" />
+              </TextField>
+
+              <Button
+                variant="secondary"
+                isPending={bulkLoading}
+                onClick={bulkAssign}
+              >
+                Assign
               </Button>
             </div>
           </div>
