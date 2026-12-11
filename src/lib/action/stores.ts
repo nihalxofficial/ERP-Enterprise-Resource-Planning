@@ -30,8 +30,10 @@ export interface StoreUpsertInput {
     enabled?: boolean;
   };
   steadfast?: {
+    name?: string;
     apiKey?: string;
     secretKey?: string;
+    webhookToken?: string;
     baseUrl?: string;
     autoBook?: boolean;
     enabled?: boolean;
@@ -64,6 +66,28 @@ export async function updateStore(
     `/stores/${id}`,
     input,
     "PATCH",
+  );
+  revalidateStorePaths();
+  return result;
+}
+
+export async function createStore(
+  input: StoreUpsertInput & { name: string },
+): Promise<StoreIntegrationItem> {
+  const result = await backendMutation<StoreIntegrationItem>(
+    "/stores",
+    input,
+    "POST",
+  );
+  revalidateStorePaths();
+  return result;
+}
+
+export async function activateStore(id: number): Promise<StoreIntegrationItem> {
+  const result = await backendMutation<StoreIntegrationItem>(
+    `/stores/${id}/activate`,
+    {},
+    "POST",
   );
   revalidateStorePaths();
   return result;

@@ -22,8 +22,11 @@ export interface StoreIntegrationItem {
   };
   steadfast: {
     apiKey: string;
+    name: string;
     hasSecretKey: boolean;
     secretKeyMasked: string;
+    hasWebhookToken: boolean;
+    webhookTokenMasked: string;
     baseUrl: string;
     autoBook: boolean;
     status: string;
