@@ -448,7 +448,7 @@ export default function OrdersView({
                 type="button"
                 aria-pressed={active}
                 onClick={() => changeStatus(value)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
                   active
                     ? "border-indigo-300 bg-indigo-50 text-indigo-700"
                     : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"

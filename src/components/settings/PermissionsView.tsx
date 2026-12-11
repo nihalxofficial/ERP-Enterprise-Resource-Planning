@@ -99,7 +99,7 @@ export default function PermissionsView({
                   key={user.id}
                   type="button"
                   onClick={() => setSelectedId(user.id)}
-                  className={`flex w-full items-start gap-2 border-b border-slate-100 px-4 py-3 text-left last:border-0 ${
+                  className={`flex w-full cursor-pointer items-start gap-2 border-b border-slate-100 px-4 py-3 text-left last:border-0 ${
                     active ? "bg-indigo-50/70" : "hover:bg-slate-50"
                   }`}
                 >
