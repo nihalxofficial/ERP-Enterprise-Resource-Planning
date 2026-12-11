@@ -104,6 +104,14 @@ interface CourierBookingRow {
   webhookStatus?: string;
 }
 
+export interface BookOrderResult {
+  id: number;
+  ok: boolean;
+  skipped?: boolean;
+  consignmentId?: string;
+  reason?: string;
+}
+
 export interface CourierBookingsPageData {
   balance: number | null;
   states: SteadfastParcelStates;

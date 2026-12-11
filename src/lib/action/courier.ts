@@ -8,6 +8,7 @@ import {
 } from "@/lib/core/server";
 import { createSafeError } from "@/lib/core/errors";
 import type {
+  BookOrderResult,
   SteadfastTrackingResult,
   SteadfastCreateOrderInput,
   SteadfastCreateOrderResult,
@@ -23,6 +24,14 @@ export async function lookupSteadfastTracking(
   query: string,
 ): Promise<SteadfastTrackingResult> {
   return getSteadfastTrackingStatus(mode, query);
+}
+
+export async function bookOrders(orderIds: number[]): Promise<BookOrderResult[]> {
+  return backendMutation<BookOrderResult[]>(
+    "/courier/book-orders",
+    { orderIds },
+    "POST",
+  );
 }
 
 export async function lookupSteadfastTrackingSafe(

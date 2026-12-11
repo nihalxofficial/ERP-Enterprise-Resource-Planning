@@ -14,6 +14,7 @@ import {
   bulkUpdateOrders,
   loadOrderDetail,
 } from "@/lib/action/orders";
+import { bookOrders } from "@/lib/action/courier";
 import { getErrorMessage } from "@/lib/core/errors";
 import {
   EDITABLE_ORDER_STATUS_OPTIONS,
@@ -87,6 +88,9 @@ export default function OrdersView({
 
 
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bookingErrors, setBookingErrors] = useState<Record<number, string>>(
+    {},
+  );
   const [bulkStatus, setBulkStatus] =
     useState<WooOrderStatus>("processing");
   const [bulkLoading, setBulkLoading] = useState(false);
@@ -124,6 +128,43 @@ export default function OrdersView({
       return;
     }
     navigate({ ...filters, page });
+  };
+
+  const bulkBook = async () => {
+    if (selectedIds.length === 0) return;
+
+    setBulkLoading(true);
+    setError("");
+    setBookingErrors({});
+
+    try {
+      const results = await bookOrders(selectedIds);
+      const errors: Record<number, string> = {};
+      let booked = 0;
+
+      for (const result of results) {
+        if (result.ok) {
+          booked += 1;
+        } else {
+          errors[result.id] = result.reason || "Booking failed.";
+        }
+      }
+
+      setBookingErrors(errors);
+      if (booked > 0) {
+        toast.success(`${booked} order(s) booked.`);
+      } else {
+        toast.error("No orders were booked.");
+      }
+      setSelectedIds([]);
+      refreshList();
+    } catch (requestError) {
+      const message = getErrorMessage(requestError, "Bulk booking failed.");
+      setError(message);
+      toast.error(message);
+    } finally {
+      setBulkLoading(false);
+    }
   };
 
   const applyBulkStatus = async () => {
@@ -287,6 +328,14 @@ export default function OrdersView({
               </Button>
 
               <Button
+                variant="secondary"
+                isPending={bulkLoading}
+                onClick={bulkBook}
+              >
+                Book Selected
+              </Button>
+
+              <Button
                 variant="tertiary"
                 onClick={() => setSelectedIds([])}
               >
@@ -341,6 +390,7 @@ export default function OrdersView({
           totalPages={data.totalPages}
           totalResults={data.totalResults}
           selectedIds={selectedIds}
+          bookingErrors={bookingErrors}
           onPageChange={changePage}
           onSelectionChange={setSelectedIds}
           onView={openDetail}

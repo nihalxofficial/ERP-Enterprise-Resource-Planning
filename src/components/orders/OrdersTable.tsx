@@ -30,6 +30,7 @@ interface OrdersTableProps {
   totalPages: number;
   totalResults: number;
   selectedIds: number[];
+  bookingErrors?: Record<number, string>;
   onPageChange: (page: number) => void;
   onSelectionChange: (ids: number[]) => void;
   onView: (id: number) => void;
@@ -45,6 +46,7 @@ export default function OrdersTable({
   totalPages,
   totalResults,
   selectedIds,
+  bookingErrors,
   onPageChange,
   onSelectionChange,
   onView,
@@ -128,6 +130,11 @@ export default function OrdersTable({
                     <span className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${statusClass(order.status)}`}>
                       {order.status.replace(/-/g, " ")}
                     </span>
+                    {bookingErrors?.[order.id] ? (
+                      <p className="mt-1 max-w-[200px] text-[10px] font-medium text-rose-600">
+                        {bookingErrors[order.id]}
+                      </p>
+                    ) : null}
                   </td>
                   <td className="px-4 py-3 text-right text-xs text-slate-600 tabular-nums">
                     {order.items}
