@@ -381,7 +381,7 @@ export default function OrdersView({
               />
 
               <Button
-                variant="primary"
+                variant="secondary"
                 isPending={bulkLoading}
                 onClick={applyBulkStatus}
               >
@@ -389,18 +389,11 @@ export default function OrdersView({
               </Button>
 
               <Button
-                variant="secondary"
+                variant="primary"
                 isPending={bulkLoading}
                 onClick={bulkBook}
               >
                 Book Selected
-              </Button>
-
-              <Button
-                variant="tertiary"
-                onClick={() => setSelectedIds([])}
-              >
-                Clear
               </Button>
 
               <span className="hidden h-5 w-px bg-indigo-200 sm:block" />
