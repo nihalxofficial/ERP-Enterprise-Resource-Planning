@@ -667,6 +667,9 @@ export default function StoresView({
   };
 
   const sfHost = [...stores].sort((a, b) => a.id - b.id)[0] ?? null;
+  const connectedStores = stores.filter(
+    (store) => store.woocommerce.status === "connected",
+  );
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -687,7 +690,7 @@ export default function StoresView({
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
-            Ecommerce stores · WooCommerce ({stores.length})
+            Ecommerce stores · WooCommerce ({connectedStores.length})
           </h2>
           <Button
             type="button"
@@ -701,10 +704,15 @@ export default function StoresView({
         </div>
 
         <div className="grid gap-5 xl:grid-cols-2">
-          {stores.map((store) => (
+          {connectedStores.map((store) => (
             <WooCard key={store.id} store={store} onUpdated={onUpdated} />
           ))}
         </div>
+        {connectedStores.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-slate-200 bg-white/60 px-4 py-6 text-center text-xs text-slate-500">
+            No connected Woo store yet. Use “Add Woo store” to connect one.
+          </p>
+        ) : null}
       </section>
 
       <section className="space-y-3">
