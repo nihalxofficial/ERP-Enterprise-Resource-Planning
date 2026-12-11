@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card, Chip, Input, Label, Modal, TextField } from "@heroui/react";
-import { ArrowLeft, ExternalLink, Info, RotateCcw, Search } from "lucide-react";
+import { ArrowLeft, Info, RotateCcw, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import {
@@ -286,6 +287,7 @@ export default function CourierReturnsView({
                 <thead>
                   <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
                     <th className="px-4 py-3 font-bold">Request</th>
+                    <th className="px-4 py-3 font-bold">Order</th>
                     <th className="px-4 py-3 font-bold">Consignment</th>
                     <th className="px-4 py-3 font-bold">Reason</th>
                     <th className="px-4 py-3 font-bold">Status</th>
@@ -304,6 +306,18 @@ export default function CourierReturnsView({
                         <td className="px-4 py-3 font-mono text-[11px] font-semibold text-slate-700">
                           #{item.id}
                         </td>
+                        <td className="px-4 py-3 font-mono text-xs font-semibold">
+                          {item.orderId ? (
+                            <Link
+                              href={`/orders/${item.orderId}`}
+                              className="text-indigo-600 hover:underline"
+                            >
+                              #{item.orderId}
+                            </Link>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
                         <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-800">
                           {item.consignmentId || "—"}
                         </td>
@@ -320,17 +334,6 @@ export default function CourierReturnsView({
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-1.5">
-                            {/^\d+$/.test(item.invoice ?? "") && (
-                              <Button
-                                size="sm"
-                                variant="tertiary"
-                                href={`/orders/${item.invoice}`}
-                                aria-label={`Open order ${item.invoice}`}
-                              >
-                                <ExternalLink className="h-3.5 w-3.5" />
-                                Order
-                              </Button>
-                            )}
                             <Button
                               size="sm"
                               variant="tertiary"

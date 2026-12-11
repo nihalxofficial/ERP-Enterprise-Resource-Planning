@@ -1,6 +1,7 @@
 "use client";
 
 import { Checkbox } from "@heroui/react";
+import Link from "next/link";
 import { Eye, Pencil, ShoppingBag } from "lucide-react";
 import Button from "@/components/ui/Button";
 import TablePagination from "@/components/ui/TablePagination";
@@ -108,9 +109,12 @@ export default function OrdersTable({
                     </Checkbox>
                   </td>
                   <td className="px-4 py-3">
-                    <span className="font-mono text-xs font-semibold text-indigo-700">
+                    <Link
+                      href={`/orders/${order.id}`}
+                      className="font-mono text-xs font-semibold text-indigo-700 hover:underline"
+                    >
                       #{order.number}
-                    </span>
+                    </Link>
                   </td>
                   <td className="max-w-[220px] px-4 py-3">
                     <p className="truncate text-xs font-semibold text-slate-800">

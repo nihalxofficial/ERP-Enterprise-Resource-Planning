@@ -138,6 +138,7 @@ export default function CourierBookingsView({
                   <tr className="bg-slate-50/80 text-[10px] uppercase tracking-[0.12em] text-slate-500">
                     <th className="px-4 py-3 font-bold">Consignment</th>
                     <th className="px-4 py-3 font-bold">Invoice</th>
+                    <th className="px-4 py-3 font-bold">Order</th>
                     <th className="px-4 py-3 font-bold">Recipient</th>
                     <th className="px-4 py-3 font-bold">State</th>
                     <th className="px-4 py-3 text-right font-bold">COD</th>
@@ -152,17 +153,16 @@ export default function CourierBookingsView({
                         {row.consignmentId || "—"}
                       </td>
                       <td className="px-4 py-3 text-xs font-medium text-indigo-600">
-                        {row.invoice ? (
-                          /^\d+$/.test(row.invoice) ? (
-                            <Link
-                              href={`/orders/${row.invoice}`}
-                              className="hover:underline"
-                            >
-                              {row.invoice}
-                            </Link>
-                          ) : (
-                            row.invoice
-                          )
+                        {row.invoice || "—"}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs font-semibold">
+                        {row.orderId ? (
+                          <Link
+                            href={`/orders/${row.orderId}`}
+                            className="text-indigo-600 hover:underline"
+                          >
+                            #{row.orderId}
+                          </Link>
                         ) : (
                           "—"
                         )}

@@ -93,6 +93,7 @@ interface CourierBookingRow {
   consignmentId: string;
   trackingCode: string;
   invoice: string;
+  orderId?: number | null;
   recipientName: string;
   recipientPhone: string;
   recipientAddress: string;
@@ -136,6 +137,7 @@ export interface SteadfastReturnRequestItem {
   consignmentId: string;
   invoice?: string;
   trackingCode?: string;
+  orderId?: number | null;
   reason: string;
   status: string;
   createdAt: string;
@@ -159,6 +161,7 @@ export interface SteadfastReturnRequestDetail {
   consignmentId: string;
   invoice: string;
   trackingCode: string;
+  orderId?: number | null;
   reason: string;
   status: string;
   createdAt: string;
