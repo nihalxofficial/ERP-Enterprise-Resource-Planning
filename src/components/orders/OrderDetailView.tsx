@@ -53,6 +53,12 @@ function timelineDotClass(type: string): string {
       return "bg-amber-500 ring-amber-100";
     case "tracking":
       return "bg-emerald-500 ring-emerald-100";
+    case "woo":
+      return "bg-purple-500 ring-purple-100";
+    case "received":
+      return "bg-teal-500 ring-teal-100";
+    case "restock":
+      return "bg-lime-600 ring-lime-100";
     case "edit":
       return "bg-blue-500 ring-blue-100";
     case "assign":
