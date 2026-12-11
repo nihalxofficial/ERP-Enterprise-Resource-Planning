@@ -2,6 +2,7 @@ import { backendFetch } from "@/lib/core/server";
 import type {
   OrderActivityItem,
   OrderAssignmentItem,
+  OrderAssignmentView,
   OrderDetail,
   OrderTimelineItem,
 } from "@/types";
@@ -26,4 +27,12 @@ export async function getOrderTimeline(
   id: number,
 ): Promise<OrderTimelineItem[]> {
   return backendFetch<OrderTimelineItem[]>(`/orders/${id}/timeline`);
+}
+
+export async function getMyAssignments(): Promise<OrderAssignmentView[]> {
+  return backendFetch<OrderAssignmentView[]>("/orders/assignments/mine");
+}
+
+export async function getAllAssignments(): Promise<OrderAssignmentView[]> {
+  return backendFetch<OrderAssignmentView[]>("/orders/assignments");
 }

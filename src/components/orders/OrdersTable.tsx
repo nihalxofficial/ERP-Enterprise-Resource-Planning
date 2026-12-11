@@ -87,6 +87,7 @@ export default function OrdersTable({
                 </th>
                 <th className="px-4 py-3 font-bold">Order</th>
                 <th className="px-4 py-3 font-bold">Customer</th>
+                <th className="px-4 py-3 font-bold">Assignee</th>
                 <th className="px-4 py-3 font-bold">Status</th>
                 <th className="px-4 py-3 text-right font-bold">Items</th>
                 <th className="px-4 py-3 text-right font-bold">Total</th>
@@ -125,6 +126,9 @@ export default function OrdersTable({
                     <p className="truncate text-[10px] text-slate-400">
                       {order.email || order.phone || order.city || "—"}
                     </p>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-slate-600">
+                    {order.assigneeName || "—"}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${statusClass(order.status)}`}>

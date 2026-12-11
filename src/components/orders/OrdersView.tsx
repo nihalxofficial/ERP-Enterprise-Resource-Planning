@@ -92,8 +92,10 @@ function buildQuery(filters: OrderListFilters): string {
 
 export default function OrdersView({
   initialData,
+  employees = [],
 }: {
   initialData: OrderListPageData;
+  employees?: Array<{ id: string; name: string }>;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -438,6 +440,7 @@ export default function OrdersView({
         open={editOpen}
         order={editOrder}
         loading={editLoading}
+        employees={employees}
         onClose={() => {
           setEditOpen(false);
           setEditOrder(null);

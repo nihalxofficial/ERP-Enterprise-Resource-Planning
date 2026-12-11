@@ -14,7 +14,7 @@ import {
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { refundOrder, updateOrder } from "@/lib/action/orders";
+import { assignOrder, refundOrder, updateOrder } from "@/lib/action/orders";
 import { createSteadfastOrder } from "@/lib/action/courier";
 import { getErrorMessage } from "@/lib/core/errors";
 import { BD_STATE_OPTIONS, toBdStateCode } from "@/lib/bd-districts";
@@ -26,6 +26,7 @@ interface OrderEditDialogProps {
   open: boolean;
   order: OrderDetail | null;
   loading: boolean;
+  employees?: Array<{ id: string; name: string }>;
   onClose: () => void;
   onUpdated?: (order?: OrderDetail) => void;
 }
@@ -52,6 +53,7 @@ export default function OrderEditDialog({
   open,
   order,
   loading,
+  employees = [],
   onClose,
   onUpdated,
 }: OrderEditDialogProps) {
@@ -59,6 +61,9 @@ export default function OrderEditDialog({
   const [form, setForm] = useState(() => buildForm(order));
   const [saving, setSaving] = useState(false);
   const [booking, setBooking] = useState(false);
+  const [assigneeId, setAssigneeId] = useState("");
+  const [assignNote, setAssignNote] = useState("");
+  const [assigning, setAssigning] = useState(false);
   const [error, setError] = useState("");
   const [refundAmount, setRefundAmount] = useState(() =>
     order ? String(Math.max(0, order.total - order.refundedTotal)) : "",
@@ -167,6 +172,30 @@ export default function OrderEditDialog({
       toast.error(getErrorMessage(requestError, "Booking failed."));
     } finally {
       setBooking(false);
+    }
+  };
+
+  const assign = async () => {
+    if (!saved) return;
+    if (!assigneeId) {
+      toast.error("Select an employee to assign.");
+      return;
+    }
+    const employee = employees.find((item) => item.id === assigneeId);
+    setAssigning(true);
+    try {
+      await assignOrder(saved.id, {
+        assigneeId,
+        assigneeName: employee?.name,
+        note: assignNote.trim() || undefined,
+      });
+      toast.success(`Assigned to ${employee?.name ?? "employee"}.`);
+      setAssignNote("");
+      onUpdated?.(saved);
+    } catch (requestError) {
+      toast.error(getErrorMessage(requestError, "Assignment failed."));
+    } finally {
+      setAssigning(false);
     }
   };
 
@@ -455,6 +484,49 @@ export default function OrderEditDialog({
                     </TextField>
                   </div>
                 </div>
+
+                {employees.length > 0 && (
+                  <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      Assign employee
+                    </p>
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                      <div className="flex-1">
+                        <FilterSelect
+                          label="Employee"
+                          className="w-full"
+                          value={assigneeId}
+                          options={[
+                            { value: "", label: "Select employee" },
+                            ...employees.map((employee) => ({
+                              value: employee.id,
+                              label: employee.name,
+                            })),
+                          ]}
+                          onChange={setAssigneeId}
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <TextField
+                          name="assignNote"
+                          value={assignNote}
+                          onChange={setAssignNote}
+                        >
+                          <Label>Note</Label>
+                          <Input placeholder="e.g. Customer ke call dao" />
+                        </TextField>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        isPending={assigning}
+                        onClick={assign}
+                      >
+                        Assign
+                      </Button>
+                    </div>
+                  </div>
+                )}
 
                 {error && (
                   <Card className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-[11px] text-rose-700 shadow-none">

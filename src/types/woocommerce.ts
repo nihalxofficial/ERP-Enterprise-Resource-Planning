@@ -417,6 +417,7 @@ export interface OrderListItem {
   dateLabel: string;
   paymentMethod: string;
   city: string;
+  assigneeName?: string;
 }
 
 interface OrderLineItemView {
@@ -498,6 +499,13 @@ export interface OrderAssignmentItem {
   createdBy: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface OrderAssignmentView extends OrderAssignmentItem {
+  storeId: number | null;
+  orderNumber: string;
+  customerName: string;
+  orderStatus: string;
 }
 
 export interface OrderTimelineItem {

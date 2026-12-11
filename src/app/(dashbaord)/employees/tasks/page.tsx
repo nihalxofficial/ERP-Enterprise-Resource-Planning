@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import TasksView from "@/components/employees/TasksView";
 import { listManagedUsers } from "@/lib/api/users";
 import { getTasks } from "@/lib/api/operations";
+import { getAllAssignments, getMyAssignments } from "@/lib/api/orders";
 import { requireAuth } from "@/lib/core/session";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -18,7 +19,7 @@ async function TasksContent({ searchParams }: { searchParams: SearchParams }) {
   const isAdmin = user.role === "admin";
   const params = await searchParams;
   const date = first(params.date);
-  const [tasks, employeeData] = await Promise.all([
+  const [tasks, employeeData, assignments] = await Promise.all([
     isAdmin ? getTasks({ date }) : getTasks({ userId: user.id, date }),
     isAdmin
       ? listManagedUsers({
@@ -29,6 +30,9 @@ async function TasksContent({ searchParams }: { searchParams: SearchParams }) {
           page: 1,
         })
       : Promise.resolve(null),
+    isAdmin
+      ? getAllAssignments().catch(() => [])
+      : getMyAssignments().catch(() => []),
   ]);
 
   return (
@@ -39,6 +43,7 @@ async function TasksContent({ searchParams }: { searchParams: SearchParams }) {
       isAdmin={isAdmin}
       currentUserId={user.id}
       date={date}
+      assignments={assignments}
     />
   );
 }

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import OrdersView from "@/components/orders/OrdersView";
+import { listManagedUsers } from "@/lib/api/users";
 import { backendFetch } from "@/lib/core/server";
 import { isEditableOrderStatus } from "@/lib/order-status";
 import type {
@@ -25,6 +26,7 @@ function normalizeRange(
   const raw = Array.isArray(value) ? value[0] : value;
   if (
     raw === "today" ||
+    raw === "yesterday" ||
     raw === "7days" ||
     raw === "30days" ||
     raw === "6months" ||
@@ -49,7 +51,10 @@ function normalizeOrderFilters(
 
   return {
     status:
-      statusRaw === "any" || (statusRaw && isEditableOrderStatus(statusRaw))
+      statusRaw === "any" ||
+      statusRaw === "return" ||
+      statusRaw === "resend" ||
+      (statusRaw && isEditableOrderStatus(statusRaw))
         ? statusRaw
         : "any",
     search: (searchRaw ?? "").trim().slice(0, 100),
@@ -127,7 +132,21 @@ async function OrdersContent({
     filters.sort,
   ].join("|");
 
-  return <OrdersView key={viewKey} initialData={data} />;
+  const employees = await listManagedUsers({
+    q: "",
+    role: "employee",
+    status: "active",
+    sort: "name-asc",
+    page: 1,
+  })
+    .then((result) =>
+      result.users.map((user) => ({ id: user.id, name: user.name })),
+    )
+    .catch(() => []);
+
+  return (
+    <OrdersView key={viewKey} initialData={data} employees={employees} />
+  );
 }
 
 export default async function OrdersPage(props: {

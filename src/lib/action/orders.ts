@@ -4,6 +4,7 @@ import { getOrderDetail } from "@/lib/api/orders";
 import { backendMutation } from "@/lib/core/server";
 import { requireAuth } from "@/lib/core/session";
 import type {
+  OrderAssignmentItem,
   OrderBulkResult,
   OrderBulkUpdateInput,
   OrderDetail,
@@ -46,6 +47,29 @@ export async function bulkUpdateOrders(
   input: OrderBulkUpdateInput,
 ): Promise<OrderBulkResult> {
   return backendMutation<OrderBulkResult>("/orders/bulk", input, "POST");
+}
+
+export async function assignOrder(
+  orderId: number,
+  input: { assigneeId: string; assigneeName?: string; note?: string },
+): Promise<OrderAssignmentItem> {
+  return backendMutation<OrderAssignmentItem>(
+    `/orders/${orderId}/assignments`,
+    input,
+    "POST",
+  );
+}
+
+export async function updateAssignmentStatus(
+  orderId: number,
+  assignmentId: number,
+  status: string,
+): Promise<OrderAssignmentItem> {
+  return backendMutation<OrderAssignmentItem>(
+    `/orders/${orderId}/assignments/${assignmentId}`,
+    { status },
+    "PATCH",
+  );
 }
 
 
