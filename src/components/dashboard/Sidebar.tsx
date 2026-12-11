@@ -62,6 +62,19 @@ const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 
 const NAV_ITEM_MAP = new Map(SIDEBAR_NAV_ITEMS.map((item) => [item.id, item]));
 
+// A section is visible when the user has any of its gating permissions.
+const NAV_PERMISSIONS: Record<string, string[]> = {
+  dashboard: ["viewDashboard"],
+  orders: ["viewOrders"],
+  products: ["viewProducts"],
+  customers: ["viewCustomers"],
+  courier: ["viewCourier", "bookParcel", "resendParcel"],
+  accounts: ["viewAccounts"],
+  reports: ["viewReports"],
+  employees: ["manageEmployees"],
+  settings: ["managePermissions", "manageStore", "manageBackup", "viewActivity"],
+};
+
 const NAV_GROUPS: { label: string; ids: string[] }[] = [
   { label: "Overview", ids: ["dashboard"] },
   {
@@ -157,6 +170,14 @@ export default function Sidebar({
                   {group.ids.map((id) => {
                     const item = NAV_ITEM_MAP.get(id);
                     if (!item) return null;
+
+                    const required = NAV_PERMISSIONS[item.id];
+                    if (
+                      required &&
+                      !required.some((key) => Boolean(permissions[key]))
+                    ) {
+                      return null;
+                    }
 
                     const isActive =
                       item.href !== "#" &&

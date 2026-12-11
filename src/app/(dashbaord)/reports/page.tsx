@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
+import { requirePermission } from "@/lib/core/session";
 import ReportsView from "@/components/reports/ReportsView";
 import { backendFetch } from "@/lib/core/server";
 import type { ReportRangeKey, ReportsData } from "@/types";
@@ -24,6 +25,7 @@ function getReportsData(range: ReportRangeKey): Promise<ReportsData> {
 
 async function ReportsContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
+  await requirePermission("viewReports");
   const range = normalizeReportRange((await searchParams).range);
   const data = await getReportsData(range);
   return <ReportsView key={range} initialData={data} />;

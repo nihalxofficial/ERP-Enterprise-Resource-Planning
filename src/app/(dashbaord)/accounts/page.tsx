@@ -3,6 +3,7 @@ export const maxDuration = 60;
 import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
+import { requirePermission } from "@/lib/core/session";
 import Link from "next/link";
 import {
   BarChart3,
@@ -23,6 +24,7 @@ type SearchParams = Promise<{ range?: string | string[] }>;
 
 async function AccountsContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
+  await requirePermission("viewAccounts");
   const params = await searchParams;
   const data: AccountsData = await getAccountsData(params.range);
 

@@ -3,45 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-
-const ADMIN_PERMISSION_KEYS = [
-  "viewDashboard",
-  "viewOrders",
-  "manageOrder",
-  "bulkManage",
-  "bulkDelete",
-  "viewProducts",
-  "manageProduct",
-  "deleteProduct",
-  "adjustStock",
-  "returnStock",
-  "manageVariations",
-  "deleteVariation",
-  "manageCategories",
-  "deleteCategory",
-  "viewCustomers",
-  "viewCourier",
-  "bookParcel",
-  "resendParcel",
-  "trackParcel",
-  "manageReturns",
-  "managePickups",
-  "manageReminders",
-  "scanReceive",
-  "viewAccounts",
-  "manageExpense",
-  "deleteExpense",
-  "viewReports",
-  "manageEmployees",
-  "managePermissions",
-  "viewActivity",
-  "manageBackup",
-  "manageStore",
-];
-
-const ADMIN_PERMISSIONS = Object.fromEntries(
-  ADMIN_PERMISSION_KEYS.map((key) => [key, true]),
-) as Record<string, boolean>;
+import { LEGACY_TO_KEY, PERMISSION_KEYS, resolvePermissionKey, withLegacyAliases } from "@/lib/permissions";
 
 export const getUserSession = cache(async (requestHeaders?: Headers) => {
   const session = await auth.api.getSession({
@@ -79,36 +41,45 @@ export async function requireAuth(...roles: string[]) {
   return user;
 }
 
-const ADMIN_ONLY_KEYS = [
-  "manageEmployees",
-  "managePermissions",
-  "manageBackup",
-  "manageStore",
-];
-
+// Per-user permissions. Users without rows fall back to their legacy role
+// defaults until an admin saves the checklist.
 export const getCurrentPermissions = cache(async () => {
   const user = await requireUser();
 
-  if (user.role === "admin") {
-    return { user, permissions: ADMIN_PERMISSIONS };
-  }
+  const base: Record<string, boolean> = Object.fromEntries(
+    PERMISSION_KEYS.map((key) => [key, false]),
+  );
 
-  const row = await prisma.rolePermission.findUnique({
-    where: { role: user.role },
+  const rows = await prisma.userPermission.findMany({
+    where: { userId: user.id },
+    select: { permission: true, allowed: true },
   });
 
-  const permissions = { ...((row ?? {}) as Record<string, unknown>) };
-  for (const key of ADMIN_ONLY_KEYS) {
-    delete permissions[key];
+  if (rows.length > 0) {
+    for (const row of rows) {
+      if (row.permission in base) base[row.permission] = row.allowed;
+    }
+  } else if (user.role === "admin") {
+    for (const key of PERMISSION_KEYS) base[key] = true;
+  } else {
+    const roleRow = await prisma.rolePermission
+      .findUnique({ where: { role: user.role } })
+      .catch(() => null);
+    if (roleRow) {
+      const legacy = roleRow as unknown as Record<string, boolean>;
+      for (const [legacyKey, newKey] of Object.entries(LEGACY_TO_KEY)) {
+        if (legacy[legacyKey]) base[newKey] = true;
+      }
+    }
   }
 
-  return { user, permissions };
+  return { user, permissions: withLegacyAliases(base) };
 });
 
 export async function requirePermission(permission: string) {
   const { user, permissions } = await getCurrentPermissions();
 
-  if (!Boolean(permissions[permission])) {
+  if (!Boolean(permissions[resolvePermissionKey(permission)])) {
     redirect("/unauthorized");
   }
 

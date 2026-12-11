@@ -3,6 +3,7 @@ export const maxDuration = 60;
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
+import { requirePermission } from "@/lib/core/session";
 import { Banknote, Receipt, Truck, Wallet } from "lucide-react";
 import AccountsRangeTabs from "@/components/accounts/AccountsRangeTabs";
 import DashboardLoading from "@/components/ui/DashboardLoading";
@@ -29,6 +30,7 @@ function firstValue(value?: string | string[]): string {
 
 async function Content({ searchParams }: { searchParams: SearchParams }) {
   await connection();
+  await requirePermission("viewAccounts");
   const params = await searchParams;
   const rangeParam = params.range;
   const pageValue = Number(firstValue(params.page));

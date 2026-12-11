@@ -3,6 +3,7 @@ export const maxDuration = 60;
 import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
+import { requirePermission } from "@/lib/core/session";
 import { ShoppingBag, TrendingUp, Wallet } from "lucide-react";
 import AccountsRangeTabs from "@/components/accounts/AccountsRangeTabs";
 import MonthlyRevenueChart from "@/components/accounts/MonthlyRevenueChart";
@@ -15,6 +16,7 @@ type SearchParams = Promise<{ range?: string | string[] }>;
 
 async function Content({ searchParams }: { searchParams: SearchParams }) {
   await connection();
+  await requirePermission("viewAccounts");
   const data = await getAccountsData((await searchParams).range);
 
   const stats = [

@@ -1,14 +1,24 @@
-interface PermissionColumn {
+export interface PermissionColumn {
   key: string;
   label: string;
 }
 
-export interface RolePermissionRow {
+export interface UserPermissionRow {
+  id: string;
+  name: string;
+  email: string;
   role: string;
+  status: string;
+  lastLoginAt: string | null;
   values: Record<string, boolean>;
 }
 
 export interface PermissionsData {
   permissions: PermissionColumn[];
-  roles: RolePermissionRow[];
+  users: UserPermissionRow[];
+}
+
+export interface UserPermissionUpdateResult {
+  userId: string;
+  values: Record<string, boolean>;
 }

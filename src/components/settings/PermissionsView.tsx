@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { Checkbox } from "@heroui/react";
-import { ShieldCheck } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Checkbox, Chip } from "@heroui/react";
+import { ShieldCheck, UserCog } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
-import { updateRolePermissions } from "@/lib/action/permissions";
+import { updateUserPermissions } from "@/lib/action/permissions";
 import { getErrorMessage } from "@/lib/core/errors";
 import type { PermissionsData } from "@/types";
 
@@ -14,33 +14,38 @@ export default function PermissionsView({
 }: {
   initialData: PermissionsData;
 }) {
-  const [roles, setRoles] = useState(initialData.roles);
-  const [savingRole, setSavingRole] = useState<string | null>(null);
+  const [users, setUsers] = useState(initialData.users);
+  const [selectedId, setSelectedId] = useState(
+    initialData.users[0]?.id ?? "",
+  );
+  const [saving, setSaving] = useState(false);
 
-  const toggle = (role: string, key: string, value: boolean) => {
-    setRoles((current) =>
-      current.map((row) =>
-        row.role === role
-          ? { ...row, values: { ...row.values, [key]: value } }
-          : row,
+  const selected = useMemo(
+    () => users.find((user) => user.id === selectedId) ?? null,
+    [users, selectedId],
+  );
+
+  const toggle = (key: string, value: boolean) => {
+    if (!selected) return;
+    setUsers((current) =>
+      current.map((user) =>
+        user.id === selected.id
+          ? { ...user, values: { ...user.values, [key]: value } }
+          : user,
       ),
     );
   };
 
-  const save = async (role: string) => {
-    const row = roles.find((item) => item.role === role);
-    if (!row) return;
-
-    setSavingRole(role);
+  const save = async () => {
+    if (!selected) return;
+    setSaving(true);
     try {
-      await updateRolePermissions(role, row.values);
-      toast.success(`${role} permissions saved.`);
+      await updateUserPermissions(selected.id, selected.values);
+      toast.success(`Permissions saved for ${selected.name}.`);
     } catch (error) {
-      toast.error(
-        getErrorMessage(error, "Permissions could not be saved."),
-      );
+      toast.error(getErrorMessage(error, "Permissions could not be saved."));
     } finally {
-      setSavingRole(null);
+      setSaving(false);
     }
   };
 
@@ -50,87 +55,126 @@ export default function PermissionsView({
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-indigo-600" />
           <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-            Roles &amp; permissions
+            User permissions
           </h1>
         </div>
         <p className="mt-0.5 text-[11px] text-slate-500">
-          Columns are roles; rows are permissions. Toggle and save per role.
+          Pick a user, tick the permissions they should have, then save. Missing
+          permissions block both pages and API calls.
         </p>
       </div>
 
-      <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-max text-left text-[11px]">
-            <thead className="bg-slate-50/80 text-[9px] uppercase tracking-wider text-slate-500">
-              <tr>
-                <th className="sticky left-0 z-10 min-w-[250px] bg-slate-50 px-4 py-3 font-bold">
-                  Permission
-                </th>
-                {roles.map((role) => (
-                  <th
-                    key={role.role}
-                    className="min-w-[120px] px-4 py-3 text-center font-bold capitalize"
+      <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
+        <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">
+          <div className="border-b border-slate-100 px-4 py-3">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+              Users ({users.length})
+            </p>
+          </div>
+          <div className="max-h-[520px] overflow-y-auto">
+            {users.map((user) => {
+              const active = user.id === selectedId;
+              return (
+                <button
+                  key={user.id}
+                  type="button"
+                  onClick={() => setSelectedId(user.id)}
+                  className={`flex w-full items-start gap-2 border-b border-slate-100 px-4 py-3 text-left last:border-0 ${
+                    active ? "bg-indigo-50/70" : "hover:bg-slate-50"
+                  }`}
+                >
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+                    <UserCog className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[12px] font-semibold text-slate-800">
+                      {user.name}
+                    </span>
+                    <span className="block truncate text-[10px] text-slate-400">
+                      {user.email}
+                    </span>
+                    <span className="mt-1 flex items-center gap-1">
+                      <Chip size="sm" variant="soft">
+                        <Chip.Label>{user.role}</Chip.Label>
+                      </Chip>
+                      {user.status !== "active" && (
+                        <Chip size="sm" variant="soft" color="danger">
+                          <Chip.Label>{user.status}</Chip.Label>
+                        </Chip>
+                      )}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+            {users.length === 0 && (
+              <p className="px-4 py-8 text-center text-xs text-slate-500">
+                No users found.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5">
+          {selected ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <p className="text-sm font-bold text-slate-900">
+                    {selected.name}
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    {selected.email} · {selected.role}
+                  </p>
+                </div>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  isPending={saving}
+                  onClick={save}
+                >
+                  Save permissions
+                </Button>
+              </div>
+
+              <div className="mt-4 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                {initialData.permissions.map((permission) => (
+                  <label
+                    key={permission.key}
+                    className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 hover:bg-slate-50"
                   >
-                    {role.role}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {initialData.permissions.map((permission) => (
-                <tr key={permission.key} className="hover:bg-slate-50">
-                  <td className="sticky left-0 z-10 bg-white px-4 py-2.5">
-                    <p className="font-semibold text-slate-800">
+                    <span className="text-[12px] text-slate-700">
                       {permission.label}
-                    </p>
-                    <p className="mt-0.5 font-mono text-[9px] text-slate-400">
-                      {permission.key}
-                    </p>
-                  </td>
-                  {roles.map((role) => (
-                    <td key={role.role} className="px-4 py-2.5 text-center">
-                      <Checkbox
-                        aria-label={`${role.role} ${permission.label}`}
-                        isSelected={Boolean(role.values[permission.key])}
-                        onChange={(value) =>
-                          toggle(role.role, permission.key, value)
-                        }
-                      >
-                        <Checkbox.Content>
-                          <Checkbox.Control>
-                            <Checkbox.Indicator />
-                          </Checkbox.Control>
-                        </Checkbox.Content>
-                      </Checkbox>
-                    </td>
-                  ))}
-                </tr>
-              ))}
-              <tr className="bg-slate-50/60">
-                <td className="sticky left-0 z-10 bg-slate-50 px-4 py-3 text-[9px] font-bold uppercase tracking-wider text-slate-500">
-                  Save
-                </td>
-                {roles.map((role) => (
-                  <td key={role.role} className="px-4 py-3 text-center">
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      isPending={savingRole === role.role}
-                      onClick={() => save(role.role)}
+                      <span className="ml-1 font-mono text-[9px] text-slate-400">
+                        {permission.key}
+                      </span>
+                    </span>
+                    <Checkbox
+                      aria-label={`${permission.label} for ${selected.name}`}
+                      isSelected={Boolean(selected.values[permission.key])}
+                      onChange={(value) => toggle(permission.key, value)}
                     >
-                      Save
-                    </Button>
-                  </td>
+                      <Checkbox.Content>
+                        <Checkbox.Control>
+                          <Checkbox.Indicator />
+                        </Checkbox.Control>
+                      </Checkbox.Content>
+                    </Checkbox>
+                  </label>
                 ))}
-              </tr>
-            </tbody>
-          </table>
+              </div>
+            </>
+          ) : (
+            <p className="py-8 text-center text-xs text-slate-500">
+              Select a user to manage permissions.
+            </p>
+          )}
         </div>
       </div>
 
       <p className="text-[11px] text-slate-500">
-        Admin has all permissions. Employee starts with operational access. User
-        has no dashboard permissions until promoted. Changes apply immediately.
+        Permissions are per user now. Admin defaults to full access until its
+        checklist is saved; employees start from the previous employee access.
       </p>
     </div>
   );

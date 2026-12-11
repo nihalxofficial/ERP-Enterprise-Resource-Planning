@@ -1,14 +1,14 @@
 "use server";
 
 import { backendMutation } from "@/lib/core/server";
-import type { RolePermissionRow } from "@/types";
+import type { UserPermissionUpdateResult } from "@/types";
 
-export async function updateRolePermissions(
-  role: string,
+export async function updateUserPermissions(
+  userId: string,
   values: Record<string, boolean>,
-): Promise<RolePermissionRow> {
-  return backendMutation<RolePermissionRow>(
-    `/permissions/${role}`,
+): Promise<UserPermissionUpdateResult> {
+  return backendMutation<UserPermissionUpdateResult>(
+    `/permissions/users/${userId}`,
     { values },
     "PUT",
   );

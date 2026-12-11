@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
+import { requirePermission } from "@/lib/core/session";
 import CustomersView from "@/components/customers/CustomersView";
 import { backendFetch } from "@/lib/core/server";
 import type {
@@ -67,6 +68,7 @@ async function CustomersContent({
   searchParams: SearchParams;
 }) {
   await connection();
+  await requirePermission("viewOrders");
   const params = await searchParams;
   const filters = normalizeCustomerFilters(params);
 
