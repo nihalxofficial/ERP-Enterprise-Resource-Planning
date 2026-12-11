@@ -71,7 +71,7 @@ function formatDue(value: string) {
 
 function statusClass(status: ReminderItem["status"]) {
   if (status === "done") return "border-emerald-200 bg-emerald-50 text-emerald-700";
-  if (status === "dismissed") return "border-slate-200 bg-slate-50 text-slate-600";
+  if (status === "cancelled") return "border-slate-200 bg-slate-100 text-slate-600";
   return "border-amber-200 bg-amber-50 text-amber-700";
 }
 
@@ -277,12 +277,30 @@ export default function CourierRemindersView({
                   <td className="max-w-[220px] truncate px-4 py-3 text-slate-600">{item.note || "—"}</td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1">
-                      <Button isIconOnly variant="tertiary" aria-label="Mark done" onClick={() => setStatus(item, "done")}>
-                        <Check className="h-4 w-4" />
-                      </Button>
-                      <Button isIconOnly variant="tertiary" aria-label="Dismiss" onClick={() => setStatus(item, "dismissed")}>
-                        <X className="h-4 w-4" />
-                      </Button>
+                      {item.status === "pending" ? (
+                        <>
+                          <Button
+                            isIconOnly
+                            variant="tertiary"
+                            aria-label="Mark done"
+                            onClick={() => setStatus(item, "done")}
+                          >
+                            <Check className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            isIconOnly
+                            variant="tertiary"
+                            aria-label="Cancel reminder"
+                            onClick={() => setStatus(item, "cancelled")}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </>
+                      ) : (
+                        <span className="self-center text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                          Final
+                        </span>
+                      )}
                       <Button isIconOnly variant="dangerSoft" aria-label="Delete reminder" onClick={() => setDeleteTarget(item)}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
