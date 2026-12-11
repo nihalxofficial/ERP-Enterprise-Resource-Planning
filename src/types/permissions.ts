@@ -3,6 +3,11 @@ export interface PermissionColumn {
   label: string;
 }
 
+export interface StoreAccessOption {
+  id: number;
+  name: string;
+}
+
 export interface UserPermissionRow {
   id: string;
   name: string;
@@ -11,14 +16,17 @@ export interface UserPermissionRow {
   status: string;
   lastLoginAt: string | null;
   values: Record<string, boolean>;
+  storeIds: number[];
 }
 
 export interface PermissionsData {
   permissions: PermissionColumn[];
+  stores: StoreAccessOption[];
   users: UserPermissionRow[];
 }
 
 export interface UserPermissionUpdateResult {
   userId: string;
   values: Record<string, boolean>;
+  storeIds: number[];
 }

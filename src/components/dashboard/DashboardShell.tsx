@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import type { ReactNode } from "react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import Navbar from "@/components/dashboard/Navbar";
+import type { WooStoreOption } from "@/lib/api/stores";
 
 export interface DashboardUser {
   name: string;
@@ -15,10 +16,14 @@ export default function DashboardShell({
   children,
   user,
   permissions,
+  wooStores = [],
+  wooStoreId = null,
 }: {
   children: ReactNode;
   user: DashboardUser;
   permissions: Record<string, unknown>;
+  wooStores?: WooStoreOption[];
+  wooStoreId?: number | null;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -35,6 +40,8 @@ export default function DashboardShell({
         <Navbar
           user={user}
           permissions={permissions}
+          wooStores={wooStores}
+          wooStoreId={wooStoreId}
           onMenuClick={() => setSidebarOpen(true)}
         />
         <main className="relative flex-1 px-4 py-6 sm:px-6 sm:py-7 lg:px-8 lg:py-9">

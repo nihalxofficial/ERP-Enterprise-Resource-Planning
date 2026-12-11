@@ -40,6 +40,16 @@ export interface StoresPageData {
   activeStoreId: number | null;
 }
 
+export interface WooStoreOption {
+  id: number;
+  name: string;
+  domain: string;
+}
+
 export async function getStoresData(): Promise<StoresPageData> {
   return backendFetch<StoresPageData>("/stores");
+}
+
+export async function getWooOptions(): Promise<WooStoreOption[]> {
+  return backendFetch<WooStoreOption[]>("/stores/woo-options");
 }

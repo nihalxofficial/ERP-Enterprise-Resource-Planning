@@ -1,8 +1,19 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { backendMutation } from "@/lib/core/server";
 import type { StoreIntegrationItem } from "@/lib/api/stores";
+
+export async function setActiveWooStore(storeId: number) {
+  const jar = await cookies();
+  jar.set("woo_store", String(storeId), {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: "lax",
+  });
+  return { ok: true as const };
+}
 
 export interface StoreUpsertInput {
   name?: string;

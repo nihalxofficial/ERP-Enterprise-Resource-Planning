@@ -6,10 +6,11 @@ import type { UserPermissionUpdateResult } from "@/types";
 export async function updateUserPermissions(
   userId: string,
   values: Record<string, boolean>,
+  storeIds: number[] = [],
 ): Promise<UserPermissionUpdateResult> {
   return backendMutation<UserPermissionUpdateResult>(
     `/permissions/users/${userId}`,
-    { values },
+    { values, storeIds },
     "PUT",
   );
 }

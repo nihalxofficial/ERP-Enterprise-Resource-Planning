@@ -36,11 +36,31 @@ export default function PermissionsView({
     );
   };
 
+  const toggleStore = (storeId: number, value: boolean) => {
+    if (!selected) return;
+    setUsers((current) =>
+      current.map((user) =>
+        user.id === selected.id
+          ? {
+              ...user,
+              storeIds: value
+                ? Array.from(new Set([...user.storeIds, storeId]))
+                : user.storeIds.filter((id) => id !== storeId),
+            }
+          : user,
+      ),
+    );
+  };
+
   const save = async () => {
     if (!selected) return;
     setSaving(true);
     try {
-      await updateUserPermissions(selected.id, selected.values);
+      await updateUserPermissions(
+        selected.id,
+        selected.values,
+        selected.storeIds,
+      );
       toast.success(`Permissions saved for ${selected.name}.`);
     } catch (error) {
       toast.error(getErrorMessage(error, "Permissions could not be saved."));
@@ -163,6 +183,41 @@ export default function PermissionsView({
                   </label>
                 ))}
               </div>
+
+              {initialData.stores.length > 0 && (
+                <div className="mt-5 border-t border-slate-100 pt-4">
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                    Store access
+                  </p>
+                  <div className="grid gap-1 sm:grid-cols-2">
+                    {initialData.stores.map((store) => (
+                      <label
+                        key={store.id}
+                        className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 hover:bg-slate-50"
+                      >
+                        <span className="text-[12px] text-slate-700">
+                          {store.name}
+                        </span>
+                        <Checkbox
+                          aria-label={`Access to ${store.name}`}
+                          isSelected={selected.storeIds.includes(store.id)}
+                          onChange={(value) => toggleStore(store.id, value)}
+                        >
+                          <Checkbox.Content>
+                            <Checkbox.Control>
+                              <Checkbox.Indicator />
+                            </Checkbox.Control>
+                          </Checkbox.Content>
+                        </Checkbox>
+                      </label>
+                    ))}
+                  </div>
+                  <p className="mt-1 text-[10px] text-slate-400">
+                    Only ticked stores appear in the store selector; the API
+                    refuses the others.
+                  </p>
+                </div>
+              )}
             </>
           ) : (
             <p className="py-8 text-center text-xs text-slate-500">

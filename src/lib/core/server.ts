@@ -1,8 +1,20 @@
 // Server-only HTTP helpers. All requests bypass the Next.js data cache.
 
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { createSafeError } from "@/lib/core/errors";
 import { getToken } from "@/lib/core/session";
+
+// The Woo store chosen in the navbar, forwarded so Express resolves that store.
+async function selectedStoreId(): Promise<string | null> {
+  try {
+    const jar = await cookies();
+    const value = jar.get("woo_store")?.value;
+    return value && /^\d+$/.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
 
 function messageFrom(data: unknown): string {
   if (data && typeof data === "object") {
@@ -29,6 +41,9 @@ async function serverFetch<T>(
     if (!token) redirect("/auth/login");
     headers.set("Authorization", `Bearer ${token}`);
   }
+
+  const storeId = await selectedStoreId();
+  if (storeId) headers.set("x-woo-store", storeId);
 
   const response = await fetch(url, {
     ...init,
@@ -121,11 +136,14 @@ export async function backendMutationOutcome<T>(
   const token = await getToken();
   if (!token) redirect("/auth/login");
 
+  const storeId = await selectedStoreId();
+
   const response = await fetch(erpServerUrl(path), {
     method,
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
+      ...(storeId ? { "x-woo-store": storeId } : {}),
     },
     body: data === null ? undefined : JSON.stringify(data),
     cache: "no-store",

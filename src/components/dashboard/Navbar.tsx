@@ -8,7 +8,9 @@ import { Avatar, SearchField } from "@heroui/react";
 import { ChevronRight, Menu } from "lucide-react";
 import erpLogo from "@/assets/erp-logo.png";
 import SignOutButton from "@/components/auth/SignOutButton";
+import WooStoreSelect from "@/components/dashboard/WooStoreSelect";
 import { NAV_SUBLINKS } from "@/lib/sidebar-sublinks";
+import type { WooStoreOption } from "@/lib/api/stores";
 
 interface NavbarProps {
   onMenuClick: () => void;
@@ -18,6 +20,8 @@ interface NavbarProps {
     role: string;
   };
   permissions: Record<string, unknown>;
+  wooStores?: WooStoreOption[];
+  wooStoreId?: number | null;
 }
 
 interface SearchPageItem {
@@ -42,7 +46,7 @@ const TOP_LEVEL_PAGES: Array<SearchPageItem & { permission?: string }> = [
   { label: "Settings", section: "System", href: "/settings" },
 ];
 
-export default function Navbar({ onMenuClick, user, permissions }: NavbarProps) {
+export default function Navbar({ onMenuClick, user, permissions, wooStores = [], wooStoreId = null }: NavbarProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -267,6 +271,8 @@ export default function Navbar({ onMenuClick, user, permissions }: NavbarProps) 
               </div>
             )}
           </div>
+
+          <WooStoreSelect options={wooStores} currentId={wooStoreId} />
 
           <SignOutButton variant="icon" />
 
