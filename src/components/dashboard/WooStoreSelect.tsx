@@ -24,9 +24,11 @@ export default function WooStoreSelect({
 
   if (options.length === 1) {
     return (
-      <span className="hidden items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50/80 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 sm:flex">
-        <Store className="h-3.5 w-3.5 text-slate-400" />
-        {options[0].name}
+      <span className="flex min-w-0 items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50/80 px-2 py-1.5 text-[11px] font-semibold text-slate-600 sm:px-2.5">
+        <Store className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+        <span className="max-w-[96px] truncate sm:max-w-[160px]">
+          {options[0].name}
+        </span>
       </span>
     );
   }
@@ -41,11 +43,11 @@ export default function WooStoreSelect({
 
   return (
     <div
-      className={`hidden items-center gap-1.5 sm:flex ${
+      className={`flex min-w-0 items-center gap-1 sm:gap-1.5 ${
         pending ? "opacity-60" : ""
       }`}
     >
-      <Store className="h-3.5 w-3.5 text-slate-400" />
+      <Store className="hidden h-3.5 w-3.5 shrink-0 text-slate-400 sm:block" />
       <FilterSelect
         label="Store"
         value={value}
@@ -54,7 +56,7 @@ export default function WooStoreSelect({
           label: option.name,
         }))}
         onChange={change}
-        className="w-[160px]"
+        className="w-[120px] sm:w-[160px]"
         hideLabel
       />
     </div>
