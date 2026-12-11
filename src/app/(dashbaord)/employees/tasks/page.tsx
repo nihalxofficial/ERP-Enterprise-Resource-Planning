@@ -1,49 +1,52 @@
 import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
-import TasksView from "@/components/employees/TasksView";
-import { listManagedUsers } from "@/lib/api/users";
-import { getTasks } from "@/lib/api/operations";
-import { getAllAssignments, getMyAssignments } from "@/lib/api/orders";
+import OrderAssignmentsView from "@/components/employees/OrderAssignmentsView";
+import { getAssignments } from "@/lib/api/orders";
 import { requireAuth } from "@/lib/core/session";
+import type { DashboardRangeKey } from "@/types";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
+const RANGES: DashboardRangeKey[] = [
+  "today",
+  "yesterday",
+  "7days",
+  "30days",
+  "6months",
+  "1year",
+  "all",
+];
+
 function first(value: string | string[] | undefined): string {
-  return Array.isArray(value) ? value[0] ?? "" : value ?? "";
+  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
+}
+
+function normalizeRange(value: string): DashboardRangeKey {
+  return RANGES.includes(value as DashboardRangeKey)
+    ? (value as DashboardRangeKey)
+    : "all";
 }
 
 async function TasksContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
   const user = await requireAuth("admin", "employee");
-  const isAdmin = user.role === "admin";
   const params = await searchParams;
-  const date = first(params.date);
-  const [tasks, employeeData, assignments] = await Promise.all([
-    isAdmin ? getTasks({ date }) : getTasks({ userId: user.id, date }),
-    isAdmin
-      ? listManagedUsers({
-          q: "",
-          role: "employee",
-          status: "active",
-          sort: "name-asc",
-          page: 1,
-        })
-      : Promise.resolve(null),
-    isAdmin
-      ? getAllAssignments().catch(() => [])
-      : getMyAssignments().catch(() => []),
-  ]);
+  const q = first(params.q).trim().slice(0, 100);
+  const status = first(params.status) || "any";
+  const sort = first(params.sort) || "created-desc";
+  const range = normalizeRange(first(params.range));
+  const pageRaw = Number(first(params.page));
+  const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
+
+  const data = await getAssignments({ q, status, sort, range, page, perPage: 10 });
 
   return (
-    <TasksView
-      key={date}
-      tasks={tasks}
-      employees={employeeData?.users ?? []}
-      isAdmin={isAdmin}
+    <OrderAssignmentsView
+      key={`${q}|${status}|${sort}|${range}|${page}`}
+      data={data}
       currentUserId={user.id}
-      date={date}
-      assignments={assignments}
+      isAdmin={user.role === "admin"}
     />
   );
 }

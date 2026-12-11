@@ -521,6 +521,21 @@ export interface EmployeePerformance {
   completionRate: number;
 }
 
+export interface OrderAssignmentPageData {
+  rows: OrderAssignmentView[];
+  page: number;
+  perPage: number;
+  totalPages: number;
+  totalResults: number;
+  stats: { total: number; done: number; pending: number };
+  filters: {
+    q: string;
+    status: string;
+    sort: string;
+    range: DashboardRangeKey;
+  };
+}
+
 export interface OrderTimelineItem {
   id: number;
   orderId: number;
