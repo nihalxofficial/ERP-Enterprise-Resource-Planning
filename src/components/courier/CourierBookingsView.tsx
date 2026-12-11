@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Chip } from "@heroui/react";
 import { Plus, RefreshCw, Search, Truck } from "lucide-react";
@@ -151,7 +152,20 @@ export default function CourierBookingsView({
                         {row.consignmentId || "—"}
                       </td>
                       <td className="px-4 py-3 text-xs font-medium text-indigo-600">
-                        {row.invoice || "—"}
+                        {row.invoice ? (
+                          /^\d+$/.test(row.invoice) ? (
+                            <Link
+                              href={`/orders/${row.invoice}`}
+                              className="hover:underline"
+                            >
+                              {row.invoice}
+                            </Link>
+                          ) : (
+                            row.invoice
+                          )
+                        ) : (
+                          "—"
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <p className="text-xs font-semibold text-slate-800">

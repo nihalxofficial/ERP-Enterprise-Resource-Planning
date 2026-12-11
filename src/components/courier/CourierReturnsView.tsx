@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, Chip, Input, Label, Modal, TextField } from "@heroui/react";
-import { ArrowLeft, Info, RotateCcw, Search } from "lucide-react";
+import { ArrowLeft, ExternalLink, Info, RotateCcw, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import {
@@ -320,6 +320,17 @@ export default function CourierReturnsView({
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-1.5">
+                            {/^\d+$/.test(item.invoice ?? "") && (
+                              <Button
+                                size="sm"
+                                variant="tertiary"
+                                href={`/orders/${item.invoice}`}
+                                aria-label={`Open order ${item.invoice}`}
+                              >
+                                <ExternalLink className="h-3.5 w-3.5" />
+                                Order
+                              </Button>
+                            )}
                             <Button
                               size="sm"
                               variant="tertiary"
