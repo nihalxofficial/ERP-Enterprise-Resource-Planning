@@ -348,6 +348,9 @@ export default function CourierManageView() {
           </div>
 
           <div className="mt-5 flex flex-wrap justify-end gap-2">
+            <Button variant="tertiary" href={`/orders/${order.id}`}>
+              View order
+            </Button>
             <Button variant="secondary" isPending={saving} onClick={saveWooOrder}>
               Save to WooCommerce
             </Button>

@@ -500,6 +500,16 @@ export interface OrderAssignmentItem {
   updatedAt: string;
 }
 
+export interface OrderTimelineItem {
+  id: number;
+  orderId: number;
+  storeId: number | null;
+  type: string;
+  actor: string | null;
+  message: string;
+  createdAt: string;
+}
+
 export interface OrderStats {
   totalOrders: number;
   totalRevenue: number;

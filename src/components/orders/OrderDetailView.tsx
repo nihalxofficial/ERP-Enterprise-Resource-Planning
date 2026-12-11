@@ -29,11 +29,7 @@ import OrderEditDialog from "./OrderEditDialog";
 import { createOrderNote } from "@/lib/action/orders";
 import { getErrorMessage } from "@/lib/core/errors";
 import { formatMoney, stripHtml } from "@/lib/format";
-import type {
-  OrderActivityItem,
-  OrderAssignmentItem,
-  OrderDetail,
-} from "@/types";
+import type { OrderDetail, OrderTimelineItem } from "@/types";
 
 type ChipColor = "default" | "accent" | "success" | "warning" | "danger";
 
@@ -97,12 +93,10 @@ function StatCard({
 
 export default function OrderDetailView({
   detail,
-  initialActivity,
-  initialAssignments,
+  timeline,
 }: {
   detail: OrderDetail;
-  initialActivity: OrderActivityItem[];
-  initialAssignments: OrderAssignmentItem[];
+  timeline: OrderTimelineItem[];
 }) {
   const router = useRouter();
   const [note, setNote] = useState("");
@@ -373,7 +367,7 @@ export default function OrderDetailView({
         )}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-[1fr_340px]">
         <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
           <h2 className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
             <ClipboardList className="h-3.5 w-3.5 text-slate-400" />
@@ -439,73 +433,41 @@ export default function OrderDetailView({
           </form>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
+        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card lg:sticky lg:top-4">
           <h2 className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
             <Activity className="h-3.5 w-3.5 text-slate-400" />
-            Activity
+            Tracking updates
           </h2>
-          <div className="space-y-2">
-            {initialActivity.map((item) => (
+          <div className="max-h-[560px] space-y-2 overflow-y-auto pr-1">
+            {timeline.map((item, index) => (
               <div
                 key={item.id}
-                className="rounded-lg border border-slate-200 bg-white p-3"
+                className={`rounded-lg border p-3 ${
+                  index === 0
+                    ? "border-indigo-200 bg-indigo-50/70"
+                    : "border-slate-200 bg-white"
+                }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[11px] font-semibold text-slate-800">
-                    {item.action.replace(/_/g, " ")}
-                  </p>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
+                    {item.type}
+                  </span>
                   <p className="text-[10px] text-slate-400">
                     {formatDateTime(item.createdAt)}
                   </p>
                 </div>
-                {item.detail && (
-                  <p className="mt-1 text-[11px] text-slate-600">
-                    {item.detail}
-                  </p>
-                )}
-                <p className="mt-0.5 text-[10px] text-slate-400">
-                  {item.actorName || "System"}
+                <p className="mt-1 whitespace-pre-line text-[11px] leading-relaxed text-slate-700">
+                  {item.message}
+                </p>
+                <p className="mt-1 text-[10px] text-slate-400">
+                  {item.actor || "System"}
                 </p>
               </div>
             ))}
-            {initialActivity.length === 0 && (
-              <p className="text-xs text-slate-500">No activity recorded.</p>
+            {timeline.length === 0 && (
+              <p className="text-xs text-slate-500">No updates yet.</p>
             )}
           </div>
-
-          {initialAssignments.length > 0 && (
-            <>
-              <h3 className="mb-2 mt-4 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
-                Assignments
-              </h3>
-              <div className="space-y-2">
-                {initialAssignments.map((item) => (
-                  <div
-                    key={item.id}
-                    className="rounded-lg border border-slate-200 bg-white p-3"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[11px] font-semibold text-slate-800">
-                        {item.assigneeName || item.assigneeId}
-                      </p>
-                      <Chip size="sm" variant="soft">
-                        <Chip.Label>{item.status}</Chip.Label>
-                      </Chip>
-                    </div>
-                    {item.note && (
-                      <p className="mt-1 text-[11px] text-slate-600">
-                        {item.note}
-                      </p>
-                    )}
-                    <p className="mt-0.5 text-[10px] text-slate-400">
-                      {item.createdBy ? `by ${item.createdBy} · ` : ""}
-                      {formatDateTime(item.createdAt)}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
         </div>
       </div>
 

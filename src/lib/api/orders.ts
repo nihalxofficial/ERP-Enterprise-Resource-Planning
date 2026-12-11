@@ -3,6 +3,7 @@ import type {
   OrderActivityItem,
   OrderAssignmentItem,
   OrderDetail,
+  OrderTimelineItem,
 } from "@/types";
 
 export async function getOrderDetail(id: number): Promise<OrderDetail> {
@@ -19,4 +20,10 @@ export async function getOrderAssignments(
   id: number,
 ): Promise<OrderAssignmentItem[]> {
   return backendFetch<OrderAssignmentItem[]>(`/orders/${id}/assignments`);
+}
+
+export async function getOrderTimeline(
+  id: number,
+): Promise<OrderTimelineItem[]> {
+  return backendFetch<OrderTimelineItem[]>(`/orders/${id}/timeline`);
 }

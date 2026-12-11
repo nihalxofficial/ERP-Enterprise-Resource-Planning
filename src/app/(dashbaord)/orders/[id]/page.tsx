@@ -3,16 +3,9 @@ import DashboardLoading from "@/components/ui/DashboardLoading";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import OrderDetailView from "@/components/orders/OrderDetailView";
-import {
-  getOrderActivity,
-  getOrderAssignments,
-  getOrderDetail,
-} from "@/lib/api/orders";
-import type {
-  OrderActivityItem,
-  OrderAssignmentItem,
-  OrderDetail,
-} from "@/types";
+import { getOrderDetail, getOrderTimeline } from "@/lib/api/orders";
+import { requirePermission } from "@/lib/core/session";
+import type { OrderDetail, OrderTimelineItem } from "@/types";
 
 async function loadOrderDetail(id: number): Promise<OrderDetail | null> {
   try {
@@ -31,6 +24,7 @@ async function OrderDetailContent({
   params: Promise<{ id: string }>;
 }) {
   await connection();
+  await requirePermission("viewOrders");
   const { id: rawId } = await params;
   const id = Number(rawId);
 
@@ -44,18 +38,11 @@ async function OrderDetailContent({
     notFound();
   }
 
-  const [activity, assignments] = await Promise.all([
-    getOrderActivity(id).catch(() => [] as OrderActivityItem[]),
-    getOrderAssignments(id).catch(() => [] as OrderAssignmentItem[]),
-  ]);
-
-  return (
-    <OrderDetailView
-      detail={detail}
-      initialActivity={activity}
-      initialAssignments={assignments}
-    />
+  const timeline = await getOrderTimeline(id).catch(
+    () => [] as OrderTimelineItem[],
   );
+
+  return <OrderDetailView detail={detail} timeline={timeline} />;
 }
 
 export default function OrderDetailPage({
