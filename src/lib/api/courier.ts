@@ -1,10 +1,27 @@
 import { backendFetch } from "@/lib/core/server";
 import type {
+  ScanHistoryPageData,
   SteadfastPoliceStationOption,
   SteadfastReturnRequestDetail,
   SteadfastReturnRequestItem,
   SteadfastTrackingResult,
 } from "@/types";
+
+export async function getScanHistory(params: {
+  q?: string;
+  range?: string;
+  page?: number;
+  perPage?: number;
+}): Promise<ScanHistoryPageData> {
+  const query = new URLSearchParams();
+  if (params.q) query.set("q", params.q);
+  query.set("range", params.range ?? "today");
+  query.set("page", String(params.page ?? 1));
+  query.set("perPage", String(params.perPage ?? 10));
+  return backendFetch<ScanHistoryPageData>(
+    `/scans/history?${query.toString()}`,
+  );
+}
 
 export async function getSteadfastTrackingStatus(
   mode: "cid" | "invoice" | "tracking",

@@ -1,82 +1,111 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Card, Chip, Input, Label, TextField } from "@heroui/react";
-import { ArrowLeft, PackageCheck, ScanBarcode, Search } from "lucide-react";
+import Link from "next/link";
+import { Chip, Input, Label, SearchField, TextField } from "@heroui/react";
+import { ArrowLeft, PackageCheck, ScanBarcode } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
-import { createReceivedLog } from "@/lib/action/operations";
-import { lookupSteadfastTracking } from "@/lib/action/courier";
+import FilterSelect from "@/components/ui/FilterSelect";
+import TablePagination from "@/components/ui/TablePagination";
+import { scanParcel } from "@/lib/action/courier";
 import { getErrorMessage } from "@/lib/core/errors";
-import type { SteadfastTrackingResult } from "@/types";
+import type { DashboardRangeKey, ScanHistoryPageData, ScanResult } from "@/types";
+
+const RANGE_OPTIONS: Array<{ value: DashboardRangeKey; label: string }> = [
+  { value: "today", label: "Today" },
+  { value: "yesterday", label: "Yesterday" },
+  { value: "7days", label: "Last 7 days" },
+  { value: "30days", label: "Last 30 days" },
+  { value: "6months", label: "Last 6 months" },
+  { value: "1year", label: "Last 12 months" },
+  { value: "all", label: "All time" },
+];
+
+function formatTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString("en-US", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 
 export default function CourierScanView({
-  initialCode = "",
+  history,
 }: {
-  initialCode?: string;
+  history: ScanHistoryPageData;
 }) {
   const router = useRouter();
-  const [code, setCode] = useState(initialCode);
-  const [loading, setLoading] = useState(false);
-  const [receiving, setReceiving] = useState(false);
-  const [result, setResult] = useState<SteadfastTrackingResult | null>(null);
+  const [isPending, startTransition] = useTransition();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [code, setCode] = useState("");
+  const [scanning, setScanning] = useState(false);
+  const [latest, setLatest] = useState<ScanResult | null>(null);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState(history.filters.q);
 
-  const lookup = async () => {
-    if (!code.trim()) {
-      setError("Scan or enter a Consignment ID.");
+  const refocus = () => {
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
+  useEffect(() => {
+    refocus();
+  }, []);
+
+  const navigate = (next: {
+    q: string;
+    range: DashboardRangeKey;
+    page: number;
+  }) => {
+    const params = new URLSearchParams();
+    if (next.q) params.set("q", next.q);
+    if (next.range !== "today") params.set("range", next.range);
+    if (next.page > 1) params.set("page", String(next.page));
+    const query = params.toString();
+    startTransition(() => {
+      router.push(`/courier/scan${query ? `?${query}` : ""}`);
+    });
+  };
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const value = code.trim();
+    if (!value || scanning) {
+      refocus();
       return;
     }
 
-    setLoading(true);
+    setScanning(true);
     setError("");
 
     try {
-      const payload = await lookupSteadfastTracking("cid", code.trim());
-
-      setResult(payload);
+      const result = await scanParcel(value);
+      setLatest(result);
+      setCode("");
+      toast.success(
+        `Scanned ${result.items.length} product(s). Stock restocked.`,
+      );
+      startTransition(() => router.refresh());
     } catch (requestError) {
-      setResult(null);
-      setError(
-        getErrorMessage(requestError, "Parcel could not be found."),
-      );
+      setLatest(null);
+      const message = getErrorMessage(requestError, "Scan failed.");
+      setError(message);
+      toast.error(message);
+      setCode("");
     } finally {
-      setLoading(false);
-    }
-  };
-
-  const markReceived = async () => {
-    if (!result) return;
-    setReceiving(true);
-    try {
-      await createReceivedLog({
-        consignmentId: result.consignmentId || result.query,
-        invoice: result.invoice,
-        trackingCode: result.trackingCode,
-      });
-      toast.success("Parcel marked received. Opening return restock.");
-      router.push(
-        `/products/returns?q=${encodeURIComponent(result.invoice || result.query)}`,
-      );
-      router.refresh();
-    } catch (requestError) {
-      toast.error(
-        getErrorMessage(requestError, "Received log could not be saved."),
-      );
-    } finally {
-      setReceiving(false);
+      setScanning(false);
+      refocus();
     }
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="mx-auto max-w-5xl space-y-5">
       <div>
-        <Button
-          variant="ghost"
-          size="sm"
-          href="/courier"
-        >
+        <Button variant="ghost" size="sm" href="/courier">
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to bookings
         </Button>
@@ -84,70 +113,226 @@ export default function CourierScanView({
           Return barcode scan
         </h1>
         <p className="mt-0.5 text-xs text-slate-500">
-          Scan returned or cancelled parcel barcodes to verify SteadFast status before warehouse receiving.
+          Scan a return parcel barcode (USB/Bluetooth keyboard wedge). Press
+          Enter to confirm — products are restocked automatically.
         </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
+      <form
+        onSubmit={submit}
+        className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card"
+      >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1">
-            <TextField name="barcode" value={code} onChange={setCode}>
-              <Label>Consignment ID / Barcode</Label>
-              <Input placeholder="Scan barcode or enter Consignment ID" />
+            <TextField name="code" value={code} onChange={setCode}>
+              <Label>Scan barcode (Consignment / Tracking / Invoice)</Label>
+              <Input
+                ref={inputRef}
+                autoFocus
+                autoComplete="off"
+                placeholder="Ready to scan…"
+              />
             </TextField>
           </div>
-          <Button variant="primary" isPending={loading} onClick={lookup}>
-            <Search className="h-3.5 w-3.5" />
-            Verify parcel
+          <Button type="submit" variant="primary" isPending={scanning}>
+            <ScanBarcode className="h-3.5 w-3.5" />
+            Scan &amp; Restock
           </Button>
         </div>
-      </div>
+      </form>
 
       {error && (
-        <Card className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 shadow-none">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
           {error}
-        </Card>
+        </div>
       )}
 
-      {result && (
-        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
+      {latest && (
+        <div className="rounded-2xl border border-emerald-200 bg-white/90 p-5 soft-card">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-                <ScanBarcode className="h-4 w-4" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                <PackageCheck className="h-4 w-4" />
               </div>
               <div>
                 <p className="font-mono text-xs font-bold text-slate-900">
-                  Consignment: {result.query}
+                  {latest.consignmentId || latest.trackingCode || latest.invoice}
                 </p>
                 <p className="text-[11px] text-slate-500">
-                  Live SteadFast verification
+                  Order{" "}
+                  {latest.orderId ? (
+                    <Link
+                      href={`/orders/${latest.orderId}`}
+                      className="text-indigo-600 hover:underline"
+                    >
+                      #{latest.orderId}
+                    </Link>
+                  ) : (
+                    "—"
+                  )}{" "}
+                  · {formatTime(latest.scannedAt)} · {latest.scannedBy}
                 </p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Chip size="sm" color="accent" variant="soft">
-                <Chip.Label>{result.deliveryStatus}</Chip.Label>
-              </Chip>
-              {result.returnStatus && (
+              {latest.returnStatus && (
                 <Chip size="sm" color="warning" variant="soft">
-                  <Chip.Label>{result.returnStatus}</Chip.Label>
+                  <Chip.Label>{latest.returnStatus}</Chip.Label>
                 </Chip>
               )}
+              <Chip size="sm" color="success" variant="soft">
+                <Chip.Label>{latest.parcelStatus || "received"}</Chip.Label>
+              </Chip>
             </div>
           </div>
-          <div className="mt-4 flex justify-end">
-            <Button
-              variant="primary"
-              isPending={receiving}
-              onClick={markReceived}
-            >
-              <PackageCheck className="h-3.5 w-3.5" />
-              Mark received &amp; open restock
-            </Button>
+
+          <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200">
+            <table className="w-full min-w-[420px] text-left text-sm">
+              <thead className="bg-slate-50 text-[9px] uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th className="px-3 py-2 font-bold">Product</th>
+                  <th className="px-3 py-2 text-right font-bold">Qty</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {latest.items.map((item, index) => (
+                  <tr key={`${item.productId ?? "x"}-${index}`}>
+                    <td className="px-3 py-2 text-xs text-slate-700">
+                      {item.name}
+                    </td>
+                    <td className="px-3 py-2 text-right text-xs font-semibold text-slate-900 tabular-nums">
+                      {item.quantity}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}
+
+      <div className="space-y-3">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div className="w-full sm:max-w-xs">
+            <SearchField
+              name="search"
+              value={search}
+              onChange={setSearch}
+              onSubmit={(value) =>
+                navigate({
+                  q: value.trim(),
+                  range: history.filters.range,
+                  page: 1,
+                })
+              }
+              aria-label="Search scan history"
+            >
+              <SearchField.Group>
+                <SearchField.SearchIcon />
+                <SearchField.Input placeholder="Invoice, tracking, product…" />
+                <SearchField.ClearButton />
+              </SearchField.Group>
+            </SearchField>
+          </div>
+          <FilterSelect
+            label="Duration"
+            className="w-full sm:w-[170px]"
+            value={history.filters.range}
+            options={RANGE_OPTIONS}
+            onChange={(value) =>
+              navigate({
+                q: history.filters.q,
+                range: value as DashboardRangeKey,
+                page: 1,
+              })
+            }
+          />
+        </div>
+
+        <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left text-[12px]">
+              <thead className="bg-slate-50/80 text-[10px] uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th className="px-4 py-3 font-bold">Scan time</th>
+                  <th className="px-4 py-3 font-bold">Product</th>
+                  <th className="px-4 py-3 font-bold">Parcel</th>
+                  <th className="px-4 py-3 font-bold">Return</th>
+                  <th className="px-4 py-3 font-bold">Scanned by</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {history.rows.map((row) => (
+                  <tr key={row.id} className="hover:bg-slate-50">
+                    <td className="px-4 py-3 text-slate-500">
+                      {formatTime(row.scannedAt)}
+                    </td>
+                    <td className="px-4 py-3 text-slate-700">
+                      {row.items
+                        .map((item) => `${item.name} ×${item.quantity}`)
+                        .join(", ") || "—"}
+                    </td>
+                    <td className="px-4 py-3">
+                      <p className="font-mono text-[11px] text-slate-700">
+                        {row.consignmentId || row.trackingCode || "—"}
+                      </p>
+                      <p className="text-[10px] text-slate-400">
+                        {row.invoice || "—"}
+                        {row.orderId ? (
+                          <>
+                            {" · "}
+                            <Link
+                              href={`/orders/${row.orderId}`}
+                              className="text-indigo-600 hover:underline"
+                            >
+                              #{row.orderId}
+                            </Link>
+                          </>
+                        ) : null}
+                      </p>
+                    </td>
+                    <td className="px-4 py-3">
+                      {row.returnStatus ? (
+                        <Chip size="sm" color="warning" variant="soft">
+                          <Chip.Label>{row.returnStatus}</Chip.Label>
+                        </Chip>
+                      ) : (
+                        <span className="text-slate-400">—</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-slate-600">
+                      {row.scannedBy || "System"}
+                    </td>
+                  </tr>
+                ))}
+                {history.rows.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
+                      No scans in this period.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <TablePagination
+            page={history.page}
+            totalPages={history.totalPages}
+            totalResults={history.totalResults}
+            perPage={history.perPage}
+            loading={isPending}
+            itemLabel="scans"
+            onPageChange={(page) =>
+              navigate({
+                q: history.filters.q,
+                range: history.filters.range,
+                page,
+              })
+            }
+          />
+        </div>
+      </div>
     </div>
   );
 }

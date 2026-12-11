@@ -9,6 +9,7 @@ import {
 import { createSafeError } from "@/lib/core/errors";
 import type {
   BookOrderResult,
+  ScanResult,
   SteadfastTrackingResult,
   SteadfastCreateOrderInput,
   SteadfastCreateOrderResult,
@@ -32,6 +33,10 @@ export async function bookOrders(orderIds: number[]): Promise<BookOrderResult[]>
     { orderIds },
     "POST",
   );
+}
+
+export async function scanParcel(code: string): Promise<ScanResult> {
+  return backendMutation<ScanResult>("/scans", { code }, "POST");
 }
 
 export async function lookupSteadfastTrackingSafe(

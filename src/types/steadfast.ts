@@ -1,4 +1,4 @@
-import type { MetricSource, MetricTone } from "./index";
+import type { DashboardRangeKey, MetricSource, MetricTone } from "./index";
 
 export interface SteadfastMetric {
   label: string;
@@ -110,6 +110,47 @@ export interface BookOrderResult {
   skipped?: boolean;
   consignmentId?: string;
   reason?: string;
+}
+
+export interface ScanResultItem {
+  productId: number | null;
+  name: string;
+  quantity: number;
+}
+
+export interface ScanResult {
+  scanId: number;
+  consignmentId: string;
+  trackingCode: string;
+  invoice: string;
+  orderId: number | null;
+  scannedBy: string;
+  scannedAt: string;
+  returnStatus: string;
+  parcelStatus: string;
+  items: ScanResultItem[];
+}
+
+export interface ScanHistoryRow {
+  id: number;
+  consignmentId: string;
+  trackingCode: string;
+  invoice: string;
+  orderId: number | null;
+  scannedBy: string;
+  returnStatus: string;
+  parcelStatus: string;
+  scannedAt: string;
+  items: ScanResultItem[];
+}
+
+export interface ScanHistoryPageData {
+  rows: ScanHistoryRow[];
+  page: number;
+  perPage: number;
+  totalPages: number;
+  totalResults: number;
+  filters: { q: string; range: DashboardRangeKey };
 }
 
 export interface CourierBookingsPageData {
