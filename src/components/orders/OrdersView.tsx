@@ -3,7 +3,17 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { SearchField } from "@heroui/react";
-import { RefreshCw } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  LayoutList,
+  Loader,
+  RefreshCw,
+  RotateCcw,
+  Undo2,
+  XCircle,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
@@ -18,7 +28,6 @@ import { bookOrders } from "@/lib/action/courier";
 import { getErrorMessage } from "@/lib/core/errors";
 import {
   EDITABLE_ORDER_STATUS_OPTIONS,
-  ORDER_FILTER_OPTIONS,
 } from "@/lib/order-status";
 import type {
   DashboardRangeKey,
@@ -49,6 +58,17 @@ const SORT_OPTIONS: Array<{ value: OrderSortKey; label: string }> = [
 ];
 
 
+
+const STATUS_CHIPS: Array<{ value: string; label: string; Icon: LucideIcon }> = [
+  { value: "any", label: "All", Icon: LayoutList },
+  { value: "pending", label: "Pending", Icon: Clock },
+  { value: "processing", label: "Processing", Icon: Loader },
+  { value: "completed", label: "Completed", Icon: CheckCircle2 },
+  { value: "cancelled", label: "Cancelled", Icon: XCircle },
+  { value: "refunded", label: "Refunded", Icon: RotateCcw },
+  { value: "return", label: "Return", Icon: Undo2 },
+  { value: "resend", label: "Resend", Icon: RefreshCw },
+];
 
 function buildQuery(filters: OrderListFilters): string {
   const params = new URLSearchParams();
@@ -346,6 +366,28 @@ export default function OrdersView({
           </div>
         )}
 
+        <div className="flex flex-wrap items-center gap-1.5">
+          {STATUS_CHIPS.map(({ value, label, Icon }) => {
+            const active = filters.status === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => changeStatus(value)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
+                  active
+                    ? "border-indigo-300 bg-indigo-50 text-indigo-700"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div className="w-full sm:max-w-xs">
             <SearchField
@@ -364,14 +406,6 @@ export default function OrdersView({
           </div>
 
           <div className="flex flex-wrap items-end gap-2">
-            <FilterSelect
-              label="Status"
-              className="w-full sm:w-[170px]"
-              value={filters.status}
-              options={ORDER_FILTER_OPTIONS}
-              onChange={changeStatus}
-            />
-
             <FilterSelect
               label="Sort"
               className="w-full sm:w-[180px]"
