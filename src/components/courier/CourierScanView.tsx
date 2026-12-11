@@ -11,6 +11,7 @@ import FilterSelect from "@/components/ui/FilterSelect";
 import TablePagination from "@/components/ui/TablePagination";
 import { scanParcel } from "@/lib/action/courier";
 import { getErrorMessage } from "@/lib/core/errors";
+import { useBarcodeScanner } from "@/lib/useBarcodeScanner";
 import type { DashboardRangeKey, ScanHistoryPageData, ScanResult } from "@/types";
 
 const RANGE_OPTIONS: Array<{ value: DashboardRangeKey; label: string }> = [
@@ -71,9 +72,8 @@ export default function CourierScanView({
     });
   };
 
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    const value = code.trim();
+  const runScan = async (raw: string) => {
+    const value = raw.trim();
     if (!value || scanning) {
       refocus();
       return;
@@ -102,6 +102,16 @@ export default function CourierScanView({
     }
   };
 
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    void runScan(code);
+  };
+
+  // Real USB/Bluetooth scanner: works even when focus is not on the input.
+  useBarcodeScanner((scanned) => {
+    void runScan(scanned);
+  });
+
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <div>
@@ -116,6 +126,11 @@ export default function CourierScanView({
           Scan a return parcel barcode (USB/Bluetooth keyboard wedge). Press
           Enter to confirm — products are restocked automatically.
         </p>
+      </div>
+
+      <div className="flex items-center gap-2 text-[11px] font-semibold text-emerald-700">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+        Scanner ready — you can scan anywhere on this page
       </div>
 
       <form
