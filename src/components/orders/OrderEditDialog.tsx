@@ -19,7 +19,7 @@ import { createSteadfastOrder } from "@/lib/action/courier";
 import { getErrorMessage } from "@/lib/core/errors";
 import { BD_STATE_OPTIONS, toBdStateCode } from "@/lib/bd-districts";
 import { formatMoney } from "@/lib/format";
-import { EDITABLE_ORDER_STATUS_OPTIONS } from "@/lib/order-status";
+import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
 import type { OrderDetail, WooOrderStatus } from "@/types";
 
 interface OrderEditDialogProps {
@@ -65,11 +65,9 @@ export default function OrderEditDialog({
   const [assignNote, setAssignNote] = useState("");
   const [assigning, setAssigning] = useState(false);
   const [error, setError] = useState("");
-  const [refundAmount, setRefundAmount] = useState(() =>
-    order ? String(Math.max(0, order.total - order.refundedTotal)) : "",
+  const [codAmount, setCodAmount] = useState(() =>
+    order ? String(order.codCap) : "",
   );
-  const [refundReason, setRefundReason] = useState("");
-  const [refunding, setRefunding] = useState(false);
 
   const dirty = JSON.stringify(form) !== JSON.stringify(buildForm(saved));
 
@@ -88,15 +86,36 @@ export default function OrderEditDialog({
     setError("");
 
     try {
+      if (form.status === "refunded") {
+        const updatedOrder = await updateOrder(order.id, {
+          ...form,
+          status: undefined,
+        });
+        const remaining = Math.max(
+          0,
+          updatedOrder.total - updatedOrder.refundedTotal,
+        );
+        if (remaining > 0) {
+          await refundOrder(order.id, {
+            amount: remaining,
+            reason: "Refunded via order status",
+          });
+        }
+        setSaved(updatedOrder);
+        setForm(buildForm(updatedOrder));
+        setCodAmount(String(updatedOrder.codCap));
+        toast.success("Order refunded through WooCommerce.");
+        onUpdated?.(updatedOrder);
+        return;
+      }
+
       const updated = await updateOrder(order.id, {
         ...form,
         status: form.status as WooOrderStatus,
       });
       setSaved(updated);
       setForm(buildForm(updated));
-      setRefundAmount(
-        String(Math.max(0, updated.total - updated.refundedTotal)),
-      );
+      setCodAmount(String(updated.codCap));
       toast.success("Saved to WooCommerce.");
       onUpdated?.(updated);
     } catch (requestError) {
@@ -149,7 +168,9 @@ export default function OrderEditDialog({
         recipientName: saved.customerName || "Customer",
         recipientPhone: saved.phone,
         recipientAddress: address,
-        codAmount: saved.codCap,
+        codAmount: Number.isFinite(Number(codAmount))
+          ? Number(codAmount)
+          : saved.codCap,
         note: saved.customerNote,
       });
 
@@ -196,37 +217,6 @@ export default function OrderEditDialog({
       toast.error(getErrorMessage(requestError, "Assignment failed."));
     } finally {
       setAssigning(false);
-    }
-  };
-
-  const submitRefund = async () => {
-    if (!order) return;
-
-    const amount = Number(refundAmount);
-    if (!Number.isFinite(amount) || amount <= 0) {
-      setError("Enter a valid refund amount.");
-      return;
-    }
-
-    setRefunding(true);
-    setError("");
-
-    try {
-      await refundOrder(order.id, {
-        amount,
-        reason: refundReason.trim() || undefined,
-      });
-      toast.success("Refund created through WooCommerce.");
-      onUpdated?.();
-    } catch (requestError) {
-      const message = getErrorMessage(
-        requestError,
-        "Refund could not be created.",
-      );
-      setError(message);
-      toast.error(message);
-    } finally {
-      setRefunding(false);
     }
   };
 
@@ -315,7 +305,7 @@ export default function OrderEditDialog({
                     </Select.Trigger>
                     <Select.Popover>
                       <ListBox>
-                        {EDITABLE_ORDER_STATUS_OPTIONS.map((status) => (
+                        {ORDER_STATUS_OPTIONS.map((status) => (
                           <ListBox.Item
                             key={status.value}
                             id={status.value}
@@ -329,46 +319,14 @@ export default function OrderEditDialog({
                     </Select.Popover>
                   </Select>
 
-                  <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/60 p-3 sm:col-span-2">
-                    <p className="text-[11px] font-bold text-amber-800">
-                      Refund through WooCommerce
-                    </p>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <TextField
-                        isRequired
-                        name="refundAmount"
-                        value={refundAmount}
-                        onChange={setRefundAmount}
-                      >
-                        <Label>Refund amount</Label>
-                        <Input type="number" min={0} step="0.01" />
-                      </TextField>
-                      <TextField
-                        name="refundReason"
-                        value={refundReason}
-                        onChange={setRefundReason}
-                      >
-                        <Label>Reason (optional)</Label>
-                        <Input placeholder="Customer return / damaged item" />
-                      </TextField>
-                    </div>
-                    <p className="text-[10px] leading-4 text-amber-700">
-                      Refunds use the WooCommerce refund API. Wallet/gateway
-                      orders refund to the gateway; COD orders are recorded
-                      only. A full refund lets WooCommerce mark the order
-                      refunded.
-                    </p>
-                    <div className="flex justify-end">
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        isPending={refunding}
-                        onClick={submitRefund}
-                      >
-                        Create refund
-                      </Button>
-                    </div>
-                  </div>
+                  <TextField
+                    name="codAmount"
+                    value={codAmount}
+                    onChange={setCodAmount}
+                  >
+                    <Label>COD amount (for booking)</Label>
+                    <Input type="number" min={0} step="0.01" />
+                  </TextField>
 
                   <TextField
                     name="phone"
@@ -538,26 +496,23 @@ export default function OrderEditDialog({
           </Modal.Body>
 
           <Modal.Footer>
-            <Button variant="tertiary" onClick={onClose}>
-              Close
+            <Button
+              type="submit"
+              form="edit-order-form"
+              variant="secondary"
+              isPending={saving}
+              disabled={loading || !order}
+            >
+              Save to WooCommerce
             </Button>
             <Button
               type="button"
-              variant="secondary"
+              variant="primary"
               isPending={booking}
               disabled={loading || !saved || dirty}
               onClick={createBooking}
             >
               Create Booking
-            </Button>
-            <Button
-              type="submit"
-              form="edit-order-form"
-              variant="primary"
-              isPending={saving}
-              disabled={loading || !order}
-            >
-              Save to WooCommerce
             </Button>
           </Modal.Footer>
         </Modal.Dialog>
