@@ -28,7 +28,7 @@ import Button from "@/components/ui/Button";
 import OrderEditDialog from "./OrderEditDialog";
 import { createOrderNote } from "@/lib/action/orders";
 import { getErrorMessage } from "@/lib/core/errors";
-import { formatMoney, stripHtml } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import type { OrderDetail, OrderTimelineItem } from "@/types";
 
 type ChipColor = "default" | "accent" | "success" | "warning" | "danger";
@@ -39,6 +39,31 @@ function statusColor(status: string): ChipColor {
   if (status === "pending" || status === "on-hold") return "warning";
   if (["cancelled", "refunded", "failed"].includes(status)) return "danger";
   return "default";
+}
+
+function timelineDotClass(type: string): string {
+  switch (type) {
+    case "status":
+      return "bg-indigo-500 ring-indigo-100";
+    case "booking":
+      return "bg-sky-500 ring-sky-100";
+    case "resend":
+      return "bg-violet-500 ring-violet-100";
+    case "return":
+      return "bg-amber-500 ring-amber-100";
+    case "tracking":
+      return "bg-emerald-500 ring-emerald-100";
+    case "edit":
+      return "bg-blue-500 ring-blue-100";
+    case "assign":
+      return "bg-fuchsia-500 ring-fuchsia-100";
+    case "refund":
+      return "bg-rose-500 ring-rose-100";
+    case "note":
+      return "bg-slate-400 ring-slate-100";
+    default:
+      return "bg-slate-400 ring-slate-100";
+  }
 }
 
 function formatDateTime(value: string): string {
@@ -163,10 +188,8 @@ export default function OrderDetailView({
         </Button>
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="min-w-0 space-y-5">
-          <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card sm:p-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card sm:p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
                   <Package className="h-6 w-6" />
@@ -245,9 +268,11 @@ export default function OrderDetailView({
                 value={formatMoney(detail.discountTotal, detail.currencySymbol)}
               />
             </div>
-          </div>
+      </div>
 
-          <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-5">
+          <div className="grid gap-4">
             <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
               <h2 className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
                 <Phone className="h-3.5 w-3.5 text-slate-400" />
@@ -393,33 +418,12 @@ export default function OrderDetailView({
           <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
             <h2 className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
               <ClipboardList className="h-3.5 w-3.5 text-slate-400" />
-              Notes
+              Add note
             </h2>
-            <div className="space-y-2">
-              {detail.notes.map((item) => (
-                <div
-                  key={item.id}
-                  className="rounded-lg border border-slate-200 bg-white p-3"
-                >
-                  <p className="text-[10px] text-slate-400">{item.dateLabel}</p>
-                  <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-700">
-                    {stripHtml(item.note)}
-                  </p>
-                  {item.customerNote && (
-                    <Chip className="mt-1" color="accent" size="sm" variant="soft">
-                      <Chip.Label>Customer note</Chip.Label>
-                    </Chip>
-                  )}
-                </div>
-              ))}
-              {detail.notes.length === 0 && (
-                <p className="text-xs text-slate-500">No notes yet.</p>
-              )}
-            </div>
 
             <form
               id="order-detail-note-form"
-              className="mt-3 space-y-2"
+              className="space-y-2"
               onSubmit={addNote}
             >
               <TextField name="note" value={note} onChange={setNote}>
@@ -455,7 +459,7 @@ export default function OrderDetailView({
           </div>
         </div>
 
-        <div className="lg:sticky lg:top-4">
+        <div className="lg:sticky lg:top-20">
           <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
             <div className="mb-3 flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
@@ -466,35 +470,63 @@ export default function OrderDetailView({
                 {timeline.length}
               </span>
             </div>
-            <div className="timeline-scroll max-h-[640px] space-y-2 overflow-y-auto pr-1">
-              {timeline.map((item, index) => (
-                <div
-                  key={item.id}
-                  className={`rounded-lg border p-3 ${
-                    index === 0
-                      ? "border-indigo-200 bg-indigo-50/70"
-                      : "border-slate-200 bg-white"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
-                      {item.type}
-                    </span>
-                    <p className="text-[10px] text-slate-400">
-                      {formatDateTime(item.createdAt)}
+            <div className="timeline-scroll max-h-[calc(100vh-13rem)] overflow-y-auto pr-1">
+              <ol className="relative space-y-3">
+                {timeline.map((item, index) => {
+                  const latest = index === 0;
+                  return (
+                    <li key={item.id} className="relative pl-5">
+                      {index < timeline.length - 1 && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-[5px] top-3 h-[calc(100%+0.75rem)] w-px bg-slate-200"
+                        />
+                      )}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute left-0 top-1.5 h-2.5 w-2.5 rounded-full ring-4 ${
+                          latest
+                            ? "bg-emerald-500 ring-emerald-100"
+                            : timelineDotClass(item.type)
+                        }`}
+                      />
+                      <div
+                        className={`rounded-lg border p-2.5 ${
+                          latest
+                            ? "border-emerald-200 bg-emerald-50/60"
+                            : "border-slate-200 bg-white"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`text-[10px] font-bold uppercase tracking-wider ${
+                              latest ? "text-emerald-600" : "text-indigo-600"
+                            }`}
+                          >
+                            {item.type.replace(/_/g, " ")}
+                          </span>
+                          <p className="text-[10px] text-slate-400">
+                            {formatDateTime(item.createdAt)}
+                          </p>
+                        </div>
+                        <p className="mt-1 whitespace-pre-line text-[11px] leading-relaxed text-slate-700">
+                          {item.message}
+                        </p>
+                        <p className="mt-1 text-[10px] text-slate-400">
+                          {item.actor || "System"}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+                {timeline.length === 0 && (
+                  <li>
+                    <p className="pl-5 text-xs text-slate-500">
+                      No updates yet.
                     </p>
-                  </div>
-                  <p className="mt-1 whitespace-pre-line text-[11px] leading-relaxed text-slate-700">
-                    {item.message}
-                  </p>
-                  <p className="mt-1 text-[10px] text-slate-400">
-                    {item.actor || "System"}
-                  </p>
-                </div>
-              ))}
-              {timeline.length === 0 && (
-                <p className="text-xs text-slate-500">No updates yet.</p>
-              )}
+                  </li>
+                )}
+              </ol>
             </div>
             {timeline.length > 10 && (
               <p className="mt-2 text-center text-[10px] text-slate-400">
