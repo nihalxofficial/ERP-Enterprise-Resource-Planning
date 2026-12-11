@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Input, Label, Switch, TextField } from "@heroui/react";
+import { Input, Label, Modal, Switch, TextField } from "@heroui/react";
 import {
   Activity,
   CheckCircle2,
   Eye,
   EyeOff,
+  Plus,
   PlugZap,
   Store,
   Unplug,
@@ -17,6 +18,7 @@ import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import {
+  createStore,
   disconnectSteadfast,
   disconnectWooCommerce,
   testSteadfastConnection,
@@ -603,6 +605,19 @@ export default function StoresView({
   initialData: StoresPageData;
 }) {
   const [stores, setStores] = useState(initialData.stores);
+  const [addOpen, setAddOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [newStore, setNewStore] = useState({
+    name: "",
+    domain: "",
+    consumerKey: "",
+    consumerSecret: "",
+    webhookSecret: "",
+  });
+  const [revealNew, setRevealNew] = useState({
+    secret: false,
+    webhook: false,
+  });
 
   const onUpdated = (updated: StoreIntegrationItem) => {
     setStores((current) =>
@@ -610,11 +625,51 @@ export default function StoresView({
     );
   };
 
-  const wooStores = stores.slice(0, 2);
-  const primary = stores[0] ?? null;
+  const closeAdd = () => {
+    setAddOpen(false);
+    setNewStore({
+      name: "",
+      domain: "",
+      consumerKey: "",
+      consumerSecret: "",
+      webhookSecret: "",
+    });
+    setRevealNew({ secret: false, webhook: false });
+  };
+
+  const handleCreate = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!newStore.name.trim()) {
+      toast.error("Enter a name for the new store.");
+      return;
+    }
+    setCreating(true);
+    try {
+      const created = await createStore({
+        name: newStore.name.trim(),
+        domain: newStore.domain,
+        woocommerce: {
+          domain: newStore.domain,
+          consumerKey: newStore.consumerKey,
+          consumerSecret: newStore.consumerSecret,
+          webhookSecret: newStore.webhookSecret,
+          enabled: true,
+        },
+      });
+      setStores((current) => [...current, created]);
+      toast.success("WooCommerce store added. Configure it in its card.");
+      closeAdd();
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Could not add the store."));
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const sfHost = [...stores].sort((a, b) => a.id - b.id)[0] ?? null;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="mx-auto max-w-7xl space-y-6">
       <div>
         <div className="flex items-center gap-2">
           <Store className="h-4 w-4 text-indigo-600" />
@@ -623,21 +678,150 @@ export default function StoresView({
           </h1>
         </div>
         <p className="mt-0.5 text-[11px] text-slate-500">
-          Two WooCommerce accounts and one shared SteadFast account. Both Woo
-          stores are usable; the store selector chooses which Woo the site
-          operates on.
+          Add any number of WooCommerce stores (ecommerce APIs). The navbar
+          store selector chooses which Woo the site operates on. SteadFast is a
+          separate shared courier service.
         </p>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-2">
-        {wooStores.map((store) => (
-          <WooCard key={store.id} store={store} onUpdated={onUpdated} />
-        ))}
-      </div>
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+            Ecommerce stores · WooCommerce ({stores.length})
+          </h2>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => setAddOpen(true)}
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add Woo store
+          </Button>
+        </div>
 
-      {primary ? (
-        <SteadfastCard store={primary} onUpdated={onUpdated} />
-      ) : null}
+        <div className="grid gap-5 xl:grid-cols-2">
+          {stores.map((store) => (
+            <WooCard key={store.id} store={store} onUpdated={onUpdated} />
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+            Courier service · SteadFast
+          </h2>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            One SteadFast account shared across all Woo stores — independent of
+            which store is selected.
+          </p>
+        </div>
+        {sfHost ? (
+          <SteadfastCard store={sfHost} onUpdated={onUpdated} />
+        ) : null}
+      </section>
+
+      <Modal.Backdrop
+        isOpen={addOpen}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) closeAdd();
+        }}
+      >
+        <Modal.Container>
+          <Modal.Dialog className="sm:max-w-[560px]">
+            <Modal.CloseTrigger />
+            <Modal.Header>
+              <Modal.Heading>Add WooCommerce store</Modal.Heading>
+              <p className="text-[11px] text-slate-500">
+                The store name appears in the site-wide store selector.
+              </p>
+            </Modal.Header>
+            <Modal.Body>
+              <form
+                id="add-woo-form"
+                className="space-y-4"
+                onSubmit={handleCreate}
+              >
+                <TextField
+                  fullWidth
+                  value={newStore.name}
+                  onChange={(val) =>
+                    setNewStore((prev) => ({ ...prev, name: val }))
+                  }
+                >
+                  <Label>Store name (shown in the selector)</Label>
+                  <Input placeholder="e.g. Second Shop" />
+                </TextField>
+                <TextField
+                  fullWidth
+                  value={newStore.domain}
+                  onChange={(val) =>
+                    setNewStore((prev) => ({ ...prev, domain: val }))
+                  }
+                >
+                  <Label>WooCommerce Store URL</Label>
+                  <Input placeholder="https://secondstore.com" />
+                </TextField>
+                <SecretField
+                  label="Consumer Key"
+                  value={newStore.consumerKey}
+                  placeholder="ck_..."
+                  visible
+                  onToggleVisible={() => undefined}
+                  onChange={(val) =>
+                    setNewStore((prev) => ({ ...prev, consumerKey: val }))
+                  }
+                />
+                <SecretField
+                  label="Consumer Secret"
+                  value={newStore.consumerSecret}
+                  placeholder="cs_..."
+                  visible={revealNew.secret}
+                  onToggleVisible={() =>
+                    setRevealNew((prev) => ({
+                      ...prev,
+                      secret: !prev.secret,
+                    }))
+                  }
+                  onChange={(val) =>
+                    setNewStore((prev) => ({ ...prev, consumerSecret: val }))
+                  }
+                />
+                <SecretField
+                  label="Webhook Secret (optional)"
+                  value={newStore.webhookSecret}
+                  placeholder="Webhook HMAC secret"
+                  visible={revealNew.webhook}
+                  onToggleVisible={() =>
+                    setRevealNew((prev) => ({
+                      ...prev,
+                      webhook: !prev.webhook,
+                    }))
+                  }
+                  onChange={(val) =>
+                    setNewStore((prev) => ({ ...prev, webhookSecret: val }))
+                  }
+                />
+              </form>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button type="button" variant="tertiary" onClick={closeAdd}>
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                form="add-woo-form"
+                variant="primary"
+                isPending={creating}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add store
+              </Button>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </div>
   );
 }
