@@ -10,6 +10,7 @@ import {
   Loader,
   RefreshCw,
   RotateCcw,
+  Truck,
   Undo2,
   XCircle,
 } from "lucide-react";
@@ -69,6 +70,7 @@ const STATUS_CHIPS: Array<{ value: string; label: string; Icon: LucideIcon }> = 
   { value: "refunded", label: "Refunded", Icon: RotateCcw },
   { value: "return", label: "Return", Icon: Undo2 },
   { value: "resend", label: "Resend", Icon: RefreshCw },
+  { value: "booked", label: "Booked", Icon: Truck },
 ];
 
 function buildQuery(filters: OrderListFilters): string {

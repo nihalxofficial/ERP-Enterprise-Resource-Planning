@@ -54,6 +54,7 @@ function normalizeOrderFilters(
       statusRaw === "any" ||
       statusRaw === "return" ||
       statusRaw === "resend" ||
+      statusRaw === "booked" ||
       (statusRaw && isEditableOrderStatus(statusRaw))
         ? statusRaw
         : "any",
