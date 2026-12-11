@@ -329,15 +329,6 @@ export default function OrderEditDialog({
                   </TextField>
 
                   <TextField
-                    name="phone"
-                    value={form.phone}
-                    onChange={(value) => setField("phone", value)}
-                  >
-                    <Label>Phone</Label>
-                    <Input placeholder="01XXXXXXXXX" />
-                  </TextField>
-
-                  <TextField
                     name="firstName"
                     value={form.firstName}
                     onChange={(value) => setField("firstName", value)}
@@ -355,16 +346,23 @@ export default function OrderEditDialog({
                     <Input />
                   </TextField>
 
-                  <div className="sm:col-span-2">
-                    <TextField
-                      name="company"
-                      value={form.company}
-                      onChange={(value) => setField("company", value)}
-                    >
-                      <Label>Company (optional)</Label>
-                      <Input />
-                    </TextField>
-                  </div>
+                  <TextField
+                    name="phone"
+                    value={form.phone}
+                    onChange={(value) => setField("phone", value)}
+                  >
+                    <Label>Phone</Label>
+                    <Input placeholder="01XXXXXXXXX" />
+                  </TextField>
+
+                  <TextField
+                    name="company"
+                    value={form.company}
+                    onChange={(value) => setField("company", value)}
+                  >
+                    <Label>Company (optional)</Label>
+                    <Input />
+                  </TextField>
 
                   <div className="sm:col-span-2">
                     <TextField
