@@ -1,6 +1,7 @@
 "use client";
 
-import { Eye, Users } from "lucide-react";
+import { Checkbox } from "@heroui/react";
+import { Eye, UserPlus, Users } from "lucide-react";
 import Button from "@/components/ui/Button";
 import TablePagination from "@/components/ui/TablePagination";
 import { formatMoney } from "@/lib/format";
@@ -26,6 +27,10 @@ interface CustomersTableProps {
   totalResults: number;
   onPageChange: (page: number) => void;
   onView: (id: string) => void;
+  selected: Set<string>;
+  onToggle: (id: string) => void;
+  onToggleAll: (ids: string[]) => void;
+  onAssign: (customer: CustomerListItem) => void;
 }
 
 export default function CustomersTable({
@@ -38,6 +43,10 @@ export default function CustomersTable({
   totalResults,
   onPageChange,
   onView,
+  selected,
+  onToggle,
+  onToggleAll,
+  onAssign,
 }: CustomersTableProps) {
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
@@ -46,6 +55,22 @@ export default function CustomersTable({
           <table className="w-full min-w-[780px] text-left text-sm">
             <thead>
               <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
+                <th className="w-10 px-3 py-3">
+                  <Checkbox
+                    aria-label="Select all customers"
+                    isSelected={
+                      customers.length > 0 &&
+                      customers.every((customer) => selected.has(customer.id))
+                    }
+                    onChange={() => onToggleAll(customers.map((c) => c.id))}
+                  >
+                    <Checkbox.Content>
+                      <Checkbox.Control>
+                        <Checkbox.Indicator />
+                      </Checkbox.Control>
+                    </Checkbox.Content>
+                  </Checkbox>
+                </th>
                 <th className="px-4 py-3 font-bold">Customer</th>
                 <th className="px-4 py-3 font-bold">Phone</th>
                 <th className="px-4 py-3 text-right font-bold">Orders</th>
@@ -58,6 +83,19 @@ export default function CustomersTable({
             <tbody className="divide-y divide-slate-100">
               {customers.map((customer) => (
                 <tr key={customer.id} className="hover:bg-slate-50">
+                  <td className="px-3 py-3">
+                    <Checkbox
+                      aria-label={`Select ${customer.name}`}
+                      isSelected={selected.has(customer.id)}
+                      onChange={() => onToggle(customer.id)}
+                    >
+                      <Checkbox.Content>
+                        <Checkbox.Control>
+                          <Checkbox.Indicator />
+                        </Checkbox.Control>
+                      </Checkbox.Content>
+                    </Checkbox>
+                  </td>
                   <td className="px-4 py-3">
                     <p className="text-xs font-semibold text-slate-800">
                       {customer.name}
@@ -88,7 +126,15 @@ export default function CustomersTable({
                     {formatDate(customer.lastOrderDate)}
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex justify-end">
+                    <div className="flex justify-end gap-1">
+                      <Button
+                        isIconOnly
+                        variant="tertiary"
+                        aria-label={`Assign ${customer.name}`}
+                        onClick={() => onAssign(customer)}
+                      >
+                        <UserPlus className="h-4 w-4" />
+                      </Button>
                       <Button
                         isIconOnly
                         variant="tertiary"
