@@ -658,7 +658,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
           {/* Header with Date Filter */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-center gap-2">
-              <SectionHeading id="steadfast-heading" title="SteadFast Overview" />
+              <SectionHeading id="steadfast-heading" title="SteadFast Overview · All stores (shared)" />
               <SourceBadge source="sf" />
             </div>
 
@@ -792,7 +792,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                 </div>
                 <p className="mt-0.5 text-[10px] text-slate-500">
                   {data.steadfastRecentParcels.slice(0, 4).length > 0
-                    ? "From the four live parcel states · newest first"
+                    ? "From the four live parcel states · newest first · all stores (shared)"
                     : "No live parcels in the four states right now"}
                 </p>
               </div>
@@ -911,7 +911,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
       {!data.steadfastAvailable && (
         <section aria-labelledby="steadfast-heading" className="space-y-3">
           <div className="flex items-center gap-2">
-            <SectionHeading id="steadfast-heading" title="SteadFast Overview" />
+            <SectionHeading id="steadfast-heading" title="SteadFast Overview · All stores (shared)" />
             <SourceBadge source="sf" />
           </div>
           <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-200/80 bg-white/60 soft-inset p-10 text-center">

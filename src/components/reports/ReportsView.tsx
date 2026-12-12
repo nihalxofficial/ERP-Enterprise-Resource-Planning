@@ -206,7 +206,7 @@ export default function ReportsView({
     {
       label: "Delivered",
       value: initialData.courierStats.delivered.toLocaleString("en-US"),
-      hint: "SteadFast range",
+      hint: "All stores (shared)",
       formula: "SteadFast delivered parcels in the selected range.",
       Icon: CheckCircle2,
       iconClass: "bg-emerald-50 text-emerald-600",
@@ -214,7 +214,7 @@ export default function ReportsView({
     {
       label: "Partial Delivery",
       value: initialData.courierStats.partial.toLocaleString("en-US"),
-      hint: "SteadFast range",
+      hint: "All stores (shared)",
       formula: "SteadFast partial deliveries in the selected range.",
       Icon: PackageCheck,
       iconClass: "bg-amber-50 text-amber-600",
@@ -222,7 +222,7 @@ export default function ReportsView({
     {
       label: "Cancelled",
       value: initialData.courierStats.cancelled.toLocaleString("en-US"),
-      hint: "SteadFast range",
+      hint: "All stores (shared)",
       formula: "SteadFast cancelled parcels in the selected range.",
       Icon: XCircle,
       iconClass: "bg-rose-50 text-rose-600",
@@ -246,7 +246,7 @@ export default function ReportsView({
     {
       label: "Return Requests",
       value: initialData.courierStats.returnRequestsCount.toLocaleString("en-US"),
-      hint: "SteadFast active queue",
+      hint: "All stores (shared)",
       formula: "Active return requests from /get_return_requests.",
       Icon: RotateCcw,
       iconClass: "bg-amber-50 text-amber-600",
@@ -274,7 +274,7 @@ export default function ReportsView({
             Reports
           </h1>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            Combined WooCommerce sales &amp; SteadFast delivery performance · {initialData.rangeLabel}
+            Combined WooCommerce sales (selected store) &amp; SteadFast delivery performance (all stores, shared) · {initialData.rangeLabel}
           </p>
         </div>
 
@@ -353,10 +353,12 @@ export default function ReportsView({
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5 lg:col-span-2">
           <div className="mb-4 flex items-center gap-2">
-            <h2 className="text-sm font-bold text-slate-900">Operations</h2>
+            <h2 className="text-sm font-bold text-slate-900">
+              Operations · All stores (shared)
+            </h2>
             <FormulaHint
               label="Operations"
-              formula="Exchange, reschedule and received counts in the selected range."
+              formula="All stores (shared SteadFast): exchange and reschedule counts in the selected range."
             />
           </div>
           <div className="h-64 w-full">

@@ -61,32 +61,32 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
         data.balance !== null
           ? formatMoney(data.balance, data.currencySymbol)
           : "—",
-      hint: "Current payable",
-      formula: "Current balance returned by SteadFast /get_balance.",
+      hint: "All stores (shared)",
+      formula: "All stores: current balance returned by SteadFast /get_balance (one shared courier account).",
       Icon: Wallet,
       iconClass: "bg-emerald-50 text-emerald-600",
     },
     {
       label: "COD in Transit",
       value: formatMoney(data.codInTransit, data.currencySymbol),
-      hint: "Active parcel states",
-      formula: "In review + Delivery processing + COD processing COD amounts.",
+      hint: "All stores (shared)",
+      formula: "All stores: In review + Delivery processing + COD processing COD amounts.",
       Icon: Truck,
       iconClass: "bg-indigo-50 text-indigo-600",
     },
     {
       label: "Payouts Received",
       value: formatMoney(data.payoutsTotal, data.currencySymbol),
-      hint: "Range total",
-      formula: "Sum of synced SteadFast payouts (PayoutSync) in the selected range.",
+      hint: "All stores (shared)",
+      formula: "All stores: sum of synced SteadFast payouts (PayoutSync) in the selected range.",
       Icon: Banknote,
       iconClass: "bg-sky-50 text-sky-600",
     },
     {
       label: "Payout Count",
       value: data.payouts.length.toLocaleString("en-US"),
-      hint: "Current page rows",
-      formula: "Number of payout rows on the current /payments page.",
+      hint: "All stores (shared)",
+      formula: "All stores: number of payout rows on the current /payments page.",
       Icon: Receipt,
       iconClass: "bg-amber-50 text-amber-600",
     },
@@ -122,7 +122,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
             Settlements
           </h1>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            SteadFast balance, COD currently in transit, and payouts.
+            SteadFast (all stores, shared) balance, COD in transit, and payouts.
           </p>
         </div>
         <AccountsRangeTabs
@@ -154,6 +154,9 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">
         <div className="border-b border-slate-100 px-5 py-4">
           <h2 className="text-sm font-bold text-slate-900">Payouts</h2>
+          <p className="mt-0.5 text-[10px] text-slate-500">
+            All stores (shared SteadFast account)
+          </p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-left text-[12px]">
