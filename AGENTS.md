@@ -53,3 +53,38 @@ This block is written and re-added by `next dev` â€” verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## SteadFast API coverage (audit 2026-12-12)
+
+Backend client: `erp-server/src/utils/steadfast.ts` (+ `courier.service.ts` callers).
+
+Implemented and used:
+- POST /create_order (single booking)
+- POST /create_order/bulk-order/extended (bulk, per-field errors)
+- GET /status_with_return_status_by_cid/{cid}
+- GET /status_by_invoice/{invoice}
+- GET /status_by_trackingcode/{code}
+- GET /trackings_by_invoice/{invoice} (status steps; only fetched in invoice mode)
+- GET /parcel_states and GET /parcel_states/{state}
+- GET /stats
+- GET /payments and GET /payments/{id}
+- GET /get_balance (also used as the SteadFast connection ping)
+- POST /create_pickup_request
+- POST /create_return_request, GET /get_return_requests, GET /get_return_request/{id}
+- GET /police_stations
+- GET /fraud_check/score/{phone}
+- POST /webhooks/steadfast (push status/return)
+
+Implemented but intentionally unused (redundant alternatives):
+- GET /ping (connection test uses /get_balance, which also validates keys)
+- POST /create_order/bulk-order (basic; the extended endpoint is used)
+- GET /status_by_cid (basic; the status_with_return_status variant is used)
+
+Available from SteadFast but NOT implemented yet (future work):
+- create_order optional fields we never send: `exchange`, `alternative_phone`, `recipient_email`, `item_description`, `total_lot`, `delivery_type` (point delivery)
+- create_order response extras ignored: `tracking_link`, `status`, `service_alert` (delay info)
+- Error-code branching not done: `SERVICE_TEMPORARILY_SUSPENDED`, `SERVICE_AVAILABILITY_UNAVAILABLE` (`retryable`)
+- Tracking steps only exist by invoice; CID/tracking lookups show current status only
+- /parcel_states and /stats return `cod_amount`, `share`, `success_rate`, `cancel_rate` — only partially surfaced
+
+Conclusion: every endpoint is either fully used or replaced by a better variant; no unique data source is omitted. Remaining gaps are optional feature coverage (mainly exchange parcels, secondary contact/item fields/point delivery, tracking link, service alerts, and specific error-code handling).
