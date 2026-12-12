@@ -18,6 +18,13 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "react-toastify";
+import {
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+} from "recharts";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import FormulaHint from "@/components/ui/FormulaHint";
@@ -138,6 +145,14 @@ export default function CustomerDetailView({
   const router = useRouter();
   const { customer, orders, cancelledOrders, fraudScore, currencySymbol, insights } =
     detail;
+
+  const statusSegments = [
+    { name: "Completed", value: insights.statusCounts.completed, color: "#10b981" },
+    { name: "Processing", value: insights.statusCounts.processing, color: "#6366f1" },
+    { name: "Pending", value: insights.statusCounts.pending, color: "#f59e0b" },
+    { name: "Cancelled", value: insights.statusCounts.cancelled, color: "#f43f5e" },
+    { name: "Other", value: insights.statusCounts.other, color: "#94a3b8" },
+  ].filter((segment) => segment.value > 0);
   const [notes, setNotes] = useState(initialNotes);
   const [note, setNote] = useState("");
   const [noteSaving, setNoteSaving] = useState(false);
@@ -414,23 +429,53 @@ export default function CustomerDetailView({
           <h2 className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
             Order status
           </h2>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            <Chip size="sm" color="success" variant="soft">
-              <Chip.Label>Completed {insights.statusCounts.completed}</Chip.Label>
-            </Chip>
-            <Chip size="sm" color="accent" variant="soft">
-              <Chip.Label>Processing {insights.statusCounts.processing}</Chip.Label>
-            </Chip>
-            <Chip size="sm" color="warning" variant="soft">
-              <Chip.Label>Pending {insights.statusCounts.pending}</Chip.Label>
-            </Chip>
-            <Chip size="sm" color="danger" variant="soft">
-              <Chip.Label>Cancelled {insights.statusCounts.cancelled}</Chip.Label>
-            </Chip>
-            <Chip size="sm" variant="soft">
-              <Chip.Label>Other {insights.statusCounts.other}</Chip.Label>
-            </Chip>
-          </div>
+          {statusSegments.length > 0 ? (
+            <div className="mt-2 flex items-center gap-3">
+              <div className="h-28 w-28 shrink-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={statusSegments}
+                      dataKey="value"
+                      nameKey="name"
+                      innerRadius={32}
+                      outerRadius={48}
+                      paddingAngle={3}
+                      cornerRadius={5}
+                      stroke="none"
+                    >
+                      {statusSegments.map((segment) => (
+                        <Cell key={segment.name} fill={segment.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        borderRadius: 12,
+                        border: "1px solid #e2e8f0",
+                        fontSize: 11,
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="min-w-0 space-y-1 text-[11px]">
+                {statusSegments.map((segment) => (
+                  <div key={segment.name} className="flex items-center gap-1.5">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: segment.color }}
+                    />
+                    <span className="text-slate-600">{segment.name}</span>
+                    <span className="ml-auto font-semibold text-slate-900">
+                      {segment.value}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <p className="mt-3 text-[11px] text-slate-400">No orders yet.</p>
+          )}
         </div>
       </div>
 
