@@ -99,7 +99,7 @@ export default function OrdersView({
   employees = [],
 }: {
   initialData: OrderListPageData;
-  employees?: Array<{ id: string; name: string }>;
+  employees?: Array<{ id: string; name: string; permitted?: boolean }>;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -204,6 +204,10 @@ export default function OrdersView({
     }
 
     const employee = employees.find((item) => item.id === bulkAssigneeId);
+    if (employee?.permitted === false) {
+      toast.error("This employee has no access to the selected store.");
+      return;
+    }
     setBulkLoading(true);
     setError("");
 
@@ -413,7 +417,11 @@ export default function OrdersView({
                   { value: "", label: "Select employee" },
                   ...employees.map((employee) => ({
                     value: employee.id,
-                    label: employee.name,
+                    label:
+                      employee.permitted === false
+                        ? `${employee.name} — not permitted`
+                        : employee.name,
+                    disabled: employee.permitted === false,
                   })),
                 ]}
                 onChange={setBulkAssigneeId}

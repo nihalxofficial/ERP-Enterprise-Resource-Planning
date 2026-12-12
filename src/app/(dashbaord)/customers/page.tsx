@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { requirePermission } from "@/lib/core/session";
 import CustomersView from "@/components/customers/CustomersView";
 import { backendFetch } from "@/lib/core/server";
-import { listManagedUsers } from "@/lib/api/users";
+import { getAssignableEmployees } from "@/lib/api/users";
 import type {
   CustomerFilterKey,
   CustomerListFilters,
@@ -99,17 +99,7 @@ async function CustomersContent({
   }
 
   const viewKey = [filters.q, filters.page, filters.filter, filters.sort].join("|");
-  const employees = await listManagedUsers({
-    q: "",
-    role: "employee",
-    status: "active",
-    sort: "name-asc",
-    page: 1,
-  })
-    .then((result) =>
-      result.users.map((user) => ({ id: user.id, name: user.name })),
-    )
-    .catch(() => []);
+  const employees = await getAssignableEmployees().catch(() => []);
 
   return (
     <CustomersView

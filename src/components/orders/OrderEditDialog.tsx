@@ -26,7 +26,7 @@ interface OrderEditDialogProps {
   open: boolean;
   order: OrderDetail | null;
   loading: boolean;
-  employees?: Array<{ id: string; name: string }>;
+  employees?: Array<{ id: string; name: string; permitted?: boolean }>;
   onClose: () => void;
   onUpdated?: (order?: OrderDetail) => void;
 }
@@ -203,6 +203,10 @@ export default function OrderEditDialog({
       return;
     }
     const employee = employees.find((item) => item.id === assigneeId);
+    if (employee?.permitted === false) {
+      toast.error("This employee has no access to the selected store.");
+      return;
+    }
     setAssigning(true);
     try {
       await assignOrder(saved.id, {
@@ -456,7 +460,11 @@ export default function OrderEditDialog({
                             { value: "", label: "Select employee" },
                             ...employees.map((employee) => ({
                               value: employee.id,
-                              label: employee.name,
+                              label:
+                                employee.permitted === false
+                                  ? `${employee.name} — not permitted`
+                                  : employee.name,
+                              disabled: employee.permitted === false,
                             })),
                           ]}
                           onChange={setAssigneeId}

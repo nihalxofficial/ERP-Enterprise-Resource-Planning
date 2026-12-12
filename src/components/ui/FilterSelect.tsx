@@ -5,6 +5,7 @@ import { Label, ListBox, Select } from "@heroui/react";
 interface FilterOption {
   value: string;
   label: string;
+  disabled?: boolean;
 }
 
 interface FilterSelectProps {
@@ -48,6 +49,8 @@ export default function FilterSelect({
               key={option.value}
               id={option.value}
               textValue={option.label}
+              isDisabled={option.disabled}
+              className={option.disabled ? "opacity-50" : undefined}
             >
               {option.label}
               <ListBox.ItemIndicator />

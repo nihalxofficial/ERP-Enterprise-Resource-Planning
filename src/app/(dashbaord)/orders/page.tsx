@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import OrdersView from "@/components/orders/OrdersView";
-import { listManagedUsers } from "@/lib/api/users";
+import { getAssignableEmployees } from "@/lib/api/users";
 import { backendFetch } from "@/lib/core/server";
 import { isEditableOrderStatus } from "@/lib/order-status";
 import type {
@@ -133,17 +133,7 @@ async function OrdersContent({
     filters.sort,
   ].join("|");
 
-  const employees = await listManagedUsers({
-    q: "",
-    role: "employee",
-    status: "active",
-    sort: "name-asc",
-    page: 1,
-  })
-    .then((result) =>
-      result.users.map((user) => ({ id: user.id, name: user.name })),
-    )
-    .catch(() => []);
+  const employees = await getAssignableEmployees().catch(() => []);
 
   return (
     <OrdersView key={viewKey} initialData={data} employees={employees} />

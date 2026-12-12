@@ -140,7 +140,7 @@ export default function CustomerDetailView({
   detail: CustomerDetail;
   initialNotes: CustomerNote[];
   customerKey: string;
-  employees?: Array<{ id: string; name: string }>;
+  employees?: Array<{ id: string; name: string; permitted?: boolean }>;
 }) {
   const router = useRouter();
   const { customer, orders, cancelledOrders, fraudScore, currencySymbol, insights } =
@@ -168,6 +168,10 @@ export default function CustomerDetailView({
       return;
     }
     const employee = employees.find((item) => item.id === assigneeId);
+    if (employee?.permitted === false) {
+      toast.error("This employee has no access to the selected store.");
+      return;
+    }
     setAssigning(true);
     try {
       await assignCustomer({
@@ -630,7 +634,11 @@ export default function CustomerDetailView({
                     { value: "", label: "Select employee" },
                     ...employees.map((employee) => ({
                       value: employee.id,
-                      label: employee.name,
+                      label:
+                        employee.permitted === false
+                          ? `${employee.name} — not permitted`
+                          : employee.name,
+                      disabled: employee.permitted === false,
                     })),
                   ]}
                   onChange={setAssigneeId}

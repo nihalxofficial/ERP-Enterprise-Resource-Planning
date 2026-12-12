@@ -47,7 +47,7 @@ export default function CustomersView({
   employees = [],
 }: {
   initialData: CustomersPageData;
-  employees?: Array<{ id: string; name: string }>;
+  employees?: Array<{ id: string; name: string; permitted?: boolean }>;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -99,6 +99,10 @@ export default function CustomersView({
       return;
     }
     const employee = employees.find((item) => item.id === assigneeId);
+    if (employee?.permitted === false) {
+      toast.error("This employee has no access to the selected store.");
+      return;
+    }
     const items =
       assignSingle !== null
         ? [
@@ -281,7 +285,11 @@ export default function CustomersView({
                     { value: "", label: "Select employee" },
                     ...employees.map((employee) => ({
                       value: employee.id,
-                      label: employee.name,
+                      label:
+                        employee.permitted === false
+                          ? `${employee.name} — not permitted`
+                          : employee.name,
+                      disabled: employee.permitted === false,
                     })),
                   ]}
                   onChange={setAssigneeId}
