@@ -291,11 +291,11 @@ export default function EmployeesView({
                 <th className="px-4 py-3 font-bold">User</th>
                 <th className="px-4 py-3 font-bold">Role</th>
                 <th className="px-4 py-3 font-bold">Status</th>
+                <th className="px-4 py-3 text-right font-bold">Orders</th>
+                <th className="px-4 py-3 text-right font-bold">Customers</th>
                 <th className="px-4 py-3 font-bold">Department</th>
                 <th className="px-4 py-3 font-bold">Joined</th>
                 <th className="px-4 py-3 font-bold">Last login</th>
-                <th className="px-4 py-3 text-right font-bold">Orders</th>
-                <th className="px-4 py-3 text-right font-bold">Customers</th>
                 <th className="px-4 py-3 text-right font-bold">Profile</th>
               </tr>
             </thead>
@@ -350,6 +350,12 @@ export default function EmployeesView({
                         {user.status}
                       </span>
                     </td>
+                    <td className="px-4 py-3 text-right text-slate-700 tabular-nums">
+                      {user.orderAssignments}
+                    </td>
+                    <td className="px-4 py-3 text-right text-slate-700 tabular-nums">
+                      {user.customerAssignments}
+                    </td>
                     <td className="px-4 py-3 text-slate-600">
                       {user.department || "—"}
                     </td>
@@ -358,12 +364,6 @@ export default function EmployeesView({
                     </td>
                     <td className="px-4 py-3 text-slate-600">
                       {formatDate(user.lastLoginAt)}
-                    </td>
-                    <td className="px-4 py-3 text-right text-slate-700 tabular-nums">
-                      {user.orderAssignments}
-                    </td>
-                    <td className="px-4 py-3 text-right text-slate-700 tabular-nums">
-                      {user.customerAssignments}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <Button

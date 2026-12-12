@@ -263,7 +263,6 @@ export default function ReportsView({
   const operationsData = [
     { name: "Exchange", value: initialData.operationStats.exchangeCount },
     { name: "Reschedule", value: initialData.operationStats.rescheduleCount },
-    { name: "Received", value: initialData.operationStats.receivedCount },
   ];
 
   return (
@@ -437,9 +436,7 @@ export default function ReportsView({
             <thead className="bg-slate-50/80 text-[10px] uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-3 py-2 font-bold">Employee</th>
-                <th className="px-3 py-2 text-right font-bold">Total</th>
-                <th className="px-3 py-2 text-right font-bold">Done</th>
-                <th className="px-3 py-2 text-right font-bold">Pending</th>
+                <th className="px-3 py-2 text-right font-bold">Orders</th>
                 <th className="px-3 py-2 text-right font-bold">Customers</th>
                 <th className="px-3 py-2 text-right font-bold">Completion</th>
                 <th className="px-3 py-2 text-right font-bold">Avg completion</th>
@@ -454,13 +451,7 @@ export default function ReportsView({
                     <p className="text-[10px] text-slate-400">{row.email}</p>
                   </td>
                   <td className="px-3 py-2.5 text-right text-slate-600">
-                    {row.assignmentsTotal}
-                  </td>
-                  <td className="px-3 py-2.5 text-right text-emerald-600">
-                    {row.assignmentsDone}
-                  </td>
-                  <td className="px-3 py-2.5 text-right text-amber-600">
-                    {row.assignmentsPending}
+                    {row.assignmentsDone}/{row.assignmentsTotal}
                   </td>
                   <td className="px-3 py-2.5 text-right text-slate-600">
                     {row.customerAssignmentsDone}/{row.customerAssignmentsTotal}
@@ -482,7 +473,7 @@ export default function ReportsView({
               ))}
               {performance.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-3 py-8 text-center text-slate-500">
+                  <td colSpan={6} className="px-3 py-8 text-center text-slate-500">
                     No assignment data.
                   </td>
                 </tr>
