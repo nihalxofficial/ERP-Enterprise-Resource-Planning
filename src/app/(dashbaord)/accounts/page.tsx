@@ -34,7 +34,7 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
       label: "Order Revenue",
       value: formatMoney(data.revenue, data.currencySymbol),
       hint: data.range.label,
-      formula: "Delivered (completed) order total in range minus refunds.",
+      formula: "Selected store: delivered (completed) order total in range minus refunds.",
       Icon: Wallet,
       iconClass: "bg-indigo-50 text-indigo-600",
     },
@@ -58,16 +58,16 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
       label: "Gross Profit",
       value: formatMoney(data.grossProfit, data.currencySymbol),
       hint: `${Math.round(data.coverage * 100)}% COGS coverage`,
-      formula: "Costed product revenue minus known COGS. Products without cost data are excluded.",
+      formula: "Selected store: costed product revenue minus known COGS. Products without cost data are excluded.",
       Icon: TrendingUp,
       iconClass: "bg-emerald-50 text-emerald-600",
     },
     {
       label: "Net Profit",
       value: formatMoney(data.netProfit, data.currencySymbol),
-      hint: "Cash-basis",
+      hint: "Selected store",
       formula:
-        "SteadFast payouts + wallet money − refunds − delivered product cost − other expenses.",
+        "Selected store: delivered revenue (net refunds) − delivered product cost − other expenses. Excludes shared SteadFast payouts/courier fees (shown as All stores).",
       Icon: TrendingUp,
       iconClass: "bg-emerald-50 text-emerald-600",
     },
@@ -75,15 +75,16 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
       label: "Expenses",
       value: formatMoney(data.expensesTotal, data.currencySymbol),
       hint: `${formatMoney(data.returnCharges, data.currencySymbol)} returns`,
-      formula: "Sum of expense entries in the selected range; return charges are the Return category.",
+      formula: "Selected store: sum of expense entries in the selected range; return charges are the Return category.",
       Icon: Receipt,
       iconClass: "bg-rose-50 text-rose-600",
     },
     {
       label: "COD in Transit",
       value: formatMoney(data.codInTransit, data.currencySymbol),
-      hint: "Active parcel states",
-      formula: "In review + Delivery processing + COD processing COD amounts.",
+      hint: "All stores (shared)",
+      formula:
+        "All stores: In review + Delivery processing + COD processing COD amounts from the shared SteadFast account.",
       Icon: PackageCheck,
       iconClass: "bg-sky-50 text-sky-600",
     },
@@ -93,8 +94,9 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
         data.balance !== null
           ? formatMoney(data.balance, data.currencySymbol)
           : "—",
-      hint: "Current payable",
-      formula: "Current balance returned by SteadFast /get_balance.",
+      hint: "All stores (shared)",
+      formula:
+        "All stores: current balance returned by SteadFast /get_balance (one shared courier account).",
       Icon: Truck,
       iconClass: "bg-amber-50 text-amber-600",
     },
@@ -216,7 +218,7 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
               {
                 label: "Order revenue",
                 value: formatMoney(data.revenue, data.currencySymbol),
-                formula: "Net revenue (delivered order total − refunds) for the month.",
+                formula: "Selected store: net revenue (delivered order total − refunds) for the month.",
               },
               {
                 label: "Product revenue",
@@ -231,17 +233,17 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
               {
                 label: "Gross profit",
                 value: formatMoney(data.grossProfit, data.currencySymbol),
-                formula: "Costed product revenue − known COGS.",
+                formula: "Selected store: costed product revenue − known COGS.",
               },
               {
                 label: "COD in transit",
                 value: formatMoney(data.codInTransit, data.currencySymbol),
-                formula: "In review + Delivery processing + COD processing COD amounts.",
+                formula: "All stores (shared): In review + Delivery processing + COD processing COD amounts.",
               },
               {
                 label: "Payouts received",
                 value: formatMoney(data.payoutsTotal, data.currencySymbol),
-                formula: "Sum of amounts from SteadFast /payments.",
+                formula: "All stores (shared): sum of amounts from SteadFast /payments.",
               },
               {
                 label: "COGS coverage",
