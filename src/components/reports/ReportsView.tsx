@@ -139,14 +139,25 @@ export default function ReportsView({
         row.orders,
       ]),
       [],
-      ["Employee Performance", "Assigned", "Completed", "Completion %"],
-      ...initialData.employeePerformance.map((row) => [
+      [
+        "Employee Performance",
+        "Total",
+        "Done",
+        "Pending",
+        "Completion %",
+        "Avg completion (days)",
+        "Last assigned",
+      ],
+      ...performance.map((row) => [
         row.name,
-        row.assigned,
-        row.completed,
-        row.assigned > 0
-          ? Math.round((row.completed / row.assigned) * 100)
-          : 0,
+        row.assignmentsTotal,
+        row.assignmentsDone,
+        row.assignmentsPending,
+        row.assignmentsTotal > 0 ? row.completionRate : 0,
+        row.avgCompletionDays ?? "",
+        row.lastAssignedAt
+          ? new Date(row.lastAssignedAt).toISOString().slice(0, 10)
+          : "",
       ]),
     ];
 
@@ -428,7 +439,7 @@ export default function ReportsView({
                 <th className="px-3 py-2 text-right font-bold">Done</th>
                 <th className="px-3 py-2 text-right font-bold">Pending</th>
                 <th className="px-3 py-2 text-right font-bold">Completion</th>
-                <th className="px-3 py-2 text-right font-bold">Oldest pending</th>
+                <th className="px-3 py-2 text-right font-bold">Avg completion</th>
                 <th className="px-3 py-2 text-right font-bold">Last assigned</th>
               </tr>
             </thead>
@@ -452,8 +463,8 @@ export default function ReportsView({
                     {row.assignmentsTotal > 0 ? `${row.completionRate}%` : "—"}
                   </td>
                   <td className="px-3 py-2.5 text-right text-slate-600">
-                    {row.oldestPendingDays !== null
-                      ? `${row.oldestPendingDays}d`
+                    {row.avgCompletionDays !== null
+                      ? `${row.avgCompletionDays.toFixed(1)}d`
                       : "—"}
                   </td>
                   <td className="px-3 py-2.5 text-right text-slate-500">
