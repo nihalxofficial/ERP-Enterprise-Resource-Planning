@@ -92,6 +92,10 @@ export default function ExpensesView({
       setError("Enter a custom category.");
       return;
     }
+    if (category.toLowerCase() === "refund" && !form.referenceId.trim()) {
+      setError("Reference ID is required for refund expenses.");
+      return;
+    }
 
     setSaving(true);
     setError("");
@@ -434,6 +438,7 @@ export default function ExpensesView({
 
                 <TextField
                   name="referenceId"
+                  isRequired={form.category === "Refund"}
                   value={form.referenceId}
                   onChange={(value) => setField("referenceId", value)}
                 >
