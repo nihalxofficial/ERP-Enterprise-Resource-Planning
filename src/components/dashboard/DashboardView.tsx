@@ -791,19 +791,19 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                   <SourceBadge source="sf" />
                 </div>
                 <p className="mt-0.5 text-[10px] text-slate-500">
-                  {data.steadfastRecentParcels.length > 0
+                  {data.steadfastRecentParcels.slice(0, 4).length > 0
                     ? "From the four live parcel states · newest first"
                     : "No live parcels in the four states right now"}
                 </p>
               </div>
-              {data.steadfastRecentParcels.length > 0 && (
+              {data.steadfastRecentParcels.slice(0, 4).length > 0 && (
                 <Chip size="sm" variant="primary" className="font-semibold">
-                  {data.steadfastRecentParcels.length} shown
+                  {data.steadfastRecentParcels.slice(0, 4).length} shown
                 </Chip>
               )}
             </div>
             
-            {data.steadfastRecentParcels.length > 0 ? (
+            {data.steadfastRecentParcels.slice(0, 4).length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-left text-sm">
                   <thead>
@@ -817,7 +817,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {data.steadfastRecentParcels.map((parcel) => (
+                    {data.steadfastRecentParcels.slice(0, 4).map((parcel) => (
                       <tr key={`${parcel.consignmentId}-${parcel.invoice}`} className="hover:bg-slate-50">
                         <td className="px-5 py-4">
                           <span className="font-medium text-slate-700">
