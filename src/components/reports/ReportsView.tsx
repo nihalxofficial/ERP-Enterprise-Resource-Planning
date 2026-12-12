@@ -424,8 +424,12 @@ export default function ReportsView({
             <thead className="bg-slate-50/80 text-[10px] uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-3 py-2 font-bold">Employee</th>
-                <th className="px-3 py-2 text-right font-bold">Assignments</th>
+                <th className="px-3 py-2 text-right font-bold">Total</th>
+                <th className="px-3 py-2 text-right font-bold">Done</th>
+                <th className="px-3 py-2 text-right font-bold">Pending</th>
                 <th className="px-3 py-2 text-right font-bold">Completion</th>
+                <th className="px-3 py-2 text-right font-bold">Oldest pending</th>
+                <th className="px-3 py-2 text-right font-bold">Last assigned</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -436,16 +440,32 @@ export default function ReportsView({
                     <p className="text-[10px] text-slate-400">{row.email}</p>
                   </td>
                   <td className="px-3 py-2.5 text-right text-slate-600">
-                    {row.assignmentsDone}/{row.assignmentsTotal}
+                    {row.assignmentsTotal}
                   </td>
-                  <td className="px-3 py-2.5 text-right font-bold text-emerald-600">
+                  <td className="px-3 py-2.5 text-right text-emerald-600">
+                    {row.assignmentsDone}
+                  </td>
+                  <td className="px-3 py-2.5 text-right text-amber-600">
+                    {row.assignmentsPending}
+                  </td>
+                  <td className="px-3 py-2.5 text-right font-bold text-slate-900">
                     {row.assignmentsTotal > 0 ? `${row.completionRate}%` : "—"}
+                  </td>
+                  <td className="px-3 py-2.5 text-right text-slate-600">
+                    {row.oldestPendingDays !== null
+                      ? `${row.oldestPendingDays}d`
+                      : "—"}
+                  </td>
+                  <td className="px-3 py-2.5 text-right text-slate-500">
+                    {row.lastAssignedAt
+                      ? new Date(row.lastAssignedAt).toLocaleDateString()
+                      : "—"}
                   </td>
                 </tr>
               ))}
               {performance.length === 0 && (
                 <tr>
-                  <td colSpan={3} className="px-3 py-8 text-center text-slate-500">
+                  <td colSpan={7} className="px-3 py-8 text-center text-slate-500">
                     No assignment data.
                   </td>
                 </tr>

@@ -516,6 +516,8 @@ export interface EmployeePerformance {
   assignmentsDone: number;
   assignmentsPending: number;
   completionRate: number;
+  oldestPendingDays: number | null;
+  lastAssignedAt: string | null;
 }
 
 export interface OrderAssignmentPageData {
