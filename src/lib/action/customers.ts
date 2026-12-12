@@ -1,7 +1,10 @@
 "use server";
 
 import { backendFetch, backendMutation } from "@/lib/core/server";
-import type { CustomerAssignmentView } from "@/types";
+import type {
+  CustomerAssignmentPageData,
+  CustomerAssignmentView,
+} from "@/types";
 
 export async function assignCustomer(input: {
   customerKey: string;
@@ -26,6 +29,26 @@ export async function getCustomerAssignments(): Promise<
   CustomerAssignmentView[]
 > {
   return backendFetch<CustomerAssignmentView[]>("/customers/assignments");
+}
+
+export async function getCustomerAssignmentsPage(params: {
+  q?: string;
+  status?: string;
+  sort?: string;
+  range?: string;
+  page?: number;
+  perPage?: number;
+}): Promise<CustomerAssignmentPageData> {
+  const query = new URLSearchParams();
+  if (params.q) query.set("q", params.q);
+  query.set("status", params.status ?? "any");
+  query.set("sort", params.sort ?? "created-desc");
+  query.set("range", params.range ?? "all");
+  query.set("page", String(params.page ?? 1));
+  query.set("perPage", String(params.perPage ?? 10));
+  return backendFetch<CustomerAssignmentPageData>(
+    `/customers/assignments/page?${query.toString()}`,
+  );
 }
 
 export async function updateCustomerAssignmentStatus(

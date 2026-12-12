@@ -638,3 +638,18 @@ export interface CustomerAssignmentView {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface CustomerAssignmentPageData {
+  rows: CustomerAssignmentView[];
+  page: number;
+  perPage: number;
+  totalPages: number;
+  totalResults: number;
+  stats: { total: number; done: number; pending: number };
+  filters: {
+    q: string;
+    status: string;
+    sort: string;
+    range: DashboardRangeKey;
+  };
+}
