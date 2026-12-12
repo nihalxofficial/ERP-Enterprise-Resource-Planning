@@ -41,6 +41,28 @@ export default function NotificationBell({
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(false);
   const loadedOnce = useRef(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: PointerEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   const refreshCount = useCallback(async () => {
     try {
@@ -113,7 +135,7 @@ export default function NotificationBell({
   };
 
   return (
-    <div className="relative">
+    <div className="relative" ref={containerRef}>
       <button
         type="button"
         aria-label="Notifications"
@@ -129,13 +151,7 @@ export default function NotificationBell({
       </button>
 
       {open && (
-        <>
-          <div
-            className="fixed inset-0 z-40"
-            onClick={() => setOpen(false)}
-            aria-hidden="true"
-          />
-          <div className="fixed right-2 top-[68px] z-50 w-80 max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl sm:right-4">
+        <div className="fixed right-2 top-[68px] z-50 w-80 max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl sm:right-4">
             <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2.5">
               <p className="text-xs font-bold text-slate-900">Notifications</p>
               <button
@@ -198,7 +214,6 @@ export default function NotificationBell({
               </div>
             )}
           </div>
-        </>
       )}
     </div>
   );
