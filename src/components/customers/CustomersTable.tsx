@@ -77,6 +77,7 @@ export default function CustomersTable({
                 <th className="px-4 py-3 text-right font-bold">Cancelled</th>
                 <th className="px-4 py-3 text-right font-bold">Total Spent</th>
                 <th className="px-4 py-3 font-bold">Last Order</th>
+                <th className="px-4 py-3 font-bold">Assigned to</th>
                 <th className="px-4 py-3 text-right font-bold">Actions</th>
               </tr>
             </thead>
@@ -124,6 +125,9 @@ export default function CustomersTable({
                   </td>
                   <td className="px-4 py-3 text-[11px] text-slate-500">
                     {formatDate(customer.lastOrderDate)}
+                  </td>
+                  <td className="px-4 py-3 text-[11px] text-slate-600">
+                    {customer.assigneeName || "—"}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1">

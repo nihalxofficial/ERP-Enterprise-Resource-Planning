@@ -309,6 +309,7 @@ export interface CustomerListItem {
   totalSpent: number;
   lastOrderDate: string;
   lastOrderId: number | null;
+  assigneeName?: string;
 }
 
 export interface CustomerStats {
