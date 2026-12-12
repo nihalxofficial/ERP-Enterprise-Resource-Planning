@@ -400,10 +400,12 @@ export default function ReportsView({
 
         <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5">
           <div className="mb-4 flex items-center gap-2">
-            <h2 className="text-sm font-bold text-slate-900">Returns &amp; COD</h2>
+            <h2 className="text-sm font-bold text-slate-900">
+              Returns &amp; COD · All stores (shared)
+            </h2>
             <FormulaHint
               label="Returns & COD"
-              formula="Received scans, return charges, barcode return ratio and active return requests."
+              formula="All stores (shared SteadFast): received scans, return charges, barcode return ratio and active return requests."
             />
           </div>
           <div className="space-y-3 text-xs">
