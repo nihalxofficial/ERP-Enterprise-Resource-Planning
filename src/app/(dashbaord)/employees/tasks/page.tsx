@@ -3,6 +3,7 @@ import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import OrderAssignmentsView from "@/components/employees/OrderAssignmentsView";
 import { getAssignments } from "@/lib/api/orders";
+import { getCustomerAssignments } from "@/lib/action/customers";
 import { requireAuth } from "@/lib/core/session";
 import type { DashboardRangeKey } from "@/types";
 
@@ -40,6 +41,7 @@ async function TasksContent({ searchParams }: { searchParams: SearchParams }) {
   const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
 
   const data = await getAssignments({ q, status, sort, range, page, perPage: 10 });
+  const customerAssignments = await getCustomerAssignments().catch(() => []);
 
   return (
     <OrderAssignmentsView
@@ -47,6 +49,7 @@ async function TasksContent({ searchParams }: { searchParams: SearchParams }) {
       data={data}
       currentUserId={user.id}
       isAdmin={user.role === "admin"}
+      customerAssignments={customerAssignments}
     />
   );
 }

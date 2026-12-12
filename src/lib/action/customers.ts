@@ -1,6 +1,7 @@
 "use server";
 
 import { backendFetch, backendMutation } from "@/lib/core/server";
+import type { CustomerAssignmentView } from "@/types";
 
 export async function assignCustomer(input: {
   customerKey: string;
@@ -21,8 +22,10 @@ export async function bulkAssignCustomers(input: {
   return backendMutation("/customers/assign/bulk", input, "POST");
 }
 
-export async function getCustomerAssignments() {
-  return backendFetch("/customers/assignments");
+export async function getCustomerAssignments(): Promise<
+  CustomerAssignmentView[]
+> {
+  return backendFetch<CustomerAssignmentView[]>("/customers/assignments");
 }
 
 export async function updateCustomerAssignmentStatus(

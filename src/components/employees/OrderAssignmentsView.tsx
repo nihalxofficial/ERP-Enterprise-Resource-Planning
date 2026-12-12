@@ -3,15 +3,20 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { SearchField } from "@heroui/react";
-import { CheckCircle2, ClipboardList, Clock, ListTodo } from "lucide-react";
+import { Chip, SearchField } from "@heroui/react";
+import { CheckCircle2, ClipboardList, Clock, ListTodo, Users } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import TablePagination from "@/components/ui/TablePagination";
 import { updateAssignmentStatus } from "@/lib/action/orders";
+import { updateCustomerAssignmentStatus } from "@/lib/action/customers";
 import { getErrorMessage } from "@/lib/core/errors";
-import type { DashboardRangeKey, OrderAssignmentPageData } from "@/types";
+import type {
+  CustomerAssignmentView,
+  DashboardRangeKey,
+  OrderAssignmentPageData,
+} from "@/types";
 
 const STATUS_OPTIONS = [
   { value: "any", label: "All statuses" },
@@ -49,10 +54,12 @@ export default function OrderAssignmentsView({
   data,
   currentUserId,
   isAdmin,
+  customerAssignments = [],
 }: {
   data: OrderAssignmentPageData;
   currentUserId: string;
   isAdmin: boolean;
+  customerAssignments?: CustomerAssignmentView[];
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -71,6 +78,16 @@ export default function OrderAssignmentsView({
     try {
       await updateAssignmentStatus(orderId, assignmentId, "done");
       toast.success("Assignment marked done.");
+      startTransition(() => router.refresh());
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Could not update assignment."));
+    }
+  };
+
+  const markCustomerDone = async (assignment: CustomerAssignmentView) => {
+    try {
+      await updateCustomerAssignmentStatus(assignment.id, "done");
+      toast.success("Customer assignment marked done.");
       startTransition(() => router.refresh());
     } catch (error) {
       toast.error(getErrorMessage(error, "Could not update assignment."));
@@ -276,6 +293,62 @@ export default function OrderAssignmentsView({
           onPageChange={(page) => navigate({ ...data.filters, page })}
         />
       </div>
+
+      {customerAssignments.length > 0 && (
+        <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-4">
+          <h2 className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+            <Users className="h-3.5 w-3.5 text-slate-400" />
+            Customer assignments ({customerAssignments.length})
+          </h2>
+          <div className="space-y-2">
+            {customerAssignments.map((assignment) => (
+              <div
+                key={assignment.id}
+                className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href={`/customers/${encodeURIComponent(assignment.customerKey)}`}
+                      className="text-xs font-semibold text-indigo-700 hover:underline"
+                    >
+                      {assignment.customerName || assignment.customerKey}
+                    </Link>
+                    <Chip
+                      size="sm"
+                      variant="soft"
+                      color={assignment.status === "done" ? "success" : "warning"}
+                    >
+                      <Chip.Label>{assignment.status}</Chip.Label>
+                    </Chip>
+                  </div>
+                  {assignment.note && (
+                    <p className="mt-0.5 text-[11px] text-slate-600">
+                      {assignment.note}
+                    </p>
+                  )}
+                  <p className="mt-0.5 text-[10px] text-slate-400">
+                    {assignment.assigneeName || assignment.assigneeId}
+                    {assignment.createdBy
+                      ? ` · by ${assignment.createdBy}`
+                      : ""}
+                  </p>
+                </div>
+                {assignment.status !== "done" &&
+                  (isAdmin || assignment.assigneeId === currentUserId) && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => markCustomerDone(assignment)}
+                    >
+                      Mark done
+                    </Button>
+                  )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

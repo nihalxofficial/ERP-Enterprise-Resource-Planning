@@ -623,3 +623,18 @@ export interface OrderBulkResult {
   booked: number[];
   bookingErrors: Array<{ id: number; error: string }>;
 }
+
+export interface CustomerAssignmentView {
+  id: number;
+  storeId: number | null;
+  customerKey: string;
+  customerName: string | null;
+  assigneeId: string;
+  assigneeName: string | null;
+  status: string;
+  note: string | null;
+  createdBy: string | null;
+  doneAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
