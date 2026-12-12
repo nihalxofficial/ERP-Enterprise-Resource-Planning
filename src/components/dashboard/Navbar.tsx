@@ -8,6 +8,7 @@ import { Avatar, SearchField } from "@heroui/react";
 import { ChevronRight, Menu } from "lucide-react";
 import erpLogo from "@/assets/erp-logo.png";
 import SignOutButton from "@/components/auth/SignOutButton";
+import NotificationBell from "@/components/dashboard/NotificationBell";
 import WooStoreSelect from "@/components/dashboard/WooStoreSelect";
 import { NAV_SUBLINKS } from "@/lib/sidebar-sublinks";
 import type { WooStoreOption } from "@/lib/api/stores";
@@ -271,6 +272,8 @@ export default function Navbar({ onMenuClick, user, permissions, wooStores = [],
               </div>
             )}
           </div>
+
+          <NotificationBell stores={wooStores} currentStoreId={wooStoreId} />
 
           <WooStoreSelect options={wooStores} currentId={wooStoreId} />
 
