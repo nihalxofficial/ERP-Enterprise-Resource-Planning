@@ -118,7 +118,7 @@ export default function NotificationBell({
         type="button"
         aria-label="Notifications"
         onClick={toggle}
-        className="relative flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+        className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
       >
         <Bell className="h-[18px] w-[18px]" />
         {unread > 0 && (
