@@ -72,7 +72,7 @@ export default function CourierScanView({
     });
   };
 
-  const runScan = async (raw: string) => {
+  const runScan = async (raw: string, device: string) => {
     const value = raw.trim();
     if (!value || scanning) {
       refocus();
@@ -83,7 +83,7 @@ export default function CourierScanView({
     setError("");
 
     try {
-      const result = await scanParcel(value);
+      const result = await scanParcel(value, device);
       setLatest(result);
       setCode("");
       toast.success(
@@ -104,12 +104,12 @@ export default function CourierScanView({
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    void runScan(code);
+    void runScan(code, "Scanner / keyboard");
   };
 
   // Real USB/Bluetooth scanner: works even when focus is not on the input.
   useBarcodeScanner((scanned) => {
-    void runScan(scanned);
+    void runScan(scanned, "Barcode scanner");
   });
 
   const runScanRef = useRef(runScan);
@@ -205,7 +205,7 @@ export default function CourierScanView({
           if (raw) {
             stopCamera();
             setCameraOpen(false);
-            void runScanRef.current(raw);
+            void runScanRef.current(raw, "Camera");
           }
         } catch {
           // Keep scanning on transient decode errors.
@@ -307,7 +307,8 @@ export default function CourierScanView({
                   ) : (
                     "—"
                   )}{" "}
-                  · {formatTime(latest.scannedAt)} · {latest.scannedBy}
+                  · {formatTime(latest.scannedAt)} · {latest.scannedBy} ·{" "}
+                  {latest.device}
                 </p>
               </div>
             </div>
@@ -395,7 +396,8 @@ export default function CourierScanView({
                   <th className="px-4 py-3 font-bold">Product</th>
                   <th className="px-4 py-3 font-bold">Parcel</th>
                   <th className="px-4 py-3 font-bold">Return</th>
-                  <th className="px-4 py-3 font-bold">Scanned by</th>
+                  <th className="px-4 py-3 font-bold">Actor</th>
+                  <th className="px-4 py-3 font-bold">Device</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -440,11 +442,14 @@ export default function CourierScanView({
                     <td className="px-4 py-3 text-slate-600">
                       {row.scannedBy || "System"}
                     </td>
+                    <td className="px-4 py-3 text-slate-500">
+                      {row.device || "Manual"}
+                    </td>
                   </tr>
                 ))}
                 {history.rows.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
+                    <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
                       No scans in this period.
                     </td>
                   </tr>

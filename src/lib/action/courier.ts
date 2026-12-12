@@ -35,8 +35,11 @@ export async function bookOrders(orderIds: number[]): Promise<BookOrderResult[]>
   );
 }
 
-export async function scanParcel(code: string): Promise<ScanResult> {
-  return backendMutation<ScanResult>("/scans", { code }, "POST");
+export async function scanParcel(
+  code: string,
+  device: string,
+): Promise<ScanResult> {
+  return backendMutation<ScanResult>("/scans", { code, device }, "POST");
 }
 
 export async function lookupSteadfastTrackingSafe(

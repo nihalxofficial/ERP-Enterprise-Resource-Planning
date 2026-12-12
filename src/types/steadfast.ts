@@ -125,6 +125,7 @@ export interface ScanResult {
   invoice: string;
   orderId: number | null;
   scannedBy: string;
+  device: string;
   scannedAt: string;
   returnStatus: string;
   parcelStatus: string;
@@ -138,6 +139,7 @@ export interface ScanHistoryRow {
   invoice: string;
   orderId: number | null;
   scannedBy: string;
+  device: string;
   returnStatus: string;
   parcelStatus: string;
   scannedAt: string;
