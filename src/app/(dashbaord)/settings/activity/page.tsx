@@ -3,7 +3,7 @@ import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import ActivityLogView from "@/components/settings/ActivityLogView";
 import { getActivityLogs } from "@/lib/api/operations";
-import { requirePermission } from "@/lib/core/session";
+import { requireAuth } from "@/lib/core/session";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -13,7 +13,7 @@ function first(value: string | string[] | undefined): string {
 
 async function ActivityContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
-  await requirePermission("viewActivity");
+  await requireAuth("admin");
   const params = await searchParams;
   const pageRaw = Number(first(params.page));
   const data = await getActivityLogs({

@@ -3,11 +3,11 @@ import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import PermissionsView from "@/components/settings/PermissionsView";
 import { getPermissions } from "@/lib/api/permissions";
-import { requirePermission } from "@/lib/core/session";
+import { requireAuth } from "@/lib/core/session";
 
 async function Content() {
   await connection();
-  await requirePermission("managePermissions");
+  await requireAuth("admin");
   const data = await getPermissions();
   return <PermissionsView initialData={data} />;
 }

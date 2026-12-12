@@ -56,10 +56,9 @@ const CARDS = [
 
 async function SettingsContent() {
   await connection();
-  const { permissions } = await getCurrentPermissions();
-  const cards = CARDS.filter(
-    (card) => !card.permission || Boolean(permissions[card.permission]),
-  );
+  const { user } = await getCurrentPermissions();
+  const isAdmin = user.role === "admin";
+  const cards = CARDS.filter((card) => (isAdmin ? true : !card.permission));
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
