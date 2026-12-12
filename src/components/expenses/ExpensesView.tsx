@@ -38,6 +38,8 @@ function today() {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+const CUSTOM_CATEGORY = "Custom…";
+
 function blankForm() {
   return {
     date: today(),
@@ -63,6 +65,7 @@ export default function ExpensesView({
   const [deleting, setDeleting] = useState(false);
 
   const [form, setForm] = useState(blankForm);
+  const [customCategory, setCustomCategory] = useState("");
   const [dateValue, setDateValue] = useState<DateValue | null>(
     parseDate(today()),
   );
@@ -77,12 +80,22 @@ export default function ExpensesView({
   };
 
   const submit = async () => {
+    const category =
+      form.category === CUSTOM_CATEGORY
+        ? customCategory.trim()
+        : form.category.trim();
+    if (!category) {
+      setError("Enter a custom category.");
+      return;
+    }
+
     setSaving(true);
     setError("");
 
     try {
       const result = await createExpense({
         ...form,
+        category,
         amount: Number(form.amount) || 0,
       });
 
@@ -94,6 +107,7 @@ export default function ExpensesView({
       setOpen(false);
       const next = blankForm();
       setForm(next);
+      setCustomCategory("");
       setDateValue(parseDate(next.date));
       toast.success("Expense created.");
     } catch (requestError) {
@@ -363,9 +377,28 @@ export default function ExpensesView({
                           <ListBox.ItemIndicator />
                         </ListBox.Item>
                       ))}
+                      <ListBox.Item
+                        key={CUSTOM_CATEGORY}
+                        id={CUSTOM_CATEGORY}
+                        textValue={CUSTOM_CATEGORY}
+                      >
+                        {CUSTOM_CATEGORY}
+                        <ListBox.ItemIndicator />
+                      </ListBox.Item>
                     </ListBox>
                   </Select.Popover>
                 </Select>
+
+                {form.category === CUSTOM_CATEGORY && (
+                  <TextField
+                    name="customCategory"
+                    value={customCategory}
+                    onChange={setCustomCategory}
+                  >
+                    <Label>Custom category</Label>
+                    <Input placeholder="e.g. Packaging" />
+                  </TextField>
+                )}
 
                 <TextField
                   name="amount"
