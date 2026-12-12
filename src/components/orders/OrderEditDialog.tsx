@@ -14,12 +14,12 @@ import {
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
-import { assignOrder, refundOrder, updateOrder } from "@/lib/action/orders";
+import { assignOrder, updateOrder } from "@/lib/action/orders";
 import { createSteadfastOrder } from "@/lib/action/courier";
 import { getErrorMessage } from "@/lib/core/errors";
 import { BD_STATE_OPTIONS, toBdStateCode } from "@/lib/bd-districts";
 import { formatMoney } from "@/lib/format";
-import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
+import { EDITABLE_ORDER_STATUS_OPTIONS } from "@/lib/order-status";
 import type { OrderDetail, WooOrderStatus } from "@/types";
 
 interface OrderEditDialogProps {
@@ -86,29 +86,6 @@ export default function OrderEditDialog({
     setError("");
 
     try {
-      if (form.status === "refunded") {
-        const updatedOrder = await updateOrder(order.id, {
-          ...form,
-          status: undefined,
-        });
-        const remaining = Math.max(
-          0,
-          updatedOrder.total - updatedOrder.refundedTotal,
-        );
-        if (remaining > 0) {
-          await refundOrder(order.id, {
-            amount: remaining,
-            reason: "Refunded via order status",
-          });
-        }
-        setSaved(updatedOrder);
-        setForm(buildForm(updatedOrder));
-        setCodAmount(String(updatedOrder.codCap));
-        toast.success("Order refunded through WooCommerce.");
-        onUpdated?.(updatedOrder);
-        return;
-      }
-
       const updated = await updateOrder(order.id, {
         ...form,
         status: form.status as WooOrderStatus,
@@ -309,7 +286,7 @@ export default function OrderEditDialog({
                     </Select.Trigger>
                     <Select.Popover>
                       <ListBox>
-                        {ORDER_STATUS_OPTIONS.map((status) => (
+                        {EDITABLE_ORDER_STATUS_OPTIONS.map((status) => (
                           <ListBox.Item
                             key={status.value}
                             id={status.value}
