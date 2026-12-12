@@ -384,7 +384,9 @@ export default function ExpensesView({
                   </Select.Trigger>
                   <Select.Popover>
                     <ListBox>
-                      {categoryOptions.map((category) => (
+                      {[...categoryOptions]
+                        .sort((a, b) => a.localeCompare(b))
+                        .map((category) => (
                         <ListBox.Item
                           key={category}
                           id={category}
