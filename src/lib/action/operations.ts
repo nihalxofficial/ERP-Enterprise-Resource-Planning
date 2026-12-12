@@ -2,8 +2,18 @@
 
 import { revalidatePath } from "next/cache";
 import { createSafeError } from "@/lib/core/errors";
-import { backendMutation } from "@/lib/core/server";
+import { backendFetch, backendMutation } from "@/lib/core/server";
 import { requireAuth } from "@/lib/core/session";
+
+export async function exportAttendanceCsv(input: {
+  from: string;
+  to: string;
+}): Promise<{ filename: string; csv: string }> {
+  const query = new URLSearchParams({ from: input.from, to: input.to });
+  return backendFetch<{ filename: string; csv: string }>(
+    `/users/attendance/export?${query.toString()}`,
+  );
+}
 
 export async function createCustomerNote(input: {
   customerKey: string;

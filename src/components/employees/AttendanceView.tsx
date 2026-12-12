@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   Calendar,
@@ -9,10 +9,11 @@ import {
   Label,
 } from "@heroui/react";
 import { parseDate, type DateValue } from "@internationalized/date";
-import { CalendarCheck, LogIn, LogOut } from "lucide-react";
+import { CalendarCheck, Download, LogIn, LogOut } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
-import { checkIn, checkOut } from "@/lib/action/operations";
+import FilterSelect from "@/components/ui/FilterSelect";
+import { checkIn, checkOut, exportAttendanceCsv } from "@/lib/action/operations";
 import { getErrorMessage } from "@/lib/core/errors";
 import type { AttendanceRecord } from "@/types";
 
@@ -40,6 +41,54 @@ export default function AttendanceView({
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
   })();
   const isToday = dateKey === today;
+
+  const [exportRange, setExportRange] = useState("today");
+  const [exportFrom, setExportFrom] = useState<DateValue | null>(
+    parseDate(today),
+  );
+  const [exportTo, setExportTo] = useState<DateValue | null>(parseDate(today));
+  const [exporting, setExporting] = useState(false);
+
+  const shiftKey = (key: string, days: number) => {
+    const date = new Date(`${key}T00:00:00`);
+    date.setDate(date.getDate() + days);
+    const pad = (value: number) => String(value).padStart(2, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  };
+
+  const handleExport = async () => {
+    let from = today;
+    let to = today;
+    if (exportRange === "7") from = shiftKey(today, -6);
+    else if (exportRange === "30") from = shiftKey(today, -29);
+    else if (exportRange === "custom") {
+      if (!exportFrom || !exportTo) {
+        toast.error("Pick both from and to dates.");
+        return;
+      }
+      from = exportFrom.toString();
+      to = exportTo.toString();
+    }
+
+    setExporting(true);
+    try {
+      const { filename, csv } = await exportAttendanceCsv({ from, to });
+      const blob = new Blob(["\uFEFF", csv], {
+        type: "text/csv;charset=utf-8;",
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+      toast.success("CSV exported.");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Export failed."));
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const changeDate = (value: DateValue | null) => {
     if (!value) return;
@@ -134,6 +183,118 @@ export default function AttendanceView({
               </Button>
             </>
           )}
+        </div>
+      </div>
+
+      <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-wrap items-end gap-2">
+            <FilterSelect
+              label="Export range"
+              className="w-[170px]"
+              value={exportRange}
+              options={[
+                { value: "today", label: "Today" },
+                { value: "7", label: "Last 7 days" },
+                { value: "30", label: "Last 30 days" },
+                { value: "custom", label: "Custom" },
+              ]}
+              onChange={setExportRange}
+            />
+            {exportRange === "custom" && (
+              <>
+                <DatePicker
+                  className="w-[160px]"
+                  aria-label="Export from date"
+                  value={exportFrom}
+                  onChange={setExportFrom}
+                >
+                  <Label>From</Label>
+                  <DateField.Group fullWidth>
+                    <DateField.Input>
+                      {(segment) => <DateField.Segment segment={segment} />}
+                    </DateField.Input>
+                    <DateField.Suffix>
+                      <DatePicker.Trigger>
+                        <DatePicker.TriggerIndicator />
+                      </DatePicker.Trigger>
+                    </DateField.Suffix>
+                  </DateField.Group>
+                  <DatePicker.Popover>
+                    <Calendar aria-label="Export from date">
+                      <Calendar.Header>
+                        <Calendar.YearPickerTrigger>
+                          <Calendar.YearPickerTriggerHeading />
+                          <Calendar.YearPickerTriggerIndicator />
+                        </Calendar.YearPickerTrigger>
+                        <Calendar.NavButton slot="previous" />
+                        <Calendar.NavButton slot="next" />
+                      </Calendar.Header>
+                      <Calendar.Grid>
+                        <Calendar.GridHeader>
+                          {(day) => (
+                            <Calendar.HeaderCell>{day}</Calendar.HeaderCell>
+                          )}
+                        </Calendar.GridHeader>
+                        <Calendar.GridBody>
+                          {(date) => <Calendar.Cell date={date} />}
+                        </Calendar.GridBody>
+                      </Calendar.Grid>
+                    </Calendar>
+                  </DatePicker.Popover>
+                </DatePicker>
+
+                <DatePicker
+                  className="w-[160px]"
+                  aria-label="Export to date"
+                  value={exportTo}
+                  onChange={setExportTo}
+                >
+                  <Label>To</Label>
+                  <DateField.Group fullWidth>
+                    <DateField.Input>
+                      {(segment) => <DateField.Segment segment={segment} />}
+                    </DateField.Input>
+                    <DateField.Suffix>
+                      <DatePicker.Trigger>
+                        <DatePicker.TriggerIndicator />
+                      </DatePicker.Trigger>
+                    </DateField.Suffix>
+                  </DateField.Group>
+                  <DatePicker.Popover>
+                    <Calendar aria-label="Export to date">
+                      <Calendar.Header>
+                        <Calendar.YearPickerTrigger>
+                          <Calendar.YearPickerTriggerHeading />
+                          <Calendar.YearPickerTriggerIndicator />
+                        </Calendar.YearPickerTrigger>
+                        <Calendar.NavButton slot="previous" />
+                        <Calendar.NavButton slot="next" />
+                      </Calendar.Header>
+                      <Calendar.Grid>
+                        <Calendar.GridHeader>
+                          {(day) => (
+                            <Calendar.HeaderCell>{day}</Calendar.HeaderCell>
+                          )}
+                        </Calendar.GridHeader>
+                        <Calendar.GridBody>
+                          {(date) => <Calendar.Cell date={date} />}
+                        </Calendar.GridBody>
+                      </Calendar.Grid>
+                    </Calendar>
+                  </DatePicker.Popover>
+                </DatePicker>
+              </>
+            )}
+          </div>
+          <Button
+            variant="secondary"
+            isPending={exporting}
+            onClick={handleExport}
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
+          </Button>
         </div>
       </div>
 
