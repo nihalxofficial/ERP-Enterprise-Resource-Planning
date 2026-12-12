@@ -2,8 +2,9 @@ import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import OrderAssignmentsView from "@/components/employees/OrderAssignmentsView";
+import CustomerAssignmentsView from "@/components/employees/CustomerAssignmentsView";
 import { getAssignments } from "@/lib/api/orders";
-import { getCustomerAssignments } from "@/lib/action/customers";
+import { getCustomerAssignmentsPage } from "@/lib/action/customers";
 import { requireAuth } from "@/lib/core/session";
 import type { DashboardRangeKey } from "@/types";
 
@@ -33,6 +34,7 @@ async function TasksContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
   const user = await requireAuth("admin", "employee");
   const params = await searchParams;
+
   const q = first(params.q).trim().slice(0, 100);
   const status = first(params.status) || "any";
   const sort = first(params.sort) || "created-desc";
@@ -40,17 +42,40 @@ async function TasksContent({ searchParams }: { searchParams: SearchParams }) {
   const pageRaw = Number(first(params.page));
   const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
 
-  const data = await getAssignments({ q, status, sort, range, page, perPage: 10 });
-  const customerAssignments = await getCustomerAssignments().catch(() => []);
+  const cq = first(params.cq).trim().slice(0, 100);
+  const cStatus = first(params.cstatus) || "any";
+  const cSort = first(params.csort) || "created-desc";
+  const cRange = normalizeRange(first(params.crange));
+  const cPageRaw = Number(first(params.cpage));
+  const cPage = Number.isFinite(cPageRaw) && cPageRaw > 0 ? cPageRaw : 1;
+
+  const [data, customerData] = await Promise.all([
+    getAssignments({ q, status, sort, range, page, perPage: 10 }),
+    getCustomerAssignmentsPage({
+      q: cq,
+      status: cStatus,
+      sort: cSort,
+      range: cRange,
+      page: cPage,
+      perPage: 10,
+    }),
+  ]);
 
   return (
-    <OrderAssignmentsView
-      key={`${q}|${status}|${sort}|${range}|${page}`}
-      data={data}
-      currentUserId={user.id}
-      isAdmin={user.role === "admin"}
-      customerAssignments={customerAssignments}
-    />
+    <div className="mx-auto max-w-7xl space-y-6">
+      <OrderAssignmentsView
+        key={`${q}|${status}|${sort}|${range}|${page}`}
+        data={data}
+        currentUserId={user.id}
+        isAdmin={user.role === "admin"}
+      />
+      <CustomerAssignmentsView
+        key={`${cq}|${cStatus}|${cSort}|${cRange}|${cPage}`}
+        data={customerData}
+        currentUserId={user.id}
+        isAdmin={user.role === "admin"}
+      />
+    </div>
   );
 }
 
