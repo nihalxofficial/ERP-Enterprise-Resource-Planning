@@ -375,13 +375,19 @@ export default function ReportsView({
                   allowDecimals={false}
                 />
                 <Tooltip
+                  cursor={{ fill: "rgba(99,102,241,0.08)" }}
                   contentStyle={{
                     borderRadius: 12,
                     border: "1px solid #e2e8f0",
                     fontSize: 11,
                   }}
                 />
-                <Bar dataKey="value" fill="#6366f1" radius={[6, 6, 0, 0]} />
+                <Bar
+                  dataKey="value"
+                  name="Count"
+                  fill="#6366f1"
+                  radius={[6, 6, 0, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
