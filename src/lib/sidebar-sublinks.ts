@@ -126,8 +126,6 @@ const COURIER_SUBLINKS: SidebarSublink[] = [
 
 const ACCOUNTS_SUBLINKS: SidebarSublink[] = [
   { label: "Overview", href: "/accounts", path: "/accounts" },
-  { label: "Revenue", href: "/accounts/revenue", path: "/accounts/revenue" },
-  { label: "Profit", href: "/accounts/profit", path: "/accounts/profit" },
   {
     label: "Settlements",
     href: "/accounts/settlements",
@@ -280,12 +278,6 @@ export function getActiveCustomerSublink(
 export function getActiveAccountSublink(
   pathname: string,
 ): SidebarSublink | undefined {
-  if (pathname === "/accounts/revenue") {
-    return byHref(ACCOUNTS_SUBLINKS, "/accounts/revenue");
-  }
-  if (pathname === "/accounts/profit") {
-    return byHref(ACCOUNTS_SUBLINKS, "/accounts/profit");
-  }
   if (pathname === "/accounts/settlements") {
     return byHref(ACCOUNTS_SUBLINKS, "/accounts/settlements");
   }

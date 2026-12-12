@@ -6,14 +6,15 @@ import { connection } from "next/server";
 import { requirePermission } from "@/lib/core/session";
 import Link from "next/link";
 import {
-  BarChart3,
   PackageCheck,
   Receipt,
+  ShoppingBag,
   TrendingUp,
   Truck,
   Wallet,
 } from "lucide-react";
 import AccountsRangeTabs from "@/components/accounts/AccountsRangeTabs";
+import MonthlyRevenueChart from "@/components/accounts/MonthlyRevenueChart";
 import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
 import { getAccountsData } from "@/lib/api/accounts";
@@ -35,6 +36,22 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
       hint: data.range.label,
       formula: "Delivered (completed) order total in range minus refunds.",
       Icon: Wallet,
+      iconClass: "bg-indigo-50 text-indigo-600",
+    },
+    {
+      label: "Orders",
+      value: data.orders.toLocaleString("en-US"),
+      hint: data.range.label,
+      formula: "Delivered (completed) orders in range.",
+      Icon: ShoppingBag,
+      iconClass: "bg-sky-50 text-sky-600",
+    },
+    {
+      label: "Average Order",
+      value: formatMoney(data.averageOrderValue, data.currencySymbol),
+      hint: "Per order",
+      formula: "Revenue / Orders.",
+      Icon: TrendingUp,
       iconClass: "bg-indigo-50 text-indigo-600",
     },
     {
@@ -103,7 +120,7 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((stat) => (
           <StatCard
             key={stat.label}
@@ -115,6 +132,19 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
             icon={<stat.Icon className="h-[18px] w-[18px]" />}
           />
         ))}
+      </div>
+
+      <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5">
+        <div className="mb-4 border-b border-slate-100 pb-3">
+          <h2 className="text-sm font-bold text-slate-900">Revenue trend</h2>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            Monthly product revenue
+          </p>
+        </div>
+        <MonthlyRevenueChart
+          data={data.monthly}
+          currencySymbol={data.currencySymbol}
+        />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
@@ -231,10 +261,9 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         {[
-          { href: "/accounts/revenue", label: "Revenue", copy: "Sales trend by month", Icon: BarChart3 },
-          { href: "/accounts/profit", label: "Profit", copy: "COGS coverage and product profit", Icon: TrendingUp },
+          { href: "/accounts/expenses", label: "Expenses", copy: "Expense entries and return charges", Icon: Receipt },
           { href: "/accounts/settlements", label: "Settlements", copy: "Balance, COD in transit, payouts", Icon: Truck },
         ].map(({ href, label, copy, Icon }) => (
           <Link key={href} href={href} className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-4 hover:text-indigo-600">
