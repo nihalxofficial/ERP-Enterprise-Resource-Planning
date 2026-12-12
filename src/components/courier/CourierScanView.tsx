@@ -24,12 +24,6 @@ const RANGE_OPTIONS: Array<{ value: DashboardRangeKey; label: string }> = [
   { value: "all", label: "All time" },
 ];
 
-const SCAN_TYPE_OPTIONS = [
-  { value: "Barcode scanner", label: "Barcode scanner" },
-  { value: "Manual entry", label: "Manual entry" },
-  { value: "Camera", label: "Camera" },
-];
-
 function formatTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
@@ -49,8 +43,8 @@ export default function CourierScanView({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
+  const keyTimesRef = useRef<number[]>([]);
   const [code, setCode] = useState("");
-  const [deviceType, setDeviceType] = useState("Barcode scanner");
   const [scanning, setScanning] = useState(false);
   const [latest, setLatest] = useState<ScanResult | null>(null);
   const [error, setError] = useState("");
@@ -62,6 +56,17 @@ export default function CourierScanView({
 
   useEffect(() => {
     refocus();
+  }, []);
+
+  useEffect(() => {
+    const element = inputRef.current;
+    if (!element) return;
+    const record = () => {
+      keyTimesRef.current.push(Date.now());
+      if (keyTimesRef.current.length > 64) keyTimesRef.current.shift();
+    };
+    element.addEventListener("keydown", record);
+    return () => element.removeEventListener("keydown", record);
   }, []);
 
   const navigate = (next: {
@@ -111,12 +116,24 @@ export default function CourierScanView({
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    void runScan(code, deviceType);
+    // A hardware scanner types a burst far faster than a human. Use the
+    // actual keystroke speed so the device column tells the truth.
+    const times = keyTimesRef.current;
+    let device = "Manual entry";
+    if (times.length >= 3) {
+      let total = 0;
+      for (let index = 1; index < times.length; index += 1) {
+        total += times[index] - times[index - 1];
+      }
+      if (total / (times.length - 1) <= 45) device = "Barcode scanner";
+    }
+    keyTimesRef.current = [];
+    void runScan(code, device);
   };
 
   // Real USB/Bluetooth scanner: works even when focus is not on the input.
   useBarcodeScanner((scanned) => {
-    void runScan(scanned, deviceType);
+    void runScan(scanned, "Barcode scanner");
   });
 
   const runScanRef = useRef(runScan);
@@ -268,15 +285,6 @@ export default function CourierScanView({
                 placeholder="Ready to scan…"
               />
             </TextField>
-          </div>
-          <div className="w-full sm:w-[180px]">
-            <FilterSelect
-              label="Scan type"
-              className="w-full"
-              value={deviceType}
-              options={SCAN_TYPE_OPTIONS}
-              onChange={setDeviceType}
-            />
           </div>
           <Button type="submit" variant="primary" isPending={scanning}>
             <ScanBarcode className="h-3.5 w-3.5" />
