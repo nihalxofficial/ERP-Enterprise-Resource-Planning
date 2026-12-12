@@ -25,3 +25,9 @@ export interface ExpenseCreateInput {
   note?: string;
   createdBy?: string;
 }
+export interface ExpenseCategory {
+  id: number;
+  name: string;
+  createdBy: string | null;
+  createdAt: string;
+}

@@ -21,15 +21,15 @@ import Button from "@/components/ui/Button";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import StatCard from "@/components/ui/StatCard";
 import TablePagination from "@/components/ui/TablePagination";
-import { EXPENSE_CATEGORIES } from "@/lib/expense-categories";
-import { createExpense, deleteExpense } from "@/lib/action/expenses";
+import { createExpense, createExpenseCategory, deleteExpense } from "@/lib/action/expenses";
 import { getErrorMessage } from "@/lib/core/errors";
 import { formatMoney } from "@/lib/format";
-import type { ExpenseItem, ExpensesData } from "@/types";
+import type { ExpenseCategory, ExpenseItem, ExpensesData } from "@/types";
 
 interface ExpensesViewProps {
   initialData: ExpensesData;
   currencySymbol: string;
+  categories: ExpenseCategory[];
 }
 
 function today() {
@@ -38,7 +38,7 @@ function today() {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-const CUSTOM_CATEGORY = "Custom…";
+const CUSTOM_CATEGORY = "New category";
 
 function blankForm() {
   return {
@@ -55,8 +55,12 @@ function blankForm() {
 export default function ExpensesView({
   initialData,
   currencySymbol,
+  categories: initialCategories,
 }: ExpensesViewProps) {
   const [data, setData] = useState(initialData);
+  const [categoryOptions, setCategoryOptions] = useState(
+    initialCategories.map((category) => category.name),
+  );
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -93,9 +97,18 @@ export default function ExpensesView({
     setError("");
 
     try {
+      let resolvedCategory = category;
+      if (form.category === CUSTOM_CATEGORY) {
+        const created = await createExpenseCategory(category);
+        resolvedCategory = created.name;
+        setCategoryOptions((current) =>
+          current.includes(created.name) ? current : [...current, created.name],
+        );
+      }
+
       const result = await createExpense({
         ...form,
-        category,
+        category: resolvedCategory,
         amount: Number(form.amount) || 0,
       });
 
@@ -367,7 +380,7 @@ export default function ExpensesView({
                   </Select.Trigger>
                   <Select.Popover>
                     <ListBox>
-                      {EXPENSE_CATEGORIES.map((category) => (
+                      {categoryOptions.map((category) => (
                         <ListBox.Item
                           key={category}
                           id={category}
