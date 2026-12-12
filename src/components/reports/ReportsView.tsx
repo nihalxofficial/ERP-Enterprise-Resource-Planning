@@ -6,6 +6,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -382,12 +383,14 @@ export default function ReportsView({
                     fontSize: 11,
                   }}
                 />
-                <Bar
-                  dataKey="value"
-                  name="Count"
-                  fill="#6366f1"
-                  radius={[6, 6, 0, 0]}
-                />
+                <Bar dataKey="value" name="Count" radius={[6, 6, 0, 0]}>
+                  {operationsData.map((entry, index) => (
+                    <Cell
+                      key={entry.name}
+                      fill={["#6366f1", "#f59e0b"][index % 2]}
+                    />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
