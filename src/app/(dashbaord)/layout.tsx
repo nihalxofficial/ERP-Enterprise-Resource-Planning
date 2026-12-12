@@ -10,7 +10,6 @@ import { getWooOptions } from "@/lib/api/stores";
 import {
   getCurrentPermissions,
   requireAuth,
-  requirePermission,
 } from "@/lib/core/session";
 
 export default async function DashboardLayout({
@@ -20,7 +19,6 @@ export default async function DashboardLayout({
 }) {
   await connection();
   const user = await requireAuth("admin", "employee");
-  await requirePermission("viewDashboard");
   const { permissions } = await getCurrentPermissions();
 
   const wooStores = await getWooOptions().catch(() => []);
