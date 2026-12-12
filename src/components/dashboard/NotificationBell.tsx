@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell } from "lucide-react";
+import { Bell, Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
 import { setActiveWooStore } from "@/lib/action/stores";
 import {
@@ -102,6 +102,14 @@ export default function NotificationBell({
     if (next) void load(1);
   };
 
+  const onScroll = (event: React.UIEvent<HTMLDivElement>) => {
+    if (loading || !hasMore) return;
+    const el = event.currentTarget;
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 48) {
+      void load(page + 1);
+    }
+  };
+
   const openItem = async (item: AppNotification) => {
     setOpen(false);
     if (!item.isRead) {
@@ -163,7 +171,7 @@ export default function NotificationBell({
               </button>
             </div>
 
-            <div className="max-h-[360px] overflow-y-auto">
+            <div className="max-h-[360px] overflow-y-auto" onScroll={onScroll}>
               {items.map((item) => (
                 <button
                   key={item.id}
@@ -199,20 +207,13 @@ export default function NotificationBell({
                   No notifications yet.
                 </p>
               )}
+              {loading && (
+                <div className="flex items-center justify-center gap-2 py-3 text-[11px] text-slate-400">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Loading…
+                </div>
+              )}
             </div>
-
-            {hasMore && (
-              <div className="border-t border-slate-100 p-2 text-center">
-                <button
-                  type="button"
-                  onClick={() => void load(page + 1)}
-                  disabled={loading}
-                  className="cursor-pointer text-[11px] font-semibold text-indigo-600 hover:underline disabled:opacity-50"
-                >
-                  {loading ? "Loading…" : "Load more"}
-                </button>
-              </div>
-            )}
           </div>
       )}
     </div>
