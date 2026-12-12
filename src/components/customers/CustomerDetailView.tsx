@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, Chip, Label, TextArea, TextField } from "@heroui/react";
+import { Card, Chip, Input, Label, Modal, TextArea, TextField } from "@heroui/react";
 import {
   ArrowLeft,
   Mail,
@@ -13,17 +13,20 @@ import {
   StickyNote,
   Trash2,
   User,
+  UserPlus,
   Wallet,
   XCircle,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import FilterSelect from "@/components/ui/FilterSelect";
 import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
 import {
   createCustomerNote,
   deleteCustomerNote,
 } from "@/lib/action/operations";
+import { assignCustomer } from "@/lib/action/customers";
 import { getErrorMessage } from "@/lib/core/errors";
 import { formatMoney } from "@/lib/format";
 import type {
@@ -125,17 +128,50 @@ export default function CustomerDetailView({
   detail,
   initialNotes,
   customerKey,
+  employees = [],
 }: {
   detail: CustomerDetail;
   initialNotes: CustomerNote[];
   customerKey: string;
+  employees?: Array<{ id: string; name: string }>;
 }) {
   const router = useRouter();
-  const { customer, orders, cancelledOrders, fraudScore, currencySymbol } =
+  const { customer, orders, cancelledOrders, fraudScore, currencySymbol, insights } =
     detail;
   const [notes, setNotes] = useState(initialNotes);
   const [note, setNote] = useState("");
   const [noteSaving, setNoteSaving] = useState(false);
+
+  const [assignOpen, setAssignOpen] = useState(false);
+  const [assigneeId, setAssigneeId] = useState("");
+  const [assignNote, setAssignNote] = useState("");
+  const [assigning, setAssigning] = useState(false);
+
+  const submitAssign = async () => {
+    if (!assigneeId) {
+      toast.error("Select an employee.");
+      return;
+    }
+    const employee = employees.find((item) => item.id === assigneeId);
+    setAssigning(true);
+    try {
+      await assignCustomer({
+        customerKey,
+        customerName: customer.name,
+        assigneeId,
+        assigneeName: employee?.name,
+        note: assignNote.trim() || undefined,
+      });
+      toast.success(`Assigned to ${employee?.name ?? "employee"}.`);
+      setAssignOpen(false);
+      setAssignNote("");
+      router.refresh();
+    } catch (requestError) {
+      toast.error(getErrorMessage(requestError, "Assignment failed."));
+    } finally {
+      setAssigning(false);
+    }
+  };
 
   const addNote = async () => {
     if (!note.trim()) return;
@@ -269,6 +305,169 @@ export default function CustomerDetailView({
         />
       </div>
 
+      {/* Insights */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard
+          label="Avg Order Value"
+          value={formatMoney(insights.averageOrderValue, currencySymbol)}
+          hint="Non-cancelled orders"
+          formula="Total spent ÷ non-cancelled orders."
+          iconClassName="bg-indigo-50 text-indigo-600"
+          icon={<Wallet className="h-[18px] w-[18px]" />}
+        />
+        <StatCard
+          label="First Order"
+          value={
+            insights.firstOrderDate
+              ? new Date(insights.firstOrderDate).toLocaleDateString()
+              : "—"
+          }
+          hint="Lifetime start"
+          formula="Earliest order date."
+          iconClassName="bg-sky-50 text-sky-600"
+          icon={<ShoppingBag className="h-[18px] w-[18px]" />}
+        />
+        <StatCard
+          label="Last Order"
+          value={
+            insights.lastOrderDate
+              ? new Date(insights.lastOrderDate).toLocaleDateString()
+              : "—"
+          }
+          hint={
+            insights.daysSinceLastOrder !== null
+              ? `${insights.daysSinceLastOrder} days ago`
+              : "No orders"
+          }
+          formula="Most recent order date."
+          iconClassName="bg-emerald-50 text-emerald-600"
+          icon={<StickyNote className="h-[18px] w-[18px]" />}
+        />
+        <StatCard
+          label="Refunded"
+          value={formatMoney(insights.refundedTotal, currencySymbol)}
+          hint="Total refunds"
+          formula="Sum of order refunds."
+          iconClassName="bg-rose-50 text-rose-600"
+          icon={<XCircle className="h-[18px] w-[18px]" />}
+        />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
+          <h2 className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+            <UserPlus className="h-3.5 w-3.5 text-slate-400" />
+            Assigned to
+          </h2>
+          <p className="mt-2 text-sm font-semibold text-slate-900">
+            {insights.assignedEmployee?.name || "Unassigned"}
+          </p>
+          <div className="mt-3">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setAssigneeId(insights.assignedEmployee?.id ?? "");
+                setAssignNote("");
+                setAssignOpen(true);
+              }}
+            >
+              <UserPlus className="h-3.5 w-3.5" />
+              Assign
+            </Button>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+            Payment mix
+          </h2>
+          <div className="mt-2 space-y-1.5 text-[11px]">
+            <div className="flex justify-between">
+              <span className="text-slate-500">COD orders</span>
+              <span className="font-semibold text-slate-800">
+                {insights.codCount}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-500">Prepaid / other</span>
+              <span className="font-semibold text-slate-800">
+                {insights.prepaidCount}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-500">Preferred method</span>
+              <span className="font-semibold text-slate-800">
+                {insights.preferredPaymentMethod}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-500">Buyer</span>
+              <span className="font-semibold text-slate-800">
+                {insights.repeat ? "Repeat" : "First-time"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+            Order status
+          </h2>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            <Chip size="sm" color="success" variant="soft">
+              <Chip.Label>Completed {insights.statusCounts.completed}</Chip.Label>
+            </Chip>
+            <Chip size="sm" color="accent" variant="soft">
+              <Chip.Label>Processing {insights.statusCounts.processing}</Chip.Label>
+            </Chip>
+            <Chip size="sm" color="warning" variant="soft">
+              <Chip.Label>Pending {insights.statusCounts.pending}</Chip.Label>
+            </Chip>
+            <Chip size="sm" color="danger" variant="soft">
+              <Chip.Label>Cancelled {insights.statusCounts.cancelled}</Chip.Label>
+            </Chip>
+            <Chip size="sm" variant="soft">
+              <Chip.Label>Other {insights.statusCounts.other}</Chip.Label>
+            </Chip>
+          </div>
+        </div>
+      </div>
+
+      {insights.topProducts.length > 0 && (
+        <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
+          <div className="border-b border-slate-100 px-5 py-4">
+            <h2 className="text-sm font-bold text-slate-900">Top products</h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[420px] text-left text-sm">
+              <thead className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th className="px-4 py-2 font-bold">Product</th>
+                  <th className="px-4 py-2 text-right font-bold">Qty</th>
+                  <th className="px-4 py-2 text-right font-bold">Revenue</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {insights.topProducts.map((product) => (
+                  <tr key={product.name}>
+                    <td className="px-4 py-2 text-xs text-slate-700">
+                      {product.name}
+                    </td>
+                    <td className="px-4 py-2 text-right text-xs tabular-nums text-slate-600">
+                      {product.quantity}
+                    </td>
+                    <td className="px-4 py-2 text-right text-xs tabular-nums text-slate-900">
+                      {formatMoney(product.revenue, currencySymbol)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {/* Previous Order History */}
       <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
@@ -363,6 +562,59 @@ export default function CustomerDetailView({
           )}
         </div>
       </div>
+
+      <Modal.Backdrop
+        isOpen={assignOpen}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setAssignOpen(false);
+        }}
+      >
+        <Modal.Container>
+          <Modal.Dialog className="sm:max-w-[460px]">
+            <Modal.CloseTrigger />
+            <Modal.Header>
+              <Modal.Heading>Assign customer</Modal.Heading>
+            </Modal.Header>
+            <Modal.Body>
+              <div className="space-y-3">
+                <FilterSelect
+                  label="Employee"
+                  className="w-full"
+                  value={assigneeId}
+                  options={[
+                    { value: "", label: "Select employee" },
+                    ...employees.map((employee) => ({
+                      value: employee.id,
+                      label: employee.name,
+                    })),
+                  ]}
+                  onChange={setAssigneeId}
+                />
+                <TextField
+                  name="assignNote"
+                  value={assignNote}
+                  onChange={setAssignNote}
+                >
+                  <Label>Note</Label>
+                  <Input placeholder="Note for the employee" />
+                </TextField>
+              </div>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="tertiary" onClick={() => setAssignOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                isPending={assigning}
+                onClick={submitAssign}
+              >
+                Assign
+              </Button>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </div>
   );
 }

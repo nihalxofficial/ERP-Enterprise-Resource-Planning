@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import CustomerDetailView from "@/components/customers/CustomerDetailView";
 import { getCustomerNotes } from "@/lib/api/operations";
 import { backendFetch } from "@/lib/core/server";
+import { listManagedUsers } from "@/lib/api/users";
 import type { CustomerDetail } from "@/types";
 
 async function getCustomerDetail(rawId: string): Promise<CustomerDetail | null> {
@@ -34,12 +35,24 @@ async function CustomerDetailContent({
   }
 
   const notes = await getCustomerNotes(detail.customer.id);
+  const employees = await listManagedUsers({
+    q: "",
+    role: "employee",
+    status: "active",
+    sort: "name-asc",
+    page: 1,
+  })
+    .then((result) =>
+      result.users.map((user) => ({ id: user.id, name: user.name })),
+    )
+    .catch(() => []);
 
   return (
     <CustomerDetailView
       detail={detail}
       initialNotes={notes}
       customerKey={detail.customer.id}
+      employees={employees}
     />
   );
 }
