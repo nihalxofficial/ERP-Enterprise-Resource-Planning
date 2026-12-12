@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Chip, Input, Label, SearchField, TextField } from "@heroui/react";
-import { ArrowLeft, PackageCheck, ScanBarcode } from "lucide-react";
+import { Chip, Input, Label, Modal, SearchField, TextField } from "@heroui/react";
+import { ArrowLeft, Camera, PackageCheck, ScanBarcode } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
@@ -112,6 +112,119 @@ export default function CourierScanView({
     void runScan(scanned);
   });
 
+  const runScanRef = useRef(runScan);
+  runScanRef.current = runScan;
+
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraError, setCameraError] = useState("");
+  const [cameraStarting, setCameraStarting] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  const stopCamera = () => {
+    if (timerRef.current !== null) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+  };
+
+  useEffect(() => {
+    return () => stopCamera();
+  }, []);
+
+  const startCamera = async () => {
+    setCameraError("");
+    setCameraOpen(true);
+    setCameraStarting(true);
+
+    try {
+      const Detector = (
+        window as unknown as {
+          BarcodeDetector?: {
+            new (options?: { formats?: string[] }): {
+              detect: (source: CanvasImageSource) => Promise<
+                Array<{ rawValue: string }>
+              >;
+            };
+            getSupportedFormats?: () => Promise<string[]>;
+          };
+        }
+      ).BarcodeDetector;
+
+      if (!Detector) {
+        setCameraError(
+          "Camera scanning isn't supported in this browser. Use Chrome on Android, or a Bluetooth/USB scanner.",
+        );
+        return;
+      }
+
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+        audio: false,
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play().catch(() => undefined);
+      }
+
+      const preferred = [
+        "code_128",
+        "code_39",
+        "code_93",
+        "codabar",
+        "ean_13",
+        "ean_8",
+        "itf",
+        "qr_code",
+        "upc_a",
+        "upc_e",
+      ];
+      let formats = preferred;
+      try {
+        const supported = await Detector.getSupportedFormats?.();
+        if (Array.isArray(supported) && supported.length > 0) {
+          formats = preferred.filter((format) => supported.includes(format));
+        }
+      } catch {
+        // Use the default preferred formats.
+      }
+
+      const detector = new Detector({ formats: formats.length ? formats : undefined });
+
+      timerRef.current = window.setInterval(async () => {
+        const video = videoRef.current;
+        if (!video || video.readyState < 2) return;
+        try {
+          const codes = await detector.detect(video);
+          const raw = codes?.[0]?.rawValue?.trim();
+          if (raw) {
+            stopCamera();
+            setCameraOpen(false);
+            void runScanRef.current(raw);
+          }
+        } catch {
+          // Keep scanning on transient decode errors.
+        }
+      }, 250);
+    } catch {
+      setCameraError(
+        "Camera permission was denied or no camera is available.",
+      );
+    } finally {
+      setCameraStarting(false);
+    }
+  };
+
+  const closeCamera = () => {
+    stopCamera();
+    setCameraOpen(false);
+  };
+
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <div>
@@ -152,6 +265,15 @@ export default function CourierScanView({
           <Button type="submit" variant="primary" isPending={scanning}>
             <ScanBarcode className="h-3.5 w-3.5" />
             Scan &amp; Restock
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            isPending={cameraStarting}
+            onClick={startCamera}
+          >
+            <Camera className="h-3.5 w-3.5" />
+            Camera scan
           </Button>
         </div>
       </form>
@@ -348,6 +470,46 @@ export default function CourierScanView({
           />
         </div>
       </div>
+
+      <Modal.Backdrop
+        isOpen={cameraOpen}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) closeCamera();
+        }}
+      >
+        <Modal.Container>
+          <Modal.Dialog className="sm:max-w-[480px]">
+            <Modal.CloseTrigger />
+            <Modal.Header>
+              <Modal.Heading>Scan with camera</Modal.Heading>
+            </Modal.Header>
+            <Modal.Body>
+              {cameraError ? (
+                <p className="text-xs text-rose-600">{cameraError}</p>
+              ) : (
+                <div className="overflow-hidden rounded-xl border border-slate-800 bg-black">
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="h-auto w-full"
+                  />
+                </div>
+              )}
+              <p className="mt-2 text-[11px] text-slate-500">
+                Point the camera at the parcel barcode — it scans automatically
+                and stops.
+              </p>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="tertiary" onClick={closeCamera}>
+                Close
+              </Button>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </div>
   );
 }
