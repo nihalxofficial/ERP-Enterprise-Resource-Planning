@@ -294,6 +294,8 @@ export default function EmployeesView({
                 <th className="px-4 py-3 font-bold">Department</th>
                 <th className="px-4 py-3 font-bold">Joined</th>
                 <th className="px-4 py-3 font-bold">Last login</th>
+                <th className="px-4 py-3 text-right font-bold">Orders</th>
+                <th className="px-4 py-3 text-right font-bold">Customers</th>
                 <th className="px-4 py-3 text-right font-bold">Profile</th>
               </tr>
             </thead>
@@ -357,6 +359,12 @@ export default function EmployeesView({
                     <td className="px-4 py-3 text-slate-600">
                       {formatDate(user.lastLoginAt)}
                     </td>
+                    <td className="px-4 py-3 text-right text-slate-700 tabular-nums">
+                      {user.orderAssignments}
+                    </td>
+                    <td className="px-4 py-3 text-right text-slate-700 tabular-nums">
+                      {user.customerAssignments}
+                    </td>
                     <td className="px-4 py-3 text-right">
                       <Button
                         isIconOnly
@@ -373,7 +381,7 @@ export default function EmployeesView({
               })}
               {users.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={9} className="px-4 py-10 text-center text-slate-500">
                     No accounts match these filters.
                   </td>
                 </tr>

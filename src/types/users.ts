@@ -43,4 +43,6 @@ export interface ManagedUser {
   employeeCode: string | null;
   createdAt: string;
   lastLoginAt: string | null;
+  orderAssignments: number;
+  customerAssignments: number;
 }
