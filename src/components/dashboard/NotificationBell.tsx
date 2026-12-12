@@ -135,7 +135,7 @@ export default function NotificationBell({
             onClick={() => setOpen(false)}
             aria-hidden="true"
           />
-          <div className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+          <div className="fixed right-2 top-[68px] z-50 w-80 max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl sm:right-4">
             <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2.5">
               <p className="text-xs font-bold text-slate-900">Notifications</p>
               <button
