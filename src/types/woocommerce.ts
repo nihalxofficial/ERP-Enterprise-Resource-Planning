@@ -512,9 +512,6 @@ export interface EmployeePerformance {
   userId: string;
   name: string;
   email: string;
-  tasksTotal: number;
-  tasksDone: number;
-  tasksPending: number;
   assignmentsTotal: number;
   assignmentsDone: number;
   assignmentsPending: number;

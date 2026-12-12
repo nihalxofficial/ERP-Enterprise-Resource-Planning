@@ -424,7 +424,6 @@ export default function ReportsView({
             <thead className="bg-slate-50/80 text-[10px] uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-3 py-2 font-bold">Employee</th>
-                <th className="px-3 py-2 text-right font-bold">Tasks</th>
                 <th className="px-3 py-2 text-right font-bold">Assignments</th>
                 <th className="px-3 py-2 text-right font-bold">Completion</th>
               </tr>
@@ -437,22 +436,17 @@ export default function ReportsView({
                     <p className="text-[10px] text-slate-400">{row.email}</p>
                   </td>
                   <td className="px-3 py-2.5 text-right text-slate-600">
-                    {row.tasksDone}/{row.tasksTotal}
-                  </td>
-                  <td className="px-3 py-2.5 text-right text-slate-600">
                     {row.assignmentsDone}/{row.assignmentsTotal}
                   </td>
                   <td className="px-3 py-2.5 text-right font-bold text-emerald-600">
-                    {row.tasksTotal + row.assignmentsTotal > 0
-                      ? `${row.completionRate}%`
-                      : "—"}
+                    {row.assignmentsTotal > 0 ? `${row.completionRate}%` : "—"}
                   </td>
                 </tr>
               ))}
               {performance.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-3 py-8 text-center text-slate-500">
-                    No assignment or task data.
+                  <td colSpan={3} className="px-3 py-8 text-center text-slate-500">
+                    No assignment data.
                   </td>
                 </tr>
               )}
