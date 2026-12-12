@@ -90,9 +90,11 @@ function roleClass(role: string): string {
 export default function EmployeesView({
   initialData,
   currentUserId,
+  isAdmin = false,
 }: {
   initialData: ManagedUsersPageData;
   currentUserId: string;
+  isAdmin?: boolean;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -325,7 +327,7 @@ export default function EmployeesView({
                       </p>
                     </td>
                     <td className="px-4 py-3">
-                      {locked ? (
+                      {locked || !isAdmin ? (
                         <span
                           className={`inline-flex rounded-md border px-2 py-0.5 text-[10px] font-bold capitalize ${roleClass(user.role)}`}
                         >
@@ -366,15 +368,17 @@ export default function EmployeesView({
                       {formatDate(user.lastLoginAt)}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Button
-                        isIconOnly
-                        size="sm"
-                        variant="tertiary"
-                        aria-label="Edit employee"
-                        onClick={() => setEditUser(user)}
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                      </Button>
+                      {isAdmin && (
+                        <Button
+                          isIconOnly
+                          size="sm"
+                          variant="tertiary"
+                          aria-label="Edit employee"
+                          onClick={() => setEditUser(user)}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
                     </td>
                   </tr>
                 );

@@ -71,8 +71,8 @@ const NAV_PERMISSIONS: Record<string, string[]> = {
   courier: ["viewCourier", "bookParcel", "resendParcel"],
   accounts: ["viewAccounts"],
   reports: ["viewReports"],
-  employees: ["manageEmployees"],
-  settings: ["managePermissions", "manageStore", "manageBackup", "viewActivity"],
+  employees: ["viewDashboard"],
+  settings: ["viewDashboard"],
 };
 
 const NAV_GROUPS: { label: string; ids: string[] }[] = [

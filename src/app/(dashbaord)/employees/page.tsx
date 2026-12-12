@@ -48,7 +48,7 @@ function normalizeUserFilters(
 
 async function EmployeesContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
-  const admin = await requireAuth("admin");
+  const user = await requireAuth("admin", "employee");
   const filters = normalizeUserFilters(await searchParams);
   const data = await listManagedUsers(filters);
   const viewKey = JSON.stringify(data.filters);
@@ -57,7 +57,8 @@ async function EmployeesContent({ searchParams }: { searchParams: SearchParams }
     <EmployeesView
       key={viewKey}
       initialData={data}
-      currentUserId={admin.id}
+      currentUserId={user.id}
+      isAdmin={user.role === "admin"}
     />
   );
 }
