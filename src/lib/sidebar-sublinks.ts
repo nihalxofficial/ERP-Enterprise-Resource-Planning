@@ -60,11 +60,6 @@ const PRODUCT_SUBLINKS: SidebarSublink[] = [
     match: { stock: "outofstock" },
   },
   {
-    label: "Return Restock",
-    href: "/products/returns",
-    path: "/products/returns",
-  },
-  {
     label: "Product History",
     href: "/products/history",
     path: "/products/history",
@@ -243,10 +238,6 @@ export function getActiveProductSublink(
 
   if (pathname === "/products/categories/add") {
     return byHref(PRODUCT_SUBLINKS, "/products/categories/add");
-  }
-
-  if (pathname === "/products/returns") {
-    return byHref(PRODUCT_SUBLINKS, "/products/returns");
   }
 
   if (pathname === "/products/history") {
