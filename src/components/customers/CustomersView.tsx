@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Input, Label, Modal, SearchField, TextField } from "@heroui/react";
-import { RefreshCw, UserPlus } from "lucide-react";
+import { RefreshCw, UserPlus, Users } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
@@ -153,14 +153,20 @@ export default function CustomersView({
           </p>
         </div>
 
-        <Button
-          variant="secondary"
-          disabled={isPending}
-          onClick={() => startTransition(() => router.refresh())}
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${isPending ? "animate-spin" : ""}`} />
-          Refresh
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" href="/employees/tasks">
+            <Users className="h-3.5 w-3.5" />
+            All customer tasks
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={isPending}
+            onClick={() => startTransition(() => router.refresh())}
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isPending ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
+        </div>
       </div>
 
       {initialData.warnings.length > 0 && (

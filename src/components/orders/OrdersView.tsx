@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Input, Label, SearchField, TextField } from "@heroui/react";
 import {
   CheckCircle2,
+  ClipboardList,
   Clock,
   LayoutList,
   Loader,
@@ -324,6 +325,10 @@ export default function OrdersView({
             onChange={(value) => changeRange(value as DashboardRangeKey)}
           />
 
+          <Button variant="secondary" href="/employees/tasks">
+            <ClipboardList className="h-3.5 w-3.5" />
+            All order tasks
+          </Button>
           <Button
             variant="secondary"
             disabled={isPending}
