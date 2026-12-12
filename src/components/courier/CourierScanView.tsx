@@ -24,6 +24,12 @@ const RANGE_OPTIONS: Array<{ value: DashboardRangeKey; label: string }> = [
   { value: "all", label: "All time" },
 ];
 
+const SCAN_TYPE_OPTIONS = [
+  { value: "Barcode scanner", label: "Barcode scanner" },
+  { value: "Manual entry", label: "Manual entry" },
+  { value: "Camera", label: "Camera" },
+];
+
 function formatTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
@@ -44,6 +50,7 @@ export default function CourierScanView({
   const [isPending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
   const [code, setCode] = useState("");
+  const [deviceType, setDeviceType] = useState("Barcode scanner");
   const [scanning, setScanning] = useState(false);
   const [latest, setLatest] = useState<ScanResult | null>(null);
   const [error, setError] = useState("");
@@ -104,12 +111,12 @@ export default function CourierScanView({
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    void runScan(code, "Scanner / keyboard");
+    void runScan(code, deviceType);
   };
 
   // Real USB/Bluetooth scanner: works even when focus is not on the input.
   useBarcodeScanner((scanned) => {
-    void runScan(scanned, "Barcode scanner");
+    void runScan(scanned, deviceType);
   });
 
   const runScanRef = useRef(runScan);
@@ -261,6 +268,15 @@ export default function CourierScanView({
                 placeholder="Ready to scan…"
               />
             </TextField>
+          </div>
+          <div className="w-full sm:w-[180px]">
+            <FilterSelect
+              label="Scan type"
+              className="w-full"
+              value={deviceType}
+              options={SCAN_TYPE_OPTIONS}
+              onChange={setDeviceType}
+            />
           </div>
           <Button type="submit" variant="primary" isPending={scanning}>
             <ScanBarcode className="h-3.5 w-3.5" />
