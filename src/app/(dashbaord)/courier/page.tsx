@@ -76,7 +76,16 @@ async function CourierContent({
     );
   }
 
-  return <CourierBookingsView key={`${filter}|${page}`} initialData={data} />;
+  return (
+    <div className="mx-auto max-w-7xl space-y-3">
+      <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-[11px] text-slate-500">
+        SteadFast is one shared courier account across all Woo stores. Couriers,
+        returns and COD shown here are shared (employees only see parcels linked
+        to their permitted store).
+      </p>
+      <CourierBookingsView key={`${filter}|${page}`} initialData={data} />
+    </div>
+  );
 }
 
 export default function CourierPage(props: { searchParams: SearchParams }) {
