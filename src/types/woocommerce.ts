@@ -519,6 +519,9 @@ export interface EmployeePerformance {
   completionRate: number;
   avgCompletionDays: number | null;
   lastAssignedAt: string | null;
+  customerAssignmentsTotal: number;
+  customerAssignmentsDone: number;
+  customerAssignmentsPending: number;
 }
 
 export interface OrderAssignmentPageData {

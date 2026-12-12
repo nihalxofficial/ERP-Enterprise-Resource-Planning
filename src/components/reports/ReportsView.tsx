@@ -144,6 +144,7 @@ export default function ReportsView({
         "Total",
         "Done",
         "Pending",
+        "Customers (done/total)",
         "Completion %",
         "Avg completion (days)",
         "Last assigned",
@@ -153,6 +154,7 @@ export default function ReportsView({
         row.assignmentsTotal,
         row.assignmentsDone,
         row.assignmentsPending,
+        `${row.customerAssignmentsDone}/${row.customerAssignmentsTotal}`,
         row.assignmentsTotal > 0 ? row.completionRate : 0,
         row.avgCompletionDays ?? "",
         row.lastAssignedAt
@@ -438,6 +440,7 @@ export default function ReportsView({
                 <th className="px-3 py-2 text-right font-bold">Total</th>
                 <th className="px-3 py-2 text-right font-bold">Done</th>
                 <th className="px-3 py-2 text-right font-bold">Pending</th>
+                <th className="px-3 py-2 text-right font-bold">Customers</th>
                 <th className="px-3 py-2 text-right font-bold">Completion</th>
                 <th className="px-3 py-2 text-right font-bold">Avg completion</th>
                 <th className="px-3 py-2 text-right font-bold">Last assigned</th>
@@ -459,6 +462,9 @@ export default function ReportsView({
                   <td className="px-3 py-2.5 text-right text-amber-600">
                     {row.assignmentsPending}
                   </td>
+                  <td className="px-3 py-2.5 text-right text-slate-600">
+                    {row.customerAssignmentsDone}/{row.customerAssignmentsTotal}
+                  </td>
                   <td className="px-3 py-2.5 text-right font-bold text-slate-900">
                     {row.assignmentsTotal > 0 ? `${row.completionRate}%` : "—"}
                   </td>
@@ -476,7 +482,7 @@ export default function ReportsView({
               ))}
               {performance.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-3 py-8 text-center text-slate-500">
+                  <td colSpan={8} className="px-3 py-8 text-center text-slate-500">
                     No assignment data.
                   </td>
                 </tr>
