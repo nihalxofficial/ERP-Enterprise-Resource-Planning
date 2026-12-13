@@ -145,13 +145,11 @@ const EMPLOYEE_SUBLINKS: SidebarSublink[] = [
     label: "Attendance",
     href: "/employees/attendance",
     path: "/employees/attendance",
-    permission: "viewDashboard",
   },
   {
     label: "Tasks",
     href: "/employees/tasks",
     path: "/employees/tasks",
-    permission: "viewDashboard",
   },
 ];
 

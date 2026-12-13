@@ -20,7 +20,6 @@ export type PermissionKey = (typeof PERMISSION_KEYS)[number];
 
 // Legacy page/route keys mapped onto the new keys.
 export const LEGACY_TO_KEY: Record<string, string> = {
-  viewDashboard: "orders.view",
   viewOrders: "orders.view",
   manageOrder: "orders.edit",
   bulkManage: "orders.edit",

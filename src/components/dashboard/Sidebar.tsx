@@ -64,15 +64,12 @@ const NAV_ITEM_MAP = new Map(SIDEBAR_NAV_ITEMS.map((item) => [item.id, item]));
 
 // A section is visible when the user has any of its gating permissions.
 const NAV_PERMISSIONS: Record<string, string[]> = {
-  dashboard: ["viewDashboard"],
   orders: ["viewOrders"],
   products: ["viewProducts"],
   customers: ["viewCustomers"],
   courier: ["viewCourier", "bookParcel", "resendParcel"],
   accounts: ["viewAccounts"],
   reports: ["viewReports"],
-  employees: ["viewDashboard"],
-  settings: ["viewDashboard"],
 };
 
 const NAV_GROUPS: { label: string; ids: string[] }[] = [

@@ -42,7 +42,7 @@ const SECTION_LABELS: Record<string, string> = {
 };
 
 const TOP_LEVEL_PAGES: Array<SearchPageItem & { permission?: string }> = [
-  { label: "Dashboard", section: "Overview", href: "/dashboard", permission: "viewDashboard" },
+  { label: "Dashboard", section: "Overview", href: "/dashboard" },
   { label: "Reports", section: "Analytics", href: "/reports", permission: "viewReports" },
   { label: "Settings", section: "System", href: "/settings" },
 ];
