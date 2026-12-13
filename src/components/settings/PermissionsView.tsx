@@ -24,9 +24,10 @@ export default function PermissionsView({
     () => users.find((user) => user.id === selectedId) ?? null,
     [users, selectedId],
   );
+  const isAdmin = selected?.role === "admin";
 
   const toggle = (key: string, value: boolean) => {
-    if (!selected) return;
+    if (!selected || isAdmin) return;
     setUsers((current) =>
       current.map((user) =>
         user.id === selected.id
@@ -37,7 +38,7 @@ export default function PermissionsView({
   };
 
   const toggleStore = (storeId: number, value: boolean) => {
-    if (!selected) return;
+    if (!selected || isAdmin) return;
     setUsers((current) =>
       current.map((user) =>
         user.id === selected.id
@@ -53,7 +54,7 @@ export default function PermissionsView({
   };
 
   const save = async () => {
-    if (!selected) return;
+    if (!selected || isAdmin) return;
     setSaving(true);
     try {
       await updateUserPermissions(
@@ -151,9 +152,10 @@ export default function PermissionsView({
                   variant="primary"
                   size="sm"
                   isPending={saving}
+                  disabled={Boolean(isAdmin)}
                   onClick={save}
                 >
-                  Save permissions
+                  {isAdmin ? "Admin has full access" : "Save permissions"}
                 </Button>
               </div>
 
@@ -171,7 +173,8 @@ export default function PermissionsView({
                     </span>
                     <Checkbox
                       aria-label={`${permission.label} for ${selected.name}`}
-                      isSelected={Boolean(selected.values[permission.key])}
+                      isSelected={isAdmin || Boolean(selected.values[permission.key])}
+                      isDisabled={Boolean(isAdmin)}
                       onChange={(value) => toggle(permission.key, value)}
                     >
                       <Checkbox.Content>
@@ -200,7 +203,8 @@ export default function PermissionsView({
                         </span>
                         <Checkbox
                           aria-label={`Access to ${store.name}`}
-                          isSelected={selected.storeIds.includes(store.id)}
+                          isSelected={isAdmin || selected.storeIds.includes(store.id)}
+                          isDisabled={Boolean(isAdmin)}
                           onChange={(value) => toggleStore(store.id, value)}
                         >
                           <Checkbox.Content>
@@ -228,8 +232,9 @@ export default function PermissionsView({
       </div>
 
       <p className="text-[11px] text-slate-500">
-        Permissions are per user now. Admin defaults to full access until its
-        checklist is saved; employees start from the previous employee access.
+        Permissions are per user. Admin always has full access: its checkboxes
+        are locked on and cannot be saved as disabled. Employees start from the
+        previous employee access and follow their saved checklist.
       </p>
     </div>
   );

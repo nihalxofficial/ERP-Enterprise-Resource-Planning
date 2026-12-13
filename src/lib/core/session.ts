@@ -55,12 +55,16 @@ export const getCurrentPermissions = cache(async () => {
     select: { permission: true, allowed: true },
   });
 
-  if (rows.length > 0) {
+  if (user.role === "admin") {
+    for (const key of PERMISSION_KEYS) base[key] = true;
+    // Admin-only pages still read these legacy UI keys.
+    base["employees.view"] = true;
+    base["employees.manage"] = true;
+    base["settings.view"] = true;
+  } else if (rows.length > 0) {
     for (const row of rows) {
       if (row.permission in base) base[row.permission] = row.allowed;
     }
-  } else if (user.role === "admin") {
-    for (const key of PERMISSION_KEYS) base[key] = true;
   } else {
     const roleRow = await prisma.rolePermission
       .findUnique({ where: { role: user.role } })
