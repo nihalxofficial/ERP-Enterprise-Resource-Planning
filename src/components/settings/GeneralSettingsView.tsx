@@ -15,7 +15,6 @@ const FIELDS = [
   { key: "slogan", label: "Slogan", placeholder: "Operations Suite" },
   { key: "phone", label: "Phone", placeholder: "+880..." },
   { key: "email", label: "Email", placeholder: "hello@example.com" },
-  { key: "copyright", label: "Copyright line", placeholder: "© 2026 Commerce ERP" },
 ] as const;
 
 export default function GeneralSettingsView({
@@ -90,14 +89,25 @@ export default function GeneralSettingsView({
           ))}
         </div>
 
-        <TextField
-          name="address"
-          value={form.address}
-          onChange={(value) => setField("address", value)}
-        >
-          <Label>Address</Label>
-          <Input placeholder="Street, city, country" />
-        </TextField>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField
+            name="copyright"
+            value={form.copyright}
+            onChange={(value) => setField("copyright", value)}
+          >
+            <Label>Copyright line</Label>
+            <Input placeholder="© 2026 Commerce ERP" />
+          </TextField>
+
+          <TextField
+            name="address"
+            value={form.address}
+            onChange={(value) => setField("address", value)}
+          >
+            <Label>Address</Label>
+            <Input placeholder="Street, city, country" />
+          </TextField>
+        </div>
 
         <TextField
           name="description"

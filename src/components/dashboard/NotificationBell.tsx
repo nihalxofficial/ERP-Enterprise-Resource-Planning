@@ -83,9 +83,11 @@ export default function NotificationBell({
     setLoading(true);
     try {
       const data = await fetchNotifications(nextPage);
-      setItems((current) =>
-        nextPage === 1 ? data.rows : [...current, ...data.rows],
-      );
+      setItems((current) => {
+        if (nextPage === 1) return data.rows;
+        const seen = new Set(current.map((row) => row.id));
+        return [...current, ...data.rows.filter((row) => !seen.has(row.id))];
+      });
       setPage(data.page);
       setHasMore(data.page < data.totalPages);
       loadedOnce.current = true;
@@ -212,6 +214,15 @@ export default function NotificationBell({
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   Loading…
                 </div>
+              )}
+              {hasMore && !loading && (
+                <button
+                  type="button"
+                  onClick={() => void load(page + 1)}
+                  className="w-full cursor-pointer border-t border-slate-100 px-3 py-2.5 text-center text-[10px] font-semibold text-indigo-600 hover:bg-indigo-50/50"
+                >
+                  Load older notifications
+                </button>
               )}
             </div>
           </div>
