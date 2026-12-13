@@ -126,3 +126,15 @@ npm run build
 ### Hosting Compatibility
 - **Frontend:** Ready for Vercel or any Node.js hosting platform.
 - **Documentation:** Detailed module-by-module documentation is available in [docs/documentation/index.html](./docs/documentation/index.html).
+
+## Current behavior (2026-12-13)
+
+- **Per-user permissions** (`UserPermission`); roles no longer grant permissions. Removed `employees.view`, `employees.manage`, `settings.view`. Employees can view the Employees list (admin does CRUD), use Settings -> Password only, and see their own Tasks/Attendance. Admins manage stores, backups, activity log and user permissions.
+- **Multi-store:** every page uses the selected Woo store (cookie -> `x-woo-store` -> request context). No fallback: an employee without store access sees a "No store access" screen and no store data.
+- **One shared SteadFast account** for all Woo stores: payouts, balance, COD-in-transit and dashboard/report courier stats are "All stores"; employees see only their permitted store's claims.
+- **Accounts:** per-store revenue, COGS, expenses and costs. Net Profit = delivered revenue (net refunds) - delivered cost - other expenses, excluding shared SteadFast payouts/courier fees. Refunds are recorded only via Expenses; the order refund endpoint and the "refunded" status option were removed.
+- **Order timeline** (`OrderTimeline`) and **order/customer assignments** (single/bulk, replace-on-reassign, pending/done, store-permission-aware employee picker).
+- **Scan:** keyboard-wedge + camera; one scan per consignment (unique dedupe key); restocks exact product/variation quantities; duplicate scan blocked; manual restock page removed; scan history merges legacy received logs.
+- **Notifications:** bell; store-scoped notifications from Woo/SteadFast webhooks, order assignment, booking failures and new SteadFast payouts (deduped). Shared SteadFast items go to admins. Badge polls ~25s; panel shows 5 with infinite scroll.
+- **Backups** include permissions, stores, timeline, scans, notifications, assignments and expense categories; restore clears sessions (everyone logs out) and restores the rest.
+- **Sync:** internal reconcile poller (`RECONCILE_INTERVAL_MINUTES`) plus a Vercel daily cron route.
