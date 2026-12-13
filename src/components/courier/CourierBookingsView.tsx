@@ -15,6 +15,7 @@ import type { CourierBookingsPageData, CourierStateFilter } from "@/types";
 const STATE_OPTIONS = [
   { value: "all", label: "All active states" },
   { value: "in_review", label: "In review" },
+  { value: "pending", label: "Pending (in transit)" },
   { value: "delivery_processing", label: "Delivery processing" },
   { value: "cod_processing", label: "COD processing" },
   { value: "return_requests", label: "Return requests" },
@@ -55,6 +56,7 @@ export default function CourierBookingsView({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const data = initialData;
+  const isPendingView = data.filter === "pending";
 
   const load = (filter: CourierStateFilter, page = 1) => {
     const params = new URLSearchParams();
@@ -72,10 +74,12 @@ export default function CourierBookingsView({
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-            Courier
+            {isPendingView ? "Pending Parcels" : "Courier"}
           </h1>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            SteadFast bookings &amp; live parcel states · {data.totalResults} in this view
+            {isPendingView
+              ? `Approved SteadFast parcels with the rider, not yet delivered · ${data.totalResults} pending`
+              : `SteadFast bookings &amp; live parcel states Â· ${data.totalResults} in this view`}
           </p>
         </div>
 
@@ -115,10 +119,12 @@ export default function CourierBookingsView({
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
             <div>
               <h2 id="all-bookings-heading" className="text-sm font-bold text-slate-900">
-                All Bookings
+                {isPendingView ? "Pending Parcels" : "All Bookings"}
               </h2>
               <p className="mt-0.5 text-[11px] text-slate-500">
-                Active SteadFast parcels by state
+                {isPendingView
+                  ? "SteadFast delivery_processing parcels whose status is pending"
+                  : "Active SteadFast parcels by state"}
               </p>
             </div>
 

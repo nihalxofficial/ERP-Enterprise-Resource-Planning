@@ -9,6 +9,7 @@ import {
   Clock,
   LayoutList,
   Loader,
+  PackageSearch,
   RefreshCw,
   RotateCcw,
   Truck,
@@ -72,6 +73,11 @@ const STATUS_CHIPS: Array<{ value: string; label: string; Icon: LucideIcon }> = 
   { value: "return", label: "Return", Icon: Undo2 },
   { value: "resend", label: "Resend", Icon: RefreshCw },
   { value: "booked", label: "Booked", Icon: Truck },
+  {
+    value: "steadfast_pending",
+    label: "Courier Pending",
+    Icon: PackageSearch,
+  },
 ];
 
 function buildQuery(filters: OrderListFilters): string {
