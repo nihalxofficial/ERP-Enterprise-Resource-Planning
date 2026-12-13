@@ -129,6 +129,7 @@ npm run build
 
 ## Current behavior (2026-12-13)
 
+- **General settings (admin):** ERP name, slogan, phone, email, address, copyright and description are stored in the frontend Prisma `Setting` table and used by the sidebar, navbar, loading screen, landing page and page metadata. Reads are cached under the `app-settings` tag and refreshed by `updateTag` after saving.
 - **Per-user permissions** (`UserPermission`); roles no longer grant permissions. Removed `employees.view`, `employees.manage`, `settings.view`. Employees can view the Employees list (admin does CRUD), use Settings -> Password only, and see their own Tasks/Attendance. Admins manage stores, backups, activity log and user permissions.
 - **Multi-store:** every page uses the selected Woo store (cookie -> `x-woo-store` -> request context). No fallback: an employee without store access sees a "No store access" screen and no store data.
 - **One shared SteadFast account** for all Woo stores: payouts, balance, COD-in-transit and dashboard/report courier stats are "All stores"; employees see only their permitted store's claims. New SteadFast invoices are store-prefixed (`S{storeId}-{orderNumber}`); old plain invoices still resolve. Scan restock failures show an error (retry on total failure, manual fix on partial). Active-parcel guard/resend are store-scoped.
