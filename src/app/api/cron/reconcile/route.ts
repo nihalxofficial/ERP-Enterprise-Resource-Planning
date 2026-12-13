@@ -4,9 +4,14 @@ import { NextResponse } from "next/server";
 // pull-based reconcile used by the long-running server's internal poller.
 export async function GET(request: Request) {
   const secret = (process.env.CRON_SECRET ?? "").trim();
-  if (!secret) {
+  if (
+    !secret ||
+    secret.length < 16 ||
+    /^0+$/.test(secret) ||
+    /^(.)\1+$/.test(secret)
+  ) {
     return NextResponse.json(
-      { ok: false, error: "CRON_SECRET is not configured." },
+      { ok: false, error: "CRON_SECRET is not configured securely." },
       { status: 503 },
     );
   }
