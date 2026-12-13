@@ -78,7 +78,7 @@ The frontend follows a clean **Server Component â†’ Client Component** patt
 
 - **Session & JWT Authentication:** Powered by Better Auth with secure session cookies, one-way hashed passwords, and short-lived JWT tokens verified by the backend.
 - **Password Update Flow:** Authenticated users can update their own password using Better Auth's `changePassword` flow, which verifies the current password and signs out all other active sessions.
-- **Forgot Password:** Login links to `/auth/forgot-password`; Better Auth sends a 60-minute reset link through SMTP, and `/auth/reset-password?token=…` sets the new password. Fill `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM` in the frontend server env.
+- **Forgot Password:** Login links to `/auth/forgot-password`; Better Auth sends a 60-minute reset link through SMTP, and `/auth/reset-password?token=…` sets the new password. Fill `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM` in the frontend server env.
 - **Role Matrix:**
 
 | Role | Dashboard Access | Operational Modules | Admin Settings & Deletes |
@@ -143,6 +143,7 @@ npm run build
 - **Notifications:** bell; store-scoped notifications from Woo/SteadFast webhooks, order assignment, booking failures and new SteadFast payouts (deduped). Woo `order.updated` events caused by metadata writes no longer notify: a status notification is created only when the Woo order status actually changes (`OrderStatusSnapshot`). Badge polls ~25s; the panel shows 5 and loads older pages on scroll or the â€œLoad older notificationsâ€ button.
 - **Backups** include permissions, stores, timeline, scans, notifications, assignments and expense categories; restore clears sessions (everyone logs out) and restores the rest.
 - **Sync:** internal reconcile poller (`RECONCILE_INTERVAL_MINUTES`) plus a Vercel daily cron route.
+
 
 
 

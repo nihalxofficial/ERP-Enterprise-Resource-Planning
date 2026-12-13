@@ -15,9 +15,6 @@ function getTransport() {
   const user = process.env.SMTP_USER?.trim();
   const pass = process.env.SMTP_PASS ?? "";
   const port = Number(process.env.SMTP_PORT ?? 587) || 587;
-  const secure =
-    String(process.env.SMTP_SECURE ?? "").toLowerCase() === "true" ||
-    port === 465;
 
   if (!host || !from) {
     throw new Error(
@@ -29,7 +26,7 @@ function getTransport() {
     transporter: nodemailer.createTransport({
       host,
       port,
-      secure,
+      secure: port === 465,
       ...(user ? { auth: { user, pass } } : {}),
     }),
     from,

@@ -149,7 +149,7 @@ cd erp-server &amp;&amp; npm run dev</code></pre><p>Frontend: <code>http://local
 
     auth: page("Login, Register & Roles", "Authentication uses Better Auth with email/password, JWT and database sessions. Login and registration are separate pages.", "Security", [
       S("Pages", `<div class="table-wrap"><table><thead><tr><th>Route</th><th>Purpose</th></tr></thead><tbody><tr><td><code>/auth/login</code></td><td>Sign in. User role is sent to <code>/unauthorized</code>.</td></tr><tr><td><code>/auth/register</code></td><td>Create account with default role <code>user</code>.</td></tr><tr><td><code>/auth/forgot-password</code></td><td>Request a password reset email.</td></tr><tr><td><code>/auth/reset-password</code></td><td>Set a new password from the emailed token.</td></tr><tr><td><code>/unauthorized</code></td><td>Role/access denial page.</td></tr></tbody></table></div>`),
-      S("Password reset", `<p>Better Auth <code>requestPasswordReset</code> issues a 60-minute token and sends an SMTP email from the Next.js server. The email button goes to <code>BETTER_AUTH_URL/reset-password/{token}</code>, which validates the token and redirects to <code>/auth/reset-password?token=…</code>. The page calls <code>resetPassword</code>; success sends the user back to login. Unknown emails receive the same neutral message. SMTP keys: <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_SECURE</code>, <code>SMTP_USER</code>, <code>SMTP_PASS</code>, <code>SMTP_FROM</code> in the frontend server env.</p>`),
+      S("Password reset", `<p>Better Auth <code>requestPasswordReset</code> issues a 60-minute token and sends an SMTP email from the Next.js server. The email button goes to <code>BETTER_AUTH_URL/reset-password/{token}</code>, which validates the token and redirects to <code>/auth/reset-password?token=…</code>. The page calls <code>resetPassword</code>; success sends the user back to login. Unknown emails receive the same neutral message. SMTP keys: <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code>, <code>SMTP_PASS</code>, <code>SMTP_FROM</code> in the frontend server env (port 465 uses implicit TLS; 587 uses STARTTLS).</p>`),
       S("Session guard", `<p>The dashboard layout calls <code>getUserSession()</code> and <code>requireAuth("admin","employee")</code>. <code>proxy.ts</code> also checks the session before protected routes. Session and permission lookups are request-cached.</p>`),
       S("JWT to Express", `<p>Frontend server helpers request a Better Auth JWT, cache it per request, and send <code>Authorization: Bearer â€¦</code>. Express verifies the token through JWKS using <code>jose-cjs</code>, loads the current user and checks active status.</p>`),
       S("Role changes", `<p>Admins can change roles on Employees. Admin accounts and self-role changes are locked. Existing sessions are invalidated if a user is deleted; role changes apply on the next request from the database.</p>`),
@@ -540,6 +540,7 @@ cd erp-server &amp;&amp; npm run dev</code></pre><p>Frontend: <code>http://local
     ]),
   },
 };
+
 
 
 
