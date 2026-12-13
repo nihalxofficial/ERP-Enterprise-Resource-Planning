@@ -1,4 +1,4 @@
-# Commerce ERP — Frontend
+﻿# Commerce ERP â€” Frontend
 
 A modern e-commerce operations and courier management ERP web application built with **Next.js 16 (App Router)**, **React**, **TypeScript**, and **HeroUI v3**.
 
@@ -31,7 +31,7 @@ The frontend acts strictly as a presentation and interaction layer: all data agg
 - **Products & Inventory:** Catalog management for simple and variable products (dynamic attributes, batch variation creation, per-variation pricing/stock/SKU/images), category management, bulk stock & status operations, complete stock movement audit history, and return-to-stock restocking.
 - **Customer Directory:** Aggregated buyer profiles with repeat-buyer and cancellation segmentation, order timelines, internal customer notes, and courier delivery/cancellation risk insights.
 - **Courier Operations:** Parcel booking (single & bulk, COD capped server-side to the unpaid balance), live parcel tracking, return and pickup request management, order edit & resend under a per-order lock (a still-active previous parcel prompts a confirmation override instead of a hard block), delivery reminders, and barcode scan-to-receive that feeds Return Restock whatever the Woo status.
-- **Accounts & Reports:** Payout-based cash net profit (SteadFast net payouts + gross wallet receipts − refunds once − delivered product cost − other expenses). Product revenue, gross profit, monthly figures and top products/customers net WooCommerce refunds (line-item allocation, else proportional). Settlements show a range-total **Payouts Received** from `PayoutSync` while the payout table stays paginated, with payout detail per payment. Missing product cost is flagged so net profit is never silently overstated. Revenue/COGS analysis, expense ledger, and operational reports with full CSV export.
+- **Accounts & Reports:** Payout-based cash net profit (SteadFast net payouts + gross wallet receipts âˆ’ refunds once âˆ’ delivered product cost âˆ’ other expenses). Product revenue, gross profit, monthly figures and top products/customers net WooCommerce refunds (line-item allocation, else proportional). Settlements show a range-total **Payouts Received** from `PayoutSync` while the payout table stays paginated, with payout detail per payment. Missing product cost is flagged so net profit is never silently overstated. Revenue/COGS analysis, expense ledger, and operational reports with full CSV export.
 - **Team & Operations:** Employee directory, attendance check-in/check-out tracking, and task assignment workflows.
 - **Administration & Settings:**
   - **Platform Integrations:** Configure store & courier platform credentials with masked secret inputs, show/hide toggles, live connection ping tests, and connect/disconnect controls.
@@ -44,29 +44,29 @@ The frontend acts strictly as a presentation and interaction layer: all data agg
 
 ## 3. Navigation & Workspace UX
 
-- **Global Dashboard Page Search:** Top-bar quick search (`Ctrl+K` / `Cmd+K`) with keyboard navigation (`↑`, `↓`, `Enter`, `Esc`) to jump directly to any dashboard page or subpage. Results are automatically filtered by the signed-in user's permissions.
+- **Global Dashboard Page Search:** Top-bar quick search (`Ctrl+K` / `Cmd+K`) with keyboard navigation (`â†‘`, `â†“`, `Enter`, `Esc`) to jump directly to any dashboard page or subpage. Results are automatically filtered by the signed-in user's permissions.
 - **Collapsible Sidebar & Subnavigation:** Responsive desktop sidebar and mobile drawer with active-route highlighting and permission-filtered sublinks.
 - **Clear Session Controls:** High-visibility red Sign-Out action in the top navigation bar and quick account link to password settings.
 - **Consistent Feedback & States:** Unified loading skeletons, explicit toast notifications on mutations, empty-state messaging, and `N/A` fallbacks when external metrics are unavailable.
 
 ### Product Management Flow (Simple vs. Variable)
 
-1. **Simple Product (`/products/new` → Type: `Simple product`):**
+1. **Simple Product (`/products/new` â†’ Type: `Simple product`):**
    - Configure name, optional SKU, status, categories, main image (WordPress Media upload or URL), ERP cost, regular/sale price, stock management (`Stock quantity`, `Low stock threshold`), and description.
    - Managed from `/products` (Edit dialog / Bulk stock & status) or `/products/[id]` (Edit product & Stock In/Out adjustments).
-2. **Variable Product (`/products/new` → Type: `Variable product`):**
+2. **Variable Product (`/products/new` â†’ Type: `Variable product`):**
    - **Parent Setup:** Enter name, optional parent SKU, status, categories, main image, ERP cost, and description (pricing and stock are managed per variation, not on the parent).
    - **Attributes & Options:** Add, rename, or remove attributes (e.g. `Size`, `Color`, `Weight`) with comma-separated options to generate variation combinations.
    - **Per-Variation Overrides:** Set default variation pricing/stock, then customize individual variation `SKU` (unique, optional), `Regular price`, `Sale price`, `Stock`, and click **Image** to upload/assign a variation image in a modal.
    - **Where to Manage Afterward (`/products/[id]`):**
-     - **Edit Product:** Update parent details or add/edit product **Attributes** (or convert `variable` → `simple`).
+     - **Edit Product:** Update parent details or add/edit product **Attributes** (or convert `variable` â†’ `simple`).
      - **Variations Table:** Add new variations (with clickable attribute option chips), edit per-variation price/SKU/status/stock/image, delete variations, or adjust stock per variation (**In** / **Out**).
 
 ---
 
 ## 4. Architecture & Page Pattern
 
-The frontend follows a clean **Server Component → Client Component** pattern:
+The frontend follows a clean **Server Component â†’ Client Component** pattern:
 
 - **Server Pages (`page.tsx`):** Validate authentication and role permissions, normalize URL search parameters, fetch prepared data through read-only helpers, and pass props to client views.
 - **Client Components (`*View.tsx`):** Render the enterprise UI, manage interactive state, update URL search parameters for server-side filtering/sorting/pagination, and invoke Next.js Server Actions for mutations.
@@ -138,7 +138,10 @@ npm run build
 - **Accounts:** per-store revenue, COGS, expenses and costs. Net Profit = delivered revenue (net refunds) - delivered cost - other expenses, excluding shared SteadFast payouts/courier fees. Refunds are recorded only via Expenses; the order refund endpoint and the "refunded" status option were removed. If a WooCommerce order/product page fails to load, or the 1000-order cap is hit, Accounts/Dashboard show a warning that profit may be understated instead of silently using partial data.
 - **Order timeline** (`OrderTimeline`) and **order/customer assignments** (single/bulk, replace-on-reassign, pending/done, store-permission-aware employee picker).
 - **Scan:** keyboard-wedge + camera; one scan per consignment (unique dedupe key); restocks exact product/variation quantities; duplicate scan blocked; manual restock page removed; scan history merges legacy received logs.
-- **Permissions:** the Permissions page shows a description per key. `products.edit` covers product/variation/category add-edit-delete, stock and restock; `accounts.edit` covers expense add/delete and product costs; `orders.book` gates Orders bulk Book Selected, while `courier.book` gates Courier Add Booking. Employees/Attendance/Tasks and General/Permissions/Stores/Backup are role/open pages, not assignable.
-- **Notifications:** bell; store-scoped notifications from Woo/SteadFast webhooks, order assignment, booking failures and new SteadFast payouts (deduped). Woo `order.updated` events caused by metadata writes no longer notify: a status notification is created only when the Woo order status actually changes (`OrderStatusSnapshot`). Badge polls ~25s; the panel shows 5 and loads older pages on scroll or the “Load older notifications” button.
+- **Permissions:** the Permissions page shows a description per key. `products.edit` covers product/variation/category add-edit-delete and stock; return restock follows `courier.scan` (barcode scan). `accounts.edit` covers expense add/delete. One `courier.book` key covers Courier Add Booking and Orders Book Selected; `courier.resend`, `courier.scan` and `courier.pickup` are separate. Employees/Attendance/Tasks and General/Permissions/Stores/Backup are role/open pages, not assignable. Gated server pages redirect; action buttons hide without permission; blocked API calls show an error toast.
+- **Notifications:** bell; store-scoped notifications from Woo/SteadFast webhooks, order assignment, booking failures and new SteadFast payouts (deduped). Woo `order.updated` events caused by metadata writes no longer notify: a status notification is created only when the Woo order status actually changes (`OrderStatusSnapshot`). Badge polls ~25s; the panel shows 5 and loads older pages on scroll or the â€œLoad older notificationsâ€ button.
 - **Backups** include permissions, stores, timeline, scans, notifications, assignments and expense categories; restore clears sessions (everyone logs out) and restores the rest.
 - **Sync:** internal reconcile poller (`RECONCILE_INTERVAL_MINUTES`) plus a Vercel daily cron route.
+
+
+
