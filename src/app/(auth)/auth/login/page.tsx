@@ -78,7 +78,7 @@ export default function LoginPage() {
                 Welcome back
               </h1>
               <p className="mt-0.5 text-[10px] text-slate-500">
-                Sign in to your Commerce ERP workspace.
+                Sign in to your workspace.
               </p>
             </div>
 

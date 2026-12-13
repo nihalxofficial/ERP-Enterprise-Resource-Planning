@@ -7,6 +7,7 @@ import { connection } from "next/server";
 import SignOutButton from "@/components/auth/SignOutButton";
 import SoftPage from "@/components/ui/SoftPage";
 import { getUserSession } from "@/lib/core/session";
+import { getAppSettings } from "@/lib/settings/app-settings";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -31,11 +32,14 @@ import {
 
 export const instant = false;
 
-export const metadata: Metadata = {
-  title: "Commerce ERP — Run your operation with clarity",
-  description:
-    "A connected operations suite for WooCommerce and SteadFast teams. Orders, parcels, profit, and analytics in one calm control room.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { appName } = await getAppSettings();
+  return {
+    title: `${appName} — Run your operation with clarity`,
+    description:
+      "A connected operations suite for WooCommerce and SteadFast teams. Orders, parcels, profit, and analytics in one calm control room.",
+  };
+}
 
 type IconComponent = ComponentType<{ className?: string }>;
 type Tone = "indigo" | "violet" | "emerald" | "amber" | "sky" | "rose";
@@ -318,6 +322,7 @@ function StepCard({ step, index }: { step: Step; index: number }) {
 const HomePage = async () => {
   await connection();
   const user = await getUserSession();
+  const { appName, slogan } = await getAppSettings();
 
   return (
     <SoftPage className="text-slate-900">
@@ -329,7 +334,7 @@ const HomePage = async () => {
           >
             <Image
               src={erpLogo}
-              alt="Commerce ERP"
+                alt={appName}
               width={36}
               height={36}
               className="h-9 w-9 rounded-xl object-contain"
@@ -337,7 +342,7 @@ const HomePage = async () => {
             />
             <span>
               <span className="block text-sm font-bold tracking-tight text-slate-900">
-                Commerce ERP
+                {appName}
               </span>
               <span className="block text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-500">
                 Operations Suite
@@ -409,7 +414,7 @@ const HomePage = async () => {
 
                 <p className="mt-5 max-w-xl text-pretty text-sm leading-relaxed text-slate-600 sm:text-[15px]">
                   Orders, couriers, cash, and customers in one calm control room.
-                  Commerce ERP connects your WooCommerce store and SteadFast
+                  {appName} connects your WooCommerce store and SteadFast
                   operation — so every number has a source and every gap stays
                   visible.
                 </p>
@@ -731,7 +736,7 @@ const HomePage = async () => {
               <Sparkles className="h-3 w-3" />
             </span>
             Commerce ERP
-            <span className="font-normal text-slate-400">· Operations Suite</span>
+            <span className="font-normal text-slate-400">· {slogan}</span>
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <a href="#features" className="hover:text-indigo-600">

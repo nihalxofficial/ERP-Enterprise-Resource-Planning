@@ -7,6 +7,7 @@ import SignOutButton from "@/components/auth/SignOutButton";
 import SoftPage from "@/components/ui/SoftPage";
 import { ArrowLeft, Sparkles, Store } from "lucide-react";
 import { getWooOptions } from "@/lib/api/stores";
+import { getAppSettings } from "@/lib/settings/app-settings";
 import {
   getCurrentPermissions,
   requireAuth,
@@ -68,6 +69,8 @@ export default async function DashboardLayout({
     );
   }
 
+  const appSettings = await getAppSettings();
+
   return (
     <DashboardShell
       user={{
@@ -78,6 +81,8 @@ export default async function DashboardLayout({
       permissions={permissions}
       wooStores={wooStores}
       wooStoreId={wooStoreId}
+      appName={appSettings.appName}
+      slogan={appSettings.slogan}
     >
       {children}
     </DashboardShell>

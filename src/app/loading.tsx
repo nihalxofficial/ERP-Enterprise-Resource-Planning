@@ -1,8 +1,10 @@
 import Image from "next/image";
 import { Loader2 } from "lucide-react";
 import erpLogo from "@/assets/erp-logo.png";
+import { getAppSettings } from "@/lib/settings/app-settings";
 
-export default function Loading() {
+export default async function Loading() {
+  const { appName } = await getAppSettings();
   return (
     <div
       role="status"
@@ -15,7 +17,7 @@ export default function Loading() {
             <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl">
               <Image
                 src={erpLogo}
-                alt="Commerce ERP"
+                alt={appName}
                 width={48}
                 height={48}
                 className="h-12 w-12 rounded-2xl object-contain"
@@ -25,7 +27,7 @@ export default function Loading() {
             </div>
             <div>
               <p className="text-sm font-extrabold tracking-tight text-slate-900">
-                Commerce ERP
+                {appName}
               </p>
               <p className="text-[11px] text-slate-500">
                 Preparing your workspace…

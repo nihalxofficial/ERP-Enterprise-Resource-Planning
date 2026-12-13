@@ -23,6 +23,7 @@ interface NavbarProps {
   permissions: Record<string, unknown>;
   wooStores?: WooStoreOption[];
   wooStoreId?: number | null;
+  appName?: string;
 }
 
 interface SearchPageItem {
@@ -47,7 +48,7 @@ const TOP_LEVEL_PAGES: Array<SearchPageItem & { permission?: string }> = [
   { label: "Settings", section: "System", href: "/settings" },
 ];
 
-export default function Navbar({ onMenuClick, user, permissions, wooStores = [], wooStoreId = null }: NavbarProps) {
+export default function Navbar({ onMenuClick, user, permissions, wooStores = [], wooStoreId = null, appName = "Commerce ERP" }: NavbarProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -152,7 +153,7 @@ export default function Navbar({ onMenuClick, user, permissions, wooStores = [],
 
           <Image
             src={erpLogo}
-            alt="Commerce ERP"
+            alt={appName}
             width={28}
             height={28}
             className="h-7 w-7 shrink-0 rounded-lg object-contain lg:hidden"

@@ -5,6 +5,7 @@ import {
   Activity,
   DatabaseBackup,
   KeyRound,
+  Settings2,
   ShieldCheck,
   Store,
 } from "lucide-react";
@@ -12,6 +13,14 @@ import DashboardLoading from "@/components/ui/DashboardLoading";
 import { getCurrentPermissions } from "@/lib/core/session";
 
 const CARDS = [
+  {
+    href: "/settings/general",
+    title: "General",
+    copy: "ERP name, slogan, contact details and footer copyright.",
+    Icon: Settings2,
+    implemented: true,
+    adminOnly: true,
+  },
   {
     href: "/settings/permissions",
     permission: "managePermissions",
@@ -58,7 +67,9 @@ async function SettingsContent() {
   await connection();
   const { user } = await getCurrentPermissions();
   const isAdmin = user.role === "admin";
-  const cards = CARDS.filter((card) => (isAdmin ? true : !card.permission));
+  const cards = CARDS.filter((card) =>
+    isAdmin ? true : !card.adminOnly && !card.permission,
+  );
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">

@@ -3,6 +3,7 @@ import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
+import { getAppSettings } from "@/lib/settings/app-settings";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -15,10 +16,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Commerce ERP — Operations Suite",
-  description: "Commerce ERP dashboard for orders, delivery, and operations.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { appName, slogan, description } = await getAppSettings();
+  return {
+    title: `${appName} — ${slogan || "Operations Suite"}`,
+    description,
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

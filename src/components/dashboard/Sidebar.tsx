@@ -46,6 +46,8 @@ interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
   permissions: Record<string, unknown>;
+  appName?: string;
+  slogan?: string;
 }
 
 const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -92,6 +94,8 @@ export default function Sidebar({
   isOpen,
   onClose,
   permissions,
+  appName = "Commerce ERP",
+  slogan = "Operations Suite",
 }: SidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -128,7 +132,7 @@ export default function Sidebar({
           >
             <Image
               src={erpLogo}
-              alt="Commerce ERP"
+              alt={appName}
               width={40}
               height={40}
               className="h-10 w-10 rounded-xl object-contain"
@@ -136,10 +140,10 @@ export default function Sidebar({
             />
             <div>
               <p className="text-sm font-bold tracking-tight text-slate-900">
-                Commerce ERP
+                {appName}
               </p>
               <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                Operations Suite
+                {slogan}
               </p>
             </div>
           </Link>

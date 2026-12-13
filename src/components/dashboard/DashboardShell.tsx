@@ -18,12 +18,16 @@ export default function DashboardShell({
   permissions,
   wooStores = [],
   wooStoreId = null,
+  appName = "Commerce ERP",
+  slogan = "Operations Suite",
 }: {
   children: ReactNode;
   user: DashboardUser;
   permissions: Record<string, unknown>;
   wooStores?: WooStoreOption[];
   wooStoreId?: number | null;
+  appName?: string;
+  slogan?: string;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -34,6 +38,8 @@ export default function DashboardShell({
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
           permissions={permissions}
+          appName={appName}
+          slogan={slogan}
         />
       </Suspense>
       <div className="relative flex min-w-0 flex-1 flex-col">
@@ -42,6 +48,7 @@ export default function DashboardShell({
           permissions={permissions}
           wooStores={wooStores}
           wooStoreId={wooStoreId}
+          appName={appName}
           onMenuClick={() => setSidebarOpen(true)}
         />
         <main className="relative flex-1 px-4 py-6 sm:px-6 sm:py-7 lg:px-8 lg:py-9">
