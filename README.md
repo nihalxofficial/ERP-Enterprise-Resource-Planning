@@ -52,7 +52,7 @@ The frontend acts strictly as a presentation and interaction layer: all data agg
 ### Product Management Flow (Simple vs. Variable)
 
 1. **Simple Product (`/products/new` â†’ Type: `Simple product`):**
-   - Configure name, optional SKU, status, categories, main image (WordPress Media upload or URL), ERP cost, regular/sale price, stock management (`Stock quantity`, `Low stock threshold`), and description.
+   - Configure name, optional SKU, status, categories, main image (WordPress Media upload using the per-store WordPress credentials in Settings -> Stores, or URL), ERP cost, regular/sale price, stock management (`Stock quantity`, `Low stock threshold`), and description.
    - Managed from `/products` (Edit dialog / Bulk stock & status) or `/products/[id]` (Edit product & Stock In/Out adjustments).
 2. **Variable Product (`/products/new` â†’ Type: `Variable product`):**
    - **Parent Setup:** Enter name, optional parent SKU, status, categories, main image, ERP cost, and description (pricing and stock are managed per variation, not on the parent).
@@ -140,9 +140,10 @@ npm run build
 - **Order timeline** (`OrderTimeline`) and **order/customer assignments** (single/bulk, replace-on-reassign, pending/done, store-permission-aware employee picker).
 - **Scan:** keyboard-wedge + camera; one scan per consignment (unique dedupe key); restocks exact product/variation quantities; duplicate scan blocked; manual restock page removed; scan history merges legacy received logs.
 - **Permissions:** the Permissions page shows a description per key. `products.edit` covers product/variation/category add-edit-delete and stock; return restock follows `courier.scan` (barcode scan). `accounts.edit` covers expense add/delete. One `courier.book` key covers Courier Add Booking and Orders Book Selected; `courier.resend`, `courier.scan` and `courier.pickup` are separate. Employees/Attendance/Tasks and General/Permissions/Stores/Backup are role/open pages, not assignable. Gated server pages redirect; action buttons hide without permission; blocked API calls show an error toast.
-- **Notifications:** bell; store-scoped notifications from Woo/SteadFast webhooks, order assignment, booking failures and new SteadFast payouts (deduped). Woo `order.updated` events caused by metadata writes no longer notify: a status notification is created only when the Woo order status actually changes (`OrderStatusSnapshot`). Badge polls ~25s; the panel shows 5 and loads older pages on scroll or the â€œLoad older notificationsâ€ button.
+- **Notifications:** bell; store-scoped notifications from Woo/SteadFast webhooks, order assignment, booking failures and new SteadFast payouts (deduped). Woo `order.updated` events caused by metadata writes no longer notify: a status notification is created only when the Woo order status actually changes (`OrderStatusSnapshot`). Badge polls ~25s; the panel and unread badge cover only the last 7 days, showing 5 at a time and loading older pages on scroll or the “Load older notifications” button.
 - **Backups** include permissions, stores, timeline, scans, notifications, assignments and expense categories; restore clears sessions (everyone logs out) and restores the rest.
 - **Sync:** internal reconcile poller (`RECONCILE_INTERVAL_MINUTES`) plus a Vercel daily cron route.
+
 
 
 
