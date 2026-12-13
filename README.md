@@ -78,6 +78,7 @@ The frontend follows a clean **Server Component â†’ Client Component** patt
 
 - **Session & JWT Authentication:** Powered by Better Auth with secure session cookies, one-way hashed passwords, and short-lived JWT tokens verified by the backend.
 - **Password Update Flow:** Authenticated users can update their own password using Better Auth's `changePassword` flow, which verifies the current password and signs out all other active sessions.
+- **Forgot Password:** Login links to `/auth/forgot-password`; Better Auth sends a 60-minute reset link through SMTP, and `/auth/reset-password?token=…` sets the new password. Fill `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM` in the frontend server env.
 - **Role Matrix:**
 
 | Role | Dashboard Access | Operational Modules | Admin Settings & Deletes |
