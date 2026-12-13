@@ -215,16 +215,16 @@ export default function NotificationBell({
                   Loading…
                 </div>
               )}
-              {hasMore && !loading && (
-                <button
-                  type="button"
-                  onClick={() => void load(page + 1)}
-                  className="w-full cursor-pointer border-t border-slate-100 px-3 py-2.5 text-center text-[10px] font-semibold text-indigo-600 hover:bg-indigo-50/50"
-                >
-                  Load older notifications
-                </button>
-              )}
             </div>
+            {hasMore && !loading && (
+              <button
+                type="button"
+                onClick={() => void load(page + 1)}
+                className="block w-full cursor-pointer border-t border-slate-100 bg-white px-3 py-2.5 text-center text-[10px] font-semibold text-indigo-600 hover:bg-indigo-50/50"
+              >
+                Load older notifications
+              </button>
+            )}
           </div>
       )}
     </div>

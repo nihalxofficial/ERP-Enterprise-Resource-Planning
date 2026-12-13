@@ -1,6 +1,7 @@
 export interface PermissionColumn {
   key: string;
   label: string;
+  description?: string;
 }
 
 export interface StoreAccessOption {

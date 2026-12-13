@@ -163,13 +163,20 @@ export default function PermissionsView({
                 {initialData.permissions.map((permission) => (
                   <label
                     key={permission.key}
-                    className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 hover:bg-slate-50"
+                    className="flex items-start justify-between gap-3 rounded-lg px-2 py-1.5 hover:bg-slate-50"
                   >
-                    <span className="text-[12px] text-slate-700">
-                      {permission.label}
-                      <span className="ml-1 font-mono text-[9px] text-slate-400">
-                        {permission.key}
+                    <span className="min-w-0 text-[12px] text-slate-700">
+                      <span className="block">
+                        {permission.label}
+                        <span className="ml-1 font-mono text-[9px] text-slate-400">
+                          {permission.key}
+                        </span>
                       </span>
+                      {permission.description && (
+                        <span className="mt-0.5 block text-[10px] leading-4 text-slate-400">
+                          {permission.description}
+                        </span>
+                      )}
                     </span>
                     <Checkbox
                       aria-label={`${permission.label} for ${selected.name}`}
