@@ -69,6 +69,7 @@ export interface EmployeeTask {
 
 export interface ActivityLogItem {
   id: number;
+  storeId?: number | null;
   actor: string | null;
   actorId: string | null;
   actorRole: string | null;

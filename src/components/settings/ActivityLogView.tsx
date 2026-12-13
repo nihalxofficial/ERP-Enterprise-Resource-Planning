@@ -53,8 +53,10 @@ function buildQuery(filters: {
 
 export default function ActivityLogView({
   initialData,
+  stores = [],
 }: {
   initialData: OperationsPageData<ActivityLogItem>;
+  stores?: Array<{ id: number; name: string }>;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -66,6 +68,12 @@ export default function ActivityLogView({
     role: String(initialData.filters.role ?? "all"),
     page: initialData.page,
   };
+
+  const storeName = (storeId?: number | null) =>
+    storeId
+      ? (stores.find((store) => store.id === storeId)?.name ??
+        `Store ${storeId}`)
+      : "—";
 
   const navigate = (next: {
     domain?: string;
@@ -188,6 +196,7 @@ export default function ActivityLogView({
             <thead className="bg-slate-50/80 text-[10px] uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-4 py-3 font-bold">When</th>
+                <th className="px-4 py-3 font-bold">Store</th>
                 <th className="px-4 py-3 font-bold">Actor</th>
                 <th className="px-4 py-3 font-bold">Role</th>
                 <th className="px-4 py-3 font-bold">Action</th>
@@ -199,6 +208,9 @@ export default function ActivityLogView({
                 <tr key={item.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3 text-slate-500">
                     {new Date(item.createdAt).toLocaleString()}
+                  </td>
+                  <td className="px-4 py-3 text-slate-600">
+                    {storeName(item.storeId)}
                   </td>
                   <td className="px-4 py-3 text-slate-600">
                     <p className="font-semibold text-slate-800">
@@ -226,7 +238,7 @@ export default function ActivityLogView({
               ))}
               {initialData.items.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
                     No activity recorded yet.
                   </td>
                 </tr>

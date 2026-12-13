@@ -3,6 +3,7 @@ import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import ActivityLogView from "@/components/settings/ActivityLogView";
 import { getActivityLogs } from "@/lib/api/operations";
+import { getWooOptions } from "@/lib/api/stores";
 import { requireAuth } from "@/lib/core/session";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -24,7 +25,15 @@ async function ActivityContent({ searchParams }: { searchParams: SearchParams })
     page: Number.isFinite(pageRaw) && pageRaw > 0 ? Math.floor(pageRaw) : 1,
   });
 
-  return <ActivityLogView key={JSON.stringify(data.filters)} initialData={data} />;
+  const stores = await getWooOptions().catch(() => []);
+
+  return (
+    <ActivityLogView
+      key={JSON.stringify(data.filters)}
+      initialData={data}
+      stores={stores.map((store) => ({ id: store.id, name: store.name }))}
+    />
+  );
 }
 
 export default function ActivityPage({ searchParams }: { searchParams: SearchParams }) {
