@@ -2,6 +2,8 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { jwt } from "better-auth/plugins";
 import { prisma } from "@/lib/prisma";
+import { getAppSettings } from "@/lib/settings/app-settings";
+import { sendPasswordResetEmail } from "@/lib/mail";
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
@@ -9,6 +11,20 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: {
     enabled: true,
+    resetPasswordTokenExpiresIn: 60 * 60,
+    sendResetPassword: async ({ user, url }) => {
+      const settings = await getAppSettings();
+      await sendPasswordResetEmail({
+        to: user.email,
+        url,
+        appName: settings.appName,
+        slogan: settings.slogan,
+        phone: settings.phone,
+        email: settings.email,
+        address: settings.address,
+        copyright: settings.copyright,
+      });
+    },
   },
   plugins: [jwt()],
   databaseHooks: {

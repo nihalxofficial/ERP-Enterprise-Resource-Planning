@@ -137,6 +137,15 @@ export default function LoginPage() {
                 </div>
               </TextField>
 
+              <div className="flex justify-end">
+                <Link
+                  href="/auth/forgot-password"
+                  className="text-[10px] font-semibold text-indigo-600 hover:text-indigo-700"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+
             {error && (
               <p className="rounded-xl border border-rose-200/80 bg-rose-50/80 p-3 text-[11px] text-rose-700">
                 {error}
