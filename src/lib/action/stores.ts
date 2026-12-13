@@ -27,6 +27,8 @@ export interface StoreUpsertInput {
     consumerKey?: string;
     consumerSecret?: string;
     webhookSecret?: string;
+    wordpressUsername?: string;
+    wordpressApplicationPassword?: string;
     enabled?: boolean;
   };
   steadfast?: {

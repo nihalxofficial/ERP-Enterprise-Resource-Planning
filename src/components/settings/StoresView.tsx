@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -119,11 +119,14 @@ function WooCard({
     consumerKey: store.woocommerce.consumerKey,
     consumerSecret: "",
     webhookSecret: "",
+    wordpressUsername: store.woocommerce.wordpressUsername,
+    wordpressApplicationPassword: "",
   });
   const [reveal, setReveal] = useState({
     key: false,
     secret: false,
     webhook: false,
+    wordpress: false,
   });
   const [busy, setBusy] = useState<string | null>(null);
   const [ping, setPing] = useState<ConnectionTestResult | null>(null);
@@ -136,6 +139,8 @@ function WooCard({
       consumerKey: updated.woocommerce.consumerKey,
       consumerSecret: "",
       webhookSecret: "",
+      wordpressUsername: updated.woocommerce.wordpressUsername,
+      wordpressApplicationPassword: "",
     });
     onUpdated(updated);
   };
@@ -155,6 +160,13 @@ function WooCard({
             : {}),
           ...(form.webhookSecret.trim()
             ? { webhookSecret: form.webhookSecret.trim() }
+            : {}),
+          wordpressUsername: form.wordpressUsername.trim(),
+          ...(form.wordpressApplicationPassword.trim()
+            ? {
+                wordpressApplicationPassword:
+                  form.wordpressApplicationPassword.trim(),
+              }
             : {}),
           enabled: true,
         },
@@ -203,7 +215,7 @@ function WooCard({
   return (
     <form
       onSubmit={save}
-      className="soft-panel flex flex-col justify-between rounded-2xl p-5"
+      className="soft-panel flex h-full flex-col justify-between rounded-2xl p-5"
     >
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
@@ -268,7 +280,7 @@ function WooCard({
           value={form.consumerSecret}
           placeholder={
             store.woocommerce.hasConsumerSecret
-              ? `Saved (${store.woocommerce.consumerSecretMasked}) — enter to replace`
+              ? `Saved (${store.woocommerce.consumerSecretMasked}) â€” enter to replace`
               : "cs_..."
           }
           visible={reveal.secret}
@@ -285,7 +297,7 @@ function WooCard({
           value={form.webhookSecret}
           placeholder={
             store.woocommerce.hasWebhookSecret
-              ? `Saved (${store.woocommerce.webhookSecretMasked}) — enter to replace`
+              ? `Saved (${store.woocommerce.webhookSecretMasked}) â€” enter to replace`
               : "Webhook HMAC secret"
           }
           visible={reveal.webhook}
@@ -296,6 +308,48 @@ function WooCard({
             setForm((prev) => ({ ...prev, webhookSecret: val }))
           }
         />
+
+        <div className="space-y-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-3">
+          <div>
+            <p className="text-[11px] font-semibold text-slate-700">
+              WordPress media uploads
+            </p>
+            <p className="mt-0.5 text-[10px] leading-relaxed text-slate-500">
+              Used only to upload product images to the WordPress Media Library
+              when creating or editing products. Saved here â€” no environment
+              setup needed.
+            </p>
+          </div>
+          <TextField
+            fullWidth
+            value={form.wordpressUsername}
+            onChange={(val) =>
+              setForm((prev) => ({ ...prev, wordpressUsername: val }))
+            }
+          >
+            <Label>WordPress username</Label>
+            <Input placeholder="wordpress-admin" />
+          </TextField>
+          <SecretField
+            label="Application Password"
+            value={form.wordpressApplicationPassword}
+            placeholder={
+              store.woocommerce.hasWordpressPassword
+                ? `Saved (${store.woocommerce.wordpressPasswordMasked}) â€” enter to replace`
+                : "xxxx xxxx xxxx xxxx"
+            }
+            visible={reveal.wordpress}
+            onToggleVisible={() =>
+              setReveal((prev) => ({ ...prev, wordpress: !prev.wordpress }))
+            }
+            onChange={(val) =>
+              setForm((prev) => ({
+                ...prev,
+                wordpressApplicationPassword: val,
+              }))
+            }
+          />
+        </div>
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
@@ -441,7 +495,7 @@ function SteadfastCard({
   return (
     <form
       onSubmit={save}
-      className="soft-panel flex flex-col justify-between rounded-2xl p-5"
+      className="soft-panel flex h-full flex-col justify-between rounded-2xl p-5"
     >
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
@@ -472,7 +526,7 @@ function SteadfastCard({
           >
             <strong>Ping:</strong> {ping.message} ({ping.latencyMs} ms)
             {ping.balance !== null && ping.balance !== undefined
-              ? ` — Balance: ${store.currencySymbol}${ping.balance}`
+              ? ` â€” Balance: ${store.currencySymbol}${ping.balance}`
               : ""}
           </div>
         ) : null}
@@ -498,7 +552,7 @@ function SteadfastCard({
           value={form.secretKey}
           placeholder={
             store.steadfast.hasSecretKey
-              ? `Saved (${store.steadfast.secretKeyMasked}) — enter to replace`
+              ? `Saved (${store.steadfast.secretKeyMasked}) â€” enter to replace`
               : "Secret key..."
           }
           visible={reveal.secret}
@@ -515,7 +569,7 @@ function SteadfastCard({
           value={form.webhookToken}
           placeholder={
             store.steadfast.hasWebhookToken
-              ? `Saved (${store.steadfast.webhookTokenMasked}) — enter to replace`
+              ? `Saved (${store.steadfast.webhookTokenMasked}) â€” enter to replace`
               : "Webhook verification token"
           }
           visible={reveal.webhook}
@@ -690,7 +744,7 @@ export default function StoresView({
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
-            Ecommerce stores · WooCommerce ({connectedStores.length})
+            Ecommerce stores Â· WooCommerce ({connectedStores.length})
           </h2>
           <Button
             type="button"
@@ -703,14 +757,14 @@ export default function StoresView({
           </Button>
         </div>
 
-        <div className="grid gap-5 xl:grid-cols-2">
+        <div className="grid items-stretch gap-5 xl:grid-cols-2">
           {connectedStores.map((store) => (
             <WooCard key={store.id} store={store} onUpdated={onUpdated} />
           ))}
         </div>
         {connectedStores.length === 0 ? (
           <p className="rounded-xl border border-dashed border-slate-200 bg-white/60 px-4 py-6 text-center text-xs text-slate-500">
-            No connected Woo store yet. Use “Add Woo store” to connect one.
+            No connected Woo store yet. Use â€œAdd Woo storeâ€ to connect one.
           </p>
         ) : null}
       </section>
@@ -718,15 +772,17 @@ export default function StoresView({
       <section className="space-y-3">
         <div>
           <h2 className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
-            Courier service · SteadFast
+            Courier service Â· SteadFast
           </h2>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            One SteadFast account shared across all Woo stores — independent of
+            One SteadFast account shared across all Woo stores â€” independent of
             which store is selected.
           </p>
         </div>
         {sfHost ? (
-          <SteadfastCard store={sfHost} onUpdated={onUpdated} />
+          <div className="grid items-stretch gap-5 xl:grid-cols-2">
+            <SteadfastCard store={sfHost} onUpdated={onUpdated} />
+          </div>
         ) : null}
       </section>
 
@@ -833,3 +889,4 @@ export default function StoresView({
     </div>
   );
 }
+

@@ -15,6 +15,9 @@ export interface StoreIntegrationItem {
     consumerSecretMasked: string;
     hasWebhookSecret: boolean;
     webhookSecretMasked: string;
+    wordpressUsername: string;
+    hasWordpressPassword: boolean;
+    wordpressPasswordMasked: string;
     status: string;
     lastError: string | null;
     lastCheckedAt: string | null;

@@ -163,7 +163,10 @@ export default function NotificationBell({
       {open && (
         <div className="fixed right-2 top-[68px] z-50 w-80 max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl sm:right-4">
             <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2.5">
-              <p className="text-xs font-bold text-slate-900">Notifications</p>
+              <div>
+                <p className="text-xs font-bold text-slate-900">Notifications</p>
+                <p className="text-[9px] font-medium text-slate-400">Last 7 days</p>
+              </div>
               <button
                 type="button"
                 onClick={markAll}
@@ -206,7 +209,7 @@ export default function NotificationBell({
               ))}
               {items.length === 0 && !loading && (
                 <p className="px-3 py-8 text-center text-[11px] text-slate-400">
-                  No notifications yet.
+                  No activity in the last 7 days.
                 </p>
               )}
               {loading && (
