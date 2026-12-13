@@ -32,8 +32,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Dashboard layout uses `requireAuth("admin", "employee")`; Employees uses `requireAuth("admin")`.
 - Admins can move accounts between `user` and `employee`; admin accounts and self-role changes are locked.
 - Express verifies the Better Auth JWT through JWKS with `jose-cjs`, applies `requireAuth` + `requireRole("admin", "employee")` to the main API routes, and every route must add `requirePermission("<permission>")` for its read/create/update/delete action.
-- Permission checks read `RolePermission` by `User.role`; the reusable middleware lives in `erp-server/src/middlewares/auth.ts`.
-- Add/edit actions are consolidated as `manageOrder`, `manageProduct`, and `manageExpense`. Bulk actions use `bulkManage` / `bulkDelete`. View permissions (`viewDashboard`, `viewOrders`, `viewProducts`, `viewCustomers`, `viewCourier`, `viewAccounts`, `viewReports`) default to true for admin and employee.
+- Permission checks read `RolePermission` by `User.role`; the reusable middleware lives in `erp-server/src/middlewares/auth.ts`. The Dashboard route is open to admin/employee (no `viewDashboard` permission); admins always resolve every permission true and cannot be reduced from the Permissions page.
+- Add/edit actions are consolidated as `manageOrder`, `manageProduct`, and `manageExpense`. Bulk actions use `bulkManage` / `bulkDelete`. View permissions (`viewOrders`, `viewProducts`, `viewCustomers`, `viewCourier`, `viewAccounts`, `viewReports`) default to true for admin and employee.
 
 ## Page pattern (use for every page, always)
 

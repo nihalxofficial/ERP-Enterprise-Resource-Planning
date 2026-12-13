@@ -129,6 +129,7 @@ npm run build
 
 ## Current behavior (2026-12-13)
 
+- **Dashboard access:** open to admin and employee; `viewDashboard` is no longer a permission or route gate. Admin is always fully authorized and the Permissions page locks all admin checkboxes on (no saving a reduced admin). Employees keep their saved per-user checklist, and admin-only pages stay role-gated.
 - **General settings (admin):** ERP name, slogan, phone, email, address, copyright and description are stored in the frontend Prisma `Setting` table and used by the sidebar, navbar, loading screen, landing page and page metadata. Reads are cached under the `app-settings` tag and refreshed by `updateTag` after saving.
 - **SteadFast pending:** SteadFast has no pending parcel state; a pending parcel is a `delivery_processing` row with `delivery_status: pending`. Orders has a **Courier Pending** chip (live pending invoices mapped through local bookings to Woo order ids) and `/courier/pending` lists the same parcels with a Pending option in the state filter. Parcels booked directly in SteadFast without an ERP claim cannot be mapped to an order and are omitted from the chip.
 - **Per-user permissions** (`UserPermission`); roles no longer grant permissions. Removed `employees.view`, `employees.manage`, `settings.view`. Employees can view the Employees list (admin does CRUD), use Settings -> Password only, and see their own Tasks/Attendance. Admins manage stores, backups, activity log and user permissions.
