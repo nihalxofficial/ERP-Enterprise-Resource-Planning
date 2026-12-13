@@ -35,6 +35,8 @@ interface OrdersTableProps {
   onSelectionChange: (ids: number[]) => void;
   onView: (id: number) => void;
   onEdit: (id: number) => void;
+  canEdit?: boolean;
+  canSelect?: boolean;
 }
 
 export default function OrdersTable({
@@ -51,6 +53,8 @@ export default function OrdersTable({
   onSelectionChange,
   onView,
   onEdit,
+  canEdit = true,
+  canSelect = true,
 }: OrdersTableProps) {
   const allSelected =
     orders.length > 0 && orders.every((order) => selectedIds.includes(order.id));
@@ -69,21 +73,23 @@ export default function OrdersTable({
             <thead>
               <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
                 <th className="w-10 px-4 py-3">
-                  <Checkbox
-                    aria-label="Select all orders on this page"
-                    isSelected={allSelected}
-                    onChange={(isSelected) =>
-                      onSelectionChange(
-                        isSelected ? orders.map((order) => order.id) : [],
-                      )
-                    }
-                  >
-                    <Checkbox.Content>
-                      <Checkbox.Control>
-                        <Checkbox.Indicator />
-                      </Checkbox.Control>
-                    </Checkbox.Content>
-                  </Checkbox>
+                  {canSelect && (
+                    <Checkbox
+                      aria-label="Select all orders on this page"
+                      isSelected={allSelected}
+                      onChange={(isSelected) =>
+                        onSelectionChange(
+                          isSelected ? orders.map((order) => order.id) : [],
+                        )
+                      }
+                    >
+                      <Checkbox.Content>
+                        <Checkbox.Control>
+                          <Checkbox.Indicator />
+                        </Checkbox.Control>
+                      </Checkbox.Content>
+                    </Checkbox>
+                  )}
                 </th>
                 <th className="px-4 py-3 font-bold">Order</th>
                 <th className="px-4 py-3 font-bold">Customer</th>
@@ -99,17 +105,21 @@ export default function OrdersTable({
               {orders.map((order) => (
                 <tr key={order.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3">
-                    <Checkbox
-                      aria-label={`Select order ${order.number}`}
-                      isSelected={selectedIds.includes(order.id)}
-                      onChange={(isSelected) => toggleOne(order.id, isSelected)}
-                    >
-                      <Checkbox.Content>
-                        <Checkbox.Control>
-                          <Checkbox.Indicator />
-                        </Checkbox.Control>
-                      </Checkbox.Content>
-                    </Checkbox>
+                    {canSelect && (
+                      <Checkbox
+                        aria-label={`Select order ${order.number}`}
+                        isSelected={selectedIds.includes(order.id)}
+                        onChange={(isSelected) =>
+                          toggleOne(order.id, isSelected)
+                        }
+                      >
+                        <Checkbox.Content>
+                          <Checkbox.Control>
+                            <Checkbox.Indicator />
+                          </Checkbox.Control>
+                        </Checkbox.Content>
+                      </Checkbox>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <Link
@@ -154,9 +164,11 @@ export default function OrdersTable({
                       <Button isIconOnly variant="tertiary" aria-label={`View order ${order.number}`} onClick={() => onView(order.id)}>
                         <Eye className="h-4 w-4" />
                       </Button>
-                      <Button isIconOnly variant="tertiary" aria-label={`Edit order ${order.number}`} onClick={() => onEdit(order.id)}>
-                        <Pencil className="h-4 w-4" />
-                      </Button>
+                      {canEdit && (
+                        <Button isIconOnly variant="tertiary" aria-label={`Edit order ${order.number}`} onClick={() => onEdit(order.id)}>
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                      )}
                     </div>
                   </td>
                 </tr>

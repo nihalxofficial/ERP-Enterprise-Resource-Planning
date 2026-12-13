@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import CourierAddView from "@/components/courier/CourierAddView";
@@ -13,7 +13,7 @@ function getUnbookedWooOrders(): Promise<UnbookedWooOrder[]> {
 
 async function CourierAddContent() {
   await connection();
-  await requirePermission("bookParcel");
+  await requirePermission("courier.book");
   const currencySymbol = await getCurrencySymbol();
   const unbookedOrders = await getUnbookedWooOrders();
 
@@ -32,3 +32,4 @@ export default function CourierAddPage() {
     </Suspense>
   );
 }
+

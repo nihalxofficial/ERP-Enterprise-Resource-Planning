@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import { usePermissions } from "@/components/providers/PermissionsProvider";
 import OrderEditDialog from "./OrderEditDialog";
 import { createOrderNote } from "@/lib/action/orders";
 import { getErrorMessage } from "@/lib/core/errors";
@@ -132,6 +133,8 @@ export default function OrderDetailView({
   assigneeName?: string;
 }) {
   const router = useRouter();
+  const { can } = usePermissions();
+  const canEdit = can("orders.edit");
   const [note, setNote] = useState("");
   const [customerNote, setCustomerNote] = useState(false);
   const [savingNote, setSavingNote] = useState(false);
@@ -184,16 +187,18 @@ export default function OrderDetailView({
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to orders
         </Button>
-        <Button
-          variant="primary"
-          onClick={() => {
-            setEditKey((key) => key + 1);
-            setEditOpen(true);
-          }}
-        >
-          <Pencil className="h-3.5 w-3.5" />
-          Edit order
-        </Button>
+        {canEdit && (
+          <Button
+            variant="primary"
+            onClick={() => {
+              setEditKey((key) => key + 1);
+              setEditOpen(true);
+            }}
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            Edit order
+          </Button>
+        )}
       </div>
 
       <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card sm:p-6">
@@ -434,11 +439,12 @@ export default function OrderDetailView({
               Add note
             </h2>
 
-            <form
-              id="order-detail-note-form"
-              className="space-y-2"
-              onSubmit={addNote}
-            >
+            {canEdit && (
+              <form
+                id="order-detail-note-form"
+                className="space-y-2"
+                onSubmit={addNote}
+              >
               <TextField name="note" value={note} onChange={setNote}>
                 <Label>Add a note</Label>
                 <TextArea rows={2} placeholder="Add an internal note…" />
@@ -468,7 +474,8 @@ export default function OrderDetailView({
                   Add note
                 </Button>
               </div>
-            </form>
+              </form>
+            )}
           </div>
         </div>
 

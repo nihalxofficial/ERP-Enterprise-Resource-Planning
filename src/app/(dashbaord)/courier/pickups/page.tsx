@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
 import { connection } from "next/server";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import CourierPickupView from "@/components/courier/CourierPickupView";
@@ -9,7 +9,7 @@ import type { SteadfastPoliceStationOption } from "@/types";
 
 async function PickupContent() {
   await connection();
-  await requirePermission("managePickups");
+  await requirePermission("courier.pickup");
 
   let policeStations: SteadfastPoliceStationOption[] = [];
   let stationsError = "";
@@ -38,3 +38,4 @@ export default function CourierPickupsPage() {
     </Suspense>
   );
 }
+

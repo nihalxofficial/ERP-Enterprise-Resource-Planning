@@ -6,6 +6,7 @@ import { SearchField } from "@heroui/react";
 import { Plus, RefreshCw } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import { usePermissions } from "@/components/providers/PermissionsProvider";
 import FilterSelect from "@/components/ui/FilterSelect";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import ProductStats from "./ProductStats";
@@ -63,6 +64,8 @@ export default function ProductsView({
   const [bulkStatusLoading, setBulkStatusLoading] = useState(false);
 
   const [editOpen, setEditOpen] = useState(false);
+  const { can } = usePermissions();
+  const canEdit = can("products.edit");
   const [editProduct, setEditProduct] = useState<ProductDetail | null>(null);
   const [editLoading, setEditLoading] = useState(false);
 
@@ -185,13 +188,12 @@ export default function ProductsView({
             <RefreshCw className="h-3.5 w-3.5" />
             {isPending ? "Loading" : "Refresh"}
           </Button>
-          <Button
-            variant="primary"
-            href="/products/add"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add product
-          </Button>
+          {canEdit && (
+            <Button variant="primary" href="/products/add">
+              <Plus className="h-3.5 w-3.5" />
+              Add product
+            </Button>
+          )}
         </div>
       </div>
 
@@ -227,7 +229,7 @@ export default function ProductsView({
           </h2>
         </div>
 
-        {selectedIds.length > 0 && (
+        {selectedIds.length > 0 && canEdit && (
           <div className="flex flex-col gap-2 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[11px] font-semibold text-indigo-700">
               {selectedIds.length} product
@@ -339,6 +341,7 @@ export default function ProductsView({
             openStock([id]);
           }}
           onDelete={setDeleteTarget}
+          canEdit={canEdit}
         />
       </section>
 

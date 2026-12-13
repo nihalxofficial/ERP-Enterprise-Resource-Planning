@@ -65,6 +65,24 @@ export const getCurrentPermissions = cache(async () => {
     for (const row of rows) {
       if (row.permission in base) base[row.permission] = row.allowed;
     }
+
+    // New keys added after a user's checklist was saved fall back to the
+    // legacy role defaults instead of silently becoming false.
+    const missing = PERMISSION_KEYS.filter(
+      (key) => !rows.some((row) => row.permission === key),
+    );
+    if (missing.length > 0) {
+      const roleRow = await prisma.rolePermission
+        .findUnique({ where: { role: user.role } })
+        .catch(() => null);
+      const legacy = (roleRow ?? {}) as unknown as Record<string, boolean>;
+      for (const key of missing) {
+        const sources = Object.entries(LEGACY_TO_KEY)
+          .filter(([, target]) => target === key)
+          .map(([source]) => source);
+        base[key] = sources.some((source) => Boolean(legacy[source]));
+      }
+    }
   } else {
     const roleRow = await prisma.rolePermission
       .findUnique({ where: { role: user.role } })

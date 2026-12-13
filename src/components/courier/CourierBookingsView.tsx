@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Chip } from "@heroui/react";
 import { Plus, RefreshCw, Search, Truck } from "lucide-react";
 import Button from "@/components/ui/Button";
+import { usePermissions } from "@/components/providers/PermissionsProvider";
 import FilterSelect from "@/components/ui/FilterSelect";
 import TablePagination from "@/components/ui/TablePagination";
 import { formatMoney } from "@/lib/format";
@@ -56,6 +57,7 @@ export default function CourierBookingsView({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const data = initialData;
+  const { can } = usePermissions();
   const isPendingView = data.filter === "pending";
 
   const load = (filter: CourierStateFilter, page = 1) => {
@@ -92,13 +94,12 @@ export default function CourierBookingsView({
             <RefreshCw className={`h-3.5 w-3.5 ${isPending ? "animate-spin" : ""}`} />
             Refresh
           </Button>
-          <Button
-            variant="primary"
-            href="/courier/add"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add booking
-          </Button>
+          {can("courier.book") && (
+            <Button variant="primary" href="/courier/add">
+              <Plus className="h-3.5 w-3.5" />
+              Add booking
+            </Button>
+          )}
         </div>
       </div>
 

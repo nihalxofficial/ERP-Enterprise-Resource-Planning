@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import type { ReactNode } from "react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import Navbar from "@/components/dashboard/Navbar";
+import { PermissionsProvider } from "@/components/providers/PermissionsProvider";
 import type { WooStoreOption } from "@/lib/api/stores";
 
 export interface DashboardUser {
@@ -52,7 +53,9 @@ export default function DashboardShell({
           onMenuClick={() => setSidebarOpen(true)}
         />
         <main className="relative flex-1 px-4 py-6 sm:px-6 sm:py-7 lg:px-8 lg:py-9">
-          {children}
+          <PermissionsProvider permissions={permissions}>
+            {children}
+          </PermissionsProvider>
         </main>
       </div>
     </div>

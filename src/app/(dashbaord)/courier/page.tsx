@@ -1,3 +1,4 @@
+﻿import { requirePermission } from "@/lib/core/session";
 import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
@@ -44,6 +45,7 @@ async function CourierContent({
   searchParams: SearchParams;
 }) {
   await connection();
+  await requirePermission("viewCourier");
   const params = await searchParams;
   const rawState = Array.isArray(params.state) ? params.state[0] : params.state;
   const rawPage = Array.isArray(params.page) ? params.page[0] : params.page;
@@ -95,3 +97,4 @@ export default function CourierPage(props: { searchParams: SearchParams }) {
     </Suspense>
   );
 }
+

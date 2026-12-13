@@ -1,11 +1,12 @@
-// Per-user permission keys (Phase 1). Mirrors the backend definition.
+﻿// Per-user permission keys (Phase 1). Mirrors the backend definition.
 export const PERMISSION_KEYS = [
   "orders.view",
   "orders.edit",
-  "orders.book",
   "courier.view",
   "courier.book",
   "courier.resend",
+  "courier.scan",
+  "courier.pickup",
   "products.view",
   "products.edit",
   "accounts.view",
@@ -28,7 +29,7 @@ export const LEGACY_TO_KEY: Record<string, string> = {
   manageProduct: "products.edit",
   deleteProduct: "products.edit",
   adjustStock: "products.edit",
-  returnStock: "products.edit",
+  returnStock: "courier.scan",
   manageVariations: "products.edit",
   deleteVariation: "products.edit",
   manageCategories: "products.edit",
@@ -39,9 +40,9 @@ export const LEGACY_TO_KEY: Record<string, string> = {
   resendParcel: "courier.resend",
   trackParcel: "courier.view",
   manageReturns: "courier.view",
-  managePickups: "courier.view",
+  managePickups: "courier.pickup",
   manageReminders: "courier.view",
-  scanReceive: "courier.view",
+  scanReceive: "courier.scan",
   viewAccounts: "accounts.view",
   manageExpense: "accounts.edit",
   deleteExpense: "accounts.edit",
@@ -68,3 +69,4 @@ export function withLegacyAliases(
   }
   return out;
 }
+

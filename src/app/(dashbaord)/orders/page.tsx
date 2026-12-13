@@ -1,3 +1,4 @@
+﻿import { requirePermission } from "@/lib/core/session";
 import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
@@ -98,6 +99,7 @@ async function OrdersContent({
   searchParams: SearchParams;
 }) {
   await connection();
+  await requirePermission("viewOrders");
   const params = await searchParams;
   const filters = normalizeOrderFilters(params);
 
@@ -150,3 +152,4 @@ export default async function OrdersPage(props: {
     </Suspense>
   );
 }
+

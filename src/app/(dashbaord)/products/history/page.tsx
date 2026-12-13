@@ -1,3 +1,4 @@
+﻿import { requirePermission } from "@/lib/core/session";
 import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
@@ -16,6 +17,7 @@ async function ProductHistoryContent({
   searchParams: SearchParams;
 }) {
   await connection();
+  await requirePermission("viewProducts");
   const params = await searchParams;
   const pageRaw = Number(first(params.page));
   const data = await getStockMovements({
@@ -39,3 +41,4 @@ export default function ProductHistoryPage({
     </Suspense>
   );
 }
+

@@ -1,3 +1,4 @@
+﻿import { requirePermission } from "@/lib/core/session";
 import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { notFound } from "next/navigation";
@@ -27,6 +28,7 @@ async function CustomerDetailContent({
   params: Promise<{ id: string }>;
 }) {
   await connection();
+  await requirePermission("viewOrders");
   const { id } = await params;
   const detail = await getCustomerDetail(id);
 
@@ -58,3 +60,4 @@ export default function CustomerDetailPage({
     </Suspense>
   );
 }
+

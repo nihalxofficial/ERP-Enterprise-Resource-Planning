@@ -100,22 +100,30 @@ const COURIER_SUBLINKS: SidebarSublink[] = [
     href: "/courier/pending",
     path: "/courier/pending",
   },
-  { label: "Add Booking", href: "/courier/add", path: "/courier/add" },
+  {
+    label: "Add Booking",
+    href: "/courier/add",
+    path: "/courier/add",
+    permission: "bookParcel",
+  },
   { label: "Tracking", href: "/courier/tracking", path: "/courier/tracking" },
   {
     label: "Return Requests",
     href: "/courier/returns",
     path: "/courier/returns",
+    permission: "manageReturns",
   },
   {
     label: "Pickup Request",
     href: "/courier/pickups",
     path: "/courier/pickups",
+    permission: "managePickups",
   },
   {
     label: "Order Edit & Resend",
     href: "/courier/manage",
     path: "/courier/manage",
+    permission: "resendParcel",
   },
   {
     label: "Reminders",
@@ -126,6 +134,7 @@ const COURIER_SUBLINKS: SidebarSublink[] = [
     label: "Barcode Scan",
     href: "/courier/scan",
     path: "/courier/scan",
+    permission: "scanReceive",
   },
 ];
 

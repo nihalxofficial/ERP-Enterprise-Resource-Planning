@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import CourierScanView from "@/components/courier/CourierScanView";
@@ -30,7 +30,7 @@ function normalizeRange(value: string): DashboardRangeKey {
 
 async function ScanContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
-  await requirePermission("scanReceive");
+  await requirePermission("courier.scan");
   const params = await searchParams;
   const q = first(params.q).trim().slice(0, 100);
   const range = normalizeRange(first(params.range));
@@ -55,3 +55,4 @@ export default function CourierScanPage({
     </Suspense>
   );
 }
+

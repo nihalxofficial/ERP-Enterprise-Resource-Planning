@@ -18,6 +18,7 @@ import { parseDate, type DateValue } from "@internationalized/date";
 import { Plus, Receipt, Trash2, Wallet } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import { usePermissions } from "@/components/providers/PermissionsProvider";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import StatCard from "@/components/ui/StatCard";
 import TablePagination from "@/components/ui/TablePagination";
@@ -65,6 +66,8 @@ export default function ExpensesView({
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const { can } = usePermissions();
+  const canEdit = can("accounts.edit");
   const [deleteTarget, setDeleteTarget] = useState<ExpenseItem | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -184,10 +187,12 @@ export default function ExpensesView({
             Track business expenses in one place.
           </p>
         </div>
-        <Button variant="primary" onClick={() => setOpen(true)}>
-          <Plus className="h-3.5 w-3.5" />
-          Add expense
-        </Button>
+        {canEdit && (
+          <Button variant="primary" onClick={() => setOpen(true)}>
+            <Plus className="h-3.5 w-3.5" />
+            Add expense
+          </Button>
+        )}
       </div>
 
       {error && (
@@ -270,14 +275,16 @@ export default function ExpensesView({
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end">
-                      <Button
-                        isIconOnly
-                        variant="dangerSoft"
-                        aria-label="Delete expense"
-                        onClick={() => setDeleteTarget(item)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      {canEdit && (
+                        <Button
+                          isIconOnly
+                          variant="dangerSoft"
+                          aria-label="Delete expense"
+                          onClick={() => setDeleteTarget(item)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      )}
                     </div>
                   </td>
                 </tr>

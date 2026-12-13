@@ -68,6 +68,7 @@ interface ProductsTableProps {
   onEdit: (id: number) => void;
   onStock: (id: number) => void;
   onDelete: (id: number) => void;
+  canEdit?: boolean;
 }
 
 export default function ProductsTable({
@@ -85,6 +86,7 @@ export default function ProductsTable({
   onEdit,
   onStock,
   onDelete,
+  canEdit = true,
 }: ProductsTableProps) {
   const allSelected =
     products.length > 0 &&
@@ -197,15 +199,21 @@ export default function ProductsTable({
                       <Button isIconOnly variant="tertiary" aria-label={`View ${product.name}`} onClick={() => onView(product.id)}>
                         <Eye className="h-4 w-4" />
                       </Button>
-                      <Button isIconOnly variant="tertiary" aria-label={`Edit ${product.name}`} onClick={() => onEdit(product.id)}>
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button isIconOnly variant="tertiary" aria-label={`Adjust stock for ${product.name}`} onClick={() => onStock(product.id)}>
-                        <ArrowUpDown className="h-4 w-4" />
-                      </Button>
-                      <Button isIconOnly variant="dangerSoft" aria-label={`Delete ${product.name}`} onClick={() => onDelete(product.id)}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      {canEdit && (
+                        <Button isIconOnly variant="tertiary" aria-label={`Edit ${product.name}`} onClick={() => onEdit(product.id)}>
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {canEdit && (
+                        <Button isIconOnly variant="tertiary" aria-label={`Adjust stock for ${product.name}`} onClick={() => onStock(product.id)}>
+                          <ArrowUpDown className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {canEdit && (
+                        <Button isIconOnly variant="dangerSoft" aria-label={`Delete ${product.name}`} onClick={() => onDelete(product.id)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      )}
                     </div>
                   </td>
                 </tr>

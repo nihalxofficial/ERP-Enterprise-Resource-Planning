@@ -26,6 +26,7 @@ import {
   Tooltip,
 } from "recharts";
 import Button from "@/components/ui/Button";
+import { usePermissions } from "@/components/providers/PermissionsProvider";
 import FilterSelect from "@/components/ui/FilterSelect";
 import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
@@ -143,6 +144,8 @@ export default function CustomerDetailView({
   employees?: Array<{ id: string; name: string; permitted?: boolean }>;
 }) {
   const router = useRouter();
+  const { can } = usePermissions();
+  const canEdit = can("orders.edit");
   const { customer, orders, cancelledOrders, fraudScore, currencySymbol, insights } =
     detail;
 
@@ -381,20 +384,21 @@ export default function CustomerDetailView({
           <p className="mt-2 text-sm font-semibold text-slate-900">
             {insights.assignedEmployee?.name || "Unassigned"}
           </p>
-          <div className="mt-3">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                setAssigneeId(insights.assignedEmployee?.id ?? "");
-                setAssignNote("");
-                setAssignOpen(true);
-              }}
-            >
-              <UserPlus className="h-3.5 w-3.5" />
-              Assign
-            </Button>
-          </div>
+          {canEdit && (
+            <div className="mt-3">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setAssigneeId(insights.assignedEmployee?.id ?? "");
+                  setAssignNote("");
+                  setAssignOpen(true);
+                }}
+              >
+                Assign
+              </Button>
+            </div>
+          )}
         </div>
 
         <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
@@ -561,21 +565,28 @@ export default function CustomerDetailView({
         </p>
 
         <div className="mt-4 space-y-2">
-          <TextField name="customerNote" value={note} onChange={setNote}>
-            <Label>Add a note</Label>
-            <TextArea rows={2} placeholder="Customer preference, risk note, follow-up…" />
-          </TextField>
-          <div className="flex justify-end">
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={!note.trim()}
-              isPending={noteSaving}
-              onClick={addNote}
-            >
-              Add note
-            </Button>
-          </div>
+          {canEdit && (
+            <>
+              <TextField name="customerNote" value={note} onChange={setNote}>
+                <Label>Add a note</Label>
+                <TextArea
+                  rows={2}
+                  placeholder="Customer preference, risk note, follow-up…"
+                />
+              </TextField>
+              <div className="flex justify-end">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={!note.trim()}
+                  isPending={noteSaving}
+                  onClick={addNote}
+                >
+                  Add note
+                </Button>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="mt-4 space-y-2">
@@ -594,15 +605,17 @@ export default function CustomerDetailView({
                     {new Date(item.createdAt).toLocaleString()}
                   </p>
                 </div>
-                <Button
-                  isIconOnly
-                  size="sm"
-                  variant="dangerSoft"
-                  aria-label="Delete note"
-                  onClick={() => removeNote(item.id)}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
+                {canEdit && (
+                  <Button
+                    isIconOnly
+                    size="sm"
+                    variant="dangerSoft"
+                    aria-label="Delete note"
+                    onClick={() => removeNote(item.id)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                )}
               </div>
             </div>
           ))}

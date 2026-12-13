@@ -1,3 +1,4 @@
+﻿import { requirePermission } from "@/lib/core/session";
 import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
@@ -15,6 +16,7 @@ async function TrackingContent({
   searchParams: SearchParams;
 }) {
   await connection();
+  await requirePermission("viewCourier");
   const params = await searchParams;
   const rawMode = Array.isArray(params.mode) ? params.mode[0] : params.mode;
   const rawQ = Array.isArray(params.q) ? params.q[0] : params.q;
@@ -45,3 +47,4 @@ export default function CourierTrackingPage(props: {
     </Suspense>
   );
 }
+

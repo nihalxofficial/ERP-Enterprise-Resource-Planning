@@ -19,6 +19,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import { usePermissions } from "@/components/providers/PermissionsProvider";
 import FilterSelect from "@/components/ui/FilterSelect";
 import OrderStats from "./OrderStats";
 import OrdersTable from "./OrdersTable";
@@ -111,6 +112,10 @@ export default function OrdersView({
   const [isPending, startTransition] = useTransition();
   const data = initialData;
   const filters = initialData.filters;
+  const { can } = usePermissions();
+  const canEdit = can("orders.edit");
+  const canBook = can("courier.book");
+  const canBulk = canEdit || canBook;
   const [search, setSearch] = useState(initialData.filters.search);
   const [error, setError] = useState("");
 
@@ -382,73 +387,83 @@ export default function OrdersView({
           </h2>
         </div>
 
-        {selectedIds.length > 0 && (
+        {selectedIds.length > 0 && canBulk && (
           <div className="flex flex-col gap-2 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 sm:flex-row sm:items-end sm:justify-between">
             <p className="text-[11px] font-semibold text-indigo-700">
               {selectedIds.length} order{selectedIds.length > 1 ? "s" : ""}{" "}
               selected
             </p>
             <div className="flex flex-wrap items-end gap-2">
-              <FilterSelect
-                label="Bulk action"
-                className="w-full sm:w-[190px]"
-                value={bulkStatus}
-                options={EDITABLE_ORDER_STATUS_OPTIONS}
-                onChange={(value) => setBulkStatus(value as WooOrderStatus)}
-              />
+              {canEdit && (
+                <>
+                  <FilterSelect
+                    label="Bulk action"
+                    className="w-full sm:w-[190px]"
+                    value={bulkStatus}
+                    options={EDITABLE_ORDER_STATUS_OPTIONS}
+                    onChange={(value) => setBulkStatus(value as WooOrderStatus)}
+                  />
 
-              <Button
-                variant="secondary"
-                isPending={bulkLoading}
-                onClick={applyBulkStatus}
-              >
-                Apply to {selectedIds.length}
-              </Button>
+                  <Button
+                    variant="secondary"
+                    isPending={bulkLoading}
+                    onClick={applyBulkStatus}
+                  >
+                    Apply to {selectedIds.length}
+                  </Button>
+                </>
+              )}
 
-              <Button
-                variant="primary"
-                isPending={bulkLoading}
-                onClick={bulkBook}
-              >
-                Book Selected
-              </Button>
+              {canBook && (
+                <Button
+                  variant="primary"
+                  isPending={bulkLoading}
+                  onClick={bulkBook}
+                >
+                  Book Selected
+                </Button>
+              )}
 
-              <span className="hidden h-5 w-px bg-indigo-200 sm:block" />
+              {canEdit && (
+                <>
+                  <span className="hidden h-5 w-px bg-indigo-200 sm:block" />
 
-              <FilterSelect
-                label="Assign to"
-                className="w-full sm:w-[170px]"
-                value={bulkAssigneeId}
-                options={[
-                  { value: "", label: "Select employee" },
-                  ...employees.map((employee) => ({
-                    value: employee.id,
-                    label:
-                      employee.permitted === false
-                        ? `${employee.name} — not permitted`
-                        : employee.name,
-                    disabled: employee.permitted === false,
-                  })),
-                ]}
-                onChange={setBulkAssigneeId}
-              />
+                  <FilterSelect
+                    label="Assign to"
+                    className="w-full sm:w-[170px]"
+                    value={bulkAssigneeId}
+                    options={[
+                      { value: "", label: "Select employee" },
+                      ...employees.map((employee) => ({
+                        value: employee.id,
+                        label:
+                          employee.permitted === false
+                            ? `${employee.name} — not permitted`
+                            : employee.name,
+                        disabled: employee.permitted === false,
+                      })),
+                    ]}
+                    onChange={setBulkAssigneeId}
+                  />
 
-              <TextField
-                name="bulkAssignNote"
-                value={bulkAssignNote}
-                onChange={setBulkAssignNote}
-              >
-                <Label>Assign note</Label>
-                <Input placeholder="Note for the employee" />
-              </TextField>
+                  <TextField
+                    name="bulkAssignNote"
+                    value={bulkAssignNote}
+                    onChange={setBulkAssignNote}
+                  >
+                    <Label>Assign note</Label>
+                    <Input placeholder="Note for the employee" />
+                  </TextField>
 
-              <Button
-                variant="secondary"
-                isPending={bulkLoading}
-                onClick={bulkAssign}
-              >
-                Assign
-              </Button>
+                  <Button
+                    variant="secondary"
+                    isPending={bulkLoading}
+                    onClick={bulkAssign}
+                  >
+                    Assign
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         )}
@@ -517,6 +532,8 @@ export default function OrdersView({
           onSelectionChange={setSelectedIds}
           onView={openDetail}
           onEdit={openEdit}
+          canEdit={canEdit}
+          canSelect={canBulk}
         />
       </section>
 

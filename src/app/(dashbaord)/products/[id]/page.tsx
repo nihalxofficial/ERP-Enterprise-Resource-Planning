@@ -1,3 +1,4 @@
+﻿import { requirePermission } from "@/lib/core/session";
 import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
@@ -10,6 +11,7 @@ type Params = Promise<{ id: string }>;
 
 async function ProductContent({ params }: { params: Params }) {
   await connection();
+  await requirePermission("viewProducts");
   const id = Number((await params).id);
 
   if (!Number.isInteger(id) || id <= 0) {

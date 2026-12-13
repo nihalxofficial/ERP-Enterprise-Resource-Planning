@@ -69,7 +69,13 @@ const NAV_PERMISSIONS: Record<string, string[]> = {
   orders: ["viewOrders"],
   products: ["viewProducts"],
   customers: ["viewCustomers"],
-  courier: ["viewCourier", "bookParcel", "resendParcel"],
+  courier: [
+    "courier.view",
+    "courier.book",
+    "courier.resend",
+    "courier.scan",
+    "courier.pickup",
+  ],
   accounts: ["viewAccounts"],
   reports: ["viewReports"],
 };
