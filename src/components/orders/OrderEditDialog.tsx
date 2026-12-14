@@ -41,7 +41,6 @@ function buildForm(order: OrderDetail | null) {
     phone: order?.phone ?? "",
     address: order?.address1 ?? "",
     state: toBdStateCode(order?.state ?? ""),
-    productName: order?.productName ?? order?.items?.[0]?.name ?? "",
     invoice: order?.invoice ?? order?.number ?? "",
     customerNote: order?.customerNote ?? "",
 
@@ -234,6 +233,19 @@ export default function OrderEditDialog({
             <Modal.Heading>
               {order ? `Edit order #${order.number}` : "Edit order"}
             </Modal.Heading>
+            {order && (order.items.length > 0 || order.productName) && (
+              <p className="mt-1 text-xs font-semibold text-indigo-700">
+                {order.items.length > 0
+                  ? order.items
+                      .map((item) =>
+                        item.quantity > 1
+                          ? `${item.name} × ${item.quantity}`
+                          : item.name,
+                      )
+                      .join(", ")
+                  : order.productName}
+              </p>
+            )}
             <p className="text-[11px] text-slate-500">
               Update status and customer details through WooCommerce.
             </p>
@@ -327,24 +339,6 @@ export default function OrderEditDialog({
                   </TextField>
 
                   <TextField
-                    name="productName"
-                    value={form.productName}
-                    onChange={(value) => setField("productName", value)}
-                  >
-                    <Label>Product name</Label>
-                    <Input placeholder="Product name" />
-                  </TextField>
-
-                  <TextField
-                    name="invoice"
-                    value={form.invoice}
-                    onChange={(value) => setField("invoice", value)}
-                  >
-                    <Label>Invoice</Label>
-                    <Input placeholder="Custom invoice" />
-                  </TextField>
-
-                  <TextField
                     name="name"
                     value={form.name}
                     onChange={(value) => setField("name", value)}
@@ -362,16 +356,14 @@ export default function OrderEditDialog({
                     <Input placeholder="01XXXXXXXXX" />
                   </TextField>
 
-                  <div className="sm:col-span-2">
-                    <TextField
-                      name="address"
-                      value={form.address}
-                      onChange={(value) => setField("address", value)}
-                    >
-                      <Label>Address</Label>
-                      <Input />
-                    </TextField>
-                  </div>
+                  <TextField
+                    name="address"
+                    value={form.address}
+                    onChange={(value) => setField("address", value)}
+                  >
+                    <Label>Address</Label>
+                    <Input />
+                  </TextField>
 
                   <FilterSelect
                     label="District / State"
@@ -380,6 +372,17 @@ export default function OrderEditDialog({
                     options={[...BD_STATE_OPTIONS]}
                     onChange={(value) => setField("state", value)}
                   />
+
+                  <div className="sm:col-span-2">
+                    <TextField
+                      name="invoice"
+                      value={form.invoice}
+                      onChange={(value) => setField("invoice", value)}
+                    >
+                      <Label>Invoice</Label>
+                      <Input placeholder="Custom invoice" />
+                    </TextField>
+                  </div>
 
                   <div className="sm:col-span-2">
                     <TextField
