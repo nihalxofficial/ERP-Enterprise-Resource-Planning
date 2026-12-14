@@ -127,6 +127,7 @@ export default function NotificationBell({
       await setActiveWooStore(item.storeId).catch(() => undefined);
     }
     router.push(item.link);
+    router.refresh();
   };
 
   const markAll = async () => {
