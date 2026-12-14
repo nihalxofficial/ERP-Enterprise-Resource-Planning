@@ -280,7 +280,7 @@ function WooCard({
           value={form.consumerSecret}
           placeholder={
             store.woocommerce.hasConsumerSecret
-              ? `Saved (${store.woocommerce.consumerSecretMasked}) â€” enter to replace`
+              ? `Saved (${store.woocommerce.consumerSecretMasked}) — enter to replace`
               : "cs_..."
           }
           visible={reveal.secret}
@@ -297,7 +297,7 @@ function WooCard({
           value={form.webhookSecret}
           placeholder={
             store.woocommerce.hasWebhookSecret
-              ? `Saved (${store.woocommerce.webhookSecretMasked}) â€” enter to replace`
+              ? `Saved (${store.woocommerce.webhookSecretMasked}) — enter to replace`
               : "Webhook HMAC secret"
           }
           visible={reveal.webhook}
@@ -316,7 +316,7 @@ function WooCard({
             </p>
             <p className="mt-0.5 text-[10px] leading-relaxed text-slate-500">
               Used only to upload product images to the WordPress Media Library
-              when creating or editing products. Saved here â€” no environment
+              when creating or editing products. Saved here — no environment
               setup needed.
             </p>
           </div>
@@ -335,7 +335,7 @@ function WooCard({
             value={form.wordpressApplicationPassword}
             placeholder={
               store.woocommerce.hasWordpressPassword
-                ? `Saved (${store.woocommerce.wordpressPasswordMasked}) â€” enter to replace`
+                ? `Saved (${store.woocommerce.wordpressPasswordMasked}) — enter to replace`
                 : "xxxx xxxx xxxx xxxx"
             }
             visible={reveal.wordpress}
@@ -526,7 +526,7 @@ function SteadfastCard({
           >
             <strong>Ping:</strong> {ping.message} ({ping.latencyMs} ms)
             {ping.balance !== null && ping.balance !== undefined
-              ? ` â€” Balance: ${store.currencySymbol}${ping.balance}`
+              ? ` — Balance: ${store.currencySymbol}${ping.balance}`
               : ""}
           </div>
         ) : null}
@@ -552,7 +552,7 @@ function SteadfastCard({
           value={form.secretKey}
           placeholder={
             store.steadfast.hasSecretKey
-              ? `Saved (${store.steadfast.secretKeyMasked}) â€” enter to replace`
+              ? `Saved (${store.steadfast.secretKeyMasked}) — enter to replace`
               : "Secret key..."
           }
           visible={reveal.secret}
@@ -569,7 +569,7 @@ function SteadfastCard({
           value={form.webhookToken}
           placeholder={
             store.steadfast.hasWebhookToken
-              ? `Saved (${store.steadfast.webhookTokenMasked}) â€” enter to replace`
+              ? `Saved (${store.steadfast.webhookTokenMasked}) — enter to replace`
               : "Webhook verification token"
           }
           visible={reveal.webhook}
@@ -744,7 +744,7 @@ export default function StoresView({
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
-            Ecommerce stores Â· WooCommerce ({connectedStores.length})
+            Ecommerce stores · WooCommerce ({connectedStores.length})
           </h2>
           <Button
             type="button"
@@ -764,7 +764,7 @@ export default function StoresView({
         </div>
         {connectedStores.length === 0 ? (
           <p className="rounded-xl border border-dashed border-slate-200 bg-white/60 px-4 py-6 text-center text-xs text-slate-500">
-            No configured Woo store yet. Use â€œAdd Woo storeâ€ to connect one.
+            No configured Woo store yet. Use “Add Woo store” to connect one.
           </p>
         ) : null}
       </section>
@@ -772,10 +772,10 @@ export default function StoresView({
       <section className="space-y-3">
         <div>
           <h2 className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
-            Courier service Â· SteadFast
+            Courier service · SteadFast
           </h2>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            One SteadFast account shared across all Woo stores â€” independent of
+            One SteadFast account shared across all Woo stores — independent of
             which store is selected.
           </p>
         </div>

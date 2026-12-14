@@ -75,7 +75,7 @@ export default function ActivityLogView({
     storeId
       ? (stores.find((store) => store.id === storeId)?.name ??
         `Store ${storeId}`)
-      : "â€”";
+      : "—";
 
   const navigate = (next: {
     domain?: string;
@@ -134,7 +134,7 @@ export default function ActivityLogView({
           >
             <SearchField.Group>
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder="Action, actor, entityâ€¦" />
+              <SearchField.Input placeholder="Action, actor, entity…" />
               <SearchField.ClearButton />
             </SearchField.Group>
           </SearchField>
@@ -227,7 +227,7 @@ export default function ActivityLogView({
                   </td>
                   <td className="px-4 py-3">
                     <span className="inline-flex rounded border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-600">
-                      {item.actorRole || "â€”"}
+                      {item.actorRole || "—"}
                     </span>
                   </td>
                   <td className="px-4 py-3 font-semibold text-slate-800">
@@ -239,7 +239,7 @@ export default function ActivityLogView({
                     )}
                   </td>
                   <td className="px-4 py-3 text-slate-600">
-                    {item.entity || "â€”"}
+                    {item.entity || "—"}
                     {item.entityId ? ` #${item.entityId}` : ""}
                   </td>
                 </tr>

@@ -155,7 +155,7 @@ export default function CustomersView({
             Customers
           </h1>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            WooCommerce customer directory Â· {initialData.totalResults} in this view
+            WooCommerce customer directory · {initialData.totalResults} in this view
           </p>
         </div>
 
@@ -213,7 +213,7 @@ export default function CustomersView({
             >
               <SearchField.Group>
                 <SearchField.SearchIcon />
-                <SearchField.Input placeholder="Name, phone, email, cityâ€¦" />
+                <SearchField.Input placeholder="Name, phone, email, city…" />
                 <SearchField.ClearButton />
               </SearchField.Group>
             </SearchField>
@@ -299,7 +299,7 @@ export default function CustomersView({
                       value: employee.id,
                       label:
                         employee.permitted === false
-                          ? `${employee.name} â€” not permitted`
+                          ? `${employee.name} — not permitted`
                           : employee.name,
                       disabled: employee.permitted === false,
                     })),

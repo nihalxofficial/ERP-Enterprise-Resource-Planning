@@ -189,16 +189,18 @@ export default function ExpensesView({
             Track business expenses in one place.
           </p>
         </div>
-        <ExportCsvButton
-          filename={`expenses-${new Date().toISOString().slice(0, 10)}.csv`}
-          onExport={exportExpensesCsv}
-        />
-        {canEdit && (
-          <Button variant="primary" onClick={() => setOpen(true)}>
-            <Plus className="h-3.5 w-3.5" />
-            Add expense
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          <ExportCsvButton
+            filename={`expenses-${new Date().toISOString().slice(0, 10)}.csv`}
+            onExport={exportExpensesCsv}
+          />
+          {canEdit && (
+            <Button variant="primary" onClick={() => setOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />
+              Add expense
+            </Button>
+          )}
+        </div>
       </div>
 
       {error && (
@@ -268,16 +270,16 @@ export default function ExpensesView({
                     {formatMoney(item.amount, currencySymbol)}
                   </td>
                   <td className="px-4 py-3 text-slate-600">
-                    {item.paymentMethod || "â€”"}
+                    {item.paymentMethod || "—"}
                   </td>
                   <td className="px-4 py-3 text-slate-600">
-                    {item.referenceId || "â€”"}
+                    {item.referenceId || "—"}
                   </td>
                   <td className="max-w-[220px] truncate px-4 py-3 text-slate-600">
-                    {item.note || "â€”"}
+                    {item.note || "—"}
                   </td>
                   <td className="px-4 py-3 text-slate-600">
-                    {item.createdBy || "â€”"}
+                    {item.createdBy || "—"}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end">
