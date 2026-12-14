@@ -254,32 +254,43 @@ export default function Sidebar({
                           <span className="truncate">{item.label}</span>
                           {isActive && (
                             <ChevronRight
-                              className={`ml-auto h-3.5 w-3.5 shrink-0 text-indigo-600 transition-transform ${
+                              className={`ml-auto h-3.5 w-3.5 shrink-0 text-indigo-600 transition-transform duration-300 ${
                                 showSublinks ? "rotate-90" : ""
                               }`}
                             />
                           )}
                         </Link>
 
-                        {showSublinks && (
-                          <div className="ml-11 mt-2.5 space-y-0.5 border-l border-slate-200 pl-3">
-                            {NAV_SUBLINKS[item.id].map((sublink) => (
-                              sublink.permission &&
-                              !Boolean(permissions[sublink.permission]) ? null : (
-                              <Link
-                                key={sublink.href}
-                                href={sublink.href}
-                                onClick={onClose}
-                                className={`block rounded-md px-2 py-1.5 text-[11px] font-medium ${
-                                  activeSublink?.href === sublink.href
-                                    ? "bg-indigo-50 text-indigo-700"
-                                    : "text-slate-500 hover:bg-slate-50 hover:text-indigo-600"
-                                }`}
-                              >
-                                {sublink.label}
-                              </Link>
-                              )
-                            ))}
+                        {hasSublinks && (
+                          <div
+                            aria-hidden={!showSublinks}
+                            className={`grid transition-all duration-300 ease-out ${
+                              showSublinks
+                                ? "grid-rows-[1fr] opacity-100"
+                                : "grid-rows-[0fr] opacity-0"
+                            }`}
+                          >
+                            <div className="overflow-hidden">
+                              <div className="ml-11 mt-2.5 space-y-0.5 border-l border-slate-200 pl-3">
+                                {NAV_SUBLINKS[item.id].map((sublink) =>
+                                  sublink.permission &&
+                                  !Boolean(permissions[sublink.permission]) ? null : (
+                                    <Link
+                                      key={sublink.href}
+                                      href={sublink.href}
+                                      onClick={onClose}
+                                      className={`block rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors ${
+                                        activeSublink?.href === sublink.href
+                                          ? "bg-indigo-50 text-indigo-700"
+                                          : "text-slate-500 hover:bg-slate-50 hover:text-indigo-600"
+                                      }`}
+                                    >
+                                      {sublink.label}
+                                    </Link>
+                                  ),
+                                )}
+                              </div>
+                            </div>
                           </div>
                         )}
                       </Fragment>
