@@ -722,7 +722,7 @@ export default function StoresView({
 
   const sfHost = [...stores].sort((a, b) => a.id - b.id)[0] ?? null;
   const connectedStores = stores.filter(
-    (store) => store.woocommerce.status === "connected",
+    (store) => Boolean(store.woocommerce.domain.trim()),
   );
 
   return (
@@ -764,7 +764,7 @@ export default function StoresView({
         </div>
         {connectedStores.length === 0 ? (
           <p className="rounded-xl border border-dashed border-slate-200 bg-white/60 px-4 py-6 text-center text-xs text-slate-500">
-            No connected Woo store yet. Use â€œAdd Woo storeâ€ to connect one.
+            No configured Woo store yet. Use â€œAdd Woo storeâ€ to connect one.
           </p>
         ) : null}
       </section>
@@ -889,4 +889,5 @@ export default function StoresView({
     </div>
   );
 }
+
 

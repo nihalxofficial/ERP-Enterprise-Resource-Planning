@@ -1,4 +1,4 @@
-"use server";
+﻿"use server";
 
 import { backendFetch, backendMutation } from "@/lib/core/server";
 import type {
@@ -45,7 +45,7 @@ export async function getCustomerAssignmentsPage(params: {
   query.set("sort", params.sort ?? "created-desc");
   query.set("range", params.range ?? "all");
   query.set("page", String(params.page ?? 1));
-  query.set("perPage", String(params.perPage ?? 10));
+  query.set("perPage", String(params.perPage ?? 20));
   return backendFetch<CustomerAssignmentPageData>(
     `/customers/assignments/page?${query.toString()}`,
   );
@@ -57,3 +57,4 @@ export async function updateCustomerAssignmentStatus(
 ) {
   return backendMutation(`/customers/assignments/${id}`, { status }, "PATCH");
 }
+

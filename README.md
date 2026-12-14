@@ -130,6 +130,9 @@ npm run build
 
 ## Current behavior (2026-12-13)
 
+- **Suspended accounts:** a non-active account sees an “Account suspended — contact administrator” screen in place of the dashboard; Express rejects non-active JWT users.
+- **Employee accounts:** admins can delete a non-admin account from Employees after a confirmation dialog (Better Auth sessions/credentials + app rows). Settings → Information lets every employee update name/phone/department/designation while email, status/role and employee code stay read-only.
+- **Shop CSV:** Inventory, Categories and Product history export all rows matching the current search/filter/sort; data tables default to 20 rows (notification panel remains 5).
 - **Dashboard access:** open to admin and employee; `viewDashboard` is no longer a permission or route gate. Admin is always fully authorized and the Permissions page locks all admin checkboxes on (no saving a reduced admin). Employees keep their saved per-user checklist, and admin-only pages stay role-gated.
 - **General settings (admin):** ERP name, slogan, phone, email, address, copyright and description are stored in the frontend Prisma `Setting` table and used by the sidebar, navbar, loading screen, landing page and page metadata. Reads are cached under the `app-settings` tag and refreshed by `updateTag` after saving.
 - **SteadFast pending:** SteadFast has no pending parcel state; a pending parcel is a `delivery_processing` row with `delivery_status: pending`. Orders has a **Courier Pending** chip (live pending invoices mapped through local bookings to Woo order ids) and `/courier/pending` lists the same parcels with a Pending option in the state filter. Parcels booked directly in SteadFast without an ERP claim cannot be mapped to an order and are omitted from the chip.

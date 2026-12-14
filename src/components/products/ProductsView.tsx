@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { SearchField } from "@heroui/react";
-import { Plus, RefreshCw } from "lucide-react";
+import { Download, Plus, RefreshCw } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import { usePermissions } from "@/components/providers/PermissionsProvider";
@@ -19,6 +19,8 @@ import {
   loadProductDetail,
 } from "@/lib/action/products";
 import { getErrorMessage } from "@/lib/core/errors";
+import { exportProductsCsv } from "@/lib/action/exports";
+import { downloadCsv } from "@/lib/download-csv";
 import {
   PRODUCT_SORT_OPTIONS,
   PRODUCT_STATUS_OPTIONS,
@@ -74,6 +76,23 @@ export default function ProductsView({
 
   const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      const csv = await exportProductsCsv({ ...data.filters, page: 1 });
+      downloadCsv(
+        `products-${new Date().toISOString().slice(0, 10)}.csv`,
+        csv,
+      );
+      toast.success("Filtered products exported.");
+    } catch (requestError) {
+      toast.error(getErrorMessage(requestError, "Export failed."));
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const navigate = (next: ProductListFilters) => {
     setSelectedIds([]);
@@ -187,6 +206,14 @@ export default function ProductsView({
           >
             <RefreshCw className="h-3.5 w-3.5" />
             {isPending ? "Loading" : "Refresh"}
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={exporting}
+            onClick={exportCsv}
+          >
+            <Download className="h-3.5 w-3.5" />
+            {exporting ? "Exporting…" : "Export CSV"}
           </Button>
           {canEdit && (
             <Button variant="primary" href="/products/add">

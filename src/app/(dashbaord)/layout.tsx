@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import SignOutButton from "@/components/auth/SignOutButton";
+import AccountSuspended from "@/components/auth/AccountSuspended";
 import SoftPage from "@/components/ui/SoftPage";
 import { ArrowLeft, Sparkles, Store } from "lucide-react";
 import { getWooOptions } from "@/lib/api/stores";
@@ -20,6 +21,11 @@ export default async function DashboardLayout({
 }) {
   await connection();
   const user = await requireAuth("admin", "employee");
+
+  if (user.status !== "active") {
+    return <AccountSuspended name={user.name} email={user.email} />;
+  }
+
   const { permissions } = await getCurrentPermissions();
 
   const wooStores = await getWooOptions().catch(() => []);

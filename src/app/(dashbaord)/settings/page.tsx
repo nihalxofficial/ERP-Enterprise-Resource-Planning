@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import {
   Activity,
+  BadgeInfo,
   DatabaseBackup,
   KeyRound,
   Settings2,
@@ -13,6 +14,14 @@ import DashboardLoading from "@/components/ui/DashboardLoading";
 import { getCurrentPermissions } from "@/lib/core/session";
 
 const CARDS = [
+  {
+    href: "/settings/information",
+    permission: "",
+    title: "Information",
+    copy: "View email, status and employee code; update your basic profile.",
+    Icon: BadgeInfo,
+    implemented: true,
+  },
   {
     href: "/settings/general",
     title: "General",

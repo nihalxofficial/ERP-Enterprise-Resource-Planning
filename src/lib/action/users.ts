@@ -32,3 +32,30 @@ export async function updateUserRole(
 
   return updated;
 }
+
+export async function deleteEmployeeAccount(userId: string): Promise<{ id: string }> {
+  const actor = await requireAuth("admin");
+
+  if (userId === actor.id) {
+    throw createSafeError("You cannot delete your own account.");
+  }
+
+  const deleted = await backendMutation<{ id: string }>(
+    `/users/${encodeURIComponent(userId)}`,
+    {},
+    "DELETE",
+  );
+
+  revalidatePath("/employees");
+  return deleted;
+}
+
+export async function updateMyProfile(input: {
+  name?: string;
+  phone?: string;
+  department?: string;
+  designation?: string;
+}) {
+  await requireAuth("admin", "employee");
+  return backendMutation("/users/me", input, "PATCH");
+}

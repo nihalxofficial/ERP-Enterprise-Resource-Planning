@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import {
@@ -168,7 +168,7 @@ export default function ExpensesView({
   };
 
   const categories = new Set(data.items.map((item) => item.category)).size;
-  const perPage = 10;
+  const perPage = 20;
   const totalPages = Math.max(1, Math.ceil(data.items.length / perPage));
   const currentPage = Math.min(page, totalPages);
   const pagedItems = data.items.slice(
@@ -262,16 +262,16 @@ export default function ExpensesView({
                     {formatMoney(item.amount, currencySymbol)}
                   </td>
                   <td className="px-4 py-3 text-slate-600">
-                    {item.paymentMethod || "—"}
+                    {item.paymentMethod || "â€”"}
                   </td>
                   <td className="px-4 py-3 text-slate-600">
-                    {item.referenceId || "—"}
+                    {item.referenceId || "â€”"}
                   </td>
                   <td className="max-w-[220px] truncate px-4 py-3 text-slate-600">
-                    {item.note || "—"}
+                    {item.note || "â€”"}
                   </td>
                   <td className="px-4 py-3 text-slate-600">
-                    {item.createdBy || "—"}
+                    {item.createdBy || "â€”"}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end">

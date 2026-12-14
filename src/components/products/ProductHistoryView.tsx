@@ -3,7 +3,12 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { SearchField } from "@heroui/react";
-import { History } from "lucide-react";
+import { Download, History } from "lucide-react";
+import { toast } from "react-toastify";
+import Button from "@/components/ui/Button";
+import { exportProductHistoryCsv } from "@/lib/action/exports";
+import { downloadCsv } from "@/lib/download-csv";
+import { getErrorMessage } from "@/lib/core/errors";
 import FilterSelect from "@/components/ui/FilterSelect";
 import TablePagination from "@/components/ui/TablePagination";
 import type { OperationsPageData, StockMovement } from "@/types";
@@ -45,6 +50,7 @@ export default function ProductHistoryView({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [exporting, setExporting] = useState(false);
   const [search, setSearch] = useState(String(initialData.filters.q ?? ""));
   const filters = {
     q: String(initialData.filters.q ?? ""),
@@ -58,18 +64,43 @@ export default function ProductHistoryView({
     startTransition(() => router.push(`/products/history${query ? `?${query}` : ""}`));
   };
 
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      downloadCsv(
+        `product-history-${new Date().toISOString().slice(0, 10)}.csv`,
+        await exportProductHistoryCsv(filters),
+      );
+      toast.success("Filtered history exported.");
+    } catch (requestError) {
+      toast.error(getErrorMessage(requestError, "Export failed."));
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-7xl space-y-5">
-      <div>
-        <div className="flex items-center gap-2">
-          <History className="h-4 w-4 text-indigo-600" />
-          <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-            Product history
-          </h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <History className="h-4 w-4 text-indigo-600" />
+            <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
+              Product history
+            </h1>
+          </div>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            Who changed a product, when, and what changed from what.
+          </p>
         </div>
-        <p className="mt-0.5 text-[11px] text-slate-500">
-          Who changed a product, when, and what changed from what.
-        </p>
+        <Button
+          variant="secondary"
+          disabled={exporting}
+          onClick={exportCsv}
+        >
+          <Download className="h-3.5 w-3.5" />
+          {exporting ? "Exporting…" : "Export CSV"}
+        </Button>
       </div>
 
       <div className="soft-panel overflow-hidden rounded-2xl">

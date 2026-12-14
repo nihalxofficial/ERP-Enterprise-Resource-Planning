@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, Chip } from "@heroui/react";
-import { ArrowLeft, FolderOpen, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Download, FolderOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import DeleteDialog from "@/components/ui/DeleteDialog";
@@ -13,6 +13,8 @@ import {
   loadProductCategories,
 } from "@/lib/action/products";
 import { getErrorMessage } from "@/lib/core/errors";
+import { exportProductCategoriesCsv } from "@/lib/action/exports";
+import { downloadCsv } from "@/lib/download-csv";
 import type { WooProductCategory } from "@/types";
 
 export default function ProductCategoriesView({
@@ -27,6 +29,7 @@ export default function ProductCategoriesView({
     null,
   );
   const [deleting, setDeleting] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
 
   const categoryMap = new Map(categories.map((cat) => [cat.id, cat.name]));
@@ -34,6 +37,21 @@ export default function ProductCategoriesView({
   const refresh = async () => {
     setCategories(await loadProductCategories());
     router.refresh();
+  };
+
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      downloadCsv(
+        `product-categories-${new Date().toISOString().slice(0, 10)}.csv`,
+        await exportProductCategoriesCsv(),
+      );
+      toast.success("Categories exported.");
+    } catch (requestError) {
+      toast.error(getErrorMessage(requestError, "Export failed."));
+    } finally {
+      setExporting(false);
+    }
   };
 
   const confirmDelete = async () => {
@@ -79,14 +97,25 @@ export default function ProductCategoriesView({
           </p>
         </div>
 
-        <Button
-          variant="primary"
-          size="md"
-          href="/products/categories/add"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Add category
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            size="md"
+            disabled={exporting}
+            onClick={exportCsv}
+          >
+            <Download className="h-3.5 w-3.5" />
+            {exporting ? "Exporting…" : "Export CSV"}
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
+            href="/products/categories/add"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add category
+          </Button>
+        </div>
       </div>
 
       {error && (

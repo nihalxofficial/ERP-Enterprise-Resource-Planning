@@ -1,4 +1,4 @@
-import { backendFetch } from "@/lib/core/server";
+﻿import { backendFetch } from "@/lib/core/server";
 import type {
   OrderActivityItem,
   OrderAssignmentItem,
@@ -52,7 +52,7 @@ export async function getAssignments(params: {
   query.set("sort", params.sort ?? "created-desc");
   query.set("range", params.range ?? "all");
   query.set("page", String(params.page ?? 1));
-  query.set("perPage", String(params.perPage ?? 10));
+  query.set("perPage", String(params.perPage ?? 20));
   return backendFetch<OrderAssignmentPageData>(
     `/orders/assignments?${query.toString()}`,
   );

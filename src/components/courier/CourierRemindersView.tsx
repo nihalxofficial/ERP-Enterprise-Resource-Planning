@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import {
@@ -202,7 +202,7 @@ export default function CourierRemindersView({
   const today = data.items.filter(
     (item) => new Date(item.dueAt).toDateString() === new Date().toDateString(),
   ).length;
-  const perPage = 10;
+  const perPage = 20;
   const totalPages = Math.max(1, Math.ceil(data.items.length / perPage));
   const currentPage = Math.min(page, totalPages);
   const pagedItems = data.items.slice(
@@ -248,7 +248,7 @@ export default function CourierRemindersView({
         <div className="border-b border-slate-100 px-5 py-4">
           <h2 className="text-sm font-bold text-slate-900">Reminder list</h2>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            {pending} pending · {done} done
+            {pending} pending Â· {done} done
           </p>
         </div>
         <div className="overflow-x-auto">
@@ -267,14 +267,14 @@ export default function CourierRemindersView({
               {pagedItems.map((item) => (
                 <tr key={item.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3 font-semibold text-slate-800">{item.type}</td>
-                  <td className="px-4 py-3 text-slate-600">{item.referenceId || "—"}</td>
+                  <td className="px-4 py-3 text-slate-600">{item.referenceId || "â€”"}</td>
                   <td className="px-4 py-3 text-slate-600">{formatDue(item.dueAt)}</td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${statusClass(item.status)}`}>
                       {item.status}
                     </span>
                   </td>
-                  <td className="max-w-[220px] truncate px-4 py-3 text-slate-600">{item.note || "—"}</td>
+                  <td className="max-w-[220px] truncate px-4 py-3 text-slate-600">{item.note || "â€”"}</td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1">
                       {item.status === "pending" ? (

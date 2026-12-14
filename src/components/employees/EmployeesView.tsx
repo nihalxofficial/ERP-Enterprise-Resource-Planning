@@ -9,6 +9,7 @@ import {
   ListTodo,
   Pencil,
   ShieldCheck,
+  Trash2,
   UserCheck,
   UserCog,
   Users,
@@ -17,10 +18,11 @@ import {
 import { toast } from "react-toastify";
 import EmployeeEditDialog from "@/components/employees/EmployeeEditDialog";
 import Button from "@/components/ui/Button";
+import DeleteDialog from "@/components/ui/DeleteDialog";
 import FilterSelect from "@/components/ui/FilterSelect";
 import StatCard from "@/components/ui/StatCard";
 import TablePagination from "@/components/ui/TablePagination";
-import { updateUserRole } from "@/lib/action/users";
+import { deleteEmployeeAccount, updateUserRole } from "@/lib/action/users";
 import { getErrorMessage } from "@/lib/core/errors";
 import type {
   ManagedUser,
@@ -102,6 +104,8 @@ export default function EmployeesView({
   const [search, setSearch] = useState(initialData.filters.q);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [editUser, setEditUser] = useState<ManagedUser | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ManagedUser | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const filters = initialData.filters;
 
@@ -110,6 +114,25 @@ export default function EmployeesView({
     startTransition(() => {
       router.push(`/employees${query ? `?${query}` : ""}`);
     });
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setError("");
+    try {
+      await deleteEmployeeAccount(deleteTarget.id);
+      setUsers((current) => current.filter((row) => row.id !== deleteTarget.id));
+      toast.success(`${deleteTarget.email} deleted.`);
+      setDeleteTarget(null);
+      startTransition(() => router.refresh());
+    } catch (requestError) {
+      const message = getErrorMessage(requestError, "Account could not be deleted.");
+      setError(message);
+      toast.error(message);
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const changeRole = async (user: ManagedUser, role: UserRole) => {
@@ -379,6 +402,17 @@ export default function EmployeesView({
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
                       )}
+                      {isAdmin && !locked && (
+                        <Button
+                          isIconOnly
+                          size="sm"
+                          variant="dangerSoft"
+                          aria-label="Delete employee"
+                          onClick={() => setDeleteTarget(user)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
                     </td>
                   </tr>
                 );
@@ -416,6 +450,17 @@ export default function EmployeesView({
             );
             setEditUser(null);
           }}
+        />
+      )}
+      {deleteTarget && (
+        <DeleteDialog
+          open
+          title="Delete account?"
+          description={`Delete ${deleteTarget.name} (${deleteTarget.email}) and their Better Auth credentials, sessions, permissions, store access, tasks and assignments? This cannot be undone.`}
+          confirmLabel="Delete account"
+          busy={deleting}
+          onClose={() => setDeleteTarget(null)}
+          onConfirm={confirmDelete}
         />
       )}
     </div>
