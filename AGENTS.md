@@ -85,6 +85,6 @@ Available from SteadFast but NOT implemented yet (future work):
 - create_order response extras ignored: `tracking_link`, `status`, `service_alert` (delay info)
 - Error-code branching not done: `SERVICE_TEMPORARILY_SUSPENDED`, `SERVICE_AVAILABILITY_UNAVAILABLE` (`retryable`)
 - Tracking steps only exist by invoice; CID/tracking lookups show current status only
-- /parcel_states and /stats return `cod_amount`, `share`, `success_rate`, `cancel_rate` — only partially surfaced
+- /parcel_states and /stats return `cod_amount`, `share`, `success_rate`, `cancel_rate` - only partially surfaced
 
 Conclusion: every endpoint is either fully used or replaced by a better variant; no unique data source is omitted. Remaining gaps are optional feature coverage (mainly exchange parcels, secondary contact/item fields/point delivery, tracking link, service alerts, and specific error-code handling).
