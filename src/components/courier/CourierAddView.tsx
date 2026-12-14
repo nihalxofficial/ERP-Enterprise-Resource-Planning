@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, Checkbox, Input, Label, TextArea, TextField } from "@heroui/react";
-import { ArrowLeft, PackagePlus, Send } from "lucide-react";
+import { ArrowLeft, PackagePlus, Truck } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import {
@@ -261,8 +261,8 @@ export default function CourierAddView({
 
           <div className="mt-5 flex justify-end">
             <Button variant="primary" isPending={saving} onClick={submitSingle}>
-              <Send className="h-3.5 w-3.5" />
-              Book parcel
+              <Truck className="h-3.5 w-3.5" />
+              Send to Courier
             </Button>
           </div>
         </div>
