@@ -2,6 +2,7 @@
 
 import { getProductCategories, getProductsPageData } from "@/lib/api/products";
 import { getActivityLogs, getStockMovements } from "@/lib/api/operations";
+import { getScanHistory, getSteadfastReturnRequests } from "@/lib/api/courier";
 import { getExpenses } from "@/lib/api/expenses";
 import { getReminders } from "@/lib/api/reminders";
 import { listManagedUsers } from "@/lib/api/users";
@@ -352,6 +353,61 @@ export async function exportRemindersCsv(): Promise<string> {
       item.status,
       item.note ?? "",
     ]),
+  );
+}
+
+
+export async function exportScanHistoryCsv(filters: { q?: string; range?: string }): Promise<string> {
+  const rows: unknown[][] = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const data = await getScanHistory({ ...filters, page, perPage: 100 });
+    totalPages = data.totalPages;
+    for (const row of data.rows) {
+      rows.push([
+        row.scannedAt,
+        row.consignmentId,
+        row.invoice,
+        row.orderId ?? "",
+        row.trackingCode,
+        row.scannedBy,
+        row.device,
+        row.parcelStatus,
+        row.returnStatus,
+        row.items.map((item) => `${item.name} x${item.quantity}`).join("; "),
+      ]);
+    }
+    page += 1;
+  } while (page <= totalPages && page <= 200);
+  return toCsv(
+    ["Scanned at", "Consignment", "Invoice", "Order", "Tracking", "Scanned by", "Device", "Parcel status", "Return status", "Items"],
+    rows,
+  );
+}
+
+export async function exportReturnsCsv(): Promise<string> {
+  const rows: unknown[][] = [];
+  for (let page = 1; page <= 50; page += 1) {
+    const items = await getSteadfastReturnRequests(page);
+    if (items.length === 0) break;
+    for (const item of items) {
+      rows.push([
+        item.id,
+        item.consignmentId,
+        item.invoice ?? "",
+        item.orderId ?? "",
+        item.trackingCode ?? "",
+        item.reason,
+        item.status,
+        item.createdAt,
+        item.updatedAt ?? "",
+      ]);
+    }
+  }
+  return toCsv(
+    ["Request ID", "Consignment", "Invoice", "Order", "Tracking", "Reason", "Status", "Created", "Updated"],
+    rows,
   );
 }
 

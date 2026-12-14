@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { Card, Chip, Input, Label, Modal, TextField } from "@heroui/react";
 import { ArrowLeft, Info, RotateCcw, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
+import ExportCsvButton from "@/components/ui/ExportCsvButton";
+import { exportReturnsCsv } from "@/lib/action/exports";
 import FilterSelect from "@/components/ui/FilterSelect";
 import {
   createSteadfastReturnRequest,
@@ -18,9 +20,9 @@ import type {
 } from "@/types";
 
 function formatDate(value: string): string {
-  if (!value) return "—";
+  if (!value) return "â€”";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "â€”";
   return date.toLocaleDateString("en-US", {
     day: "2-digit",
     month: "short",
@@ -29,7 +31,7 @@ function formatDate(value: string): string {
 }
 
 function humanizeStatus(value: string): string {
-  if (!value) return "—";
+  if (!value) return "â€”";
   return value
     .replace(/_/g, " ")
     .replace(/\b\w/g, (character) => character.toUpperCase());
@@ -189,6 +191,12 @@ export default function CourierReturnsView({
           Request a parcel return before delivery and view SteadFast return
           requests.
         </p>
+        <div className="mt-2">
+          <ExportCsvButton
+            filename={`returns-${new Date().toISOString().slice(0, 10)}.csv`}
+            onExport={exportReturnsCsv}
+          />
+        </div>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-5">
@@ -315,11 +323,11 @@ export default function CourierReturnsView({
                               #{item.orderId}
                             </Link>
                           ) : (
-                            "—"
+                            "â€”"
                           )}
                         </td>
                         <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-800">
-                          {item.consignmentId || "—"}
+                          {item.consignmentId || "â€”"}
                         </td>
                         <td className="px-4 py-3 text-xs text-slate-600">
                           {item.reason}
@@ -382,7 +390,7 @@ export default function CourierReturnsView({
             <Modal.CloseTrigger />
             <Modal.Header>
               <Modal.Heading>
-                Return request #{selectedRequest?.id ?? "—"}
+                Return request #{selectedRequest?.id ?? "â€”"}
               </Modal.Heading>
               <p className="text-[11px] text-slate-500">
                 SteadFast return request and parcel details.
@@ -428,7 +436,7 @@ export default function CourierReturnsView({
                         Consignment
                       </p>
                       <p className="mt-1 font-mono text-slate-700">
-                        {detail.consignmentId || "—"}
+                        {detail.consignmentId || "â€”"}
                       </p>
                     </div>
                     <div>
@@ -436,7 +444,7 @@ export default function CourierReturnsView({
                         Invoice
                       </p>
                       <p className="mt-1 font-mono text-slate-700">
-                        {detail.invoice || "—"}
+                        {detail.invoice || "â€”"}
                       </p>
                     </div>
                     <div>
@@ -444,7 +452,7 @@ export default function CourierReturnsView({
                         Tracking code
                       </p>
                       <p className="mt-1 font-mono text-slate-700">
-                        {detail.trackingCode || "—"}
+                        {detail.trackingCode || "â€”"}
                       </p>
                     </div>
                     <div>
@@ -468,7 +476,7 @@ export default function CourierReturnsView({
                         Reason
                       </p>
                       <p className="mt-1 text-slate-700">
-                        {detail.reason || "—"}
+                        {detail.reason || "â€”"}
                       </p>
                     </div>
                   </div>
@@ -480,15 +488,15 @@ export default function CourierReturnsView({
                     <div className="mt-2 grid gap-2 sm:grid-cols-2">
                       <p>
                         <span className="text-slate-500">Recipient: </span>
-                        {detail.parcel.recipientName || "—"}
+                        {detail.parcel.recipientName || "â€”"}
                       </p>
                       <p>
                         <span className="text-slate-500">Phone: </span>
-                        {detail.parcel.recipientPhone || "—"}
+                        {detail.parcel.recipientPhone || "â€”"}
                       </p>
                       <p className="sm:col-span-2">
                         <span className="text-slate-500">Address: </span>
-                        {detail.parcel.recipientAddress || "—"}
+                        {detail.parcel.recipientAddress || "â€”"}
                       </p>
                       <p>
                         <span className="text-slate-500">COD: </span>
@@ -504,13 +512,13 @@ export default function CourierReturnsView({
                       </p>
                       <p>
                         <span className="text-slate-500">Parcel invoice: </span>
-                        {detail.parcel.invoice || "—"}
+                        {detail.parcel.invoice || "â€”"}
                       </p>
                       <p>
                         <span className="text-slate-500">
                           Parcel tracking:{" "}
                         </span>
-                        {detail.parcel.trackingCode || "—"}
+                        {detail.parcel.trackingCode || "â€”"}
                       </p>
                     </div>
                   </div>
@@ -534,3 +542,4 @@ export default function CourierReturnsView({
     </div>
   );
 }
+

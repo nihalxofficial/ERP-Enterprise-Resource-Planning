@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -7,6 +7,8 @@ import { Chip, Input, Label, Modal, SearchField, TextField } from "@heroui/react
 import { ArrowLeft, Camera, PackageCheck, ScanBarcode } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import ExportCsvButton from "@/components/ui/ExportCsvButton";
+import { exportScanHistoryCsv } from "@/lib/action/exports";
 import FilterSelect from "@/components/ui/FilterSelect";
 import TablePagination from "@/components/ui/TablePagination";
 import { scanParcel } from "@/lib/action/courier";
@@ -26,7 +28,7 @@ const RANGE_OPTIONS: Array<{ value: DashboardRangeKey; label: string }> = [
 
 function formatTime(iso: string): string {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "â€”";
   return date.toLocaleString("en-US", {
     day: "2-digit",
     month: "short",
@@ -261,13 +263,13 @@ export default function CourierScanView({
         </h1>
         <p className="mt-0.5 text-xs text-slate-500">
           Scan a return parcel barcode (USB/Bluetooth keyboard wedge). Press
-          Enter to confirm — products are restocked automatically.
+          Enter to confirm â€” products are restocked automatically.
         </p>
       </div>
 
       <div className="flex items-center gap-2 text-[11px] font-semibold text-emerald-700">
         <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-        Scanner ready — you can scan anywhere on this page
+        Scanner ready â€” you can scan anywhere on this page
       </div>
 
       <form
@@ -282,7 +284,7 @@ export default function CourierScanView({
                 ref={inputRef}
                 autoFocus
                 autoComplete="off"
-                placeholder="Ready to scan…"
+                placeholder="Ready to scanâ€¦"
               />
             </TextField>
           </div>
@@ -329,9 +331,9 @@ export default function CourierScanView({
                       #{latest.orderId}
                     </Link>
                   ) : (
-                    "—"
+                    "â€”"
                   )}{" "}
-                  · {formatTime(latest.scannedAt)} · {latest.scannedBy} ·{" "}
+                  Â· {formatTime(latest.scannedAt)} Â· {latest.scannedBy} Â·{" "}
                   {latest.device}
                 </p>
               </div>
@@ -391,7 +393,7 @@ export default function CourierScanView({
             >
               <SearchField.Group>
                 <SearchField.SearchIcon />
-                <SearchField.Input placeholder="Invoice, tracking, product…" />
+                <SearchField.Input placeholder="Invoice, tracking, productâ€¦" />
                 <SearchField.ClearButton />
               </SearchField.Group>
             </SearchField>
@@ -432,18 +434,18 @@ export default function CourierScanView({
                     </td>
                     <td className="px-4 py-3 text-slate-700">
                       {row.items
-                        .map((item) => `${item.name} ×${item.quantity}`)
-                        .join(", ") || "—"}
+                        .map((item) => `${item.name} Ã—${item.quantity}`)
+                        .join(", ") || "â€”"}
                     </td>
                     <td className="px-4 py-3">
                       <p className="font-mono text-[11px] text-slate-700">
-                        {row.consignmentId || row.trackingCode || "—"}
+                        {row.consignmentId || row.trackingCode || "â€”"}
                       </p>
                       <p className="text-[10px] text-slate-400">
-                        {row.invoice || "—"}
+                        {row.invoice || "â€”"}
                         {row.orderId ? (
                           <>
-                            {" · "}
+                            {" Â· "}
                             <Link
                               href={`/orders/${row.orderId}`}
                               className="text-indigo-600 hover:underline"
@@ -460,7 +462,7 @@ export default function CourierScanView({
                           <Chip.Label>{row.returnStatus}</Chip.Label>
                         </Chip>
                       ) : (
-                        <span className="text-slate-400">—</span>
+                        <span className="text-slate-400">â€”</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-slate-600">
@@ -527,7 +529,7 @@ export default function CourierScanView({
                 </div>
               )}
               <p className="mt-2 text-[11px] text-slate-500">
-                Point the camera at the parcel barcode — it scans automatically
+                Point the camera at the parcel barcode â€” it scans automatically
                 and stops.
               </p>
             </Modal.Body>
@@ -542,3 +544,4 @@ export default function CourierScanView({
     </div>
   );
 }
+
