@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 
 import { getProductCategories, getProductsPageData } from "@/lib/api/products";
 import { getActivityLogs, getStockMovements } from "@/lib/api/operations";
