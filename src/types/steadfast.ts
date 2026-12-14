@@ -103,6 +103,7 @@ interface CourierBookingRow {
   stateLabel: string;
   createdAt: string;
   webhookStatus?: string;
+  note?: string;
 }
 
 export interface BookOrderResult {

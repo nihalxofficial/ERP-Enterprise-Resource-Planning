@@ -34,18 +34,26 @@ interface OrderEditDialogProps {
 function buildForm(order: OrderDetail | null) {
   return {
     status: order?.status ?? "pending",
-    firstName: order?.firstName ?? "",
-    lastName: order?.lastName ?? "",
-    email: order?.email ?? "",
+    name:
+      order?.customerName ||
+      [order?.firstName, order?.lastName].filter(Boolean).join(" "),
     phone: order?.phone ?? "",
-    company: order?.company ?? "",
     address: order?.address1 ?? "",
-    address2: order?.address2 ?? "",
-    city: order?.city ?? "",
     state: toBdStateCode(order?.state ?? ""),
-    postcode: order?.postcode ?? "",
-    country: "Bangladesh",
+    productName: order?.productName ?? order?.items?.[0]?.name ?? "",
+    invoice: order?.invoice ?? order?.number ?? "",
     customerNote: order?.customerNote ?? "",
+
+
+
+
+
+
+
+
+
+
+
   };
 }
 
@@ -69,7 +77,12 @@ export default function OrderEditDialog({
     order ? String(order.codCap) : "",
   );
 
-  const dirty = JSON.stringify(form) !== JSON.stringify(buildForm(saved));
+  const parsedCod = Number(codAmount);
+  const dirty =
+    JSON.stringify(form) !== JSON.stringify(buildForm(saved)) ||
+    (saved !== null &&
+      Number.isFinite(parsedCod) &&
+      parsedCod !== saved.codCap);
 
   const setField = (key: keyof typeof form, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -88,6 +101,9 @@ export default function OrderEditDialog({
     try {
       const updated = await updateOrder(order.id, {
         ...form,
+        ...(Number.isFinite(parsedCod) && parsedCod >= 0
+          ? { codAmount: parsedCod }
+          : {}),
         status: form.status as WooOrderStatus,
       });
       setSaved(updated);
@@ -139,9 +155,9 @@ export default function OrderEditDialog({
         .join(", ");
 
       const result = await createSteadfastOrder({
-        invoice: saved.number,
+        invoice: saved.invoice || saved.number,
         orderId: saved.id,
-        originalInvoice: saved.number,
+        originalInvoice: saved.invoice || saved.number,
         recipientName: saved.customerName || "Customer",
         recipientPhone: saved.phone,
         recipientAddress: address,
@@ -305,25 +321,34 @@ export default function OrderEditDialog({
                     value={codAmount}
                     onChange={setCodAmount}
                   >
-                    <Label>COD amount (for booking)</Label>
+                    <Label>COD amount</Label>
                     <Input type="number" min={0} step="0.01" />
                   </TextField>
 
                   <TextField
-                    name="firstName"
-                    value={form.firstName}
-                    onChange={(value) => setField("firstName", value)}
+                    name="productName"
+                    value={form.productName}
+                    onChange={(value) => setField("productName", value)}
                   >
-                    <Label>First name</Label>
-                    <Input />
+                    <Label>Product name</Label>
+                    <Input placeholder="Product name" />
                   </TextField>
 
-<TextField
-                    name="lastName"
-                    value={form.lastName}
-                    onChange={(value) => setField("lastName", value)}
+                  <TextField
+                    name="invoice"
+                    value={form.invoice}
+                    onChange={(value) => setField("invoice", value)}
                   >
-                    <Label>Last name</Label>
+                    <Label>Invoice</Label>
+                    <Input placeholder="Custom invoice" />
+                  </TextField>
+
+                  <TextField
+                    name="name"
+                    value={form.name}
+                    onChange={(value) => setField("name", value)}
+                  >
+                    <Label>Name</Label>
                     <Input />
                   </TextField>
 
@@ -336,27 +361,6 @@ export default function OrderEditDialog({
                     <Input placeholder="01XXXXXXXXX" />
                   </TextField>
 
-                  <TextField
-                    name="company"
-                    value={form.company}
-                    onChange={(value) => setField("company", value)}
-                  >
-                    <Label>Company (optional)</Label>
-                    <Input />
-                  </TextField>
-
-                  <div className="sm:col-span-2">
-                    <TextField
-                      name="email"
-                      type="email"
-                      value={form.email}
-                      onChange={(value) => setField("email", value)}
-                    >
-                      <Label>Email</Label>
-                      <Input />
-                    </TextField>
-                  </div>
-
                   <div className="sm:col-span-2">
                     <TextField
                       name="address"
@@ -368,26 +372,6 @@ export default function OrderEditDialog({
                     </TextField>
                   </div>
 
-                  <div className="sm:col-span-2">
-                    <TextField
-                      name="address2"
-                      value={form.address2}
-                      onChange={(value) => setField("address2", value)}
-                    >
-                      <Label>Address line 2 (optional)</Label>
-                      <Input />
-                    </TextField>
-                  </div>
-
-                  <TextField
-                    name="city"
-                    value={form.city}
-                    onChange={(value) => setField("city", value)}
-                  >
-                    <Label>City</Label>
-                    <Input />
-                  </TextField>
-
                   <FilterSelect
                     label="District / State"
                     className="w-full"
@@ -395,20 +379,6 @@ export default function OrderEditDialog({
                     options={[...BD_STATE_OPTIONS]}
                     onChange={(value) => setField("state", value)}
                   />
-
-                  <TextField
-                    name="postcode"
-                    value={form.postcode}
-                    onChange={(value) => setField("postcode", value)}
-                  >
-                    <Label>Postcode</Label>
-                    <Input />
-                  </TextField>
-
-<TextField name="country" value="Bangladesh" isReadOnly>
-                    <Label>Country</Label>
-                    <Input readOnly />
-                  </TextField>
 
                   <div className="sm:col-span-2">
                     <TextField

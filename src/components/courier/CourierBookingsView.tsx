@@ -149,6 +149,7 @@ export default function CourierBookingsView({
                     <th className="px-4 py-3 font-bold">Invoice</th>
                     <th className="px-4 py-3 font-bold">Order</th>
                     <th className="px-4 py-3 font-bold">Recipient</th>
+                    <th className="px-4 py-3 font-bold">Note</th>
                     <th className="px-4 py-3 font-bold">State</th>
                     <th className="px-4 py-3 text-right font-bold">COD</th>
                     <th className="px-4 py-3 font-bold">Created</th>
@@ -183,6 +184,9 @@ export default function CourierBookingsView({
                         <p className="text-[11px] text-slate-500">
                           {row.recipientPhone}
                         </p>
+                      </td>
+                      <td className="max-w-[200px] truncate px-4 py-3 text-xs text-slate-600" title={row.note || ""}>
+                        {row.note || "—"}
                       </td>
                       <td className="px-4 py-3">
                         <Chip size="sm" variant="soft" color={stateColor(row.stateLabel)}>
