@@ -427,11 +427,11 @@ export async function exportReturnsCsv(): Promise<string> {
 export async function exportAccountsPayoutsCsv(range: string): Promise<string> {
   const rows: unknown[][] = [];
   const seen = new Set<string>();
-  let summary = "";
+  let first = { balance: null as number | null, codInTransit: 0, payoutsTotal: 0 };
   for (let page = 1; page <= 50; page += 1) {
     const data = await getAccountsData(range, String(page));
     if (page === 1) {
-      summary = ["Stat,Value", "Balance," + (data.balance ?? ""), "COD in transit," + data.codInTransit, "Payouts total," + data.payoutsTotal, ""].join("\r\n") + "\r\n";
+      first = { balance: data.balance, codInTransit: data.codInTransit, payoutsTotal: data.payoutsTotal };
     }
     if (data.payouts.length === 0) break;
     for (const payout of data.payouts) {
@@ -447,6 +447,15 @@ export async function exportAccountsPayoutsCsv(range: string): Promise<string> {
     }
     if (data.payoutsTotal > 0 && seen.size >= data.payoutsTotal) break;
   }
+  const summary =
+    [
+      "Stat,Value",
+      "SteadFast balance," + (first.balance ?? ""),
+      "COD in transit," + first.codInTransit,
+      "Payouts received," + first.payoutsTotal,
+      "Payout count," + seen.size,
+      "",
+    ].join("\r\n") + "\r\n";
   return summary + toCsv(["Payment ID", "Date", "Amount", "Method", "Parcels"], rows).replace("\ufeff", "");
 }
 
@@ -508,6 +517,9 @@ export async function exportAccountsOverviewCsv(range: string): Promise<string> 
     "Gross profit," + data.grossProfit,
     "Expenses," + data.expensesTotal,
     "Net profit," + data.netProfit,
+    "Product revenue," + data.productRevenue,
+    "Known COGS," + data.cogs,
+    "COGS coverage," + data.coverage,
     "Payout received," + data.payoutReceived,
     "Receivable," + data.receivable,
     "SteadFast balance," + (data.balance ?? ""),
