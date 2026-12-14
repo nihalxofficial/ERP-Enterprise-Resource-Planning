@@ -236,8 +236,15 @@ export default function Navbar({ onMenuClick, user, permissions, wooStores = [],
               </SearchField.Group>
             </SearchField>
 
-            {open && (
-              <div className="absolute right-0 top-11 z-50 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+            {(
+              <div
+                aria-hidden={!open}
+                className={`absolute right-0 top-11 z-50 w-72 origin-top-right overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg transition-all duration-200 ease-out ${
+                  open
+                    ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
+                    : "pointer-events-none -translate-y-1 scale-95 opacity-0"
+                }`}
+              >
                 {results.length === 0 ? (
                   <p className="px-3 py-4 text-center text-xs text-slate-400">
                     No matching pages found.

@@ -160,8 +160,15 @@ export default function NotificationBell({
         )}
       </button>
 
-      {open && (
-        <div className="fixed right-2 top-[68px] z-50 w-80 max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl sm:right-4">
+      {(
+        <div
+          aria-hidden={!open}
+          className={`fixed right-2 top-[68px] z-50 w-80 max-w-[calc(100vw-1rem)] origin-top-right overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl transition-all duration-200 ease-out sm:right-4 ${
+            open
+              ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
+              : "pointer-events-none -translate-y-2 scale-95 opacity-0"
+          }`}
+        >
             <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2.5">
               <div>
                 <p className="text-xs font-bold text-slate-900">Notifications</p>
