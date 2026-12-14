@@ -20,9 +20,9 @@ import type {
 } from "@/types";
 
 function formatDate(value: string): string {
-  if (!value) return "â€”";
+  if (!value) return "—";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "â€”";
+  if (Number.isNaN(date.getTime())) return "—";
   return date.toLocaleDateString("en-US", {
     day: "2-digit",
     month: "short",
@@ -31,7 +31,7 @@ function formatDate(value: string): string {
 }
 
 function humanizeStatus(value: string): string {
-  if (!value) return "â€”";
+  if (!value) return "—";
   return value
     .replace(/_/g, " ")
     .replace(/\b\w/g, (character) => character.toUpperCase());
@@ -323,11 +323,11 @@ export default function CourierReturnsView({
                               #{item.orderId}
                             </Link>
                           ) : (
-                            "â€”"
+                            "—"
                           )}
                         </td>
                         <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-800">
-                          {item.consignmentId || "â€”"}
+                          {item.consignmentId || "—"}
                         </td>
                         <td className="px-4 py-3 text-xs text-slate-600">
                           {item.reason}
@@ -390,7 +390,7 @@ export default function CourierReturnsView({
             <Modal.CloseTrigger />
             <Modal.Header>
               <Modal.Heading>
-                Return request #{selectedRequest?.id ?? "â€”"}
+                Return request #{selectedRequest?.id ?? "—"}
               </Modal.Heading>
               <p className="text-[11px] text-slate-500">
                 SteadFast return request and parcel details.
@@ -436,7 +436,7 @@ export default function CourierReturnsView({
                         Consignment
                       </p>
                       <p className="mt-1 font-mono text-slate-700">
-                        {detail.consignmentId || "â€”"}
+                        {detail.consignmentId || "—"}
                       </p>
                     </div>
                     <div>
@@ -444,7 +444,7 @@ export default function CourierReturnsView({
                         Invoice
                       </p>
                       <p className="mt-1 font-mono text-slate-700">
-                        {detail.invoice || "â€”"}
+                        {detail.invoice || "—"}
                       </p>
                     </div>
                     <div>
@@ -452,7 +452,7 @@ export default function CourierReturnsView({
                         Tracking code
                       </p>
                       <p className="mt-1 font-mono text-slate-700">
-                        {detail.trackingCode || "â€”"}
+                        {detail.trackingCode || "—"}
                       </p>
                     </div>
                     <div>
@@ -476,7 +476,7 @@ export default function CourierReturnsView({
                         Reason
                       </p>
                       <p className="mt-1 text-slate-700">
-                        {detail.reason || "â€”"}
+                        {detail.reason || "—"}
                       </p>
                     </div>
                   </div>
@@ -488,15 +488,15 @@ export default function CourierReturnsView({
                     <div className="mt-2 grid gap-2 sm:grid-cols-2">
                       <p>
                         <span className="text-slate-500">Recipient: </span>
-                        {detail.parcel.recipientName || "â€”"}
+                        {detail.parcel.recipientName || "—"}
                       </p>
                       <p>
                         <span className="text-slate-500">Phone: </span>
-                        {detail.parcel.recipientPhone || "â€”"}
+                        {detail.parcel.recipientPhone || "—"}
                       </p>
                       <p className="sm:col-span-2">
                         <span className="text-slate-500">Address: </span>
-                        {detail.parcel.recipientAddress || "â€”"}
+                        {detail.parcel.recipientAddress || "—"}
                       </p>
                       <p>
                         <span className="text-slate-500">COD: </span>
@@ -512,13 +512,13 @@ export default function CourierReturnsView({
                       </p>
                       <p>
                         <span className="text-slate-500">Parcel invoice: </span>
-                        {detail.parcel.invoice || "â€”"}
+                        {detail.parcel.invoice || "—"}
                       </p>
                       <p>
                         <span className="text-slate-500">
                           Parcel tracking:{" "}
                         </span>
-                        {detail.parcel.trackingCode || "â€”"}
+                        {detail.parcel.trackingCode || "—"}
                       </p>
                     </div>
                   </div>

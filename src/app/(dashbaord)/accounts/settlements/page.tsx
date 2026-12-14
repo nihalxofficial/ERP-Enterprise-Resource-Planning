@@ -61,7 +61,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       value:
         data.balance !== null
           ? formatMoney(data.balance, data.currencySymbol)
-          : "â€”",
+          : "—",
       hint: "All stores (shared)",
       formula: "All stores: current balance returned by SteadFast /get_balance (one shared courier account).",
       Icon: Wallet,
@@ -203,7 +203,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
                     {payment.method}
                   </td>
                   <td className="px-4 py-3 text-right text-slate-600 tabular-nums">
-                    {payment.parcels ?? "â€”"}
+                    {payment.parcels ?? "—"}
                   </td>
                   <td className="px-4 py-3 text-right font-bold text-slate-900 tabular-nums">
                     {formatMoney(payment.amount, data.currencySymbol)}
@@ -263,8 +263,8 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
               </h2>
               {paymentDetail ? (
                 <p className="mt-1 text-[11px] text-slate-500">
-                  {formatMoney(paymentDetail.amount, data.currencySymbol)} Â·{" "}
-                  {paymentDetail.method} Â· {paymentDetail.status} Â·{" "}
+                  {formatMoney(paymentDetail.amount, data.currencySymbol)} ·{" "}
+                  {paymentDetail.method} · {paymentDetail.status} ·{" "}
                   {paymentDetail.dateLabel}
                 </p>
               ) : (
@@ -304,19 +304,19 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
                       className="hover:bg-slate-50"
                     >
                       <td className="px-4 py-3 font-mono text-[11px] text-slate-700">
-                        {parcel.consignmentId || "â€”"}
+                        {parcel.consignmentId || "—"}
                       </td>
                       <td className="px-4 py-3 text-slate-600">
-                        {parcel.invoice || "â€”"}
+                        {parcel.invoice || "—"}
                       </td>
                       <td className="px-4 py-3 font-mono text-[11px] text-slate-600">
-                        {parcel.trackingCode || "â€”"}
+                        {parcel.trackingCode || "—"}
                       </td>
                       <td className="px-4 py-3 text-right text-slate-700 tabular-nums">
                         {formatMoney(parcel.amount, data.currencySymbol)}
                       </td>
                       <td className="px-4 py-3 text-slate-600">
-                        {parcel.status || "â€”"}
+                        {parcel.status || "—"}
                       </td>
                     </tr>
                   ))}

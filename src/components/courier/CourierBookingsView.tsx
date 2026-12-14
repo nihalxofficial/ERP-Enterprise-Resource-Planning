@@ -83,7 +83,7 @@ export default function CourierBookingsView({
           <p className="mt-0.5 text-[11px] text-slate-500">
             {isPendingView
               ? `Approved SteadFast parcels with the rider, not yet delivered · ${data.totalResults} pending`
-              : `SteadFast bookings &amp; live parcel states Ã‚· ${data.totalResults} in this view`}
+              : `SteadFast bookings &amp; live parcel states · ${data.totalResults} in this view`}
           </p>
         </div>
 
