@@ -79,6 +79,7 @@ export default function EmployeeEditDialog({
               </TextField>
               <FilterSelect
                 label="Status"
+                className="w-full"
                 value={form.status}
                 options={[
                   { value: "active", label: "Active" },

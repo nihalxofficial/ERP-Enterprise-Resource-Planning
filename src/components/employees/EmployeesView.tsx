@@ -404,28 +404,30 @@ export default function EmployeesView({
                       {formatDate(user.lastLoginAt)}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      {isAdmin && (
-                        <Button
-                          isIconOnly
-                          size="sm"
-                          variant="tertiary"
-                          aria-label="Edit employee"
-                          onClick={() => setEditUser(user)}
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </Button>
-                      )}
-                      {isAdmin && !locked && (
-                        <Button
-                          isIconOnly
-                          size="sm"
-                          variant="dangerSoft"
-                          aria-label="Delete employee"
-                          onClick={() => setDeleteTarget(user)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      )}
+                      <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+                        {isAdmin && (
+                          <Button
+                            isIconOnly
+                            size="sm"
+                            variant="tertiary"
+                            aria-label="Edit employee"
+                            onClick={() => setEditUser(user)}
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
+                        {isAdmin && !locked && (
+                          <Button
+                            isIconOnly
+                            size="sm"
+                            variant="dangerSoft"
+                            aria-label="Delete employee"
+                            onClick={() => setDeleteTarget(user)}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );
