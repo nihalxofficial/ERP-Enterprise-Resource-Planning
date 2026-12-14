@@ -343,13 +343,14 @@ export async function exportCourierBookingsCsv(filter: string): Promise<string> 
         booking.status,
         booking.stateLabel,
         booking.webhookStatus ?? "",
+        booking.note ?? "",
         booking.createdAt,
       ]);
     }
     page += 1;
   } while (page <= totalPages && page <= 200);
   return toCsv(
-    ["Consignment", "Invoice", "Tracking", "Recipient", "Phone", "Address", "COD", "Status", "State", "Webhook", "Created"],
+    ["Consignment", "Invoice", "Tracking", "Recipient", "Phone", "Address", "COD", "Status", "State", "Webhook", "Note", "Created"],
     rows,
   );
 }

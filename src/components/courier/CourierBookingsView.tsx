@@ -131,14 +131,20 @@ export default function CourierBookingsView({
               </p>
             </div>
 
-            <FilterSelect
-              hideLabel
-              label="Parcel state"
-              value={data.filter}
-              options={STATE_OPTIONS}
-              className="w-52"
-              onChange={(value) => load(value as CourierStateFilter, 1)}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <FilterSelect
+                hideLabel
+                label="Parcel state"
+                value={data.filter}
+                options={STATE_OPTIONS}
+                className="w-52"
+                onChange={(value) => load(value as CourierStateFilter, 1)}
+              />
+              <ExportCsvButton
+                filename={`${isPendingView ? "courier-pending" : `courier-${data.filter}`}-${new Date().toISOString().slice(0, 10)}.csv`}
+                onExport={() => exportCourierBookingsCsv(data.filter)}
+              />
+            </div>
           </div>
           {data.bookings.length > 0 ? (
             <div className="overflow-x-auto">
