@@ -1,4 +1,4 @@
-export const maxDuration = 60;
+﻿export const maxDuration = 60;
 
 import { Suspense } from "react";
 import Link from "next/link";
@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { requirePermission } from "@/lib/core/session";
 import { Banknote, Receipt, Truck, Wallet } from "lucide-react";
 import AccountsRangeTabs from "@/components/accounts/AccountsRangeTabs";
+import AccountsExportButton from "@/components/accounts/AccountsExportButton";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
@@ -22,7 +23,7 @@ type SearchParams = Promise<{
   payment?: string | string[];
 }>;
 
-const PAYMENTS_PAGE_SIZE = 10;
+const PAYMENTS_PAGE_SIZE = 20;
 
 function firstValue(value?: string | string[]): string {
   return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
@@ -60,7 +61,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
       value:
         data.balance !== null
           ? formatMoney(data.balance, data.currencySymbol)
-          : "—",
+          : "â€”",
       hint: "All stores (shared)",
       formula: "All stores: current balance returned by SteadFast /get_balance (one shared courier account).",
       Icon: Wallet,
@@ -125,10 +126,13 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
             SteadFast (all stores, shared) balance, COD in transit, and payouts.
           </p>
         </div>
-        <AccountsRangeTabs
-          active={data.range.key}
-          basePath="/accounts/settlements"
-        />
+        <div className="flex items-center gap-2">
+          <AccountsExportButton range={data.range.key} />
+          <AccountsRangeTabs
+            active={data.range.key}
+            basePath="/accounts/settlements"
+          />
+        </div>
       </div>
 
       {data.warnings.length > 0 && (
@@ -199,7 +203,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
                     {payment.method}
                   </td>
                   <td className="px-4 py-3 text-right text-slate-600 tabular-nums">
-                    {payment.parcels ?? "—"}
+                    {payment.parcels ?? "â€”"}
                   </td>
                   <td className="px-4 py-3 text-right font-bold text-slate-900 tabular-nums">
                     {formatMoney(payment.amount, data.currencySymbol)}
@@ -259,8 +263,8 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
               </h2>
               {paymentDetail ? (
                 <p className="mt-1 text-[11px] text-slate-500">
-                  {formatMoney(paymentDetail.amount, data.currencySymbol)} ·{" "}
-                  {paymentDetail.method} · {paymentDetail.status} ·{" "}
+                  {formatMoney(paymentDetail.amount, data.currencySymbol)} Â·{" "}
+                  {paymentDetail.method} Â· {paymentDetail.status} Â·{" "}
                   {paymentDetail.dateLabel}
                 </p>
               ) : (
@@ -300,19 +304,19 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
                       className="hover:bg-slate-50"
                     >
                       <td className="px-4 py-3 font-mono text-[11px] text-slate-700">
-                        {parcel.consignmentId || "—"}
+                        {parcel.consignmentId || "â€”"}
                       </td>
                       <td className="px-4 py-3 text-slate-600">
-                        {parcel.invoice || "—"}
+                        {parcel.invoice || "â€”"}
                       </td>
                       <td className="px-4 py-3 font-mono text-[11px] text-slate-600">
-                        {parcel.trackingCode || "—"}
+                        {parcel.trackingCode || "â€”"}
                       </td>
                       <td className="px-4 py-3 text-right text-slate-700 tabular-nums">
                         {formatMoney(parcel.amount, data.currencySymbol)}
                       </td>
                       <td className="px-4 py-3 text-slate-600">
-                        {parcel.status || "—"}
+                        {parcel.status || "â€”"}
                       </td>
                     </tr>
                   ))}

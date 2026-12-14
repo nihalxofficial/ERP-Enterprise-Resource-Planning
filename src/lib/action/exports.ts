@@ -6,6 +6,7 @@ import { getScanHistory, getSteadfastReturnRequests } from "@/lib/api/courier";
 import { getExpenses } from "@/lib/api/expenses";
 import { getReminders } from "@/lib/api/reminders";
 import { listManagedUsers } from "@/lib/api/users";
+import { getAccountsData } from "@/lib/api/accounts";
 import { backendFetch } from "@/lib/core/server";
 import type { ProductListFilters } from "@/types";
 
@@ -410,4 +411,28 @@ export async function exportReturnsCsv(): Promise<string> {
     rows,
   );
 }
+
+
+export async function exportAccountsPayoutsCsv(range: string): Promise<string> {
+  const rows: unknown[][] = [];
+  const seen = new Set<string>();
+  for (let page = 1; page <= 50; page += 1) {
+    const data = await getAccountsData(range, String(page));
+    if (data.payouts.length === 0) break;
+    for (const payout of data.payouts) {
+      if (seen.has(payout.id)) continue;
+      seen.add(payout.id);
+      rows.push([
+        payout.id,
+        payout.dateLabel,
+        payout.amount,
+        payout.method,
+        payout.parcels ?? "",
+      ]);
+    }
+    if (data.payoutsTotal > 0 && seen.size >= data.payoutsTotal) break;
+  }
+  return toCsv(["Payment ID", "Date", "Amount", "Method", "Parcels"], rows);
+}
+
 
