@@ -36,7 +36,7 @@ The frontend acts strictly as a presentation and interaction layer: all data agg
 - **Administration & Settings:**
   - **Platform Integrations:** Configure store & courier platform credentials with masked secret inputs, show/hide toggles, live connection ping tests, and connect/disconnect controls.
   - **Backup & Restore:** Create encrypted database snapshots, configure daily/weekly automatic backup schedules with retention limits, download password-verified encrypted backups, and restore snapshots safely.
-  - **Role Permissions:** Granular 28-permission matrix controlling module and action access across roles.
+  - **Permissions:** per-user permission checklist (15 keys) with admin always full access, store access checkboxes, and role-gated admin pages.
   - **Activity Log:** Searchable audit trail recording operational and administrative mutations.
   - **Password Management:** Self-service password update page for signed-in admins and employees, validating password strength and automatically revoking other active sessions.
 
@@ -145,8 +145,9 @@ npm run build
 - **Scan:** keyboard-wedge + camera; one scan per consignment (unique dedupe key); restocks exact product/variation quantities; duplicate scan blocked; manual restock page removed; scan history merges legacy received logs.
 - **Permissions:** the Permissions page shows a description per key. `products.edit` covers product/variation/category add-edit-delete and stock; return restock follows `courier.scan` (barcode scan). `accounts.edit` covers expense add/delete. One `courier.book` key covers Courier Add Booking and Orders Book Selected; `courier.resend`, `courier.scan` and `courier.pickup` are separate. Employees/Attendance/Tasks and General/Permissions/Stores/Backup are role/open pages, not assignable. Gated server pages redirect; action buttons hide without permission; blocked API calls show an error toast.
 - **Notifications:** bell; store-scoped notifications from Woo/SteadFast webhooks, order assignment, booking failures and new SteadFast payouts (deduped). Woo `order.updated` events caused by metadata writes no longer notify: a status notification is created only when the Woo order status actually changes (`OrderStatusSnapshot`). Badge polls ~25s; the panel and unread badge cover only the last 7 days, showing 5 at a time and loading older pages on scroll or the “Load older notifications” button.
-- **Backups** include permissions, stores, timeline, scans, notifications, assignments and expense categories; restore clears sessions (everyone logs out) and restores the rest.
+- **Backups** snapshot every app table (stores, permissions/roles, settings, expenses/categories, costs, reminders, order notes/activity/timeline/assignments, stock, customer notes/assignments, courier bookings, received logs, scans, attendance, tasks, users, accounts, payouts, activity, notifications, `OrderStatusSnapshot`). Restore clears sessions (everyone logs out) and restores the rest; auth-only tables (`Session`, `Verification`, `Jwks`) are excluded.
 - **Sync:** internal reconcile poller (`RECONCILE_INTERVAL_MINUTES`) plus a Vercel daily cron route.
+
 
 
 
