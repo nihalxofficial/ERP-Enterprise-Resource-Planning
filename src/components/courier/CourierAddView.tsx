@@ -302,7 +302,8 @@ export default function CourierAddView({
                 isPending={bulkSaving}
                 onClick={submitBulk}
               >
-                Bulk book ({selectedIds.length})
+                <Truck className="h-3.5 w-3.5" />
+                Bulk send ({selectedIds.length})
               </Button>
             )}
           </div>
