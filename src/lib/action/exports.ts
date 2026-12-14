@@ -298,7 +298,15 @@ export async function exportActivityCsv(filters: {
 
 export async function exportExpensesCsv(): Promise<string> {
   const data = await getExpenses();
-  return toCsv(
+  const summary =
+    [
+      "Stat,Value",
+      "Total expenses," + data.totalAmount,
+      "Entries," + data.items.length,
+      "Categories," + new Set(data.items.map((item) => item.category)).size,
+      "",
+    ].join("\r\n") + "\r\n";
+  const table = toCsv(
     ["Date", "Category", "Amount", "Payment method", "Reference", "Note", "Created by"],
     data.items.map((item) => [
       item.date,
@@ -307,8 +315,10 @@ export async function exportExpensesCsv(): Promise<string> {
       item.paymentMethod ?? "",
       item.referenceId ?? "",
       item.note ?? "",
+      item.createdBy ?? "",
     ]),
-  );
+  ).replace("\ufeff", "");
+  return summary + table;
 }
 
 export async function exportCourierBookingsCsv(filter: string): Promise<string> {
@@ -417,8 +427,12 @@ export async function exportReturnsCsv(): Promise<string> {
 export async function exportAccountsPayoutsCsv(range: string): Promise<string> {
   const rows: unknown[][] = [];
   const seen = new Set<string>();
+  let summary = "";
   for (let page = 1; page <= 50; page += 1) {
     const data = await getAccountsData(range, String(page));
+    if (page === 1) {
+      summary = ["Stat,Value", "Balance," + (data.balance ?? ""), "COD in transit," + data.codInTransit, "Payouts total," + data.payoutsTotal, ""].join("\r\n") + "\r\n";
+    }
     if (data.payouts.length === 0) break;
     for (const payout of data.payouts) {
       if (seen.has(payout.id)) continue;
@@ -433,7 +447,7 @@ export async function exportAccountsPayoutsCsv(range: string): Promise<string> {
     }
     if (data.payoutsTotal > 0 && seen.size >= data.payoutsTotal) break;
   }
-  return toCsv(["Payment ID", "Date", "Amount", "Method", "Parcels"], rows);
+  return summary + toCsv(["Payment ID", "Date", "Amount", "Method", "Parcels"], rows).replace("\ufeff", "");
 }
 
 
@@ -483,3 +497,30 @@ export async function exportCustomerAssignmentsCsv(filters: {
 }
 
 
+
+export async function exportAccountsOverviewCsv(range: string): Promise<string> {
+  const data = await getAccountsData(range, "1");
+  const stats = [
+    "Stat,Value",
+    "Revenue," + data.revenue,
+    "Orders," + data.orders,
+    "Average order value," + data.averageOrderValue,
+    "Gross profit," + data.grossProfit,
+    "Expenses," + data.expensesTotal,
+    "Net profit," + data.netProfit,
+    "Payout received," + data.payoutReceived,
+    "Receivable," + data.receivable,
+    "SteadFast balance," + (data.balance ?? ""),
+    "COD in transit," + data.codInTransit,
+    "",
+  ].join("\r\n");
+  const monthly = toCsv(
+    ["Month", "Orders", "Revenue", "Cost", "Profit"],
+    data.monthly.map((row) => [row.label, row.orders, row.revenue, row.cost, row.profit]),
+  ).replace("\ufeff", "");
+  const products = toCsv(
+    ["Product", "Quantity", "Revenue", "Cost", "Profit", "Cost known"],
+    data.productRows.map((row) => [row.name, row.quantity, row.revenue, row.cost, row.profit ?? "", row.costKnown ? "yes" : "no"]),
+  ).replace("\ufeff", "");
+  return stats + "\r\n\r\nMonthly\r\n" + monthly + "\r\n\r\nProduct profit\r\n" + products;
+}

@@ -14,6 +14,7 @@ import {
   Wallet,
 } from "lucide-react";
 import AccountsRangeTabs from "@/components/accounts/AccountsRangeTabs";
+import AccountsOverviewExportButton from "@/components/accounts/AccountsOverviewExportButton";
 import MonthlyRevenueChart from "@/components/accounts/MonthlyRevenueChart";
 import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
@@ -113,7 +114,10 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
             WooCommerce revenue, COGS profit, and SteadFast settlement position.
           </p>
         </div>
-        <AccountsRangeTabs active={data.range.key} basePath="/accounts" />
+        <div className="flex items-center gap-2">
+          <AccountsOverviewExportButton range={data.range.key} />
+          <AccountsRangeTabs active={data.range.key} basePath="/accounts" />
+        </div>
       </div>
 
       {data.warnings.length > 0 && (
