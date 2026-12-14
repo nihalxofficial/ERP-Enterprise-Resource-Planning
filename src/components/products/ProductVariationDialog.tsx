@@ -11,6 +11,7 @@ import {
   Select,
   TextField,
 } from "@heroui/react";
+import { Plus, Save } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
@@ -586,6 +587,7 @@ export default function ProductVariationDialog({
               disabled={!variation && product.attributeOptions.length === 0}
               onClick={submit}
             >
+              {variation ? <Save /> : <Plus />}
               {variation ? "Save variation" : "Add variations"}
             </Button>
           </Modal.Footer>

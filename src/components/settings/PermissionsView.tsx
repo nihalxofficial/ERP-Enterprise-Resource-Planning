@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Checkbox, Chip } from "@heroui/react";
-import { ShieldCheck, UserCog } from "lucide-react";
+import { Save, ShieldCheck, UserCog } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import { updateUserPermissions } from "@/lib/action/permissions";
@@ -155,6 +155,7 @@ export default function PermissionsView({
                   disabled={Boolean(isAdmin)}
                   onClick={save}
                 >
+                  {!isAdmin && <Save />}
                   {isAdmin ? "Admin has full access" : "Save permissions"}
                 </Button>
               </div>

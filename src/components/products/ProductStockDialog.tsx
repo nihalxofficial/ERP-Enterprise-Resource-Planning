@@ -10,6 +10,7 @@ import {
   Select,
   TextField,
 } from "@heroui/react";
+import { Save } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import { bulkUpdateProductStock } from "@/lib/action/products";
@@ -158,6 +159,7 @@ export default function ProductStockDialog({
               disabled={quantityValue < 0 || !Number.isFinite(quantityValue)}
               onClick={submit}
             >
+              <Save />
               Update stock
             </Button>
           </Modal.Footer>

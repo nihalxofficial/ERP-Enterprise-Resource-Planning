@@ -13,7 +13,7 @@ import {
   TextArea,
   TextField,
 } from "@heroui/react";
-import { Layers, Plus, Trash2 } from "lucide-react";
+import { Layers, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import ImageUploadField from "@/components/ui/ImageUploadField";
@@ -578,6 +578,7 @@ export default function ProductEditDialog({
               disabled={loading || !product}
               onClick={submit}
             >
+              <Save />
               Save changes
             </Button>
           </Modal.Footer>

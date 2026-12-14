@@ -9,6 +9,7 @@ import {
   DatabaseBackup,
   Download,
   RotateCcw,
+  Save,
   Trash2,
   Upload,
   XCircle,
@@ -279,6 +280,7 @@ export default function BackupView({
             disabled={busy !== null}
             onClick={handleSaveSchedule}
           >
+            <Save />
             {busy === "schedule" ? "Saving..." : "Save schedule"}
           </Button>
         </div>
@@ -413,7 +415,7 @@ export default function BackupView({
                           <>
                             <Button
                               type="button"
-                              variant="secondary"
+                              variant="info"
                               size="sm"
                               disabled={busy !== null}
                               onClick={() => {
@@ -421,28 +423,28 @@ export default function BackupView({
                                 setDownloadPassword("");
                               }}
                             >
-                              <Download className="h-3.5 w-3.5" />
+                              <Download />
                               {busy === `download-${item.id}`
                                 ? "..."
                                 : "Download"}
                             </Button>
                             <Button
                               type="button"
-                              variant="secondary"
+                              variant="warningSoft"
                               size="sm"
                               disabled={busy !== null}
                               onClick={() =>
                                 setConfirmAction({ type: "restore-id", item })
                               }
                             >
-                              <RotateCcw className="h-3.5 w-3.5" />
+                              <RotateCcw />
                               Restore
                             </Button>
                           </>
                         ) : null}
                         <Button
                           type="button"
-                          variant="danger"
+                          variant="dangerSoft"
                           size="sm"
                           aria-label={`Delete ${item.fileName}`}
                           disabled={busy !== null}

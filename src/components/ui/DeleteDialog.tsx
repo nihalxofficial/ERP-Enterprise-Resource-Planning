@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertDialog } from "@heroui/react";
+import { Trash2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 
 interface DeleteDialogProps {
@@ -46,6 +47,7 @@ export default function DeleteDialog({
               Cancel
             </Button>
             <Button variant="danger" isPending={busy} onClick={onConfirm}>
+              <Trash2 />
               {confirmLabel}
             </Button>
           </AlertDialog.Footer>

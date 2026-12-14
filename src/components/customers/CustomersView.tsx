@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Input, Label, Modal, SearchField, TextField } from "@heroui/react";
-import { RefreshCw, UserPlus, Users } from "lucide-react";
+import { ClipboardList, RefreshCw, UserPlus } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import ExportCsvButton from "@/components/ui/ExportCsvButton";
@@ -170,8 +170,8 @@ export default function CustomersView({
               })
             }
           />
-          <Button variant="secondary" href="/employees/tasks">
-            <Users className="h-3.5 w-3.5" />
+          <Button variant="accentSoft" href="/employees/tasks">
+            <ClipboardList />
             All customer tasks
           </Button>
           <Button
@@ -179,8 +179,8 @@ export default function CustomersView({
             disabled={isPending}
             onClick={() => startTransition(() => router.refresh())}
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${isPending ? "animate-spin" : ""}`} />
-            Refresh
+            <RefreshCw className={isPending ? "animate-spin" : undefined} />
+            {isPending ? "Refreshing…" : "Refresh"}
           </Button>
         </div>
       </div>

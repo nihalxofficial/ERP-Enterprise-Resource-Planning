@@ -8,6 +8,7 @@ import {
   Mail,
   MapPin,
   Phone,
+  Plus,
   ShieldAlert,
   ShoppingBag,
   StickyNote,
@@ -395,6 +396,7 @@ export default function CustomerDetailView({
                   setAssignOpen(true);
                 }}
               >
+                <UserPlus />
                 Assign
               </Button>
             </div>
@@ -577,11 +579,12 @@ export default function CustomerDetailView({
               <div className="flex justify-end">
                 <Button
                   size="sm"
-                  variant="secondary"
+                  variant="successSoft"
                   disabled={!note.trim()}
                   isPending={noteSaving}
                   onClick={addNote}
                 >
+                  <Plus />
                   Add note
                 </Button>
               </div>
@@ -675,6 +678,7 @@ export default function CustomerDetailView({
                 isPending={assigning}
                 onClick={submitAssign}
               >
+                <UserPlus />
                 Assign
               </Button>
             </Modal.Footer>

@@ -99,20 +99,20 @@ export default function ProductCategoriesView({
 
         <div className="flex flex-wrap items-center gap-2">
           <Button
-            variant="secondary"
+            variant="info"
             size="md"
             disabled={exporting}
             onClick={exportCsv}
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download />
             {exporting ? "Exporting…" : "Export CSV"}
           </Button>
           <Button
-            variant="primary"
+            variant="success"
             size="md"
             href="/products/categories/add"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus />
             Add category
           </Button>
         </div>

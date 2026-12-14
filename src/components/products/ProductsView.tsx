@@ -204,20 +204,20 @@ export default function ProductsView({
             disabled={isPending}
             onClick={refreshList}
           >
-            <RefreshCw className="h-3.5 w-3.5" />
-            {isPending ? "Loading" : "Refresh"}
+            <RefreshCw className={isPending ? "animate-spin" : undefined} />
+            {isPending ? "Refreshing…" : "Refresh"}
           </Button>
           <Button
-            variant="secondary"
+            variant="info"
             disabled={exporting}
             onClick={exportCsv}
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download />
             {exporting ? "Exporting…" : "Export CSV"}
           </Button>
           {canEdit && (
-            <Button variant="primary" href="/products/add">
-              <Plus className="h-3.5 w-3.5" />
+            <Button variant="success" href="/products/add">
+              <Plus />
               Add product
             </Button>
           )}

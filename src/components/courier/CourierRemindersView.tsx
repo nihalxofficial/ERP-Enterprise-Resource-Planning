@@ -27,6 +27,7 @@ import {
   Check,
   Clock,
   Plus,
+  Save,
   Trash2,
   X,
 } from "lucide-react";
@@ -231,8 +232,8 @@ export default function CourierRemindersView({
           filename={`reminders-${new Date().toISOString().slice(0, 10)}.csv`}
           onExport={exportRemindersCsv}
         />
-        <Button variant="primary" onClick={() => setOpen(true)}>
-          <Plus className="h-3.5 w-3.5" />
+        <Button variant="success" onClick={() => setOpen(true)}>
+          <Plus />
           Add reminder
         </Button>
       </div>
@@ -287,15 +288,15 @@ export default function CourierRemindersView({
                         <>
                           <Button
                             isIconOnly
-                            variant="tertiary"
+                            variant="successSoft"
                             aria-label="Mark done"
                             onClick={() => setStatus(item, "done")}
                           >
-                            <Check className="h-4 w-4" />
+                            <Check />
                           </Button>
                           <Button
                             isIconOnly
-                            variant="tertiary"
+                            variant="warningSoft"
                             aria-label="Cancel reminder"
                             onClick={() => setStatus(item, "cancelled")}
                           >
@@ -440,7 +441,10 @@ export default function CourierRemindersView({
             </Modal.Body>
             <Modal.Footer>
               <Button variant="tertiary" onClick={() => setOpen(false)}>Cancel</Button>
-              <Button variant="primary" isPending={saving} onClick={submit} disabled={!form.dueAt}>Save reminder</Button>
+              <Button variant="primary" isPending={saving} onClick={submit} disabled={!form.dueAt}>
+                <Save />
+                Save reminder
+              </Button>
             </Modal.Footer>
           </Modal.Dialog>
         </Modal.Container>

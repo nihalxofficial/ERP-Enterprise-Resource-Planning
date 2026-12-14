@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, Loader2 } from "lucide-react";
+import { Bell, CheckCheck, Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
+import Button from "@/components/ui/Button";
 import { setActiveWooStore } from "@/lib/action/stores";
 import {
   fetchNotificationCount,
@@ -147,19 +148,19 @@ export default function NotificationBell({
 
   return (
     <div className="relative" ref={containerRef}>
-      <button
-        type="button"
+      <Button
+        isIconOnly
+        variant="tertiary"
         aria-label="Notifications"
         onClick={toggle}
-        className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
       >
-        <Bell className="h-[18px] w-[18px]" />
+        <Bell />
         {unread > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">
             {unread > 99 ? "99+" : unread}
           </span>
         )}
-      </button>
+      </Button>
 
       {(
         <div
@@ -175,13 +176,10 @@ export default function NotificationBell({
                 <p className="text-xs font-bold text-slate-900">Notifications</p>
                 <p className="text-[9px] font-medium text-slate-400">Last 7 days</p>
               </div>
-              <button
-                type="button"
-                onClick={markAll}
-                className="cursor-pointer text-[10px] font-semibold text-indigo-600 hover:underline"
-              >
+              <Button size="sm" variant="tertiary" onClick={markAll}>
+                <CheckCheck />
                 Mark all read
-              </button>
+              </Button>
             </div>
 
             <div className="max-h-[360px] overflow-y-auto" onScroll={onScroll}>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Input, Label, TextArea, TextField } from "@heroui/react";
-import { Settings2 } from "lucide-react";
+import { Save, Settings2 } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import { updateSettings } from "@/lib/action/settings";
@@ -120,6 +120,7 @@ export default function GeneralSettingsView({
 
         <div className="flex justify-end border-t border-slate-100 pt-4">
           <Button type="submit" variant="primary" isPending={saving}>
+            <Save />
             Save general settings
           </Button>
         </div>

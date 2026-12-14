@@ -1,6 +1,6 @@
-﻿import Link from "next/link";
-import { ShieldAlert } from "lucide-react";
+﻿import { LogIn, ShieldAlert } from "lucide-react";
 import SignOutButton from "@/components/auth/SignOutButton";
+import Button from "@/components/ui/Button";
 import SoftPage from "@/components/ui/SoftPage";
 
 export default function AccountSuspended({
@@ -36,12 +36,10 @@ export default function AccountSuspended({
 
           <div className="mx-auto mt-8 grid w-full max-w-sm grid-cols-1 gap-2.5 sm:grid-cols-2">
             <SignOutButton variant="solid" />
-            <Link
-              href="/auth/login"
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
-            >
+            <Button variant="secondary" size="lg" className="w-full" href="/auth/login">
+              <LogIn />
               Sign in with another account
-            </Link>
+            </Button>
           </div>
         </div>
       </div>

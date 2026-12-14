@@ -33,7 +33,7 @@ export default function ExportCsvButton({
 
   return (
     <Button
-      variant="secondary"
+      variant="info"
       disabled={disabled || exporting}
       onClick={run}
     >

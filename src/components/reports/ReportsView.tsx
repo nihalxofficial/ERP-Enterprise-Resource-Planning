@@ -292,11 +292,11 @@ export default function ReportsView({
             disabled={isPending}
             onClick={() => startTransition(() => router.refresh())}
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${isPending ? "animate-spin" : ""}`} />
-            Refresh
+            <RefreshCw className={isPending ? "animate-spin" : undefined} />
+            {isPending ? "Refreshing…" : "Refresh"}
           </Button>
-          <Button variant="primary" onClick={exportCsv}>
-            <Download className="h-3.5 w-3.5" />
+          <Button variant="info" onClick={exportCsv}>
+            <Download />
             Export CSV
           </Button>
         </div>

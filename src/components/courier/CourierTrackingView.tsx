@@ -176,8 +176,8 @@ export default function CourierTrackingView({
             </TextField>
           </div>
 
-          <Button variant="primary" isPending={loading} onClick={search}>
-            <Search className="h-3.5 w-3.5" />
+          <Button variant="info" isPending={loading} onClick={search}>
+            <Search />
             Track
           </Button>
         </div>

@@ -9,7 +9,7 @@ import {
   Eye,
   EyeOff,
   Plus,
-  PlugZap,
+  Save,
   Store,
   Unplug,
   XCircle,
@@ -378,7 +378,7 @@ function WooCard({
           ) : null}
         </div>
         <Button type="submit" variant="primary" size="sm" disabled={busy !== null}>
-          <PlugZap className="h-3.5 w-3.5" />
+          <Save />
           {busy === "save" ? "Saving..." : "Save & Connect"}
         </Button>
       </div>
@@ -635,7 +635,7 @@ function SteadfastCard({
           ) : null}
         </div>
         <Button type="submit" variant="primary" size="sm" disabled={busy !== null}>
-          <PlugZap className="h-3.5 w-3.5" />
+          <Save />
           {busy === "save" ? "Saving..." : "Save & Connect"}
         </Button>
       </div>
@@ -748,11 +748,11 @@ export default function StoresView({
           </h2>
           <Button
             type="button"
-            variant="primary"
+            variant="success"
             size="sm"
             onClick={() => setAddOpen(true)}
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus />
             Add Woo store
           </Button>
         </div>
@@ -876,10 +876,10 @@ export default function StoresView({
               <Button
                 type="submit"
                 form="add-woo-form"
-                variant="primary"
+                variant="success"
                 isPending={creating}
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus />
                 Add store
               </Button>
             </Modal.Footer>

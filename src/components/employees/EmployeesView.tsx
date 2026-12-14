@@ -1,7 +1,6 @@
 ﻿"use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SearchField } from "@heroui/react";
 import {
@@ -190,20 +189,14 @@ export default function EmployeesView({
               })
             }
           />
-          <Link
-            href="/employees/attendance"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-600 hover:text-indigo-600"
-          >
-            <CalendarCheck className="h-3.5 w-3.5" />
+          <Button variant="infoSoft" size="sm" href="/employees/attendance">
+            <CalendarCheck />
             Attendance
-          </Link>
-          <Link
-            href="/employees/tasks"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-600 hover:text-indigo-600"
-          >
-            <ListTodo className="h-3.5 w-3.5" />
+          </Button>
+          <Button variant="accentSoft" size="sm" href="/employees/tasks">
+            <ListTodo />
             Tasks
-          </Link>
+          </Button>
         </div>
       </div>
 

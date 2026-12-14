@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, RefreshCw, Wifi, WifiOff } from "lucide-react";
+import Button from "@/components/ui/Button";
 import type {
   DashboardData,
   DeliveryRatioMetric,
@@ -293,18 +294,15 @@ export function StatusBanner({
           </div>
         </div>
 
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           onClick={onRefresh}
           disabled={isRefreshing}
-          className="soft-card flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
           aria-label="Refresh dashboard data"
         >
-          <RefreshCw
-            className="h-3.5 w-3.5"
-          />
-          {isRefreshing ? "Refreshing" : "Refresh"}
-        </button>
+          <RefreshCw className={isRefreshing ? "animate-spin" : undefined} />
+          {isRefreshing ? "Refreshing…" : "Refresh"}
+        </Button>
       </div>
 
     </div>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card, Chip, Input, Label, Modal, TextField } from "@heroui/react";
-import { ArrowLeft, Info, RotateCcw, Search } from "lucide-react";
+import { ArrowLeft, Info, RotateCcw, ScanBarcode, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ExportCsvButton from "@/components/ui/ExportCsvButton";
 import { exportReturnsCsv } from "@/lib/action/exports";
@@ -251,21 +251,22 @@ export default function CourierReturnsView({
             )}
 
             <Button
-              variant="primary"
+              variant="courier"
               className="w-full"
               isPending={saving}
               onClick={submit}
             >
+              <RotateCcw />
               Submit return request
             </Button>
 
             {scanTarget && (
               <Button
-                variant="secondary"
+                variant="warning"
                 className="w-full"
                 href={`/courier/scan?q=${encodeURIComponent(scanTarget)}`}
               >
-                <Search className="h-3.5 w-3.5" />
+                <ScanBarcode />
                 Scan returned parcel
               </Button>
             )}

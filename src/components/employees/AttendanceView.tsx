@@ -166,19 +166,19 @@ export default function AttendanceView({
           {isToday && (
             <>
               <Button
-                variant="secondary"
+                variant="success"
                 disabled={Boolean(mine?.checkIn) || isPending}
                 onClick={() => run("in")}
               >
-                <LogIn className="h-3.5 w-3.5" />
+                <LogIn />
                 Check in
               </Button>
               <Button
-                variant="primary"
+                variant="warning"
                 disabled={!mine?.checkIn || Boolean(mine?.checkOut) || isPending}
                 onClick={() => run("out")}
               >
-                <LogOut className="h-3.5 w-3.5" />
+                <LogOut />
                 Check out
               </Button>
             </>

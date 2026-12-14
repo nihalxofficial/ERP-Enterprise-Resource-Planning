@@ -342,8 +342,8 @@ export default function OrdersView({
             onChange={(value) => changeRange(value as DashboardRangeKey)}
           />
 
-          <Button variant="secondary" href="/employees/tasks">
-            <ClipboardList className="h-3.5 w-3.5" />
+          <Button variant="accentSoft" href="/employees/tasks">
+            <ClipboardList />
             All order tasks
           </Button>
           <ExportCsvButton
@@ -362,8 +362,8 @@ export default function OrdersView({
             disabled={isPending}
             onClick={refreshList}
           >
-            <RefreshCw className="h-3.5 w-3.5" />
-            {isPending ? "Loading" : "Refresh"}
+            <RefreshCw className={isPending ? "animate-spin" : undefined} />
+            {isPending ? "Refreshing…" : "Refresh"}
           </Button>
         </div>
       </div>
@@ -429,10 +429,11 @@ export default function OrdersView({
 
               {canBook && (
                 <Button
-                  variant="primary"
+                  variant="courier"
                   isPending={bulkLoading}
                   onClick={bulkBook}
                 >
+                  <Truck />
                   Book Selected
                 </Button>
               )}

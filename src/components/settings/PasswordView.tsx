@@ -7,6 +7,7 @@ import {
   EyeOff,
   KeyRound,
   LockKeyhole,
+  Save,
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "react-toastify";
@@ -238,8 +239,8 @@ export default function PasswordView() {
               type="submit"
               variant="primary"
               isPending={saving}
-              className="rounded-xl px-5"
             >
+              <Save />
               Update password
             </Button>
           </div>

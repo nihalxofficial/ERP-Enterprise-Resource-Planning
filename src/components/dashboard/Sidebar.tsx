@@ -18,6 +18,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import Button from "@/components/ui/Button";
 import {
   getActiveAccountSublink,
   getActiveCourierSublink,
@@ -117,15 +118,15 @@ export default function Sidebar({
   return (
     <>
       <div
-        className={`fixed inset-0 z-40 bg-slate-900/40 lg:hidden ${
-          isOpen ? "block" : "hidden"
+        className={`fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[2px] transition-opacity duration-300 ease-out motion-reduce:transition-none lg:hidden ${
+          isOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={onClose}
         aria-hidden="true"
       />
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col overflow-hidden border-r border-slate-200/70 bg-white/85 shadow-[0_20px_50px_-32px_rgba(15,23,42,0.35)] backdrop-blur-xl lg:sticky lg:top-0 lg:h-screen ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col overflow-hidden border-r border-slate-200/70 bg-white/85 shadow-[0_20px_50px_-32px_rgba(15,23,42,0.35)] backdrop-blur-xl transition-transform duration-300 ease-out will-change-transform motion-reduce:transition-none lg:sticky lg:top-0 lg:h-screen ${
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
@@ -153,14 +154,16 @@ export default function Sidebar({
               </p>
             </div>
           </Link>
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden"
-            aria-label="Close sidebar"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <div className="lg:hidden">
+            <Button
+              isIconOnly
+              variant="tertiary"
+              onClick={onClose}
+              aria-label="Close sidebar"
+            >
+              <X />
+            </Button>
+          </div>
         </div>
 
         <nav

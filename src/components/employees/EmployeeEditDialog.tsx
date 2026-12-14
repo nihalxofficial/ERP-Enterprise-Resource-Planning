@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Input, Label, Modal, TextField } from "@heroui/react";
+import { Save } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
@@ -94,6 +95,7 @@ export default function EmployeeEditDialog({
               Cancel
             </Button>
             <Button variant="primary" isPending={saving} onClick={save}>
+              <Save />
               Save changes
             </Button>
           </Modal.Footer>

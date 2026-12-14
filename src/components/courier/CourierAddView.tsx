@@ -260,8 +260,8 @@ export default function CourierAddView({
           </div>
 
           <div className="mt-5 flex justify-end">
-            <Button variant="primary" isPending={saving} onClick={submitSingle}>
-              <Truck className="h-3.5 w-3.5" />
+            <Button variant="courier" isPending={saving} onClick={submitSingle}>
+              <Truck />
               Send to Courier
             </Button>
           </div>
@@ -298,11 +298,11 @@ export default function CourierAddView({
             {selectedIds.length > 0 && (
               <Button
                 size="sm"
-                variant="primary"
+                variant="courier"
                 isPending={bulkSaving}
                 onClick={submitBulk}
               >
-                <Truck className="h-3.5 w-3.5" />
+                <Truck />
                 Bulk send ({selectedIds.length})
               </Button>
             )}

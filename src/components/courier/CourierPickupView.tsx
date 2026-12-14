@@ -266,11 +266,12 @@ export default function CourierPickupView({
 
           <div className="flex justify-end">
             <Button
-              variant="primary"
+              variant="courier"
               isPending={saving}
               disabled={policeStations.length === 0}
               onClick={submit}
             >
+              <Truck />
               Request pickup
             </Button>
           </div>

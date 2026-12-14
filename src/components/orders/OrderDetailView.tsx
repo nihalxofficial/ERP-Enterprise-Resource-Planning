@@ -20,6 +20,7 @@ import {
   Package,
   Pencil,
   Phone,
+  Plus,
   Truck,
   Wallet,
 } from "lucide-react";
@@ -189,13 +190,13 @@ export default function OrderDetailView({
         </Button>
         {canEdit && (
           <Button
-            variant="primary"
+            variant="secondary"
             onClick={() => {
               setEditKey((key) => key + 1);
               setEditOpen(true);
             }}
           >
-            <Pencil className="h-3.5 w-3.5" />
+            <Pencil />
             Edit order
           </Button>
         )}
@@ -466,11 +467,12 @@ export default function OrderDetailView({
                 <Button
                   type="submit"
                   form="order-detail-note-form"
-                  variant="secondary"
+                  variant="successSoft"
                   size="sm"
                   isPending={savingNote}
                   disabled={!note.trim()}
                 >
+                  <Plus />
                   Add note
                 </Button>
               </div>

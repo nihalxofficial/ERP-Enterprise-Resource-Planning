@@ -456,21 +456,21 @@ export default function OrderEditDialog({
             <Button
               type="submit"
               form="edit-order-form"
-              variant="secondary"
+              variant="primary"
               isPending={saving}
               disabled={loading || !order}
             >
-              <Save className="h-3.5 w-3.5" />
+              <Save />
               Save to WooCommerce
             </Button>
             <Button
               type="button"
-              variant="primary"
+              variant="courier"
               isPending={booking}
               disabled={loading || !saved || dirty}
               onClick={createBooking}
             >
-              <Truck className="h-3.5 w-3.5" />
+              <Truck />
               Send to Courier
             </Button>
           </Modal.Footer>

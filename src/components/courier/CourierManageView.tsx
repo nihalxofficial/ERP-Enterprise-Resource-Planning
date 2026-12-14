@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Card, Chip, Input, Label, TextArea, TextField } from "@heroui/react";
-import { ArrowLeft, Pencil, Search, Send } from "lucide-react";
+import { ArrowLeft, Pencil, Save, Search, Send } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import FilterSelect from "@/components/ui/FilterSelect";
@@ -201,8 +201,8 @@ export default function CourierManageView() {
               <Input placeholder="e.g. 569" />
             </TextField>
           </div>
-          <Button variant="primary" isPending={loading} onClick={loadOrder}>
-            <Search className="h-3.5 w-3.5" />
+          <Button variant="info" isPending={loading} onClick={loadOrder}>
+            <Search />
             Load order
           </Button>
         </div>
@@ -351,11 +351,12 @@ export default function CourierManageView() {
             <Button variant="tertiary" href={`/orders/${order.id}`}>
               View order
             </Button>
-            <Button variant="secondary" isPending={saving} onClick={saveWooOrder}>
+            <Button variant="primary" isPending={saving} onClick={saveWooOrder}>
+              <Save />
               Save to WooCommerce
             </Button>
-            <Button variant="primary" isPending={resending} onClick={resendParcel}>
-              <Send className="h-3.5 w-3.5" />
+            <Button variant="courier" isPending={resending} onClick={resendParcel}>
+              <Send />
               Resend parcel
             </Button>
           </div>

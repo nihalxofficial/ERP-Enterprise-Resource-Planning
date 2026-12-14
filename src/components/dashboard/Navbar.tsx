@@ -8,6 +8,7 @@ import { Avatar, SearchField } from "@heroui/react";
 import { ChevronRight, Menu } from "lucide-react";
 import erpLogo from "@/assets/erp-logo.png";
 import SignOutButton from "@/components/auth/SignOutButton";
+import Button from "@/components/ui/Button";
 import NotificationBell from "@/components/dashboard/NotificationBell";
 import WooStoreSelect from "@/components/dashboard/WooStoreSelect";
 import { NAV_SUBLINKS } from "@/lib/sidebar-sublinks";
@@ -142,14 +143,16 @@ export default function Navbar({ onMenuClick, user, permissions, wooStores = [],
     <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 shadow-[0_12px_30px_-28px_rgba(15,23,42,0.45)] backdrop-blur-xl">
       <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <button
-            type="button"
-            onClick={onMenuClick}
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 shadow-sm hover:bg-slate-50 lg:hidden"
-            aria-label="Open sidebar"
-          >
-            <Menu className="h-4 w-4" />
-          </button>
+          <div className="shrink-0 lg:hidden">
+            <Button
+              isIconOnly
+              variant="secondary"
+              aria-label="Open sidebar"
+              onClick={onMenuClick}
+            >
+              <Menu />
+            </Button>
+          </div>
 
           <Image
             src={erpLogo}

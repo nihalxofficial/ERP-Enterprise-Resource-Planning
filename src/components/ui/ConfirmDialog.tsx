@@ -52,7 +52,13 @@ export default function ConfirmDialog({
               {cancelLabel}
             </Button>
             <Button
-              variant={status === "danger" ? "danger" : "primary"}
+              variant={
+                status === "danger"
+                  ? "danger"
+                  : status === "warning"
+                    ? "warning"
+                    : "accent"
+              }
               isPending={busy}
               onClick={onConfirm}
             >

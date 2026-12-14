@@ -730,12 +730,12 @@ export default function ProductCreateForm({
             Cancel
           </Button>
           <Button
-            variant="primary"
+            variant="success"
             isPending={saving}
             onClick={submit}
             disabled={!form.name.trim() || !form.regularPrice.trim()}
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus />
             {saving ? "Creating…" : "Create product"}
           </Button>
         </div>

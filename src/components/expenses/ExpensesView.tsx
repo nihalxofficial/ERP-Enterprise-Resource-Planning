@@ -15,7 +15,7 @@ import {
   TextField,
 } from "@heroui/react";
 import { parseDate, type DateValue } from "@internationalized/date";
-import { Plus, Receipt, Trash2, Wallet } from "lucide-react";
+import { Plus, Receipt, Save, Trash2, Wallet } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import ExportCsvButton from "@/components/ui/ExportCsvButton";
@@ -195,8 +195,8 @@ export default function ExpensesView({
             onExport={exportExpensesCsv}
           />
           {canEdit && (
-            <Button variant="primary" onClick={() => setOpen(true)}>
-              <Plus className="h-3.5 w-3.5" />
+            <Button variant="success" onClick={() => setOpen(true)}>
+              <Plus />
               Add expense
             </Button>
           )}
@@ -500,6 +500,7 @@ export default function ExpensesView({
                 onClick={submit}
                 disabled={!form.amount || Number(form.amount) <= 0}
               >
+                <Save />
                 Save expense
               </Button>
             </Modal.Footer>

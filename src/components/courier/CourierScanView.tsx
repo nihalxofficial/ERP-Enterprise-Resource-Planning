@@ -288,17 +288,17 @@ export default function CourierScanView({
               />
             </TextField>
           </div>
-          <Button type="submit" variant="primary" isPending={scanning}>
-            <ScanBarcode className="h-3.5 w-3.5" />
+          <Button type="submit" variant="warning" isPending={scanning}>
+            <ScanBarcode />
             Scan &amp; Restock
           </Button>
           <Button
             type="button"
-            variant="secondary"
+            variant="info"
             isPending={cameraStarting}
             onClick={startCamera}
           >
-            <Camera className="h-3.5 w-3.5" />
+            <Camera />
             Camera scan
           </Button>
         </div>

@@ -157,7 +157,8 @@ export default function ProductCategoryAddView({
           >
             Cancel
           </Button>
-          <Button variant="primary" isPending={saving} onClick={submit}>
+          <Button variant="success" isPending={saving} onClick={submit}>
+            <FolderPlus />
             Create category
           </Button>
         </div>

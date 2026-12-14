@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Save } from "lucide-react";
 import {
   Card,
   Input,
@@ -154,6 +155,7 @@ export default function ProductCategoryEditDialog({
               Cancel
             </Button>
             <Button variant="primary" isPending={saving} onClick={submit}>
+              <Save />
               Save changes
             </Button>
           </Modal.Footer>
