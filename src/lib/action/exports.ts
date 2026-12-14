@@ -7,6 +7,7 @@ import { getExpenses } from "@/lib/api/expenses";
 import { getReminders } from "@/lib/api/reminders";
 import { listManagedUsers } from "@/lib/api/users";
 import { getAccountsData } from "@/lib/api/accounts";
+import { getAssignments } from "@/lib/api/orders";
 import { backendFetch } from "@/lib/core/server";
 import type { ProductListFilters } from "@/types";
 
@@ -433,6 +434,52 @@ export async function exportAccountsPayoutsCsv(range: string): Promise<string> {
     if (data.payoutsTotal > 0 && seen.size >= data.payoutsTotal) break;
   }
   return toCsv(["Payment ID", "Date", "Amount", "Method", "Parcels"], rows);
+}
+
+
+
+function statsBlock(stats: { total: number; done: number; pending: number }): string {
+  return (
+    ["Stat,Value", "Total," + stats.total, "Done," + stats.done, "Pending," + stats.pending, ""].join("\r\n") +
+    "\r\n"
+  );
+}
+
+export async function exportOrderAssignmentsCsv(filters: {
+  q: string; status: string; sort: string; range: string;
+}): Promise<string> {
+  const rows: unknown[][] = [];
+  let page = 1; let totalPages = 1;
+  let stats = { total: 0, done: 0, pending: 0 };
+  do {
+    const data = await getAssignments({ ...filters, page });
+    totalPages = data.totalPages;
+    stats = data.stats;
+    for (const row of data.rows) {
+      rows.push([row.orderNumber, row.customerName, row.orderStatus, row.assigneeName ?? "", row.status, row.note ?? "", row.createdAt, ""]);
+    }
+    page += 1;
+  } while (page <= totalPages && page <= 200);
+  return statsBlock(stats) + toCsv(["Order", "Customer", "Order status", "Assignee", "Status", "Note", "Created", "Done"], rows).replace("\ufeff", "");
+}
+
+export async function exportCustomerAssignmentsCsv(filters: {
+  q: string; status: string; sort: string; range: string;
+}): Promise<string> {
+  const rows: unknown[][] = [];
+  let page = 1; let totalPages = 1;
+  let stats = { total: 0, done: 0, pending: 0 };
+  do {
+    const query = new URLSearchParams({ q: filters.q, status: filters.status, sort: filters.sort, range: filters.range, page: String(page), perPage: "20" });
+    const data = await backendFetch<import("@/types").CustomerAssignmentPageData>("/customers/assignments/page?" + query.toString());
+    totalPages = data.totalPages;
+    stats = data.stats;
+    for (const row of data.rows) {
+      rows.push([row.customerName ?? row.customerKey, row.customerKey, row.assigneeName ?? "", row.status, row.note ?? "", row.createdAt, ""]);
+    }
+    page += 1;
+  } while (page <= totalPages && page <= 200);
+  return statsBlock(stats) + toCsv(["Customer", "Key", "Assignee", "Status", "Note", "Created", "Done"], rows).replace("\ufeff", "");
 }
 
 

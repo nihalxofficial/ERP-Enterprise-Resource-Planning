@@ -7,6 +7,8 @@ import { Chip, SearchField } from "@heroui/react";
 import { CheckCircle2, Clock, ListTodo, Users } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import ExportCsvButton from "@/components/ui/ExportCsvButton";
+import { exportCustomerAssignmentsCsv } from "@/lib/action/exports";
 import FilterSelect from "@/components/ui/FilterSelect";
 import TablePagination from "@/components/ui/TablePagination";
 import { updateCustomerAssignmentStatus } from "@/lib/action/customers";
@@ -87,9 +89,22 @@ export default function CustomerAssignmentsView({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <Users className="h-4 w-4 text-indigo-600" />
-        <h2 className="text-sm font-bold text-slate-900">Customer assignments</h2>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Users className="h-4 w-4 text-indigo-600" />
+          <h2 className="text-sm font-bold text-slate-900">Customer assignments</h2>
+        </div>
+        <ExportCsvButton
+          filename={"customer-assignments-" + new Date().toISOString().slice(0, 10) + ".csv"}
+          onExport={() =>
+            exportCustomerAssignmentsCsv({
+              q: data.filters.q,
+              status: data.filters.status,
+              sort: data.filters.sort,
+              range: data.filters.range,
+            })
+          }
+        />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">

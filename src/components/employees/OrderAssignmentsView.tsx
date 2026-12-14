@@ -7,6 +7,8 @@ import { Chip, SearchField } from "@heroui/react";
 import { CheckCircle2, ClipboardList, Clock, ListTodo, Users } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import ExportCsvButton from "@/components/ui/ExportCsvButton";
+import { exportOrderAssignmentsCsv } from "@/lib/action/exports";
 import FilterSelect from "@/components/ui/FilterSelect";
 import TablePagination from "@/components/ui/TablePagination";
 import { updateAssignmentStatus } from "@/lib/action/orders";
@@ -117,7 +119,8 @@ export default function OrderAssignmentsView({
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
-      <div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
         <div className="flex items-center gap-2">
           <ClipboardList className="h-4 w-4 text-indigo-600" />
           <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
@@ -129,6 +132,18 @@ export default function OrderAssignmentsView({
             ? "All employees' assigned orders."
             : "Orders assigned to you."}
         </p>
+        </div>
+        <ExportCsvButton
+          filename={"order-assignments-" + new Date().toISOString().slice(0, 10) + ".csv"}
+          onExport={() =>
+            exportOrderAssignmentsCsv({
+              q: data.filters.q,
+              status: data.filters.status,
+              sort: data.filters.sort,
+              range: data.filters.range,
+            })
+          }
+        />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
