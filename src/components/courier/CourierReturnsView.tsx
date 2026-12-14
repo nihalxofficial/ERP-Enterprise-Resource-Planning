@@ -179,24 +179,24 @@ export default function CourierReturnsView({
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
-      <div>
-        <Button variant="ghost" size="sm" href="/courier">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to bookings
-        </Button>
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
-          Return requests
-        </h1>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Request a parcel return before delivery and view SteadFast return
-          requests.
-        </p>
-        <div className="mt-2">
-          <ExportCsvButton
-            filename={`returns-${new Date().toISOString().slice(0, 10)}.csv`}
-            onExport={exportReturnsCsv}
-          />
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <Button variant="ghost" size="sm" href="/courier">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to bookings
+          </Button>
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
+            Return requests
+          </h1>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Request a parcel return before delivery and view SteadFast return
+            requests.
+          </p>
         </div>
+        <ExportCsvButton
+          filename={`returns-${new Date().toISOString().slice(0, 10)}.csv`}
+          onExport={exportReturnsCsv}
+        />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-5">
