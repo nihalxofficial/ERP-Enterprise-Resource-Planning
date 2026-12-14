@@ -18,6 +18,8 @@ import { parseDate, type DateValue } from "@internationalized/date";
 import { Plus, Receipt, Trash2, Wallet } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import ExportCsvButton from "@/components/ui/ExportCsvButton";
+import { exportExpensesCsv } from "@/lib/action/exports";
 import { usePermissions } from "@/components/providers/PermissionsProvider";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import StatCard from "@/components/ui/StatCard";
@@ -187,6 +189,10 @@ export default function ExpensesView({
             Track business expenses in one place.
           </p>
         </div>
+        <ExportCsvButton
+          filename={`expenses-${new Date().toISOString().slice(0, 10)}.csv`}
+          onExport={exportExpensesCsv}
+        />
         {canEdit && (
           <Button variant="primary" onClick={() => setOpen(true)}>
             <Plus className="h-3.5 w-3.5" />
@@ -511,3 +517,4 @@ export default function ExpensesView({
     </div>
   );
 }
+

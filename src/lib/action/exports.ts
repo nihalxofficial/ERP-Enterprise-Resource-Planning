@@ -1,7 +1,11 @@
-"use server";
+﻿"use server";
 
 import { getProductCategories, getProductsPageData } from "@/lib/api/products";
-import { getStockMovements } from "@/lib/api/operations";
+import { getActivityLogs, getStockMovements } from "@/lib/api/operations";
+import { getExpenses } from "@/lib/api/expenses";
+import { getReminders } from "@/lib/api/reminders";
+import { listManagedUsers } from "@/lib/api/users";
+import { backendFetch } from "@/lib/core/server";
 import type { ProductListFilters } from "@/types";
 
 function cell(value: unknown): string {
@@ -135,3 +139,219 @@ export async function exportProductHistoryCsv(filters: {
     rows,
   );
 }
+
+export async function exportOrdersCsv(filters: {
+  status: string;
+  search: string;
+  range: string;
+  sort: string;
+}): Promise<string> {
+  const rows: unknown[][] = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const query = new URLSearchParams({
+      status: filters.status,
+      q: filters.search,
+      range: filters.range,
+      sort: filters.sort,
+      page: String(page),
+    });
+    const data = await backendFetch<import("@/types").OrderListPageData>(
+      `/orders?${query.toString()}`,
+    );
+    totalPages = data.totalPages;
+    for (const order of data.orders) {
+      rows.push([
+        order.number,
+        order.id,
+        order.customer,
+        order.email,
+        order.phone,
+        order.status,
+        order.total,
+        order.items,
+        order.date,
+        order.paymentMethod,
+        order.city,
+        order.assigneeName ?? "",
+      ]);
+    }
+    page += 1;
+  } while (page <= totalPages && page <= 200);
+  return toCsv(
+    ["Order", "ID", "Customer", "Email", "Phone", "Status", "Total", "Items", "Date", "Payment", "City", "Assignee"],
+    rows,
+  );
+}
+
+export async function exportCustomersCsv(filters: {
+  q: string;
+  filter: string;
+  sort: string;
+}): Promise<string> {
+  const rows: unknown[][] = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const query = new URLSearchParams({
+      q: filters.q,
+      filter: filters.filter,
+      sort: filters.sort,
+      page: String(page),
+    });
+    const data = await backendFetch<import("@/types").CustomersPageData>(
+      `/customers?${query.toString()}`,
+    );
+    totalPages = data.totalPages;
+    for (const customer of data.customers) {
+      rows.push([
+        customer.name,
+        customer.phone,
+        customer.email,
+        customer.city,
+        customer.address,
+        customer.ordersCount,
+        customer.cancelledCount,
+        customer.totalSpent,
+        customer.lastOrderDate,
+        customer.assigneeName ?? "",
+      ]);
+    }
+    page += 1;
+  } while (page <= totalPages && page <= 200);
+  return toCsv(
+    ["Name", "Phone", "Email", "City", "Address", "Orders", "Cancelled", "Spent", "Last order", "Assignee"],
+    rows,
+  );
+}
+
+export async function exportEmployeesCsv(filters: {
+  q: string;
+  role: string;
+  status: string;
+  sort: string;
+}): Promise<string> {
+  const rows: unknown[][] = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const data = await listManagedUsers({ ...filters, page } as import("@/types").UserListFilters);
+    totalPages = data.totalPages;
+    for (const user of data.users) {
+      rows.push([
+        user.name,
+        user.email,
+        user.role,
+        user.status,
+        user.phone ?? "",
+        user.department ?? "",
+        user.designation ?? "",
+        user.employeeCode ?? "",
+        user.orderAssignments,
+        user.customerAssignments,
+        user.createdAt,
+        user.lastLoginAt ?? "",
+      ]);
+    }
+    page += 1;
+  } while (page <= totalPages && page <= 200);
+  return toCsv(
+    ["Name", "Email", "Role", "Status", "Phone", "Department", "Designation", "Employee code", "Orders", "Customers", "Joined", "Last login"],
+    rows,
+  );
+}
+
+export async function exportActivityCsv(filters: {
+  domain?: string;
+  q?: string;
+  date?: string;
+  role?: string;
+}): Promise<string> {
+  const rows: unknown[][] = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const data = await getActivityLogs({ ...filters, page, limit: 100 });
+    totalPages = data.totalPages;
+    for (const item of data.items) {
+      rows.push([
+        item.createdAt,
+        item.actor ?? "",
+        item.actorRole ?? "",
+        item.action,
+        item.entity ?? "",
+        item.entityId ?? "",
+        JSON.stringify(item.meta ?? ""),
+      ]);
+    }
+    page += 1;
+  } while (page <= totalPages && page <= 200);
+  return toCsv(
+    ["Date", "Actor", "Role", "Action", "Entity", "Entity ID", "Meta"],
+    rows,
+  );
+}
+
+export async function exportExpensesCsv(): Promise<string> {
+  const data = await getExpenses();
+  return toCsv(
+    ["Date", "Category", "Amount", "Payment method", "Reference", "Note", "Created by"],
+    data.items.map((item) => [
+      item.date,
+      item.category,
+      item.amount,
+      item.paymentMethod ?? "",
+      item.referenceId ?? "",
+      item.note ?? "",
+    ]),
+  );
+}
+
+export async function exportCourierBookingsCsv(filter: string): Promise<string> {
+  const rows: unknown[][] = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const query = new URLSearchParams({ filter, page: String(page) });
+    const data = await backendFetch<import("@/types").CourierBookingsPageData>(
+      `/courier?${query.toString()}`,
+    );
+    totalPages = data.totalPages;
+    for (const booking of data.bookings) {
+      rows.push([
+        booking.consignmentId,
+        booking.invoice,
+        booking.trackingCode,
+        booking.recipientName,
+        booking.recipientPhone,
+        booking.recipientAddress,
+        booking.codAmount,
+        booking.status,
+        booking.stateLabel,
+        booking.webhookStatus ?? "",
+        booking.createdAt,
+      ]);
+    }
+    page += 1;
+  } while (page <= totalPages && page <= 200);
+  return toCsv(
+    ["Consignment", "Invoice", "Tracking", "Recipient", "Phone", "Address", "COD", "Status", "State", "Webhook", "Created"],
+    rows,
+  );
+}
+
+export async function exportRemindersCsv(): Promise<string> {
+  const data = await getReminders();
+  return toCsv(
+    ["Type", "Reference", "Due", "Status", "Note", "Created by"],
+    data.items.map((item) => [
+      item.type,
+      item.referenceId ?? "",
+      item.dueAt,
+      item.status,
+      item.note ?? "",
+    ]),
+  );
+}
+

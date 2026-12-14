@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -10,7 +10,7 @@ import { getErrorMessage } from "@/lib/core/errors";
 export default function SignOutButton({
   variant = "text",
 }: {
-  variant?: "text" | "icon";
+  variant?: "text" | "icon" | "solid";
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -44,6 +44,20 @@ export default function SignOutButton({
     );
   }
 
+  if (variant === "solid") {
+    return (
+      <button
+        type="button"
+        disabled={loading}
+        onClick={signOut}
+        className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 to-red-600 px-4 text-xs font-bold text-white shadow-[0_16px_34px_-18px_rgba(225,29,72,0.7)] transition hover:from-rose-600 hover:to-red-700 disabled:opacity-50"
+      >
+        <LogOut className="h-4 w-4" />
+        {loading ? "Signing out…" : "Sign out"}
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
@@ -56,3 +70,4 @@ export default function SignOutButton({
     </button>
   );
 }
+

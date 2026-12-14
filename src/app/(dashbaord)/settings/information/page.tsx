@@ -6,7 +6,7 @@ import { requireAuth } from "@/lib/core/session";
 
 async function InformationContent() {
   await connection();
-  const user = await requireAuth("admin", "employee");
+  const user = await requireAuth("employee");
 
   return (
     <ProfileInformationView

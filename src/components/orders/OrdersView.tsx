@@ -19,6 +19,8 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import ExportCsvButton from "@/components/ui/ExportCsvButton";
+import { exportOrdersCsv } from "@/lib/action/exports";
 import { usePermissions } from "@/components/providers/PermissionsProvider";
 import FilterSelect from "@/components/ui/FilterSelect";
 import OrderStats from "./OrderStats";
@@ -344,6 +346,17 @@ export default function OrdersView({
             <ClipboardList className="h-3.5 w-3.5" />
             All order tasks
           </Button>
+          <ExportCsvButton
+            filename={`orders-${new Date().toISOString().slice(0, 10)}.csv`}
+            onExport={() =>
+              exportOrdersCsv({
+                status: filters.status,
+                search: filters.search,
+                range: filters.range,
+                sort: filters.sort,
+              })
+            }
+          />
           <Button
             variant="secondary"
             disabled={isPending}

@@ -169,11 +169,6 @@ const EMPLOYEE_SUBLINKS: SidebarSublink[] = [
 
 const SETTINGS_SUBLINKS: SidebarSublink[] = [
   {
-    label: "Information",
-    href: "/settings/information",
-    path: "/settings/information",
-  },
-  {
     label: "Permissions",
     href: "/settings/permissions",
     path: "/settings/permissions",

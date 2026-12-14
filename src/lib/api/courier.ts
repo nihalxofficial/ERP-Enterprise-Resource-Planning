@@ -1,4 +1,4 @@
-import { backendFetch } from "@/lib/core/server";
+﻿import { backendFetch } from "@/lib/core/server";
 import type {
   ScanHistoryPageData,
   SteadfastPoliceStationOption,
@@ -17,7 +17,7 @@ export async function getScanHistory(params: {
   if (params.q) query.set("q", params.q);
   query.set("range", params.range ?? "today");
   query.set("page", String(params.page ?? 1));
-  query.set("perPage", String(params.perPage ?? 10));
+  query.set("perPage", String(params.perPage ?? 20));
   return backendFetch<ScanHistoryPageData>(
     `/scans/history?${query.toString()}`,
   );
@@ -56,3 +56,4 @@ export async function getSteadfastPoliceStations(): Promise<
     "/courier/police-stations",
   );
 }
+

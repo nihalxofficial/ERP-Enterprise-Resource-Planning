@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useTransition } from "react";
 import Link from "next/link";
@@ -7,6 +7,8 @@ import { Chip } from "@heroui/react";
 import { Plus, RefreshCw, Search, Truck } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { usePermissions } from "@/components/providers/PermissionsProvider";
+import ExportCsvButton from "@/components/ui/ExportCsvButton";
+import { exportCourierBookingsCsv } from "@/lib/action/exports";
 import FilterSelect from "@/components/ui/FilterSelect";
 import TablePagination from "@/components/ui/TablePagination";
 import { formatMoney } from "@/lib/format";
@@ -39,9 +41,9 @@ function humanizeStatus(value: string): string {
 }
 
 function formatDate(value: string): string {
-  if (!value) return "—";
+  if (!value) return "â€”";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "â€”";
   return date.toLocaleDateString("en-US", {
     day: "2-digit",
     month: "short",
@@ -80,8 +82,8 @@ export default function CourierBookingsView({
           </h1>
           <p className="mt-0.5 text-[11px] text-slate-500">
             {isPendingView
-              ? `Approved SteadFast parcels with the rider, not yet delivered · ${data.totalResults} pending`
-              : `SteadFast bookings &amp; live parcel states Â· ${data.totalResults} in this view`}
+              ? `Approved SteadFast parcels with the rider, not yet delivered Â· ${data.totalResults} pending`
+              : `SteadFast bookings &amp; live parcel states Ã‚Â· ${data.totalResults} in this view`}
           </p>
         </div>
 
@@ -157,10 +159,10 @@ export default function CourierBookingsView({
                   {data.bookings.map((row) => (
                     <tr key={`${row.consignmentId}-${row.invoice}`} className="hover:bg-slate-50">
                       <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-800">
-                        {row.consignmentId || "—"}
+                        {row.consignmentId || "â€”"}
                       </td>
                       <td className="px-4 py-3 text-xs font-medium text-indigo-600">
-                        {row.invoice || "—"}
+                        {row.invoice || "â€”"}
                       </td>
                       <td className="px-4 py-3 font-mono text-xs font-semibold">
                         {row.orderId ? (
@@ -171,7 +173,7 @@ export default function CourierBookingsView({
                             #{row.orderId}
                           </Link>
                         ) : (
-                          "—"
+                          "â€”"
                         )}
                       </td>
                       <td className="px-4 py-3">
@@ -225,7 +227,7 @@ export default function CourierBookingsView({
                 <Truck className="h-5 w-5" />
               </div>
               <p className="mt-3 text-sm font-semibold text-slate-800">
-                  {isPending ? "Loading bookings…" : "No active bookings in this state"}
+                  {isPending ? "Loading bookingsâ€¦" : "No active bookings in this state"}
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 Book a new parcel or switch the state filter above.
@@ -249,3 +251,4 @@ export default function CourierBookingsView({
     </div>
   );
 }
+

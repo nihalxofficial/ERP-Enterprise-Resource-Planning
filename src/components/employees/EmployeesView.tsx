@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
@@ -19,9 +19,11 @@ import { toast } from "react-toastify";
 import EmployeeEditDialog from "@/components/employees/EmployeeEditDialog";
 import Button from "@/components/ui/Button";
 import DeleteDialog from "@/components/ui/DeleteDialog";
+import ExportCsvButton from "@/components/ui/ExportCsvButton";
 import FilterSelect from "@/components/ui/FilterSelect";
 import StatCard from "@/components/ui/StatCard";
 import TablePagination from "@/components/ui/TablePagination";
+import { exportEmployeesCsv } from "@/lib/action/exports";
 import { deleteEmployeeAccount, updateUserRole } from "@/lib/action/users";
 import { getErrorMessage } from "@/lib/core/errors";
 import type {
@@ -53,8 +55,8 @@ const FILTER_STATUS_OPTIONS = [
 const SORT_OPTIONS = [
   { value: "newest", label: "Newest first" },
   { value: "oldest", label: "Oldest first" },
-  { value: "name-asc", label: "Name A–Z" },
-  { value: "name-desc", label: "Name Z–A" },
+  { value: "name-asc", label: "Name Aâ€“Z" },
+  { value: "name-desc", label: "Name Zâ€“A" },
   { value: "role-asc", label: "Role" },
 ];
 
@@ -69,9 +71,9 @@ function buildQuery(filters: UserListFilters): string {
 }
 
 function formatDate(value: string | null): string {
-  if (!value) return "—";
+  if (!value) return "â€”";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "â€”";
   return date.toLocaleDateString("en-US", {
     day: "2-digit",
     month: "short",
@@ -173,10 +175,21 @@ export default function EmployeesView({
             </h1>
           </div>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            Admin-only user management · {initialData.totalResults} matching accounts
+            Admin-only user management Â· {initialData.totalResults} matching accounts
           </p>
         </div>
         <div className="flex gap-2">
+          <ExportCsvButton
+            filename={`employees-${new Date().toISOString().slice(0, 10)}.csv`}
+            onExport={() =>
+              exportEmployeesCsv({
+                q: filters.q,
+                role: filters.role,
+                status: filters.status,
+                sort: filters.sort,
+              })
+            }
+          />
           <Link
             href="/employees/attendance"
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-600 hover:text-indigo-600"
@@ -258,7 +271,7 @@ export default function EmployeesView({
             >
               <SearchField.Group>
                 <SearchField.SearchIcon />
-                <SearchField.Input placeholder="Name, email, phone, code…" />
+                <SearchField.Input placeholder="Name, email, phone, codeâ€¦" />
                 <SearchField.ClearButton />
               </SearchField.Group>
             </SearchField>
@@ -382,7 +395,7 @@ export default function EmployeesView({
                       {user.customerAssignments}
                     </td>
                     <td className="px-4 py-3 text-slate-600">
-                      {user.department || "—"}
+                      {user.department || "â€”"}
                     </td>
                     <td className="px-4 py-3 text-slate-600">
                       {formatDate(user.createdAt)}
@@ -466,3 +479,4 @@ export default function EmployeesView({
     </div>
   );
 }
+

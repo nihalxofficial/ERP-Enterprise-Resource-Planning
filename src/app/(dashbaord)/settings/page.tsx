@@ -21,6 +21,7 @@ const CARDS = [
     copy: "View email, status and employee code; update your basic profile.",
     Icon: BadgeInfo,
     implemented: true,
+    employeeOnly: true,
   },
   {
     href: "/settings/general",
@@ -77,7 +78,9 @@ async function SettingsContent() {
   const { user } = await getCurrentPermissions();
   const isAdmin = user.role === "admin";
   const cards = CARDS.filter((card) =>
-    isAdmin ? true : !card.adminOnly && !card.permission,
+    isAdmin
+      ? !("employeeOnly" in card && card.employeeOnly)
+      : !card.adminOnly && !card.permission,
   );
 
   return (

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -6,6 +6,8 @@ import { Input, Label, Modal, SearchField, TextField } from "@heroui/react";
 import { RefreshCw, UserPlus, Users } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import ExportCsvButton from "@/components/ui/ExportCsvButton";
+import { exportCustomersCsv } from "@/lib/action/exports";
 import FilterSelect from "@/components/ui/FilterSelect";
 import CustomerStats from "./CustomerStats";
 import CustomersTable from "./CustomersTable";
@@ -153,11 +155,21 @@ export default function CustomersView({
             Customers
           </h1>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            WooCommerce customer directory · {initialData.totalResults} in this view
+            WooCommerce customer directory Â· {initialData.totalResults} in this view
           </p>
         </div>
 
         <div className="flex items-center gap-2">
+          <ExportCsvButton
+            filename={`customers-${new Date().toISOString().slice(0, 10)}.csv`}
+            onExport={() =>
+              exportCustomersCsv({
+                q: filters.q,
+                filter: filters.filter,
+                sort: filters.sort,
+              })
+            }
+          />
           <Button variant="secondary" href="/employees/tasks">
             <Users className="h-3.5 w-3.5" />
             All customer tasks
@@ -201,7 +213,7 @@ export default function CustomersView({
             >
               <SearchField.Group>
                 <SearchField.SearchIcon />
-                <SearchField.Input placeholder="Name, phone, email, city…" />
+                <SearchField.Input placeholder="Name, phone, email, cityâ€¦" />
                 <SearchField.ClearButton />
               </SearchField.Group>
             </SearchField>
@@ -287,7 +299,7 @@ export default function CustomersView({
                       value: employee.id,
                       label:
                         employee.permitted === false
-                          ? `${employee.name} — not permitted`
+                          ? `${employee.name} â€” not permitted`
                           : employee.name,
                       disabled: employee.permitted === false,
                     })),
@@ -325,3 +337,4 @@ export default function CustomersView({
     </div>
   );
 }
+
