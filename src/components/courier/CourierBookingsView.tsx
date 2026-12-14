@@ -1,14 +1,17 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Chip } from "@heroui/react";
-import { Plus, RefreshCw, Search, Truck } from "lucide-react";
+import { Plus, Printer, RefreshCw, Search, Truck } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { usePermissions } from "@/components/providers/PermissionsProvider";
 import ExportCsvButton from "@/components/ui/ExportCsvButton";
 import { exportCourierBookingsCsv } from "@/lib/action/exports";
+import { loadCourierLabels } from "@/lib/action/courier";
+import { printCourierLabels } from "@/lib/courier-labels";
+import { toast } from "react-toastify";
 import FilterSelect from "@/components/ui/FilterSelect";
 import TablePagination from "@/components/ui/TablePagination";
 import { formatMoney } from "@/lib/format";
@@ -61,6 +64,25 @@ export default function CourierBookingsView({
   const data = initialData;
   const { can } = usePermissions();
   const isPendingView = data.filter === "pending";
+  const [printing, setPrinting] = useState(false);
+
+  const printLabels = async () => {
+    setPrinting(true);
+    try {
+      const labels = await loadCourierLabels(data.filter);
+      if (labels.bookings.length === 0) {
+        toast.error("No parcels in this filter to print.");
+        return;
+      }
+      await printCourierLabels(labels.bookings, labels.store, labels.currencySymbol);
+      toast.success(`Printing ${labels.bookings.length} labels.`);
+      if (labels.warnings.length > 0) toast.warning(labels.warnings.join(" "));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Label printing failed.");
+    } finally {
+      setPrinting(false);
+    }
+  };
 
   const load = (filter: CourierStateFilter, page = 1) => {
     const params = new URLSearchParams();
@@ -140,6 +162,10 @@ export default function CourierBookingsView({
                 className="w-52"
                 onChange={(value) => load(value as CourierStateFilter, 1)}
               />
+              <Button variant="secondary" isPending={printing} onClick={printLabels}>
+                <Printer className="h-3.5 w-3.5" />
+                Print Labels
+              </Button>
               <ExportCsvButton
                 filename={`${isPendingView ? "courier-pending" : `courier-${data.filter}`}-${new Date().toISOString().slice(0, 10)}.csv`}
                 onExport={() => exportCourierBookingsCsv(data.filter)}

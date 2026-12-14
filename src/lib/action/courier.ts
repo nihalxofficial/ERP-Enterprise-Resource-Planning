@@ -7,6 +7,8 @@ import {
   backendMutationOutcome,
 } from "@/lib/core/server";
 import { createSafeError } from "@/lib/core/errors";
+import { getAppSettings } from "@/lib/settings/app-settings";
+import { labelStoreFromSettings, type CourierLabelStore } from "@/lib/courier-labels";
 import type {
   BookOrderResult,
   ScanResult,
@@ -17,6 +19,8 @@ import type {
   SteadfastPickupRequestResult,
   SteadfastReturnRequestInput,
   SteadfastReturnRequestDetail,
+  CourierBookingRow,
+  CourierStateFilter,
   SteadfastReturnRequestItem,
 } from "@/types";
 
@@ -140,4 +144,25 @@ export async function loadReturnRequestDetail(
   id: number,
 ): Promise<SteadfastReturnRequestDetail> {
   return backendFetch<SteadfastReturnRequestDetail>(`/courier/returns/${id}`);
+}
+
+// Every parcel matching the courier page filter (all pages), plus store
+// info from Settings > General, for label printing.
+export async function loadCourierLabels(filter: CourierStateFilter): Promise<{
+  bookings: CourierBookingRow[];
+  totalResults: number;
+  currencySymbol: string;
+  warnings: string[];
+  store: CourierLabelStore;
+}> {
+  const [data, settings] = await Promise.all([
+    backendFetch<{
+      bookings: CourierBookingRow[];
+      totalResults: number;
+      currencySymbol: string;
+      warnings: string[];
+    }>(`/courier/labels?filter=${encodeURIComponent(filter)}`),
+    getAppSettings(),
+  ]);
+  return { ...data, store: labelStoreFromSettings(settings) };
 }

@@ -90,7 +90,7 @@ export type CourierStateFilter =
   | "return_requests"
   | "pending";
 
-interface CourierBookingRow {
+export interface CourierBookingRow {
   consignmentId: string;
   trackingCode: string;
   invoice: string;
