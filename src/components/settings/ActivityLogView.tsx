@@ -1,11 +1,13 @@
-"use client";
+﻿"use client";
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { SearchField, Calendar, DateField, DatePicker } from "@heroui/react";
 import { parseDate, type DateValue } from "@internationalized/date";
 import { Activity } from "lucide-react";
+import ExportCsvButton from "@/components/ui/ExportCsvButton";
 import FilterSelect from "@/components/ui/FilterSelect";
+import { exportActivityCsv } from "@/lib/action/exports";
 import TablePagination from "@/components/ui/TablePagination";
 import type { ActivityLogItem, OperationsPageData } from "@/types";
 
@@ -73,7 +75,7 @@ export default function ActivityLogView({
     storeId
       ? (stores.find((store) => store.id === storeId)?.name ??
         `Store ${storeId}`)
-      : "—";
+      : "â€”";
 
   const navigate = (next: {
     domain?: string;
@@ -110,6 +112,12 @@ export default function ActivityLogView({
         <p className="mt-0.5 text-[11px] text-slate-500">
           Audit trail across all main pages, with actor name and role.
         </p>
+        <div className="mt-2">
+          <ExportCsvButton
+            filename={`activity-${new Date().toISOString().slice(0, 10)}.csv`}
+            onExport={() => exportActivityCsv({ domain: filters.domain, q: filters.q, date: filters.date, role: filters.role })}
+          />
+        </div>
       </div>
 
       <div className="soft-panel overflow-hidden rounded-2xl">
@@ -126,7 +134,7 @@ export default function ActivityLogView({
           >
             <SearchField.Group>
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder="Action, actor, entity…" />
+              <SearchField.Input placeholder="Action, actor, entityâ€¦" />
               <SearchField.ClearButton />
             </SearchField.Group>
           </SearchField>
@@ -219,7 +227,7 @@ export default function ActivityLogView({
                   </td>
                   <td className="px-4 py-3">
                     <span className="inline-flex rounded border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-600">
-                      {item.actorRole || "—"}
+                      {item.actorRole || "â€”"}
                     </span>
                   </td>
                   <td className="px-4 py-3 font-semibold text-slate-800">
@@ -231,7 +239,7 @@ export default function ActivityLogView({
                     )}
                   </td>
                   <td className="px-4 py-3 text-slate-600">
-                    {item.entity || "—"}
+                    {item.entity || "â€”"}
                     {item.entityId ? ` #${item.entityId}` : ""}
                   </td>
                 </tr>
@@ -260,3 +268,5 @@ export default function ActivityLogView({
     </div>
   );
 }
+
+

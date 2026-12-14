@@ -32,6 +32,8 @@ import {
 } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
+import ExportCsvButton from "@/components/ui/ExportCsvButton";
+import { exportRemindersCsv } from "@/lib/action/exports";
 import DeleteDialog from "@/components/ui/DeleteDialog";
 import StatCard from "@/components/ui/StatCard";
 import TablePagination from "@/components/ui/TablePagination";
@@ -225,6 +227,10 @@ export default function CourierRemindersView({
             Keep exchange and reschedule follow-ups in one place.
           </p>
         </div>
+        <ExportCsvButton
+          filename={`reminders-${new Date().toISOString().slice(0, 10)}.csv`}
+          onExport={exportRemindersCsv}
+        />
         <Button variant="primary" onClick={() => setOpen(true)}>
           <Plus className="h-3.5 w-3.5" />
           Add reminder
@@ -452,3 +458,4 @@ export default function CourierRemindersView({
     </div>
   );
 }
+
