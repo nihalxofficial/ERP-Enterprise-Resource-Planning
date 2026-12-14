@@ -11,6 +11,7 @@ import {
   Select,
   TextField,
 } from "@heroui/react";
+import { Save, Truck } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
@@ -456,6 +457,7 @@ export default function OrderEditDialog({
               isPending={saving}
               disabled={loading || !order}
             >
+              <Save className="h-3.5 w-3.5" />
               Save to WooCommerce
             </Button>
             <Button
@@ -465,7 +467,8 @@ export default function OrderEditDialog({
               disabled={loading || !saved || dirty}
               onClick={createBooking}
             >
-              Create Booking
+              <Truck className="h-3.5 w-3.5" />
+              Send to Courier
             </Button>
           </Modal.Footer>
         </Modal.Dialog>

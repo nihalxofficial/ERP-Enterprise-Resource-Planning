@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useTransition } from "react";
 import Link from "next/link";
@@ -158,7 +158,7 @@ export default function CourierBookingsView({
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {data.bookings.map((row) => (
-                    <tr key={`${row.consignmentId}-${row.invoice}`} className="hover:bg-slate-50">
+                    <tr key={row.consignmentId || `${row.invoice}-${row.orderId ?? ""}-${row.createdAt}`} className="hover:bg-slate-50">
                       <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-800">
                         {row.consignmentId || "—"}
                       </td>
