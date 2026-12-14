@@ -3,8 +3,8 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Chip } from "@heroui/react";
-import { Plus, Printer, RefreshCw, Search, Truck } from "lucide-react";
+import { Checkbox, Chip } from "@heroui/react";
+import { Plus, Printer, RefreshCw, Search, Truck, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { usePermissions } from "@/components/providers/PermissionsProvider";
 import ExportCsvButton from "@/components/ui/ExportCsvButton";
@@ -16,7 +16,12 @@ import FilterSelect from "@/components/ui/FilterSelect";
 import TablePagination from "@/components/ui/TablePagination";
 import { formatMoney } from "@/lib/format";
 import CourierStats from "./CourierStats";
-import type { CourierBookingsPageData, CourierStateFilter } from "@/types";
+import type {
+  CourierBookingRow,
+  CourierBookingsPageData,
+  CourierStateFilter,
+  DashboardRangeKey,
+} from "@/types";
 
 const STATE_OPTIONS = [
   { value: "all", label: "All active states" },
@@ -26,6 +31,26 @@ const STATE_OPTIONS = [
   { value: "cod_processing", label: "COD processing" },
   { value: "return_requests", label: "Return requests" },
 ];
+
+const RANGE_OPTIONS = [
+  { value: "today", label: "Today" },
+  { value: "yesterday", label: "Yesterday" },
+  { value: "7days", label: "Last 7 days" },
+  { value: "30days", label: "Last 30 days" },
+  { value: "6months", label: "Last 6 months" },
+  { value: "1year", label: "Last 12 months" },
+  { value: "all", label: "All time" },
+];
+
+const RANGE_LABELS: Record<DashboardRangeKey, string> = {
+  today: "Today",
+  yesterday: "Yesterday",
+  "7days": "Last 7 days",
+  "30days": "Last 30 days",
+  "6months": "Last 6 months",
+  "1year": "Last 12 months",
+  all: "All time",
+};
 
 function stateColor(
   label: string,
@@ -54,6 +79,10 @@ function formatDate(value: string): string {
   });
 }
 
+function rowKey(row: CourierBookingRow): string {
+  return row.consignmentId || row.trackingCode || row.invoice;
+}
+
 export default function CourierBookingsView({
   initialData,
 }: {
@@ -64,35 +93,87 @@ export default function CourierBookingsView({
   const data = initialData;
   const { can } = usePermissions();
   const isPendingView = data.filter === "pending";
+  const range = data.range ?? "all";
   const [printing, setPrinting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  const pageKeys = data.bookings.map(rowKey);
+  const selectedSet = new Set(selectedIds);
+  const selectedOnPage = pageKeys.filter((key) => selectedSet.has(key)).length;
+  const allSelected =
+    pageKeys.length > 0 && selectedOnPage === pageKeys.length;
+  const someSelected = selectedOnPage > 0 && !allSelected;
+  const selectionActive = selectedIds.length > 0;
+  const selectedCount = selectedIds.length;
+
+  const toggleRow = (key: string, checked: boolean) => {
+    setSelectedIds((current) =>
+      checked
+        ? Array.from(new Set([...current, key]))
+        : current.filter((item) => item !== key),
+    );
+  };
+
+  const togglePage = (checked: boolean) => {
+    setSelectedIds(checked ? pageKeys : []);
+  };
 
   const printLabels = async () => {
     setPrinting(true);
     try {
-      const labels = await loadCourierLabels(data.filter);
+      const labels = await loadCourierLabels(
+        data.filter,
+        range,
+        selectionActive ? selectedIds : undefined,
+      );
       if (labels.bookings.length === 0) {
-        toast.error("No parcels in this filter to print.");
+        toast.error(
+          selectionActive
+            ? "None of the selected parcels match this filter."
+            : "No parcels in this filter to print.",
+        );
         return;
       }
-      await printCourierLabels(labels.bookings, labels.store, labels.currencySymbol);
-      toast.success(`Printing ${labels.bookings.length} labels.`);
+      await printCourierLabels(
+        labels.bookings,
+        labels.store,
+        labels.currencySymbol,
+      );
+      toast.success(
+        `Printing ${labels.bookings.length} label${
+          labels.bookings.length === 1 ? "" : "s"
+        }.`,
+      );
       if (labels.warnings.length > 0) toast.warning(labels.warnings.join(" "));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Label printing failed.");
+      toast.error(
+        error instanceof Error ? error.message : "Label printing failed.",
+      );
     } finally {
       setPrinting(false);
     }
   };
 
-  const load = (filter: CourierStateFilter, page = 1) => {
+  const load = (
+    filter: CourierStateFilter,
+    nextRange: DashboardRangeKey,
+    page = 1,
+  ) => {
     const params = new URLSearchParams();
     if (filter !== "all") params.set("state", filter);
+    if (nextRange !== "all") params.set("range", nextRange);
     if (page > 1) params.set("page", String(page));
 
     const query = params.toString();
+    setSelectedIds([]);
     startTransition(() => {
       router.push(`/courier${query ? `?${query}` : ""}`);
     });
+  };
+
+  const refresh = () => {
+    setSelectedIds([]);
+    startTransition(() => router.refresh());
   };
 
   return (
@@ -104,25 +185,39 @@ export default function CourierBookingsView({
           </h1>
           <p className="mt-0.5 text-[11px] text-slate-500">
             {isPendingView
-              ? `Approved SteadFast parcels with the rider, not yet delivered · ${data.totalResults} pending`
-              : `SteadFast bookings &amp; live parcel states · ${data.totalResults} in this view`}
+              ? `Approved SteadFast parcels with the rider, not yet delivered · ${RANGE_LABELS[range]} · ${data.totalResults} pending`
+              : `SteadFast bookings & live parcel states · ${RANGE_LABELS[range]} · ${data.totalResults} in this view`}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="secondary"
-            disabled={isPending}
-            onClick={() => startTransition(() => router.refresh())}
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isPending ? "animate-spin" : ""}`} />
-            Refresh
+          <Button variant="secondary" disabled={isPending} onClick={refresh}>
+            <RefreshCw className={isPending ? "animate-spin" : undefined} />
+            {isPending ? "Refreshing…" : "Refresh"}
+          </Button>
+          <ExportCsvButton
+            filename={`${isPendingView ? "courier-pending" : `courier-${data.filter}`}-${range}-${new Date().toISOString().slice(0, 10)}.csv`}
+            onExport={() =>
+              exportCourierBookingsCsv(
+                data.filter,
+                range,
+                selectionActive ? selectedIds : undefined,
+              )
+            }
+          />
+          <Button variant="accent" isPending={printing} onClick={printLabels}>
+            <Printer />
+            Print Labels
+            {selectionActive ? ` (${selectedCount})` : ""}
           </Button>
           {can("courier.book") && (
-            <Button variant="primary" href="/courier/add">
-              <Plus className="h-3.5 w-3.5" />
-              Add booking
-            </Button>
+            <>
+              <span className="hidden h-5 w-px bg-slate-200 sm:block" />
+              <Button variant="success" href="/courier/add">
+                <Plus />
+                Add booking
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -143,7 +238,10 @@ export default function CourierBookingsView({
         <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
             <div>
-              <h2 id="all-bookings-heading" className="text-sm font-bold text-slate-900">
+              <h2
+                id="all-bookings-heading"
+                className="text-sm font-bold text-slate-900"
+              >
                 {isPendingView ? "Pending Parcels" : "All Bookings"}
               </h2>
               <p className="mt-0.5 text-[11px] text-slate-500">
@@ -159,24 +257,60 @@ export default function CourierBookingsView({
                 label="Parcel state"
                 value={data.filter}
                 options={STATE_OPTIONS}
-                className="w-52"
-                onChange={(value) => load(value as CourierStateFilter, 1)}
+                className="w-44"
+                onChange={(value) =>
+                  load(value as CourierStateFilter, range, 1)
+                }
               />
-              <Button variant="secondary" isPending={printing} onClick={printLabels}>
-                <Printer className="h-3.5 w-3.5" />
-                Print Labels
-              </Button>
-              <ExportCsvButton
-                filename={`${isPendingView ? "courier-pending" : `courier-${data.filter}`}-${new Date().toISOString().slice(0, 10)}.csv`}
-                onExport={() => exportCourierBookingsCsv(data.filter)}
+              <FilterSelect
+                hideLabel
+                label="Duration"
+                value={range}
+                options={RANGE_OPTIONS}
+                className="w-40"
+                onChange={(value) =>
+                  load(data.filter, value as DashboardRangeKey, 1)
+                }
               />
             </div>
           </div>
+
+          {selectionActive && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50/50 px-5 py-2.5">
+              <p className="text-[11px] font-semibold text-indigo-700">
+                {selectedCount} parcel{selectedCount === 1 ? "" : "s"} selected
+                — Print and Export use only the selected parcels.
+              </p>
+              <Button
+                size="sm"
+                variant="tertiary"
+                onClick={() => setSelectedIds([])}
+              >
+                <X className="h-3.5 w-3.5" />
+                Clear selection
+              </Button>
+            </div>
+          )}
+
           {data.bookings.length > 0 ? (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[820px] text-left text-sm">
+              <table className="w-full min-w-[860px] text-left text-sm">
                 <thead>
                   <tr className="bg-slate-50/80 text-[10px] uppercase tracking-[0.12em] text-slate-500">
+                    <th className="w-10 px-4 py-3">
+                      <Checkbox
+                        aria-label="Select all parcels on this page"
+                        isSelected={allSelected}
+                        isIndeterminate={someSelected}
+                        onChange={(isSelected) => togglePage(isSelected)}
+                      >
+                        <Checkbox.Content>
+                          <Checkbox.Control>
+                            <Checkbox.Indicator />
+                          </Checkbox.Control>
+                        </Checkbox.Content>
+                      </Checkbox>
+                    </th>
                     <th className="px-4 py-3 font-bold">Consignment</th>
                     <th className="px-4 py-3 font-bold">Invoice</th>
                     <th className="px-4 py-3 font-bold">Order</th>
@@ -189,71 +323,96 @@ export default function CourierBookingsView({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {data.bookings.map((row) => (
-                    <tr key={row.consignmentId || `${row.invoice}-${row.orderId ?? ""}-${row.createdAt}`} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-800">
-                        {row.consignmentId || "—"}
-                      </td>
-                      <td className="px-4 py-3 text-xs font-medium text-indigo-600">
-                        {row.invoice || "—"}
-                      </td>
-                      <td className="px-4 py-3 font-mono text-xs font-semibold">
-                        {row.orderId ? (
-                          <Link
-                            href={`/orders/${row.orderId}`}
-                            className="text-indigo-600 hover:underline"
-                          >
-                            #{row.orderId}
-                          </Link>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <p className="text-xs font-semibold text-slate-800">
-                          {row.recipientName}
-                        </p>
-                        <p className="text-[11px] text-slate-500">
-                          {row.recipientPhone}
-                        </p>
-                      </td>
-                      <td className="max-w-[200px] truncate px-4 py-3 text-xs text-slate-600" title={row.note || ""}>
-                        {row.note || "—"}
-                      </td>
-                      <td className="px-4 py-3">
-                        <Chip size="sm" variant="soft" color={stateColor(row.stateLabel)}>
-                          <Chip.Label>{row.stateLabel}</Chip.Label>
-                        </Chip>
-                        {row.webhookStatus && (
-                          <p className="mt-1 text-[10px] font-medium text-emerald-600">
-                            Webhook: {humanizeStatus(row.webhookStatus)}
-                          </p>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-right text-xs font-semibold text-slate-800 tabular-nums">
-                        {formatMoney(row.codAmount, data.currencySymbol)}
-                      </td>
-                      <td className="px-4 py-3 text-[11px] text-slate-500">
-                        {formatDate(row.createdAt)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex justify-end">
-                          <Button
-                            size="sm"
-                            variant="tertiary"
-                            onClick={() =>
-                              router.push(
-                                `/courier/tracking?mode=cid&q=${encodeURIComponent(row.consignmentId)}`,
-                              )
+                  {data.bookings.map((row) => {
+                    const key = rowKey(row);
+                    return (
+                      <tr key={key} className="hover:bg-slate-50">
+                        <td className="px-4 py-3">
+                          <Checkbox
+                            aria-label={`Select parcel ${key}`}
+                            isSelected={selectedSet.has(key)}
+                            onChange={(isSelected) =>
+                              toggleRow(key, isSelected)
                             }
                           >
-                            <Search className="h-3.5 w-3.5" />
-                            Track
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                            <Checkbox.Content>
+                              <Checkbox.Control>
+                                <Checkbox.Indicator />
+                              </Checkbox.Control>
+                            </Checkbox.Content>
+                          </Checkbox>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-800">
+                          {row.consignmentId || "—"}
+                        </td>
+                        <td className="px-4 py-3 text-xs font-medium text-indigo-600">
+                          {row.invoice || "—"}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs font-semibold">
+                          {row.orderId ? (
+                            <Link
+                              href={`/orders/${row.orderId}`}
+                              className="text-indigo-600 hover:underline"
+                            >
+                              #{row.orderId}
+                            </Link>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          <p className="text-xs font-semibold text-slate-800">
+                            {row.recipientName}
+                          </p>
+                          <p className="text-[11px] text-slate-500">
+                            {row.recipientPhone}
+                          </p>
+                        </td>
+                        <td
+                          className="max-w-[200px] truncate px-4 py-3 text-xs text-slate-600"
+                          title={row.note || ""}
+                        >
+                          {row.note || "—"}
+                        </td>
+                        <td className="px-4 py-3">
+                          <Chip
+                            size="sm"
+                            variant="soft"
+                            color={stateColor(row.stateLabel)}
+                          >
+                            <Chip.Label>{row.stateLabel}</Chip.Label>
+                          </Chip>
+                          {row.webhookStatus && (
+                            <p className="mt-1 text-[10px] font-medium text-emerald-600">
+                              Webhook: {humanizeStatus(row.webhookStatus)}
+                            </p>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-right text-xs font-semibold text-slate-800 tabular-nums">
+                          {formatMoney(row.codAmount, data.currencySymbol)}
+                        </td>
+                        <td className="px-4 py-3 text-[11px] text-slate-500">
+                          {formatDate(row.createdAt)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex justify-end">
+                            <Button
+                              size="sm"
+                              variant="tertiary"
+                              onClick={() =>
+                                router.push(
+                                  `/courier/tracking?mode=cid&q=${encodeURIComponent(row.consignmentId)}`,
+                                )
+                              }
+                            >
+                              <Search className="h-3.5 w-3.5" />
+                              Track
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -263,10 +422,12 @@ export default function CourierBookingsView({
                 <Truck className="h-5 w-5" />
               </div>
               <p className="mt-3 text-sm font-semibold text-slate-800">
-                  {isPending ? "Loading bookings…" : "No active bookings in this state"}
+                {isPending
+                  ? "Loading bookings…"
+                  : `No active bookings in ${RANGE_LABELS[range].toLowerCase()}`}
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                Book a new parcel or switch the state filter above.
+                Book a new parcel or widen the state and duration filters.
               </p>
             </div>
           )}
@@ -279,7 +440,7 @@ export default function CourierBookingsView({
               totalResults={data.totalResults}
               itemLabel="bookings"
               loading={isPending}
-              onPageChange={(page) => load(data.filter, page)}
+              onPageChange={(page) => load(data.filter, range, page)}
             />
           )}
         </div>
@@ -287,4 +448,3 @@ export default function CourierBookingsView({
     </div>
   );
 }
-

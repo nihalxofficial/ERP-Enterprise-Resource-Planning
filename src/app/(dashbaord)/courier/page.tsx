@@ -7,6 +7,7 @@ import { backendFetch } from "@/lib/core/server";
 import type {
   CourierBookingsPageData,
   CourierStateFilter,
+  DashboardRangeKey,
 } from "@/types";
 
 const VALID_FILTERS: CourierStateFilter[] = [
@@ -17,18 +18,36 @@ const VALID_FILTERS: CourierStateFilter[] = [
   "return_requests",
 ];
 
+const VALID_RANGES: DashboardRangeKey[] = [
+  "today",
+  "yesterday",
+  "7days",
+  "30days",
+  "6months",
+  "1year",
+  "all",
+];
+
 function normalizeCourierFilter(value?: string): CourierStateFilter {
   return VALID_FILTERS.includes(value as CourierStateFilter)
     ? (value as CourierStateFilter)
     : "all";
 }
 
+function normalizeCourierRange(value?: string): DashboardRangeKey {
+  return VALID_RANGES.includes(value as DashboardRangeKey)
+    ? (value as DashboardRangeKey)
+    : "all";
+}
+
 function getCourierBookingsData(
   filter: CourierStateFilter = "all",
   page = 1,
+  range: DashboardRangeKey = "all",
 ): Promise<CourierBookingsPageData> {
   const query = new URLSearchParams({
     filter,
+    range,
     page: String(page),
   });
   return backendFetch<CourierBookingsPageData>(`/courier?${query.toString()}`);
@@ -36,6 +55,7 @@ function getCourierBookingsData(
 
 type SearchParams = Promise<{
   state?: string | string[];
+  range?: string | string[];
   page?: string | string[];
 }>;
 
@@ -48,8 +68,10 @@ async function CourierContent({
   await requirePermission("viewCourier");
   const params = await searchParams;
   const rawState = Array.isArray(params.state) ? params.state[0] : params.state;
+  const rawRange = Array.isArray(params.range) ? params.range[0] : params.range;
   const rawPage = Array.isArray(params.page) ? params.page[0] : params.page;
   const filter = normalizeCourierFilter(rawState);
+  const range = normalizeCourierRange(rawRange);
   const pageNum = Number(rawPage);
   const page = Number.isFinite(pageNum) && pageNum > 0 ? Math.floor(pageNum) : 1;
 
@@ -57,7 +79,7 @@ async function CourierContent({
   let errorMessage = "";
 
   try {
-    data = await getCourierBookingsData(filter, page);
+    data = await getCourierBookingsData(filter, page, range);
   } catch (error) {
     errorMessage =
       error instanceof Error
@@ -85,7 +107,7 @@ async function CourierContent({
         returns and COD shown here are shared (employees only see parcels linked
         to their permitted store).
       </p>
-      <CourierBookingsView key={`${filter}|${page}`} initialData={data} />
+      <CourierBookingsView key={`${filter}|${range}|${page}`} initialData={data} />
     </div>
   );
 }

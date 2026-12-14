@@ -162,6 +162,7 @@ export interface CourierBookingsPageData {
   states: SteadfastParcelStates;
   bookings: CourierBookingRow[];
   filter: CourierStateFilter;
+  range: DashboardRangeKey;
   page: number;
   totalPages: number;
   totalResults: number;

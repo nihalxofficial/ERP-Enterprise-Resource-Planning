@@ -321,17 +321,37 @@ export async function exportExpensesCsv(): Promise<string> {
   return summary + table;
 }
 
-export async function exportCourierBookingsCsv(filter: string): Promise<string> {
+export async function exportCourierBookingsCsv(
+  filter: string,
+  range = "all",
+  consignmentIds?: string[],
+): Promise<string> {
   const rows: unknown[][] = [];
+  const idSet =
+    consignmentIds && consignmentIds.length > 0
+      ? new Set(consignmentIds)
+      : null;
   let page = 1;
   let totalPages = 1;
   do {
-    const query = new URLSearchParams({ filter, page: String(page) });
+    const query = new URLSearchParams({
+      filter,
+      range,
+      page: String(page),
+    });
     const data = await backendFetch<import("@/types").CourierBookingsPageData>(
       `/courier?${query.toString()}`,
     );
     totalPages = data.totalPages;
     for (const booking of data.bookings) {
+      if (
+        idSet &&
+        !idSet.has(booking.consignmentId) &&
+        !idSet.has(booking.trackingCode) &&
+        !idSet.has(booking.invoice)
+      ) {
+        continue;
+      }
       rows.push([
         booking.consignmentId,
         booking.invoice,

@@ -11,6 +11,7 @@ import { getAppSettings } from "@/lib/settings/app-settings";
 import { labelStoreFromSettings, type CourierLabelStore } from "@/lib/courier-labels";
 import type {
   BookOrderResult,
+  DashboardRangeKey,
   ScanResult,
   SteadfastTrackingResult,
   SteadfastCreateOrderInput,
@@ -148,21 +149,42 @@ export async function loadReturnRequestDetail(
 
 // Every parcel matching the courier page filter (all pages), plus store
 // info from Settings > General, for label printing.
-export async function loadCourierLabels(filter: CourierStateFilter): Promise<{
+export async function loadCourierLabels(
+  filter: CourierStateFilter,
+  range: DashboardRangeKey = "all",
+  consignmentIds?: string[],
+): Promise<{
   bookings: CourierBookingRow[];
   totalResults: number;
   currencySymbol: string;
   warnings: string[];
   store: CourierLabelStore;
 }> {
+  const query = new URLSearchParams({
+    filter,
+    range,
+  });
   const [data, settings] = await Promise.all([
     backendFetch<{
       bookings: CourierBookingRow[];
       totalResults: number;
       currencySymbol: string;
       warnings: string[];
-    }>(`/courier/labels?filter=${encodeURIComponent(filter)}`),
+    }>(`/courier/labels?${query.toString()}`),
     getAppSettings(),
   ]);
-  return { ...data, store: labelStoreFromSettings(settings) };
+  const bookings = consignmentIds?.length
+    ? data.bookings.filter(
+        (booking) =>
+          consignmentIds.includes(booking.consignmentId) ||
+          consignmentIds.includes(booking.trackingCode) ||
+          consignmentIds.includes(booking.invoice),
+      )
+    : data.bookings;
+  return {
+    ...data,
+    bookings,
+    totalResults: bookings.length,
+    store: labelStoreFromSettings(settings),
+  };
 }
