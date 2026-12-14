@@ -1,3 +1,4 @@
+process.env.NODE_ENV = "production";
 const { createServer } = require("node:http");
 const next = require("next");
 
