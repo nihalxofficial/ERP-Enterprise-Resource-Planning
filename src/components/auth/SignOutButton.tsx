@@ -10,8 +10,10 @@ import { getErrorMessage } from "@/lib/core/errors";
 
 export default function SignOutButton({
   variant = "text",
+  size = "md",
 }: {
   variant?: "text" | "icon" | "solid";
+  size?: "sm" | "md" | "lg";
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -61,7 +63,12 @@ export default function SignOutButton({
   }
 
   return (
-    <Button variant="dangerSoft" disabled={loading} onClick={signOut}>
+    <Button
+      variant="dangerSoft"
+      size={size}
+      disabled={loading}
+      onClick={signOut}
+    >
       <LogOut />
       {loading ? "Signing out…" : "Sign out"}
     </Button>

@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Avatar, SearchField } from "@heroui/react";
 import { ChevronRight, Menu } from "lucide-react";
-import erpLogo from "@/assets/erp-logo.png";
 import SignOutButton from "@/components/auth/SignOutButton";
 import Button from "@/components/ui/Button";
 import NotificationBell from "@/components/dashboard/NotificationBell";
@@ -49,7 +47,7 @@ const TOP_LEVEL_PAGES: Array<SearchPageItem & { permission?: string }> = [
   { label: "Settings", section: "System", href: "/settings" },
 ];
 
-export default function Navbar({ onMenuClick, user, permissions, wooStores = [], wooStoreId = null, appName = "Commerce ERP" }: NavbarProps) {
+export default function Navbar({ onMenuClick, user, permissions, wooStores = [], wooStoreId = null }: NavbarProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -141,8 +139,8 @@ export default function Navbar({ onMenuClick, user, permissions, wooStores = [],
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 shadow-[0_12px_30px_-28px_rgba(15,23,42,0.45)] backdrop-blur-xl">
-      <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="flex h-16 items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
           <div className="shrink-0 lg:hidden">
             <Button
               isIconOnly
@@ -154,23 +152,14 @@ export default function Navbar({ onMenuClick, user, permissions, wooStores = [],
             </Button>
           </div>
 
-          <Image
-            src={erpLogo}
-            alt={appName}
-            width={28}
-            height={28}
-            className="h-7 w-7 shrink-0 rounded-lg object-contain lg:hidden"
-            priority
-          />
-
-          <div className="min-w-0">
-            <div className="hidden items-center gap-1.5 text-[11px] font-medium text-slate-500 sm:flex">
-              <span className="text-slate-400">ERP</span>
-              <ChevronRight className="h-3 w-3 text-slate-300" />
-              <span className="text-indigo-600">Dashboard</span>
+          <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 items-center gap-1 text-[11px] font-medium leading-tight text-slate-500 sm:gap-1.5">
+              <span className="shrink-0 text-slate-400">ERP</span>
+              <ChevronRight className="h-3 w-3 shrink-0 text-slate-300" />
+              <span className="truncate text-indigo-600">Dashboard</span>
             </div>
-            <div className="mt-0.5 flex items-center gap-2">
-              <h1 className="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+            <div className="mt-0.5 flex min-w-0 items-center gap-2">
+              <h1 className="truncate whitespace-nowrap text-[13px] font-bold tracking-tight text-slate-900 sm:text-lg">
                 Dashboard
               </h1>
               <span className="hidden h-1 w-1 rounded-full bg-slate-300 sm:block" />
@@ -181,7 +170,7 @@ export default function Navbar({ onMenuClick, user, permissions, wooStores = [],
           </div>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <div ref={containerRef} className="relative hidden md:block">
             <SearchField
               aria-label="Search dashboard pages"

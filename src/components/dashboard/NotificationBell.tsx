@@ -154,7 +154,7 @@ export default function NotificationBell({
         aria-label="Notifications"
         onClick={toggle}
       >
-        <Bell />
+        <Bell style={{ width: 18, height: 18 }} />
         {unread > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">
             {unread > 99 ? "99+" : unread}

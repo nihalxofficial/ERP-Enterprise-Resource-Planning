@@ -56,7 +56,7 @@ export default function WooStoreSelect({
           label: option.name,
         }))}
         onChange={change}
-        className="w-[120px] sm:w-[160px]"
+        className="w-[96px] sm:w-[160px]"
         hideLabel
       />
     </div>

@@ -332,27 +332,30 @@ const HomePage = async () => {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
+            aria-label={appName}
+            className="flex min-w-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
           >
             <Image
               src={erpLogo}
-                alt={appName}
-              width={36}
-              height={36}
-              className="h-9 w-9 rounded-xl object-contain"
+              alt={appName}
+              width={32}
+              height={32}
+              className="h-8 w-8 shrink-0 rounded-lg object-contain"
               priority
             />
-            <span>
-              <span className="block text-sm font-bold tracking-tight text-slate-900">
+            <span className="hidden min-w-0 sm:block">
+              <span className="block truncate text-[15px] font-semibold leading-tight tracking-tight text-slate-900">
                 {appName}
               </span>
-              <span className="block text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                Operations Suite
-              </span>
+              {slogan && (
+                <span className="block truncate text-[11px] font-normal leading-tight text-slate-500">
+                  {slogan}
+                </span>
+              )}
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-7 text-[12px] font-semibold text-slate-600 md:flex">
+          <nav className="hidden shrink-0 items-center gap-7 text-[12px] font-semibold text-slate-600 md:flex">
             <a href="#features" className="hover:text-indigo-600">
               Features
             </a>
@@ -364,15 +367,15 @@ const HomePage = async () => {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {user ? (
               <div className="flex items-center gap-2">
-                <Button variant="primary" href="/dashboard">
+                <Button variant="primary" size="sm" href="/dashboard">
                   <LayoutDashboard />
                   <span className="hidden sm:inline">Open dashboard</span>
                   <span className="sm:hidden">Dashboard</span>
                 </Button>
-                <SignOutButton />
+                <SignOutButton size="sm" />
               </div>
             ) : (
               <>
