@@ -95,7 +95,7 @@ async function labelHtml(
     <div class="store">${escapeHtml(store.name)}${store.slogan ? `<small>${escapeHtml(store.slogan)}</small>` : ""}</div>
     <div class="merchant">${store.phone ? `Phone: ${escapeHtml(store.phone)}<br>` : ""}${store.address ? escapeHtml(store.address) : ""}</div>
   </header>
-  <div class="barcode">${code128Svg(barcodeValue)}<div class="barcode-text">${escapeHtml(barcodeValue)}</div></div>
+  <div class="barcode">${code128Svg(barcodeValue, 30)}<div class="barcode-text">${escapeHtml(barcodeValue)}</div></div>
   <div class="main">
     <div class="qr">${qr}</div>
     <table>
@@ -104,7 +104,6 @@ async function labelHtml(
       ${row("TRACKING", booking.trackingCode)}
       ${row("ORDER", booking.orderId ? `#${booking.orderId}` : "")}
       ${row("DELIVERY", "Home")}
-      ${row("STATUS", booking.stateLabel)}
     </table>
   </div>
   <table class="customer">
@@ -114,7 +113,7 @@ async function labelHtml(
     ${row("NOTE", booking.note ?? "")}
   </table>
   <div class="cod"><span>${booking.codAmount > 0 ? "CASH ON DELIVERY" : "PAID / NO COD"}</span><strong>${cod}</strong></div>
-  <footer>Printed: ${escapeHtml(printedAt)}<span>steadfast.com.bd</span></footer>
+  <footer>Printed: ${escapeHtml(printedAt)}<span>${escapeHtml(store.name)}</span></footer>
 </section>`;
 }
 
@@ -139,26 +138,34 @@ export async function printCourierLabels(
     throw new Error("Popup blocked. Allow popups to print labels.");
   }
   printWindow.document.write(`<!doctype html><html><head><title>Courier Labels (${bookings.length})</title><style>
-    @page { size: 100mm 150mm; margin: 4mm; }
+    @page { size: 3in 3in; margin: 2mm; }
     * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
     body { margin: 0; color: #111; }
-    .label { width: 92mm; height: 142mm; page-break-after: always; break-after: page; padding: 3mm; border: 1px solid #ddd; display: flex; flex-direction: column; }
+    .label { width: 72.2mm; height: 72.2mm; page-break-after: always; break-after: page; padding: 1.4mm; border: 1px solid #ccc; display: flex; flex-direction: column; overflow: hidden; }
     .label:last-child { page-break-after: auto; break-after: auto; }
-    header { display: flex; justify-content: space-between; gap: 4mm; border-bottom: 2px solid #111; padding-bottom: 2mm; }
-    .store { font-size: 17px; font-weight: 800; } .store small { display: block; font-size: 10px; font-weight: 600; color: #444; }
-    .merchant { font-size: 10px; text-align: right; color: #333; }
-    .barcode { margin: 3mm 0 1mm; } .barcode-text { text-align: center; font-size: 13px; letter-spacing: 3px; font-weight: 700; }
-    .main { display: flex; gap: 4mm; align-items: flex-start; margin-top: 2mm; }
-    .qr svg { width: 26mm; height: 26mm; }
-    table { border-collapse: collapse; font-size: 12px; } td { padding: 1mm 2mm 1mm 0; vertical-align: top; }
-    .k { font-size: 10px; font-weight: 700; color: #555; letter-spacing: .5px; white-space: nowrap; }
-    .v { font-weight: 600; } .b { font-weight: 800; font-size: 14px; }
-    .customer { margin-top: 3mm; border-top: 1px solid #ccc; width: 100%; }
-    .customer .v { font-size: 14px; }
-    .cod { margin-top: auto; border: 2px solid #111; display: flex; justify-content: space-between; align-items: center; padding: 3mm; }
-    .cod span { font-size: 12px; font-weight: 700; letter-spacing: 1px; } .cod strong { font-size: 24px; }
-    footer { display: flex; justify-content: space-between; font-size: 10px; color: #555; margin-top: 2mm; }
-    @media screen { body { background: #eee; } .label { background: #fff; margin: 8mm auto; } }
+    header { display: flex; justify-content: space-between; gap: 2mm; border-bottom: 1.2px solid #111; padding-bottom: 0.8mm; }
+    .store { font-size: 13px; font-weight: 800; line-height: 1.05; }
+    .store small { display: block; font-size: 7px; font-weight: 600; color: #444; letter-spacing: .2px; }
+    .merchant { font-size: 7px; text-align: right; color: #333; line-height: 1.15; max-width: 34mm; overflow: hidden; }
+    .barcode { margin: 1.4mm 0 0.4mm; }
+    .barcode-text { text-align: center; font-size: 9px; letter-spacing: 1.5px; font-weight: 700; margin-top: .3mm; }
+    .main { display: flex; gap: 2mm; align-items: flex-start; margin-top: 0.8mm; }
+    .qr svg { width: 15.5mm; height: 15.5mm; }
+    table { border-collapse: collapse; font-size: 8.5px; }
+    td { padding: 0.35mm 1mm 0.35mm 0; vertical-align: top; line-height: 1.15; }
+    .k { font-size: 7px; font-weight: 700; color: #555; letter-spacing: .2px; white-space: nowrap; }
+    .v { font-weight: 600; }
+    .b { font-weight: 800; font-size: 9.5px; }
+    .customer { margin-top: 1.2mm; border-top: 0.8px solid #ccc; width: 100%; table-layout: fixed; }
+    .customer .k { width: 13mm; }
+    .customer td { padding: 0.25mm 1mm 0.25mm 0; }
+    .customer .v { font-size: 8px; }
+    .cod { margin-top: auto; border: 1.2px solid #111; display: flex; justify-content: space-between; align-items: center; padding: 1mm 2mm; }
+    .cod span { font-size: 7px; font-weight: 700; letter-spacing: .4px; }
+    .cod strong { font-size: 15px; }
+    footer { display: flex; justify-content: space-between; gap: 2mm; font-size: 6.5px; color: #555; margin-top: 0.9mm; }
+    footer span { font-weight: 700; color: #333; }
+    @media screen { body { background: #eee; } .label { background: #fff; margin: 6mm auto; } }
   </style></head><body>${labels.join("")}<script>window.onload=()=>window.print()<\/script></body></html>`);
   printWindow.document.close();
 }
