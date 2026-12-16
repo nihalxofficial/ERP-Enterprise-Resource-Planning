@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Card, Chip, Input, Label, TextField } from "@heroui/react";
+import { Card, Chip } from "@heroui/react";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -10,24 +8,10 @@ import {
   CheckCircle2,
   Layers,
   PackageCheck,
-  Pencil,
-  Plus,
-  Trash2,
   Wallet,
   XCircle,
 } from "lucide-react";
-import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
-import DeleteDialog from "@/components/ui/DeleteDialog";
-import ProductEditDialog from "@/components/products/ProductEditDialog";
-import ProductVariationDialog from "@/components/products/ProductVariationDialog";
-import {
-  deleteProductVariation,
-  loadProductDetail,
-  updateProductStock,
-  updateProductVariationStock,
-} from "@/lib/action/products";
-import { getErrorMessage } from "@/lib/core/errors";
 import { formatMoney, stripHtml } from "@/lib/format";
 import type { ProductDetail, WooProductVariation } from "@/types";
 
@@ -78,6 +62,17 @@ function formatDate(value: string): string {
   });
 }
 
+function InfoRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-start justify-between gap-3 border-b border-slate-100 py-2 last:border-0">
+      <span className="text-[11px] text-slate-500">{label}</span>
+      <span className="text-right text-xs font-semibold text-slate-800">
+        {value || "—"}
+      </span>
+    </div>
+  );
+}
+
 export default function ProductDetailView({
   initialData,
   currencySymbol,
@@ -85,20 +80,8 @@ export default function ProductDetailView({
   initialData: ProductDetail;
   currencySymbol: string;
 }) {
-  const router = useRouter();
-  const [product, setProduct] = useState(initialData);
-  const [quantity, setQuantity] = useState("1");
-  const [savingId, setSavingId] = useState<number | null>(null);
-  const [error, setError] = useState("");
-  const [editOpen, setEditOpen] = useState(false);
-  const [variationDialog, setVariationDialog] = useState<{
-    variation: WooProductVariation | null;
-  } | null>(null);
-  const [variationToDelete, setVariationToDelete] =
-    useState<WooProductVariation | null>(null);
-  const [deletingVariation, setDeletingVariation] = useState(false);
-
-const threshold = product.lowStockAmount ?? 2;
+  const product = initialData;
+  const threshold = product.lowStockAmount ?? 2;
   const isVariable = product.type === "variable" && product.variations.length > 0;
   const trackedVariations = product.variations.filter(
     (variation) => variation.stock_quantity !== null,
@@ -140,7 +123,6 @@ const threshold = product.lowStockAmount ?? 2;
   const hasStockData = isVariable
     ? trackedVariations.length > 0
     : product.manageStock || product.stockQuantity !== null;
-  const parentStockDisabled = product.type === "variable";
 
   const minVariationPrice =
     variationPrices.length > 0 ? Math.min(...variationPrices) : 0;
@@ -216,72 +198,6 @@ const threshold = product.lowStockAmount ?? 2;
     },
   ];
 
-  const refresh = async () => {
-    try {
-      setProduct(await loadProductDetail(product.id));
-      router.refresh();
-    } catch {
-      // Keep the current view if refresh fails.
-    }
-  };
-
-  const adjust = async (direction: "in" | "out", variationId?: number) => {
-    const qty = Number(quantity);
-    if (!Number.isInteger(qty) || qty <= 0) {
-      setError("Quantity must be a whole number greater than zero.");
-      return;
-    }
-
-    setSavingId(variationId ?? product.id);
-    setError("");
-
-    try {
-      if (variationId) {
-        await updateProductVariationStock(product.id, variationId, {
-          direction,
-          quantity: qty,
-        });
-      } else {
-        await updateProductStock(product.id, { direction, quantity: qty });
-      }
-
-      await refresh();
-      toast.success("Stock updated.");
-    } catch (requestError) {
-      const message = getErrorMessage(
-        requestError,
-        "Stock could not be updated.",
-      );
-      setError(message);
-      toast.error(message);
-    } finally {
-      setSavingId(null);
-    }
-  };
-
-  const deleteVariation = async () => {
-    if (!variationToDelete) return;
-
-    setDeletingVariation(true);
-    setError("");
-
-    try {
-      await deleteProductVariation(product.id, variationToDelete.id);
-      setVariationToDelete(null);
-      await refresh();
-      toast.success("Variation deleted.");
-    } catch (requestError) {
-      const message = getErrorMessage(
-        requestError,
-        "Variation could not be deleted.",
-      );
-      setError(message);
-      toast.error(message);
-    } finally {
-      setDeletingVariation(false);
-    }
-  };
-
   return (
     <div className="mx-auto max-w-7xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -289,10 +205,9 @@ const threshold = product.lowStockAmount ?? 2;
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to inventory
         </Button>
-        <Button variant="primary" size="md" onClick={() => setEditOpen(true)}>
-          <Pencil className="h-3.5 w-3.5" />
-          Edit product
-        </Button>
+        <span className="text-[11px] text-slate-500">
+          Read-only view from WooCommerce
+        </span>
       </div>
 
       <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card sm:p-6">
@@ -371,58 +286,72 @@ const threshold = product.lowStockAmount ?? 2;
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card lg:col-span-2">
-          <h2 className="text-sm font-bold text-slate-900">Stock adjustment</h2>
-          <div className="mt-3 flex flex-wrap items-end gap-2">
-            <TextField name="quantity" type="number" value={quantity} onChange={setQuantity}>
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Quantity
-              </Label>
-              <Input className="w-28" min={1} />
-            </TextField>
-            <Button
-              variant="secondary"
-              onClick={() => adjust("in")}
-              isPending={savingId === product.id}
-              disabled={parentStockDisabled}
-            >
-              Stock in
-            </Button>
-            <Button
-              variant="dangerSoft"
-              onClick={() => adjust("out")}
-              isPending={savingId === product.id}
-              disabled={parentStockDisabled}
-            >
-              Stock out
-            </Button>
+          <h2 className="text-sm font-bold text-slate-900">Pricing & stock</h2>
+          <div className="mt-2">
+            <InfoRow
+              label="Regular price"
+              value={formatMoney(product.regularPrice, currencySymbol)}
+            />
+            <InfoRow
+              label="Sale price"
+              value={
+                product.salePrice > 0
+                  ? formatMoney(product.salePrice, currencySymbol)
+                  : "—"
+              }
+            />
+            <InfoRow
+              label="Current price"
+              value={formatMoney(product.price, currencySymbol)}
+            />
+            <InfoRow label="Stock status" value={product.stockStatus || "—"} />
+            <InfoRow
+              label="Manage stock"
+              value={product.manageStock ? "Yes" : "No"}
+            />
+            <InfoRow
+              label="Stock quantity"
+              value={
+                isVariable
+                  ? hasStockData
+                    ? calculatedStock.toLocaleString("en-US")
+                    : "—"
+                  : product.stockQuantity === null
+                    ? "—"
+                    : product.stockQuantity.toLocaleString("en-US")
+              }
+            />
+            <InfoRow
+              label="Low stock threshold"
+              value={
+                product.lowStockAmount === null
+                  ? "—"
+                  : `${product.lowStockAmount} units`
+              }
+            />
+            <InfoRow
+              label="Stock value"
+              value={hasStockData ? formatMoney(stockValue, currencySymbol) : "—"}
+            />
+            <InfoRow label="Product type" value={product.type} />
+            <InfoRow label="SKU" value={product.sku} />
+            <InfoRow label="Created" value={formatDate(product.dateCreated)} />
           </div>
-          {parentStockDisabled && (
-            <p className="mt-2 text-[11px] text-slate-500">
-              Parent stock is not managed. Adjust each variation below.
-            </p>
-          )}
-          {!product.manageStock && product.type !== "variable" && (
-            <p className="mt-2 text-[11px] text-slate-500">
-              Stock tracking will be enabled on the first adjustment.
-            </p>
-          )}
-          {error && (
-            <p className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] text-rose-700">
-              {error}
-            </p>
-          )}
         </div>
 
         <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
           <h2 className="text-sm font-bold text-slate-900">Attributes</h2>
           <div className="mt-3 space-y-1.5">
-            {product.attributes.length > 0 ? (
-              product.attributes.map((attribute) => (
+            {product.attributeOptions.length > 0 ? (
+              product.attributeOptions.map((attribute) => (
                 <p
-                  key={attribute}
+                  key={attribute.name}
                   className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600"
                 >
-                  {attribute}
+                  <span className="font-semibold text-slate-800">
+                    {attribute.name}:
+                  </span>{" "}
+                  {attribute.options.join(", ")}
                 </p>
               ))
             ) : (
@@ -436,25 +365,20 @@ const threshold = product.lowStockAmount ?? 2;
         <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
             <h2 className="text-sm font-bold text-slate-900">Variations</h2>
-            <Button
-              size="sm"
-              variant="primary"
-              onClick={() => setVariationDialog({ variation: null })}
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Add variation
-            </Button>
+            <span className="text-[11px] text-slate-500">
+              {product.variations.length} total
+            </span>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-sm">
+            <table className="w-full min-w-[720px] text-left text-sm">
               <thead>
                 <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
                   <th className="px-4 py-3 font-bold">Variation</th>
                   <th className="px-4 py-3 font-bold">SKU</th>
+                  <th className="px-4 py-3 text-right font-bold">Regular</th>
+                  <th className="px-4 py-3 text-right font-bold">Sale</th>
                   <th className="px-4 py-3 text-right font-bold">Price</th>
                   <th className="px-4 py-3 font-bold">Stock</th>
-                  <th className="px-4 py-3 text-right font-bold">Adjust</th>
-                  <th className="px-4 py-3 text-right font-bold">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -464,7 +388,7 @@ const threshold = product.lowStockAmount ?? 2;
                       colSpan={6}
                       className="px-4 py-8 text-center text-xs text-slate-500"
                     >
-                      No variations yet. Click <span className="font-semibold">Add variation</span> to create one.
+                      No variations in WooCommerce.
                     </td>
                   </tr>
                 ) : null}
@@ -493,6 +417,16 @@ const threshold = product.lowStockAmount ?? 2;
                         {ownVariationSku(variation.sku, product.sku) || "—"}
                       </td>
                       <td className="px-4 py-3 text-right text-xs text-slate-700 tabular-nums">
+                        {Number(variation.regular_price) > 0
+                          ? formatMoney(Number(variation.regular_price), currencySymbol)
+                          : "—"}
+                      </td>
+                      <td className="px-4 py-3 text-right text-xs text-slate-700 tabular-nums">
+                        {Number(variation.sale_price) > 0
+                          ? formatMoney(Number(variation.sale_price), currencySymbol)
+                          : "—"}
+                      </td>
+                      <td className="px-4 py-3 text-right text-xs text-slate-700 tabular-nums">
                         {formatMoney(Number(variation.price) || 0, currencySymbol)}
                       </td>
                       <td className="px-4 py-3">
@@ -500,55 +434,21 @@ const threshold = product.lowStockAmount ?? 2;
                           <Chip.Label>{stock.label}</Chip.Label>
                         </Chip>
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="flex justify-end gap-1">
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            isPending={savingId === variation.id}
-                            onClick={() => adjust("in", variation.id)}
-                          >
-                            In
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="dangerSoft"
-                            isPending={savingId === variation.id}
-                            disabled={(variation.stock_quantity ?? 0) <= 0}
-                            onClick={() => adjust("out", variation.id)}
-                          >
-                            Out
-                          </Button>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex justify-end gap-1">
-                          <Button
-                            isIconOnly
-                            variant="tertiary"
-                            aria-label="Edit variation"
-                            onClick={() =>
-                              setVariationDialog({ variation })
-                            }
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            isIconOnly
-                            variant="dangerSoft"
-                            aria-label="Delete variation"
-                            onClick={() => setVariationToDelete(variation)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {product.shortDescription && (
+        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
+          <h2 className="text-sm font-bold text-slate-900">Short description</h2>
+          <p className="mt-2 whitespace-pre-line text-[12px] leading-relaxed text-slate-600">
+            {stripHtml(product.shortDescription)}
+          </p>
         </div>
       )}
 
@@ -561,56 +461,23 @@ const threshold = product.lowStockAmount ?? 2;
         </div>
       )}
 
-      {variationDialog && (
-        <ProductVariationDialog
-          key={variationDialog.variation?.id ?? "new"}
-          open
-          product={product}
-          variation={variationDialog.variation}
-          defaultPrice={String(
-            product.variations[0]?.regular_price ||
-              product.variations[0]?.price ||
-              (product.regularPrice > 0 ? product.regularPrice : "") ||
-              (product.price > 0 ? product.price : "") ||
-              "",
-          )}
-          defaultSalePrice={
-            product.salePrice > 0 ? String(product.salePrice) : ""
-          }
-          onClose={() => setVariationDialog(null)}
-          onSaved={() => {
-            setVariationDialog(null);
-            refresh();
-          }}
-        />
+      {product.images.length > 1 && (
+        <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
+          <h2 className="text-sm font-bold text-slate-900">
+            Gallery ({product.images.length})
+          </h2>
+          <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+            {product.images.map((src, index) => (
+              <img
+                key={`${src}-${index}`}
+                src={src}
+                alt={`${product.name} image ${index + 1}`}
+                className="aspect-square w-full rounded-lg border border-slate-200 object-cover"
+              />
+            ))}
+          </div>
+        </div>
       )}
-
-      <DeleteDialog
-        open={variationToDelete !== null}
-        title="Delete variation?"
-        description="This permanently removes the variation from WooCommerce. Order history is not changed."
-        confirmLabel="Delete variation"
-        busy={deletingVariation}
-        onClose={() => setVariationToDelete(null)}
-        onConfirm={deleteVariation}
-      />
-
-      <ProductEditDialog
-        key={
-          editOpen
-            ? `edit-${product.id}-${product.name}-${product.price}-${product.stockQuantity}`
-            : "edit-closed"
-        }
-        open={editOpen}
-        product={product}
-        loading={false}
-        onVariationsChanged={refresh}
-        onClose={() => setEditOpen(false)}
-        onSaved={() => {
-          setEditOpen(false);
-          refresh();
-        }}
-      />
     </div>
   );
 }

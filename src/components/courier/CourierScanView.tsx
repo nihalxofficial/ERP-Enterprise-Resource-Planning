@@ -7,8 +7,6 @@ import { Chip, Input, Label, Modal, SearchField, TextField } from "@heroui/react
 import { ArrowLeft, Camera, PackageCheck, ScanBarcode } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
-import ExportCsvButton from "@/components/ui/ExportCsvButton";
-import { exportScanHistoryCsv } from "@/lib/action/exports";
 import FilterSelect from "@/components/ui/FilterSelect";
 import TablePagination from "@/components/ui/TablePagination";
 import { scanParcel } from "@/lib/action/courier";

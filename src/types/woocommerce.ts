@@ -189,25 +189,14 @@ export interface ProductCategoryUpdateInput {
 
 export interface ProductDetail extends ProductListItem {
   description: string;
+  shortDescription: string;
+  images: string[];
   regularPrice: number;
   salePrice: number;
   categories: string[];
   categoryIds: number[];
   attributeOptions: Array<{ name: string; options: string[] }>;
   variations: WooProductVariation[];
-}
-
-export interface ProductVariationInput {
-  attributes?: WooProductVariationAttribute[];
-  sku?: string;
-  status?: WooProductStatus;
-  regularPrice?: string;
-  salePrice?: string;
-  manageStock?: boolean;
-  stockQuantity?: number;
-  lowStockAmount?: number;
-  imageUrl?: string;
-  imageId?: number | null;
 }
 
 export interface ProductStats {
@@ -227,59 +216,6 @@ export interface ProductsPageData {
   stats: ProductStats;
   currencySymbol: string;
   warnings: string[];
-}
-
-interface ProductVariantCreateInput {
-  attributes: WooProductVariationAttribute[];
-  sku?: string;
-  regularPrice?: string;
-  salePrice?: string;
-  manageStock?: boolean;
-  stockQuantity: number;
-  lowStockAmount?: number;
-  imageUrl?: string;
-  imageId?: number | null;
-}
-
-export interface ProductCreateInput {
-  name: string;
-  sku?: string;
-  type: "simple" | "variable";
-  status: WooProductStatus;
-  regularPrice?: string;
-  salePrice?: string;
-  manageStock: boolean;
-  stockQuantity?: number;
-  lowStockAmount?: number;
-  description?: string;
-  imageUrl?: string;
-  imageId?: number | null;
-  categoryIds?: number[];
-  attributes?: WooProductAttribute[];
-  variants?: ProductVariantCreateInput[];
-}
-
-export interface ProductUpdateInput {
-  name?: string;
-  sku?: string;
-  type?: "simple" | "variable";
-  status?: WooProductStatus;
-  regularPrice?: string;
-  salePrice?: string;
-  manageStock?: boolean;
-  stockQuantity?: number;
-  lowStockAmount?: number;
-  description?: string;
-  imageUrl?: string;
-  imageId?: number | null;
-  categoryIds?: number[];
-  attributes?: WooProductAttribute[];
-}
-
-export interface ProductBulkStockInput {
-  ids: number[];
-  action: "set" | "add" | "remove";
-  quantity: number;
 }
 
 export type CustomerFilterKey = "all" | "repeat" | "cancelled" | "single";
@@ -378,38 +314,6 @@ export interface CustomerInsights {
   topProducts: Array<{ name: string; quantity: number; revenue: number }>;
 }
 
-export interface ProductBulkStatusResult {
-  updated: number[];
-  failed: Array<{ id: number; error: string }>;
-}
-
-export interface ProductStockAdjustmentInput {
-  direction: "in" | "out";
-  quantity: number;
-  variationId?: number;
-}
-
-export interface ProductCreateResult {
-  product: WooProduct;
-  variationsCreated: number;
-  warnings: string[];
-}
-
-export interface ReturnRestockRow {
-  orderId: number;
-  orderNumber: string;
-  customerName: string;
-  status: string;
-  dateCreated: string;
-  items: Array<{
-    productId: number;
-    variationId?: number;
-    name: string;
-    quantity: number;
-  }>;
-  totalUnits: number;
-}
-
 export interface WooOrderNote {
   id: number;
   note: string;
@@ -447,6 +351,7 @@ interface OrderLineItemView {
   id: number;
   name: string;
   sku: string;
+  size: string;
   quantity: number;
   price: number;
   subtotal: number;
@@ -495,6 +400,7 @@ export interface OrderDetail {
   customerNote: string;
   productName: string;
   invoice: string;
+  size: string;
   courier: {
     consignmentId: string;
     trackingCode: string;

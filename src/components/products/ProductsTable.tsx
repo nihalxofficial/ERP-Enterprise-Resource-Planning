@@ -1,14 +1,6 @@
 "use client";
 
-import { Checkbox } from "@heroui/react";
-import {
-  ArrowUpDown,
-  Boxes,
-  Eye,
-  Pencil,
-  PackageSearch,
-  Trash2,
-} from "lucide-react";
+import { Boxes, Eye, PackageSearch } from "lucide-react";
 import Button from "@/components/ui/Button";
 import TablePagination from "@/components/ui/TablePagination";
 import { formatMoney } from "@/lib/format";
@@ -61,14 +53,8 @@ interface ProductsTableProps {
   perPage: number;
   totalPages: number;
   totalResults: number;
-  selectedIds: number[];
-  onSelectionChange: (ids: number[]) => void;
   onPageChange: (page: number) => void;
   onView: (id: number) => void;
-  onEdit: (id: number) => void;
-  onStock: (id: number) => void;
-  onDelete: (id: number) => void;
-  canEdit?: boolean;
 }
 
 export default function ProductsTable({
@@ -79,51 +65,16 @@ export default function ProductsTable({
   perPage,
   totalPages,
   totalResults,
-  selectedIds,
-  onSelectionChange,
   onPageChange,
   onView,
-  onEdit,
-  onStock,
-  onDelete,
-  canEdit = true,
 }: ProductsTableProps) {
-  const allSelected =
-    products.length > 0 &&
-    products.every((product) => selectedIds.includes(product.id));
-
-  const toggleOne = (id: number, checked: boolean) => {
-    onSelectionChange(
-      checked ? [...selectedIds, id] : selectedIds.filter((item) => item !== id),
-    );
-  };
-
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
       {products.length > 0 ? (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-left text-sm">
+          <table className="w-full min-w-[820px] text-left text-sm">
             <thead>
               <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
-                <th className="w-10 px-4 py-3">
-                  <Checkbox
-                    aria-label="Select all products on this page"
-                    isSelected={allSelected}
-                    onChange={(isSelected) =>
-                      onSelectionChange(
-                        isSelected
-                          ? products.map((product) => product.id)
-                          : [],
-                      )
-                    }
-                  >
-                    <Checkbox.Content>
-                      <Checkbox.Control>
-                        <Checkbox.Indicator />
-                      </Checkbox.Control>
-                    </Checkbox.Content>
-                  </Checkbox>
-                </th>
                 <th className="px-4 py-3 font-bold">Product</th>
                 <th className="px-4 py-3 font-bold">Type</th>
                 <th className="px-4 py-3 font-bold">Status</th>
@@ -136,19 +87,6 @@ export default function ProductsTable({
             <tbody className="divide-y divide-slate-100">
               {products.map((product) => (
                 <tr key={product.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3">
-                    <Checkbox
-                      aria-label={`Select ${product.name}`}
-                      isSelected={selectedIds.includes(product.id)}
-                      onChange={(isSelected) => toggleOne(product.id, isSelected)}
-                    >
-                      <Checkbox.Content>
-                        <Checkbox.Control>
-                          <Checkbox.Indicator />
-                        </Checkbox.Control>
-                      </Checkbox.Content>
-                    </Checkbox>
-                  </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
                       {product.image ? (
@@ -199,21 +137,6 @@ export default function ProductsTable({
                       <Button isIconOnly variant="tertiary" aria-label={`View ${product.name}`} onClick={() => onView(product.id)}>
                         <Eye className="h-4 w-4" />
                       </Button>
-                      {canEdit && (
-                        <Button isIconOnly variant="tertiary" aria-label={`Edit ${product.name}`} onClick={() => onEdit(product.id)}>
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                      )}
-                      {canEdit && (
-                        <Button isIconOnly variant="tertiary" aria-label={`Adjust stock for ${product.name}`} onClick={() => onStock(product.id)}>
-                          <ArrowUpDown className="h-4 w-4" />
-                        </Button>
-                      )}
-                      {canEdit && (
-                        <Button isIconOnly variant="dangerSoft" aria-label={`Delete ${product.name}`} onClick={() => onDelete(product.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      )}
                     </div>
                   </td>
                 </tr>

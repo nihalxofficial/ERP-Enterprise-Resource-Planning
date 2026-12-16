@@ -1,17 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Card, Chip } from "@heroui/react";
-import { ArrowLeft, Download, FolderOpen, Pencil, Plus, Trash2 } from "lucide-react";
+import { Chip } from "@heroui/react";
+import { ArrowLeft, Download, FolderOpen } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
-import DeleteDialog from "@/components/ui/DeleteDialog";
-import ProductCategoryEditDialog from "@/components/products/ProductCategoryEditDialog";
-import {
-  deleteProductCategory,
-  loadProductCategories,
-} from "@/lib/action/products";
 import { getErrorMessage } from "@/lib/core/errors";
 import { exportProductCategoriesCsv } from "@/lib/action/exports";
 import { downloadCsv } from "@/lib/download-csv";
@@ -22,22 +15,10 @@ export default function ProductCategoriesView({
 }: {
   initialCategories: WooProductCategory[];
 }) {
-  const router = useRouter();
-  const [categories, setCategories] = useState(initialCategories);
-  const [editing, setEditing] = useState<WooProductCategory | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<WooProductCategory | null>(
-    null,
-  );
-  const [deleting, setDeleting] = useState(false);
+  const categories = initialCategories;
   const [exporting, setExporting] = useState(false);
-  const [error, setError] = useState("");
 
   const categoryMap = new Map(categories.map((cat) => [cat.id, cat.name]));
-
-  const refresh = async () => {
-    setCategories(await loadProductCategories());
-    router.refresh();
-  };
 
   const exportCsv = async () => {
     setExporting(true);
@@ -51,29 +32,6 @@ export default function ProductCategoriesView({
       toast.error(getErrorMessage(requestError, "Export failed."));
     } finally {
       setExporting(false);
-    }
-  };
-
-  const confirmDelete = async () => {
-    if (!deleteTarget) return;
-
-    setDeleting(true);
-    setError("");
-
-    try {
-      await deleteProductCategory(deleteTarget.id);
-      setDeleteTarget(null);
-      await refresh();
-      toast.success("Category deleted.");
-    } catch (requestError) {
-      const message = getErrorMessage(
-        requestError,
-        "Category could not be deleted.",
-      );
-      setError(message);
-      toast.error(message);
-    } finally {
-      setDeleting(false);
     }
   };
 
@@ -93,7 +51,7 @@ export default function ProductCategoriesView({
             All categories
           </h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            View, edit, or delete WooCommerce product categories.
+            WooCommerce product categories (read-only).
           </p>
         </div>
 
@@ -107,22 +65,8 @@ export default function ProductCategoriesView({
             <Download />
             {exporting ? "Exporting…" : "Export CSV"}
           </Button>
-          <Button
-            variant="success"
-            size="md"
-            href="/products/categories/add"
-          >
-            <Plus />
-            Add category
-          </Button>
         </div>
       </div>
-
-      {error && (
-        <Card className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700 shadow-none">
-          {error}
-        </Card>
-      )}
 
       <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
@@ -141,14 +85,13 @@ export default function ProductCategoriesView({
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[600px] text-left text-sm">
+            <table className="w-full min-w-[520px] text-left text-sm">
               <thead>
                 <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
                   <th className="px-4 py-3 font-bold">Category</th>
                   <th className="px-4 py-3 font-bold">Slug</th>
                   <th className="px-4 py-3 font-bold">Parent</th>
                   <th className="px-4 py-3 text-right font-bold">Products</th>
-                  <th className="px-4 py-3 text-right font-bold">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -187,26 +130,6 @@ export default function ProductCategoriesView({
                     <td className="px-4 py-3 text-right text-xs text-slate-700 tabular-nums">
                       {category.count}
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end gap-1">
-                        <Button
-                          isIconOnly
-                          variant="tertiary"
-                          aria-label={`Edit ${category.name}`}
-                          onClick={() => setEditing(category)}
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          isIconOnly
-                          variant="dangerSoft"
-                          aria-label={`Delete ${category.name}`}
-                          onClick={() => setDeleteTarget(category)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -214,30 +137,6 @@ export default function ProductCategoriesView({
           </div>
         )}
       </div>
-
-      {editing && (
-        <ProductCategoryEditDialog
-          key={editing.id}
-          open
-          category={editing}
-          categories={categories}
-          onClose={() => setEditing(null)}
-          onSaved={() => {
-            setEditing(null);
-            refresh();
-          }}
-        />
-      )}
-
-      <DeleteDialog
-        open={deleteTarget !== null}
-        title={`Delete category "${deleteTarget?.name ?? ""}"?`}
-        description="This removes the category from WooCommerce permanently. Products in this category are not deleted."
-        confirmLabel="Delete category"
-        busy={deleting}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={confirmDelete}
-      />
     </div>
   );
 }
