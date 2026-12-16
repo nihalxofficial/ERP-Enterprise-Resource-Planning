@@ -237,11 +237,14 @@ export default function OrderEditDialog({
               <p className="mt-1 text-xs font-semibold text-indigo-700">
                 {order.items.length > 0
                   ? order.items
-                      .map((item) =>
-                        item.quantity > 1
-                          ? `${item.name} × ${item.quantity}`
-                          : item.name,
-                      )
+                      .map((item) => {
+                        const label = item.size
+                          ? `${item.name} (${item.size})`
+                          : item.name;
+                        return item.quantity > 1
+                          ? `${label} × ${item.quantity}`
+                          : label;
+                      })
                       .join(", ")
                   : order.productName}
               </p>
@@ -258,20 +261,20 @@ export default function OrderEditDialog({
               </p>
             ) : (
 <form id="edit-order-form" className="space-y-4" onSubmit={submit}>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-2">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+                    <p className="text-[11px] font-medium text-slate-500">
                       Order total
                     </p>
-                    <p className="mt-0.5 text-xs font-bold text-slate-900 tabular-nums">
+                    <p className="mt-1 truncate text-sm font-semibold text-slate-900 tabular-nums">
                       {formatMoney(order.total, order.currencySymbol)}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-2">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                  <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+                    <p className="text-[11px] font-medium text-slate-500">
                       COD amount
                     </p>
-                    <p className="mt-0.5 text-xs font-bold text-slate-900 tabular-nums">
+                    <p className="mt-1 truncate text-sm font-semibold text-slate-900 tabular-nums">
                       {order.codCap === 0
                         ? order.paid
                           ? "Paid"
@@ -279,20 +282,15 @@ export default function OrderEditDialog({
                         : formatMoney(order.codCap, order.currencySymbol)}
                     </p>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-2">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
-                      Payment
+                  <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+                    <p className="text-[11px] font-medium text-slate-500">
+                      Size
                     </p>
-                    <p className="mt-0.5 text-xs font-bold text-slate-900">
-                      {order.paid ? "Paid" : "Unpaid"}
-                    </p>
-                  </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-2">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
-                      Refunded
-                    </p>
-                    <p className="mt-0.5 text-xs font-bold text-slate-900 tabular-nums">
-                      {formatMoney(order.refundedTotal, order.currencySymbol)}
+                    <p
+                      className="mt-1 truncate text-sm font-semibold text-slate-900"
+                      title={order.size || undefined}
+                    >
+                      {order.size || "—"}
                     </p>
                   </div>
                 </div>

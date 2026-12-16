@@ -380,6 +380,7 @@ export default function OrderDetailView({
                 <thead>
                   <tr className="bg-slate-50 text-[9px] uppercase tracking-wider text-slate-500">
                     <th className="px-3 py-2 font-bold">Product</th>
+                    <th className="px-3 py-2 font-bold">Size</th>
                     <th className="px-3 py-2 font-bold">SKU</th>
                     <th className="px-3 py-2 text-right font-bold">Qty</th>
                     <th className="px-3 py-2 text-right font-bold">Unit</th>
@@ -392,6 +393,9 @@ export default function OrderDetailView({
                     <tr key={item.id}>
                       <td className="px-3 py-2 text-xs text-slate-700">
                         {item.name}
+                      </td>
+                      <td className="px-3 py-2 text-xs font-medium text-slate-600">
+                        {item.size || "—"}
                       </td>
                       <td className="px-3 py-2 font-mono text-[10px] text-slate-500">
                         {item.sku || "—"}
@@ -413,7 +417,7 @@ export default function OrderDetailView({
                   {detail.items.length === 0 && (
                     <tr>
                       <td
-                        colSpan={6}
+                        colSpan={7}
                         className="px-3 py-6 text-center text-xs text-slate-500"
                       >
                         No line items.
@@ -479,6 +483,37 @@ export default function OrderDetailView({
               </form>
             )}
           </div>
+
+          {detail.notes.length > 0 && (
+            <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
+              <h2 className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                <ClipboardList className="h-3.5 w-3.5 text-slate-400" />
+                WooCommerce notes
+              </h2>
+              <ul className="space-y-2">
+                {detail.notes.map((noteItem) => (
+                  <li
+                    key={noteItem.id}
+                    className="rounded-lg border border-slate-200 bg-slate-50 p-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-slate-400">
+                        {noteItem.dateLabel}
+                      </span>
+                      {noteItem.customerNote && (
+                        <span className="text-[10px] font-semibold text-indigo-600">
+                          Customer note
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-700">
+                      {noteItem.note}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         <div className="lg:sticky lg:top-20">
