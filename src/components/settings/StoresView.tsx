@@ -410,6 +410,7 @@ function SteadfastCard({
     webhookToken: "",
     baseUrl: store.steadfast.baseUrl,
     autoBook: store.steadfast.autoBook,
+    pickupAddressId: store.steadfast.pickupAddressId ?? 1,
   });
   const [reveal, setReveal] = useState({
     key: false,
@@ -428,6 +429,7 @@ function SteadfastCard({
       webhookToken: "",
       baseUrl: updated.steadfast.baseUrl,
       autoBook: updated.steadfast.autoBook,
+      pickupAddressId: updated.steadfast.pickupAddressId ?? 1,
     });
     onUpdated(updated);
   };
@@ -448,6 +450,7 @@ function SteadfastCard({
             : {}),
           baseUrl: form.baseUrl,
           autoBook: form.autoBook,
+          pickupAddressId: form.pickupAddressId,
           enabled: true,
         },
       });
@@ -588,6 +591,20 @@ function SteadfastCard({
         >
           <Label>API Base URL</Label>
           <Input placeholder="https://portal.packzy.com/api/v1" />
+        </TextField>
+
+        <TextField
+          fullWidth
+          value={String(form.pickupAddressId)}
+          onChange={(val) =>
+            setForm((prev) => ({
+              ...prev,
+              pickupAddressId: Number(val) || 1,
+            }))
+          }
+        >
+          <Label>Pickup address ID</Label>
+          <Input type="number" min={1} placeholder="1" />
         </TextField>
 
         <div className="pt-1">

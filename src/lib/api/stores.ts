@@ -32,6 +32,7 @@ export interface StoreIntegrationItem {
     webhookTokenMasked: string;
     baseUrl: string;
     autoBook: boolean;
+    pickupAddressId: number;
     status: string;
     lastError: string | null;
     lastCheckedAt: string | null;

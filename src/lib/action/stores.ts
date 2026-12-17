@@ -38,6 +38,7 @@ export interface StoreUpsertInput {
     webhookToken?: string;
     baseUrl?: string;
     autoBook?: boolean;
+    pickupAddressId?: number;
     enabled?: boolean;
   };
 }

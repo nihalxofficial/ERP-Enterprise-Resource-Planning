@@ -920,7 +920,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
               SteadFast API not configured
             </p>
             <p className="max-w-md text-xs leading-relaxed text-slate-500">
-              Add STEADFAST_API_KEY and STEADFAST_SECRET_KEY to .env.local.
+              Add the SteadFast API key and secret in Settings → Stores.
             </p>
           </div>
         </section>
