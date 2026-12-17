@@ -71,6 +71,7 @@ export interface SteadfastCreateOrderInput {
   recipientAddress: string;
   codAmount: number;
   note?: string;
+  itemDescription?: string;
   orderId?: number;
   originalInvoice?: string;
   force?: boolean;
@@ -104,6 +105,8 @@ export interface CourierBookingRow {
   createdAt: string;
   webhookStatus?: string;
   note?: string;
+  productName?: string;
+  size?: string;
 }
 
 export interface BookOrderResult {

@@ -3,8 +3,8 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Checkbox, Chip } from "@heroui/react";
-import { Plus, Printer, RefreshCw, Search, Truck, X } from "lucide-react";
+import { Checkbox, Chip, Modal } from "@heroui/react";
+import { Eye, Plus, Printer, RefreshCw, Search, Truck, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { usePermissions } from "@/components/providers/PermissionsProvider";
 import ExportCsvButton from "@/components/ui/ExportCsvButton";
@@ -83,6 +83,17 @@ function rowKey(row: CourierBookingRow): string {
   return row.consignmentId || row.trackingCode || row.invoice;
 }
 
+function DetailField({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-[11px] font-medium text-slate-500">{label}</p>
+      <p className="mt-0.5 break-words text-xs font-semibold text-slate-800">
+        {value || "—"}
+      </p>
+    </div>
+  );
+}
+
 export default function CourierBookingsView({
   initialData,
 }: {
@@ -96,6 +107,7 @@ export default function CourierBookingsView({
   const range = data.range ?? "all";
   const [printing, setPrinting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [viewRow, setViewRow] = useState<CourierBookingRow | null>(null);
 
   const pageKeys = data.bookings.map(rowKey);
   const selectedSet = new Set(selectedIds);
@@ -374,16 +386,21 @@ export default function CourierBookingsView({
                         >
                           {row.note || "—"}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="whitespace-nowrap px-4 py-3">
                           <Chip
                             size="sm"
                             variant="soft"
                             color={stateColor(row.stateLabel)}
                           >
-                            <Chip.Label>{row.stateLabel}</Chip.Label>
+                            <Chip.Label className="whitespace-nowrap">
+                              {row.stateLabel}
+                            </Chip.Label>
                           </Chip>
                           {row.webhookStatus && (
-                            <p className="mt-1 text-[10px] font-medium text-emerald-600">
+                            <p
+                              className="mt-1 max-w-[130px] truncate text-[10px] font-medium text-emerald-600"
+                              title={`Webhook: ${humanizeStatus(row.webhookStatus)}`}
+                            >
                               Webhook: {humanizeStatus(row.webhookStatus)}
                             </p>
                           )}
@@ -395,18 +412,28 @@ export default function CourierBookingsView({
                           {formatDate(row.createdAt)}
                         </td>
                         <td className="px-4 py-3">
-                          <div className="flex justify-end">
+                          <div className="flex items-center justify-end gap-1">
                             <Button
-                              size="sm"
+                              isIconOnly
                               variant="tertiary"
+                              aria-label={`View parcel ${key}`}
+                              title="View parcel"
+                              onClick={() => setViewRow(row)}
+                            >
+                              <Eye />
+                            </Button>
+                            <Button
+                              isIconOnly
+                              variant="tertiary"
+                              aria-label={`Track parcel ${key}`}
+                              title="Track parcel"
                               onClick={() =>
                                 router.push(
                                   `/courier/tracking?mode=cid&q=${encodeURIComponent(row.consignmentId)}`,
                                 )
                               }
                             >
-                              <Search className="h-3.5 w-3.5" />
-                              Track
+                              <Search />
                             </Button>
                           </div>
                         </td>
@@ -445,6 +472,123 @@ export default function CourierBookingsView({
           )}
         </div>
       </section>
+
+      <Modal.Backdrop
+        isOpen={Boolean(viewRow)}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setViewRow(null);
+        }}
+      >
+        <Modal.Container>
+          <Modal.Dialog className="sm:max-w-[640px]">
+            <Modal.CloseTrigger />
+            <Modal.Header>
+              <Modal.Heading>Courier details</Modal.Heading>
+              <p className="text-[11px] text-slate-500">
+                {viewRow?.consignmentId ||
+                  viewRow?.trackingCode ||
+                  viewRow?.invoice ||
+                  ""}
+              </p>
+            </Modal.Header>
+
+            <Modal.Body>
+              {viewRow && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <DetailField
+                      label="Product"
+                      value={viewRow.productName ?? ""}
+                    />
+                    <DetailField label="Size" value={viewRow.size ?? ""} />
+                    <DetailField label="Invoice" value={viewRow.invoice} />
+                    <DetailField
+                      label="Order"
+                      value={viewRow.orderId ? `#${viewRow.orderId}` : ""}
+                    />
+                    <DetailField
+                      label="Consignment"
+                      value={viewRow.consignmentId}
+                    />
+                    <DetailField
+                      label="Tracking"
+                      value={viewRow.trackingCode}
+                    />
+                    <DetailField
+                      label="Recipient"
+                      value={viewRow.recipientName}
+                    />
+                    <DetailField label="Phone" value={viewRow.recipientPhone} />
+                    <DetailField
+                      label="COD"
+                      value={formatMoney(
+                        viewRow.codAmount,
+                        data.currencySymbol,
+                      )}
+                    />
+                    <DetailField
+                      label="Created"
+                      value={formatDate(viewRow.createdAt)}
+                    />
+                  </div>
+
+                  <div>
+                    <p className="text-[11px] font-medium text-slate-500">
+                      Latest status
+                    </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <Chip
+                        size="sm"
+                        variant="soft"
+                        color={stateColor(viewRow.stateLabel)}
+                      >
+                        <Chip.Label>{viewRow.stateLabel}</Chip.Label>
+                      </Chip>
+                      {viewRow.status &&
+                        viewRow.status !== viewRow.stateLabel && (
+                          <span className="text-[11px] font-medium text-slate-600">
+                            {humanizeStatus(viewRow.status)}
+                          </span>
+                        )}
+                      {viewRow.webhookStatus && (
+                        <span className="text-[11px] text-slate-500">
+                          Webhook: {humanizeStatus(viewRow.webhookStatus)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <DetailField
+                    label="Address"
+                    value={viewRow.recipientAddress}
+                  />
+                  <DetailField label="Note" value={viewRow.note ?? ""} />
+                </div>
+              )}
+            </Modal.Body>
+
+            <Modal.Footer>
+              {viewRow?.orderId && (
+                <Button variant="secondary" href={`/orders/${viewRow.orderId}`}>
+                  Open order
+                </Button>
+              )}
+              <Button
+                variant="info"
+                onClick={() => {
+                  if (!viewRow) return;
+                  const query = encodeURIComponent(viewRow.consignmentId);
+                  setViewRow(null);
+                  router.push(`/courier/tracking?mode=cid&q=${query}`);
+                }}
+              >
+                <Search />
+                Track
+              </Button>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </div>
   );
 }

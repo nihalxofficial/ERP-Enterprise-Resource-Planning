@@ -90,11 +90,14 @@ async function labelHtml(
     width: 96,
   }).catch(() => "");
   const cod = `${currencySymbol} ${booking.codAmount.toLocaleString("en-US")}`;
+  const productName = (booking.productName ?? "").trim();
+  const size = (booking.size ?? "").trim();
   return `<section class="label">
   <header>
     <div class="store">${escapeHtml(store.name)}${store.slogan ? `<small>${escapeHtml(store.slogan)}</small>` : ""}</div>
     <div class="merchant">${store.phone ? `Phone: ${escapeHtml(store.phone)}<br>` : ""}${store.address ? escapeHtml(store.address) : ""}</div>
   </header>
+  ${productName ? `<div class="item">${escapeHtml(productName)}</div>` : ""}
   <div class="barcode">${code128Svg(barcodeValue, 30)}<div class="barcode-text">${escapeHtml(barcodeValue)}</div></div>
   <div class="main">
     <div class="qr">${qr}</div>
@@ -103,7 +106,7 @@ async function labelHtml(
       ${row("SF-ID", booking.consignmentId)}
       ${row("TRACKING", booking.trackingCode)}
       ${row("ORDER", booking.orderId ? `#${booking.orderId}` : "")}
-      ${row("DELIVERY", "Home")}
+      ${row("SIZE", size)}
     </table>
   </div>
   <table class="customer">
@@ -147,7 +150,8 @@ export async function printCourierLabels(
     .store { font-size: 13px; font-weight: 800; line-height: 1.05; }
     .store small { display: block; font-size: 7px; font-weight: 600; color: #444; letter-spacing: .2px; }
     .merchant { font-size: 7px; text-align: right; color: #333; line-height: 1.15; max-width: 34mm; overflow: hidden; }
-    .barcode { margin: 1.4mm 0 0.4mm; }
+    .item { margin-top: 0.7mm; font-size: 8.5px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .barcode { margin: 1.2mm 0 0.4mm; }
     .barcode-text { text-align: center; font-size: 9px; letter-spacing: 1.5px; font-weight: 700; margin-top: .3mm; }
     .main { display: flex; gap: 2mm; align-items: flex-start; margin-top: 0.8mm; }
     .qr svg { width: 15.5mm; height: 15.5mm; }
