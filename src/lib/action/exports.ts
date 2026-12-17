@@ -1,7 +1,7 @@
 "use server";
 
 import { getProductCategories, getProductsPageData } from "@/lib/api/products";
-import { getActivityLogs, getStockMovements } from "@/lib/api/operations";
+import { getActivityLogs } from "@/lib/api/operations";
 import { getScanHistory, getSteadfastReturnRequests } from "@/lib/api/courier";
 import { getExpenses } from "@/lib/api/expenses";
 import { getReminders } from "@/lib/api/reminders";
@@ -90,56 +90,6 @@ export async function exportProductCategoriesCsv(): Promise<string> {
       category.description,
       category.image?.src ?? "",
     ]),
-  );
-}
-
-export async function exportProductHistoryCsv(filters: {
-  q?: string;
-  type?: string;
-  sort?: string;
-}): Promise<string> {
-  const rows: unknown[][] = [];
-  let page = 1;
-  let totalPages = 1;
-
-  do {
-    const data = await getStockMovements({ ...filters, page });
-    totalPages = data.totalPages;
-    for (const movement of data.items) {
-      rows.push([
-        movement.createdAt,
-        movement.productName ?? movement.productId,
-        movement.variationId ?? "",
-        movement.type,
-        movement.quantity,
-        movement.beforeQty ?? "",
-        movement.afterQty ?? "",
-        movement.beforePrice ?? "",
-        movement.afterPrice ?? "",
-        movement.orderId ?? "",
-        movement.actorName ?? movement.actorId ?? "",
-        movement.note ?? "",
-      ]);
-    }
-    page += 1;
-  } while (page <= totalPages && page <= 500);
-
-  return toCsv(
-    [
-      "Date",
-      "Product",
-      "Variation",
-      "Type",
-      "Quantity",
-      "Before qty",
-      "After qty",
-      "Before price",
-      "After price",
-      "Order",
-      "Actor",
-      "Note",
-    ],
-    rows,
   );
 }
 

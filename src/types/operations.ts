@@ -1,21 +1,3 @@
-export interface StockMovement {
-  id: number;
-  productId: number;
-  variationId: number | null;
-  productName: string | null;
-  type: string;
-  quantity: number;
-  beforeQty: number | null;
-  afterQty: number | null;
-  beforePrice: number | null;
-  afterPrice: number | null;
-  orderId: number | null;
-  actorId: string | null;
-  actorName: string | null;
-  note: string | null;
-  createdAt: string;
-}
-
 export interface OperationsPageData<T> {
   items: T[];
   filters: { q: string; page: number; [key: string]: string | number };

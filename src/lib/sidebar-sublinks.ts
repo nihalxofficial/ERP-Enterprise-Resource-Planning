@@ -53,11 +53,6 @@ const PRODUCT_SUBLINKS: SidebarSublink[] = [
     path: "/products",
     match: { stock: "outofstock" },
   },
-  {
-    label: "Product History",
-    href: "/products/history",
-    path: "/products/history",
-  },
 ];
 
 const CUSTOMER_SUBLINKS: SidebarSublink[] = [
@@ -240,10 +235,6 @@ export function getActiveProductSublink(
 ): SidebarSublink | undefined {
   if (pathname === "/products/categories") {
     return byHref(PRODUCT_SUBLINKS, "/products/categories");
-  }
-
-  if (pathname === "/products/history") {
-    return byHref(PRODUCT_SUBLINKS, "/products/history");
   }
 
   if (pathname !== "/products") {

@@ -5,7 +5,6 @@ import type {
   CustomerNote,
   EmployeeTask,
   OperationsPageData,
-  StockMovement,
 } from "@/types";
 
 function query(params: Record<string, string | number | undefined>): string {
@@ -16,17 +15,6 @@ function query(params: Record<string, string | number | undefined>): string {
     }
   }
   return search.toString();
-}
-
-export function getStockMovements(filters: {
-  q?: string;
-  type?: string;
-  sort?: string;
-  page?: number;
-}): Promise<OperationsPageData<StockMovement>> {
-  return backendFetch<OperationsPageData<StockMovement>>(
-    `/inventory/movements?${query(filters)}`,
-  );
 }
 
 export function getCustomerNotes(customerKey: string): Promise<CustomerNote[]> {
