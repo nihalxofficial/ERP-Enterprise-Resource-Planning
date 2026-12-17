@@ -76,7 +76,7 @@ export default function NotificationBell({
 
   useEffect(() => {
     void refreshCount();
-    const timer = window.setInterval(() => void refreshCount(), 25_000);
+    const timer = window.setInterval(() => void refreshCount(), 5_000);
     return () => window.clearInterval(timer);
   }, [refreshCount]);
 
