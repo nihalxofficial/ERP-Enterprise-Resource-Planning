@@ -1,15 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Card, Chip, Input, Label, TextArea, TextField } from "@heroui/react";
-import { ArrowLeft, Pencil, Save, Search, Send } from "lucide-react";
+import { Card, Chip, Input, Label, TextField } from "@heroui/react";
+import { ArrowLeft, Eye, Pencil, Save, Search, Send } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { resendSteadfastOrder } from "@/lib/action/courier";
 import { loadOrderDetail, updateOrder } from "@/lib/action/orders";
+import { BD_STATE_OPTIONS, toBdStateCode } from "@/lib/bd-districts";
 import { getErrorMessage } from "@/lib/core/errors";
-import { ORDER_STATUS_OPTIONS } from "@/lib/order-status";
+import { formatMoney } from "@/lib/format";
+import { EDITABLE_ORDER_STATUS_OPTIONS } from "@/lib/order-status";
 import type {
   OrderDetail,
   SteadfastCreateOrderInput,
@@ -20,16 +22,18 @@ interface EditableOrder {
   id: number;
   number: string;
   status: string;
-  firstName: string;
-  lastName: string;
-  email: string;
+  name: string;
   phone: string;
   address: string;
-  city: string;
   state: string;
-  postcode: string;
+  invoice: string;
+  customerNote: string;
+  codAmount: number;
   total: number;
-  note: string;
+  size: string;
+  currencySymbol: string;
+  city: string;
+  postcode: string;
   itemsSummary: string;
 }
 
@@ -66,18 +70,25 @@ export default function CourierManageView() {
         id: data.id,
         number: data.number || String(data.id),
         status: data.status || "processing",
-        firstName: data.firstName ?? "",
-        lastName: data.lastName ?? "",
-        email: data.email ?? "",
+        name:
+          data.customerName ||
+          [data.firstName, data.lastName].filter(Boolean).join(" "),
         phone: data.phone ?? "",
         address: data.address1 || data.address || "",
+        state: toBdStateCode(data.state ?? ""),
+        invoice: data.invoice || data.number || String(data.id),
+        customerNote: data.customerNote ?? "",
+        codAmount: Number(data.codCap) || 0,
+        total: Number(data.total) || 0,
+        size: data.size ?? "",
+        currencySymbol: data.currencySymbol || "৳",
         city: data.city ?? "",
-        state: data.state ?? "",
         postcode: data.postcode ?? "",
-        total: Number(data.codCap) || 0,
-        note: data.customerNote ?? "",
         itemsSummary: (data.items ?? [])
-          .map((item) => `${item.name} × ${item.quantity}`)
+          .map(
+            (item) =>
+              `${item.name}${item.size ? ` (${item.size})` : ""} × ${item.quantity}`,
+          )
           .join(", "),
       };
       setOrder(editable);
@@ -100,15 +111,13 @@ export default function CourierManageView() {
     try {
       await updateOrder(order.id, {
         status: order.status as WooOrderStatus,
-        firstName: order.firstName,
-        lastName: order.lastName,
-        email: order.email,
+        codAmount: order.codAmount,
+        name: order.name,
         phone: order.phone,
         address: order.address,
-        city: order.city,
         state: order.state,
-        postcode: order.postcode,
-        customerNote: order.note,
+        invoice: order.invoice,
+        customerNote: order.customerNote,
       });
 
       setSuccess(
@@ -130,18 +139,25 @@ export default function CourierManageView() {
     setError("");
     setSuccess("");
 
+    const districtLabel =
+      BD_STATE_OPTIONS.find((option) => option.value === current.state)?.label ??
+      current.state;
     const input: SteadfastCreateOrderInput = {
       invoice: `${current.number}-R-${Date.now().toString().slice(-6)}`,
       orderId: current.id,
-      originalInvoice: current.number,
-      recipientName:
-        `${current.firstName} ${current.lastName}`.trim() || "Customer",
+      originalInvoice: current.invoice || current.number,
+      recipientName: current.name.trim() || "Customer",
       recipientPhone: current.phone,
-      recipientAddress: [current.address, current.city, current.state]
+      recipientAddress: [
+        current.address,
+        current.city,
+        districtLabel,
+        current.postcode,
+      ]
         .filter(Boolean)
         .join(", "),
-      codAmount: current.total,
-      note: current.note,
+      codAmount: current.codAmount,
+      note: current.customerNote,
       force,
     };
 
@@ -239,22 +255,61 @@ export default function CourierManageView() {
             )}
           </div>
 
+          <div className="mb-4 grid grid-cols-3 gap-2.5">
+            <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+              <p className="text-[11px] font-medium text-slate-500">
+                Order total
+              </p>
+              <p className="mt-1 truncate text-sm font-semibold text-slate-900 tabular-nums">
+                {formatMoney(order.total, order.currencySymbol)}
+              </p>
+            </div>
+            <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+              <p className="text-[11px] font-medium text-slate-500">
+                COD amount
+              </p>
+              <p className="mt-1 truncate text-sm font-semibold text-slate-900 tabular-nums">
+                {formatMoney(order.codAmount, order.currencySymbol)}
+              </p>
+            </div>
+            <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+              <p className="text-[11px] font-medium text-slate-500">Size</p>
+              <p
+                className="mt-1 truncate text-sm font-semibold text-slate-900"
+                title={order.size || undefined}
+              >
+                {order.size || "—"}
+              </p>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FilterSelect
+              label="Status"
+              value={order.status}
+              options={[...EDITABLE_ORDER_STATUS_OPTIONS]}
+              className="w-full"
+              onChange={(value) => setOrder({ ...order, status: value })}
+            />
+
             <TextField
-              name="firstName"
-              value={order.firstName}
-              onChange={(value) => setOrder({ ...order, firstName: value })}
+              name="codAmount"
+              type="number"
+              value={String(order.codAmount)}
+              onChange={(value) =>
+                setOrder({ ...order, codAmount: Number(value) || 0 })
+              }
             >
-              <Label>First name</Label>
-              <Input />
+              <Label>COD amount</Label>
+              <Input type="number" min={0} step="0.01" />
             </TextField>
 
             <TextField
-              name="lastName"
-              value={order.lastName}
-              onChange={(value) => setOrder({ ...order, lastName: value })}
+              name="name"
+              value={order.name}
+              onChange={(value) => setOrder({ ...order, name: value })}
             >
-              <Label>Last name</Label>
+              <Label>Name</Label>
               <Input />
             </TextField>
 
@@ -264,91 +319,54 @@ export default function CourierManageView() {
               onChange={(value) => setOrder({ ...order, phone: value })}
             >
               <Label>Phone</Label>
-              <Input />
+              <Input placeholder="01XXXXXXXXX" />
             </TextField>
 
             <TextField
-              name="email"
-              value={order.email}
-              onChange={(value) => setOrder({ ...order, email: value })}
+              name="address"
+              value={order.address}
+              onChange={(value) => setOrder({ ...order, address: value })}
             >
-              <Label>Email</Label>
-              <Input />
-            </TextField>
-
-            <TextField
-              name="city"
-              value={order.city}
-              onChange={(value) => setOrder({ ...order, city: value })}
-            >
-              <Label>Zone / City</Label>
-              <Input />
-            </TextField>
-
-            <TextField
-              name="state"
-              value={order.state}
-              onChange={(value) => setOrder({ ...order, state: value })}
-            >
-              <Label>District / State</Label>
-              <Input />
-            </TextField>
-
-            <TextField
-              name="postcode"
-              value={order.postcode}
-              onChange={(value) => setOrder({ ...order, postcode: value })}
-            >
-              <Label>Postcode</Label>
+              <Label>Address</Label>
               <Input />
             </TextField>
 
             <FilterSelect
-              label="Order status"
-              value={order.status}
-              options={ORDER_STATUS_OPTIONS.map((item) => ({
-                value: item.value,
-                label: item.label,
-              }))}
+              label="District / State"
               className="w-full"
-              onChange={(value) => setOrder({ ...order, status: value })}
+              value={order.state}
+              options={[...BD_STATE_OPTIONS]}
+              onChange={(value) => setOrder({ ...order, state: value })}
             />
 
             <div className="sm:col-span-2">
               <TextField
-                name="address"
-                value={order.address}
-                onChange={(value) => setOrder({ ...order, address: value })}
+                name="invoice"
+                value={order.invoice}
+                onChange={(value) => setOrder({ ...order, invoice: value })}
               >
-                <Label>Delivery address</Label>
-                <TextArea rows={2} />
+                <Label>Invoice</Label>
+                <Input placeholder="Custom invoice" />
               </TextField>
             </div>
 
-            <TextField
-              name="total"
-              type="number"
-              value={String(order.total)}
-              onChange={(value) =>
-                setOrder({ ...order, total: Number(value) || 0 })
-              }
-            >
-              <Label>COD Amount (for resend)</Label>
-              <Input min={0} />
-            </TextField>
-
-            <TextField
-              name="note"
-              value={order.note}
-              onChange={(value) => setOrder({ ...order, note: value })}
-            >
-              <Label>Order / Courier note</Label>
-              <Input />
-            </TextField>
+            <div className="sm:col-span-2">
+              <TextField
+                name="customerNote"
+                value={order.customerNote}
+                onChange={(value) =>
+                  setOrder({ ...order, customerNote: value })
+                }
+              >
+                <Label>Customer note</Label>
+                <Input placeholder="Note shown to the customer" />
+              </TextField>
+            </div>
           </div>
 
           <div className="mt-5 flex flex-wrap justify-end gap-2">
-            <Button variant="tertiary" href={`/orders/${order.id}`}>
+            <Button variant="secondary" href={`/orders/${order.id}`}>
+              <Eye />
               View order
             </Button>
             <Button variant="primary" isPending={saving} onClick={saveWooOrder}>

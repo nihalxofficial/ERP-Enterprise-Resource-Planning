@@ -570,7 +570,8 @@ export default function CourierBookingsView({
             <Modal.Footer>
               {viewRow?.orderId && (
                 <Button variant="secondary" href={`/orders/${viewRow.orderId}`}>
-                  Open order
+                  <Eye />
+                  View order
                 </Button>
               )}
               <Button
