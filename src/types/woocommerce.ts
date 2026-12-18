@@ -345,6 +345,8 @@ export interface OrderListItem {
   paymentMethod: string;
   city: string;
   assigneeName?: string;
+  courierConsignmentId?: string | null;
+  courierTrackingCode?: string | null;
 }
 
 interface OrderLineItemView {

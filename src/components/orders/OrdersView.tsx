@@ -548,6 +548,7 @@ export default function OrdersView({
           onEdit={openEdit}
           canEdit={canEdit}
           canSelect={canBulk}
+          canTrack={can("viewCourier")}
         />
       </section>
 

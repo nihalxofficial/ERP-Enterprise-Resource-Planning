@@ -2,7 +2,7 @@
 
 import { Checkbox } from "@heroui/react";
 import Link from "next/link";
-import { Eye, Pencil, ShoppingBag } from "lucide-react";
+import { Eye, Pencil, ShoppingBag, Truck } from "lucide-react";
 import Button from "@/components/ui/Button";
 import TablePagination from "@/components/ui/TablePagination";
 import type { OrderListItem } from "@/types";
@@ -37,6 +37,7 @@ interface OrdersTableProps {
   onEdit: (id: number) => void;
   canEdit?: boolean;
   canSelect?: boolean;
+  canTrack?: boolean;
 }
 
 export default function OrdersTable({
@@ -55,6 +56,7 @@ export default function OrdersTable({
   onEdit,
   canEdit = true,
   canSelect = true,
+  canTrack = true,
 }: OrdersTableProps) {
   const allSelected =
     orders.length > 0 && orders.every((order) => selectedIds.includes(order.id));
@@ -161,6 +163,19 @@ export default function OrdersTable({
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
+                      {canTrack && order.courierConsignmentId && (
+                        <Button
+                          isIconOnly
+                          variant="courierSoft"
+                          aria-label={`Track order ${order.number}`}
+                          title="Track parcel"
+                          href={`/courier/tracking?mode=cid&q=${encodeURIComponent(
+                            order.courierConsignmentId,
+                          )}`}
+                        >
+                          <Truck />
+                        </Button>
+                      )}
                       <Button isIconOnly variant="tertiary" aria-label={`View order ${order.number}`} onClick={() => onView(order.id)}>
                         <Eye className="h-4 w-4" />
                       </Button>
