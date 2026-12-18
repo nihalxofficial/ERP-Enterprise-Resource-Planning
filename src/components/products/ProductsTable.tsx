@@ -1,6 +1,6 @@
 "use client";
 
-import { Boxes, Eye, PackageSearch } from "lucide-react";
+import { Boxes, Eye, PackagePlus, PackageSearch } from "lucide-react";
 import Button from "@/components/ui/Button";
 import TablePagination from "@/components/ui/TablePagination";
 import { formatMoney } from "@/lib/format";
@@ -55,6 +55,8 @@ interface ProductsTableProps {
   totalResults: number;
   onPageChange: (page: number) => void;
   onView: (id: number) => void;
+  onStock: (product: ProductListItem) => void;
+  canStock: boolean;
 }
 
 export default function ProductsTable({
@@ -67,6 +69,8 @@ export default function ProductsTable({
   totalResults,
   onPageChange,
   onView,
+  onStock,
+  canStock,
 }: ProductsTableProps) {
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
@@ -134,8 +138,25 @@ export default function ProductsTable({
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
-                      <Button isIconOnly variant="tertiary" aria-label={`View ${product.name}`} onClick={() => onView(product.id)}>
-                        <Eye className="h-4 w-4" />
+                      {canStock && (
+                        <Button
+                          isIconOnly
+                          variant="successSoft"
+                          aria-label={`Stock in or out for ${product.name}`}
+                          title="Stock in / out"
+                          onClick={() => onStock(product)}
+                        >
+                          <PackagePlus />
+                        </Button>
+                      )}
+                      <Button
+                        isIconOnly
+                        variant="tertiary"
+                        aria-label={`View ${product.name}`}
+                        title="View product"
+                        onClick={() => onView(product.id)}
+                      >
+                        <Eye />
                       </Button>
                     </div>
                   </td>

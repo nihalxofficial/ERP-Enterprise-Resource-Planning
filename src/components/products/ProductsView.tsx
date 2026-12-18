@@ -8,7 +8,9 @@ import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import ProductStats from "./ProductStats";
+import ProductStockDialog from "./ProductStockDialog";
 import ProductsTable from "./ProductsTable";
+import { usePermissions } from "@/components/providers/PermissionsProvider";
 import { getErrorMessage } from "@/lib/core/errors";
 import { exportProductsCsv } from "@/lib/action/exports";
 import { downloadCsv } from "@/lib/download-csv";
@@ -44,10 +46,16 @@ export default function ProductsView({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const { can } = usePermissions();
   const data = initialData;
   const filters = initialData.filters;
   const [search, setSearch] = useState(initialData.filters.q);
   const [exporting, setExporting] = useState(false);
+  const [stockProduct, setStockProduct] = useState<{
+    id: number;
+    name: string;
+    stock: number;
+  } | null>(null);
 
   const exportCsv = async () => {
     setExporting(true);
@@ -198,8 +206,24 @@ export default function ProductsView({
             if (page >= 1) navigate({ ...filters, page });
           }}
           onView={(id) => router.push(`/products/${id}`)}
+          canStock={can("adjustStock")}
+          onStock={(product) =>
+            setStockProduct({
+              id: product.id,
+              name: product.name,
+              stock: product.stockQuantity ?? 10,
+            })
+          }
         />
       </section>
+
+      <ProductStockDialog
+        productId={stockProduct?.id ?? null}
+        productName={stockProduct?.name ?? ""}
+        currentStock={stockProduct?.stock ?? 10}
+        onClose={() => setStockProduct(null)}
+        onSaved={() => startTransition(() => router.refresh())}
+      />
     </div>
   );
 }

@@ -1,18 +1,13 @@
 "use client";
 
 import { Card, Chip } from "@heroui/react";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  Boxes,
-  CheckCircle2,
-  Layers,
-  PackageCheck,
-  Wallet,
-  XCircle,
-} from "lucide-react";
+import { ArrowLeft, Boxes, Layers, PackageCheck, Wallet } from "lucide-react";
 import Button from "@/components/ui/Button";
+import ProductStockDialog from "./ProductStockDialog";
+import { usePermissions } from "@/components/providers/PermissionsProvider";
 import { formatMoney, stripHtml } from "@/lib/format";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import type { ProductDetail, WooProductVariation } from "@/types";
 
 function statusColor(status: string): "success" | "warning" | "accent" | "default" {
@@ -20,19 +15,6 @@ function statusColor(status: string): "success" | "warning" | "accent" | "defaul
   if (status === "pending") return "warning";
   if (status === "private") return "accent";
   return "default";
-}
-
-function stockLabel(
-  quantity: number | null,
-  threshold = 2,
-): {
-  color: "success" | "warning" | "danger" | "default";
-  label: string;
-} {
-  if (quantity === null) return { color: "default", label: "Not tracked" };
-  if (quantity <= 0) return { color: "danger", label: "Out of stock" };
-  if (quantity <= threshold) return { color: "warning", label: `${quantity} low` };
-  return { color: "success", label: `${quantity} in stock` };
 }
 
 function variationLabel(variation: WooProductVariation): string {
@@ -81,48 +63,19 @@ export default function ProductDetailView({
   currencySymbol: string;
 }) {
   const product = initialData;
+  const router = useRouter();
+  const { can } = usePermissions();
+  const [stockOpen, setStockOpen] = useState(false);
+  const [stock, setStock] = useState(
+    Math.max(0, Math.trunc(product.stockQuantity ?? 10)),
+  );
   const threshold = product.lowStockAmount ?? 2;
   const isVariable = product.type === "variable" && product.variations.length > 0;
-  const trackedVariations = product.variations.filter(
-    (variation) => variation.stock_quantity !== null,
-  );
-  const untrackedVariations = product.variations.length - trackedVariations.length;
-
-  const calculatedStock = isVariable
-    ? trackedVariations.reduce(
-        (sum, variation) => sum + (variation.stock_quantity ?? 0),
-        0,
-      )
-    : product.stockQuantity ?? 0;
-
-  const stockValue = isVariable
-    ? trackedVariations.reduce(
-        (sum, variation) =>
-          sum +
-          (variation.stock_quantity ?? 0) *
-            (Number(variation.price) || product.price),
-        0,
-      )
-    : product.price * calculatedStock;
-
-  const inStockVariations = trackedVariations.filter(
-    (variation) => (variation.stock_quantity ?? 0) > 0,
-  ).length;
-  const lowStockVariations = trackedVariations.filter((variation) => {
-    const quantity = variation.stock_quantity ?? 0;
-    return quantity > 0 && quantity <= threshold;
-  }).length;
-  const outStockVariations = trackedVariations.filter(
-    (variation) => (variation.stock_quantity ?? 0) <= 0,
-  ).length;
+  const stockValue = product.price * stock;
 
   const variationPrices = product.variations
     .map((variation) => Number(variation.price) || 0)
     .filter((price) => price > 0);
-
-  const hasStockData = isVariable
-    ? trackedVariations.length > 0
-    : product.manageStock || product.stockQuantity !== null;
 
   const minVariationPrice =
     variationPrices.length > 0 ? Math.min(...variationPrices) : 0;
@@ -139,62 +92,35 @@ export default function ProductDetailView({
     {
       label: "Price",
       value: priceDisplay,
-      hint: isVariable && variationPrices.length > 0
-        ? "Variation range"
-        : product.salePrice > 0
-          ? "On sale"
-          : "Regular price",
+      hint:
+        isVariable && variationPrices.length > 0
+          ? "Variation range"
+          : product.salePrice > 0
+            ? "On sale"
+            : "Regular price",
       Icon: Wallet,
       className: "bg-indigo-50 text-indigo-600",
     },
     {
-      label: "Total Stock",
-      value: hasStockData ? calculatedStock.toLocaleString("en-US") : "—",
-      hint: isVariable
-        ? `${trackedVariations.length} tracked variations`
-        : product.manageStock
-          ? "Tracked quantity"
-          : "Not tracked",
+      label: "ERP Stock",
+      value: stock.toLocaleString("en-US"),
+      hint: `Default 10 · low at ≤ ${threshold}`,
       Icon: PackageCheck,
       className: "bg-emerald-50 text-emerald-600",
     },
     {
       label: "Stock Value",
-      value: hasStockData ? formatMoney(stockValue, currencySymbol) : "—",
-      hint: isVariable ? "Variation stock × price" : "Price × stock",
+      value: formatMoney(stockValue, currencySymbol),
+      hint: "ERP stock × price",
       Icon: Layers,
       className: "bg-sky-50 text-sky-600",
     },
     {
       label: "Variations",
-      value: isVariable ? product.variations.length : "—",
-      hint:
-        untrackedVariations > 0
-          ? `${untrackedVariations} untracked`
-          : "Total variations",
+      value: product.type === "variable" ? product.variations.length : "—",
+      hint: "WooCommerce variations",
       Icon: Boxes,
       className: "bg-amber-50 text-amber-600",
-    },
-    {
-      label: "In Stock",
-      value: isVariable ? inStockVariations : "—",
-      hint: "Variations with stock",
-      Icon: CheckCircle2,
-      className: "bg-emerald-50 text-emerald-600",
-    },
-    {
-      label: "Low Stock",
-      value: isVariable ? lowStockVariations : "—",
-      hint: `≤ ${threshold} units`,
-      Icon: AlertTriangle,
-      className: "bg-amber-50 text-amber-600",
-    },
-    {
-      label: "Out of Stock",
-      value: isVariable ? outStockVariations : "—",
-      hint: "Variations at zero",
-      Icon: XCircle,
-      className: "bg-rose-50 text-rose-600",
     },
   ];
 
@@ -205,9 +131,21 @@ export default function ProductDetailView({
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to inventory
         </Button>
-        <span className="text-[11px] text-slate-500">
-          Read-only view from WooCommerce
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] text-slate-500">
+            WooCommerce catalog · ERP stock
+          </span>
+          {can("adjustStock") && (
+            <Button
+              variant="successSoft"
+              size="sm"
+              onClick={() => setStockOpen(true)}
+            >
+              <PackageCheck />
+              Stock in / out
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card sm:p-6">
@@ -304,34 +242,19 @@ export default function ProductDetailView({
               label="Current price"
               value={formatMoney(product.price, currencySymbol)}
             />
-            <InfoRow label="Stock status" value={product.stockStatus || "—"} />
             <InfoRow
-              label="Manage stock"
-              value={product.manageStock ? "Yes" : "No"}
+              label="Stock status"
+              value={stock > 0 ? "in stock" : "out of stock"}
             />
-            <InfoRow
-              label="Stock quantity"
-              value={
-                isVariable
-                  ? hasStockData
-                    ? calculatedStock.toLocaleString("en-US")
-                    : "—"
-                  : product.stockQuantity === null
-                    ? "—"
-                    : product.stockQuantity.toLocaleString("en-US")
-              }
-            />
+            <InfoRow label="Stock source" value="ERP (not WooCommerce)" />
+            <InfoRow label="Stock quantity" value={stock.toLocaleString("en-US")} />
             <InfoRow
               label="Low stock threshold"
-              value={
-                product.lowStockAmount === null
-                  ? "—"
-                  : `${product.lowStockAmount} units`
-              }
+              value={`${threshold} units`}
             />
             <InfoRow
               label="Stock value"
-              value={hasStockData ? formatMoney(stockValue, currencySymbol) : "—"}
+              value={formatMoney(stockValue, currencySymbol)}
             />
             <InfoRow label="Product type" value={product.type} />
             <InfoRow label="SKU" value={product.sku} />
@@ -378,14 +301,13 @@ export default function ProductDetailView({
                   <th className="px-4 py-3 text-right font-bold">Regular</th>
                   <th className="px-4 py-3 text-right font-bold">Sale</th>
                   <th className="px-4 py-3 text-right font-bold">Price</th>
-                  <th className="px-4 py-3 font-bold">Stock</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {product.variations.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={6}
+                      colSpan={5}
                       className="px-4 py-8 text-center text-xs text-slate-500"
                     >
                       No variations in WooCommerce.
@@ -393,7 +315,6 @@ export default function ProductDetailView({
                   </tr>
                 ) : null}
                 {product.variations.map((variation) => {
-                  const stock = stockLabel(variation.stock_quantity ?? null, threshold);
                   return (
                     <tr key={variation.id} className="hover:bg-slate-50">
                       <td className="px-4 py-3 text-xs text-slate-700">
@@ -428,11 +349,6 @@ export default function ProductDetailView({
                       </td>
                       <td className="px-4 py-3 text-right text-xs text-slate-700 tabular-nums">
                         {formatMoney(Number(variation.price) || 0, currencySymbol)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <Chip color={stock.color} size="sm" variant="soft">
-                          <Chip.Label>{stock.label}</Chip.Label>
-                        </Chip>
                       </td>
                     </tr>
                   );
@@ -478,6 +394,17 @@ export default function ProductDetailView({
           </div>
         </div>
       )}
+
+      <ProductStockDialog
+        productId={stockOpen ? product.id : null}
+        productName={product.name}
+        currentStock={stock}
+        onClose={() => setStockOpen(false)}
+        onSaved={(next) => {
+          setStock(next);
+          router.refresh();
+        }}
+      />
     </div>
   );
 }

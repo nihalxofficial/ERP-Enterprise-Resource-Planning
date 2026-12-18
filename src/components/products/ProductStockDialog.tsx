@@ -1,0 +1,132 @@
+"use client";
+
+import { useState } from "react";
+import { Input, Label, Modal, TextField } from "@heroui/react";
+import { PackageMinus, PackagePlus } from "lucide-react";
+import { toast } from "react-toastify";
+import Button from "@/components/ui/Button";
+import FilterSelect from "@/components/ui/FilterSelect";
+import { adjustProductStock } from "@/lib/action/products";
+import { getErrorMessage } from "@/lib/core/errors";
+
+const DIRECTION_OPTIONS = [
+  { value: "in", label: "Stock in (+)" },
+  { value: "out", label: "Stock out (−)" },
+];
+
+export default function ProductStockDialog({
+  productId,
+  productName,
+  currentStock,
+  onClose,
+  onSaved,
+}: {
+  productId: number | null;
+  productName: string;
+  currentStock: number;
+  onClose: () => void;
+  onSaved: (stock: number) => void;
+}) {
+  const [direction, setDirection] = useState<"in" | "out">("in");
+  const [quantity, setQuantity] = useState("1");
+  const [note, setNote] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const open = productId !== null;
+
+  const submit = async () => {
+    if (productId === null) return;
+    const amount = Number(quantity);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      toast.error("Enter a quantity greater than zero.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const result = (await adjustProductStock(productId, {
+        direction,
+        quantity: amount,
+        note: note.trim() || undefined,
+      })) as { stock?: number };
+      const stock = Number(result?.stock ?? currentStock);
+      toast.success(
+        `${direction === "in" ? "Added" : "Removed"} ${amount} unit${
+          amount === 1 ? "" : "s"
+        } · stock ${stock}`,
+      );
+      onSaved(stock);
+      onClose();
+      setQuantity("1");
+      setNote("");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Stock update failed."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal.Backdrop
+      isOpen={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) onClose();
+      }}
+    >
+      <Modal.Container>
+        <Modal.Dialog className="sm:max-w-[420px]">
+          <Modal.CloseTrigger />
+          <Modal.Header>
+            <Modal.Heading>Stock in / out</Modal.Heading>
+            <p className="text-[11px] text-slate-500">
+              {productName} · current stock {currentStock}
+            </p>
+          </Modal.Header>
+
+          <Modal.Body>
+            <div className="space-y-4">
+              <FilterSelect
+                label="Direction"
+                value={direction}
+                options={DIRECTION_OPTIONS}
+                className="w-full"
+                onChange={(value) =>
+                  setDirection(value === "out" ? "out" : "in")
+                }
+              />
+
+              <TextField
+                name="quantity"
+                type="number"
+                value={quantity}
+                onChange={setQuantity}
+              >
+                <Label>Quantity</Label>
+                <Input type="number" min={1} step="1" />
+              </TextField>
+
+              <TextField name="note" value={note} onChange={setNote}>
+                <Label>Note</Label>
+                <Input placeholder="Optional reason or reference" />
+              </TextField>
+            </div>
+          </Modal.Body>
+
+          <Modal.Footer>
+            <Button variant="tertiary" onClick={onClose} disabled={saving}>
+              Cancel
+            </Button>
+            <Button
+              variant={direction === "in" ? "success" : "warning"}
+              isPending={saving}
+              onClick={submit}
+            >
+              {direction === "in" ? <PackagePlus /> : <PackageMinus />}
+              {direction === "in" ? "Stock in" : "Stock out"}
+            </Button>
+          </Modal.Footer>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
+  );
+}
