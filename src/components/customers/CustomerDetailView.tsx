@@ -230,7 +230,7 @@ export default function CustomerDetailView({
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Button
           variant="ghost"
           size="sm"
@@ -239,6 +239,20 @@ export default function CustomerDetailView({
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to customers
         </Button>
+        {canEdit && (
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              setAssigneeId(insights.assignedEmployee?.id ?? "");
+              setAssignNote("");
+              setAssignOpen(true);
+            }}
+          >
+            <UserPlus />
+            Assign employee
+          </Button>
+        )}
       </div>
 
       {/* Customer Info */}
@@ -359,22 +373,6 @@ export default function CustomerDetailView({
           <p className="mt-2 text-sm font-semibold text-slate-900">
             {insights.assignedEmployee?.name || "Unassigned"}
           </p>
-          {canEdit && (
-            <div className="mt-3">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setAssigneeId(insights.assignedEmployee?.id ?? "");
-                  setAssignNote("");
-                  setAssignOpen(true);
-                }}
-              >
-                <UserPlus />
-                Assign
-              </Button>
-            </div>
-          )}
         </div>
 
         <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
