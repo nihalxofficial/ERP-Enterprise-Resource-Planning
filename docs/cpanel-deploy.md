@@ -224,7 +224,16 @@ rm -f next.zip
 mkdir -p tmp && touch tmp/restart.txt
 ```
 
-Restart the frontend Node app in cPanel if `tmp/restart.txt` is not enough.
+**Important:** cPanel runs Node apps with LiteSpeed `lsnode`, not Phusion
+Passenger. `touch tmp/restart.txt` is **not enough** — use
+**Setup Node.js App → Stop app → Start/Restart**. Always **Stop the app,
+delete the old `.next` completely, extract the new zip, then Start**.
+Never extract over a running build: old HTML keeps references to old
+hashed chunks/CSS and the browser gets `ChunkLoadError` or 500s.
+
+Also do **not** run `next dev` on your PC between `next build` and zipping:
+Next 16 keeps dev output in `.next/dev`; a dev run can leave `.next` with
+only `dev`, so the zip has no `BUILD_ID`, `static`, or `server`.
 
 Verify:
 
@@ -253,8 +262,11 @@ Set these in **Setup Node.js App → Environment variables**.
 `WOOCOMMERCE_*`, `STEADFAST_*`, `TZ`, `RECONCILE_INTERVAL_MINUTES`,
 `STEADFAST_PICKUP_ADDRESS_ID`.
 
-> Integrations are DB-first. Save Woo/SteadFast credentials + webhook
-> secrets in **Settings → Stores**. `ENCRYPTION_KEY` must stay in env.
+> Integrations are DB-first and can run with no integration env at all.
+> Save Woo/SteadFast credentials, webhook secrets/tokens and the SteadFast
+> **Pickup address ID** in **Settings → Stores** (they are stored encrypted
+> in `WooCommerceStore` / `SteadFastStore`). `ENCRYPTION_KEY` must stay in
+> env because it decrypts those DB secrets and backups.
 
 **Frontend (required)**
 
@@ -377,6 +389,10 @@ rm -f next.zip
 mkdir -p tmp && touch tmp/restart.txt
 ```
 
+Then cPanel **Stop app → Start/Restart** and purge Cloudflare. A running
+`lsnode` keeps the previous build manifest in memory and serves old HTML
+even after `.next` is replaced.
+
 If `package.json` changed (new dependency):
 
 ```bash
@@ -429,6 +445,25 @@ The request never reached Express.
    tail -n 80 "$BACKEND_DIR/stderr.log"
    tail -n 80 "$FRONTEND_DIR/stderr.log"
    ```
+
+### Frontend CSS/Tailwind missing, chunk 500/404, `x-nextjs-cache: STALE`
+
+The server is serving an old HTML build (old process/cache) against a new
+`.next`, or the zip missed files. Check:
+
+```bash
+cat .next/BUILD_ID
+ls .next/static/css .next/static/chunks/app/
+curl -s "https://app.example.com/auth/login" | grep -o 'css/[a-z0-9]*\\.css'
+curl -I "https://app.example.com/_next/static/css/<hash>.css"
+```
+
+- File in HTML but missing on disk / 404 → incomplete zip or old process;
+  stop app, `rm -rf .next`, extract fresh zip, start.
+- `x-nextjs-cache: HIT/STALE` on HTML that references missing hashed files
+  → restart the app and purge Cloudflare/browser cache.
+- Ensure `server.js` passes `dir: __dirname` to `next(...)` so the build
+  is resolved from the app root, not from an arbitrary `cwd`.
 
 ### `npx prisma generate` → “Prisma 8 / not available”
 

@@ -64,7 +64,7 @@ Implemented and used:
 - GET /status_with_return_status_by_cid/{cid}
 - GET /status_by_invoice/{invoice}
 - GET /status_by_trackingcode/{code}
-- GET /trackings_by_invoice/{invoice} (status steps; only fetched in invoice mode)
+- GET /trackings_by_invoice/{invoice} (status steps; fetched for invoice lookups and for CID/tracking lookups when SteadFast returns an invoice)
 - GET /parcel_states and GET /parcel_states/{state}
 - GET /stats
 - GET /payments and GET /payments/{id}
@@ -81,7 +81,7 @@ Implemented but intentionally unused (redundant alternatives):
 - GET /status_by_cid (basic; the status_with_return_status variant is used)
 
 Available from SteadFast but NOT implemented yet (future work):
-- create_order optional fields we never send: `exchange`, `alternative_phone`, `recipient_email`, `item_description`, `total_lot`, `delivery_type` (point delivery)
+- create_order optional fields we never send: `exchange`, `alternative_phone`, `recipient_email`, `total_lot`, `delivery_type` (point delivery). (`item_description` and `note` ARE sent; item_description carries product name + size.)
 - create_order response extras ignored: `tracking_link`, `status`, `service_alert` (delay info)
 - Error-code branching not done: `SERVICE_TEMPORARILY_SUSPENDED`, `SERVICE_AVAILABILITY_UNAVAILABLE` (`retryable`)
 - Tracking steps only exist by invoice; CID/tracking lookups show current status only
