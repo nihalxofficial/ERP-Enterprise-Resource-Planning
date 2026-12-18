@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, Chip, Input, Label, Modal, TextArea, TextField } from "@heroui/react";
+import { Chip, Input, Label, Modal, TextArea, TextField } from "@heroui/react";
 import {
   ArrowLeft,
   Mail,
   MapPin,
   Phone,
   Plus,
-  ShieldAlert,
   ShoppingBag,
   StickyNote,
   Trash2,
@@ -29,8 +28,8 @@ import {
 import Button from "@/components/ui/Button";
 import { usePermissions } from "@/components/providers/PermissionsProvider";
 import FilterSelect from "@/components/ui/FilterSelect";
-import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
+import CustomerFraudScore from "./CustomerFraudScore";
 import {
   createCustomerNote,
   deleteCustomerNote,
@@ -270,35 +269,10 @@ export default function CustomerDetailView({
             </div>
           </div>
 
-          {fraudScore && (
-            <Card className="rounded-2xl border border-slate-200/70 bg-slate-50/80 px-4 py-3 shadow-none">
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <ShieldAlert className="h-3.5 w-3.5 text-amber-600" />
-                SteadFast Courier Record
-                <FormulaHint
-                  label="SteadFast Courier Record"
-                  formula="Live delivery & cancellation ratio across SteadFast merchants for this phone number."
-                />
-              </div>
-              <p className="mt-1 text-xs text-slate-700">
-                Delivery:{" "}
-                <strong>
-                  {fraudScore.deliveryRatio !== null
-                    ? `${fraudScore.deliveryRatio}%`
-                    : "—"}
-                </strong>{" "}
-                · Cancel:{" "}
-                <strong className="text-rose-600">
-                  {fraudScore.cancellationRatio !== null
-                    ? `${fraudScore.cancellationRatio}%`
-                    : "—"}
-                </strong>{" "}
-                · Reports: <strong>{fraudScore.totalReports}</strong>
-              </p>
-            </Card>
-          )}
         </div>
       </div>
+
+      {fraudScore && <CustomerFraudScore score={fraudScore} />}
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
