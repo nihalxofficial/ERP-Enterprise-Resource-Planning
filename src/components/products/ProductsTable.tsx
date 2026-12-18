@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@heroui/react";
 import { Boxes, Eye, PackagePlus, PackageSearch } from "lucide-react";
 import Button from "@/components/ui/Button";
 import TablePagination from "@/components/ui/TablePagination";
@@ -57,6 +58,9 @@ interface ProductsTableProps {
   onView: (id: number) => void;
   onStock: (product: ProductListItem) => void;
   canStock: boolean;
+  selectedIds: number[];
+  onSelectionChange: (ids: number[]) => void;
+  canSelect: boolean;
 }
 
 export default function ProductsTable({
@@ -71,7 +75,29 @@ export default function ProductsTable({
   onView,
   onStock,
   canStock,
+  selectedIds,
+  onSelectionChange,
+  canSelect,
 }: ProductsTableProps) {
+  const pageIds = products.map((product) => product.id);
+  const selectedOnPage = pageIds.filter((id) => selectedIds.includes(id));
+  const allSelected =
+    pageIds.length > 0 && selectedOnPage.length === pageIds.length;
+  const someSelected =
+    selectedOnPage.length > 0 && selectedOnPage.length < pageIds.length;
+
+  const toggleOne = (id: number, checked: boolean) => {
+    onSelectionChange(
+      checked
+        ? Array.from(new Set([...selectedIds, id]))
+        : selectedIds.filter((item) => item !== id),
+    );
+  };
+
+  const togglePage = (checked: boolean) => {
+    onSelectionChange(checked ? pageIds : []);
+  };
+
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
       {products.length > 0 ? (
@@ -79,6 +105,22 @@ export default function ProductsTable({
           <table className="w-full min-w-[820px] text-left text-sm">
             <thead>
               <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
+                {canSelect && (
+                  <th className="w-10 px-4 py-3">
+                    <Checkbox
+                      aria-label="Select all products on this page"
+                      isSelected={allSelected}
+                      isIndeterminate={someSelected}
+                      onChange={(isSelected) => togglePage(isSelected)}
+                    >
+                      <Checkbox.Content>
+                        <Checkbox.Control>
+                          <Checkbox.Indicator />
+                        </Checkbox.Control>
+                      </Checkbox.Content>
+                    </Checkbox>
+                  </th>
+                )}
                 <th className="px-4 py-3 font-bold">Product</th>
                 <th className="px-4 py-3 font-bold">Type</th>
                 <th className="px-4 py-3 font-bold">Status</th>
@@ -91,6 +133,23 @@ export default function ProductsTable({
             <tbody className="divide-y divide-slate-100">
               {products.map((product) => (
                 <tr key={product.id} className="hover:bg-slate-50">
+                  {canSelect && (
+                    <td className="px-4 py-3">
+                      <Checkbox
+                        aria-label={`Select ${product.name}`}
+                        isSelected={selectedIds.includes(product.id)}
+                        onChange={(isSelected) =>
+                          toggleOne(product.id, isSelected)
+                        }
+                      >
+                        <Checkbox.Content>
+                          <Checkbox.Control>
+                            <Checkbox.Indicator />
+                          </Checkbox.Control>
+                        </Checkbox.Content>
+                      </Checkbox>
+                    </td>
+                  )}
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
                       {product.image ? (

@@ -3,12 +3,19 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { SearchField } from "@heroui/react";
-import { Download, RefreshCw } from "lucide-react";
+import {
+  Download,
+  PackageMinus,
+  PackagePlus,
+  RefreshCw,
+  X,
+} from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import ProductStats from "./ProductStats";
 import ProductStockDialog from "./ProductStockDialog";
+import BulkStockDialog from "./BulkStockDialog";
 import ProductsTable from "./ProductsTable";
 import { usePermissions } from "@/components/providers/PermissionsProvider";
 import { getErrorMessage } from "@/lib/core/errors";
@@ -51,11 +58,14 @@ export default function ProductsView({
   const filters = initialData.filters;
   const [search, setSearch] = useState(initialData.filters.q);
   const [exporting, setExporting] = useState(false);
+  const canStock = can("adjustStock");
   const [stockProduct, setStockProduct] = useState<{
     id: number;
     name: string;
     stock: number;
   } | null>(null);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDirection, setBulkDirection] = useState<"in" | "out" | null>(null);
 
   const exportCsv = async () => {
     setExporting(true);
@@ -75,12 +85,14 @@ export default function ProductsView({
 
   const navigate = (next: ProductListFilters) => {
     const query = buildQuery(next);
+    setSelectedIds([]);
     startTransition(() => {
       router.push(`/products${query ? `?${query}` : ""}`);
     });
   };
 
   const refreshList = () => {
+    setSelectedIds([]);
     startTransition(() => router.refresh());
   };
 
@@ -194,6 +206,41 @@ export default function ProductsView({
           </div>
         </div>
 
+        {canStock && selectedIds.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50/60 px-4 py-2.5">
+            <p className="text-[11px] font-semibold text-indigo-700">
+              {selectedIds.length} product{selectedIds.length === 1 ? "" : "s"}{" "}
+              selected
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant="successSoft"
+                onClick={() => setBulkDirection("in")}
+              >
+                <PackagePlus />
+                Bulk stock in
+              </Button>
+              <Button
+                size="sm"
+                variant="warningSoft"
+                onClick={() => setBulkDirection("out")}
+              >
+                <PackageMinus />
+                Bulk stock out
+              </Button>
+              <Button
+                size="sm"
+                variant="tertiary"
+                onClick={() => setSelectedIds([])}
+              >
+                <X />
+                Clear
+              </Button>
+            </div>
+          </div>
+        )}
+
         <ProductsTable
           products={data.products}
           currencySymbol={data.currencySymbol}
@@ -206,7 +253,7 @@ export default function ProductsView({
             if (page >= 1) navigate({ ...filters, page });
           }}
           onView={(id) => router.push(`/products/${id}`)}
-          canStock={can("adjustStock")}
+          canStock={canStock}
           onStock={(product) =>
             setStockProduct({
               id: product.id,
@@ -214,8 +261,22 @@ export default function ProductsView({
               stock: product.stockQuantity ?? 10,
             })
           }
+          selectedIds={selectedIds}
+          onSelectionChange={setSelectedIds}
+          canSelect={canStock}
         />
       </section>
+
+      <BulkStockDialog
+        open={bulkDirection !== null}
+        direction={bulkDirection ?? "in"}
+        ids={selectedIds}
+        onClose={() => setBulkDirection(null)}
+        onSaved={() => {
+          setSelectedIds([]);
+          startTransition(() => router.refresh());
+        }}
+      />
 
       <ProductStockDialog
         productId={stockProduct?.id ?? null}
