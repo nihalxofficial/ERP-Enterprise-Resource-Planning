@@ -83,6 +83,36 @@ function returnStatusMeta(status: string): {
   return { label, color: "warning" };
 }
 
+function stepTone(text: string): {
+  dot: string;
+  label: string;
+} {
+  const value = text.toLowerCase();
+  if (/delivered|completed|success/.test(value)) {
+    return { dot: "bg-emerald-500 ring-emerald-100", label: "text-emerald-700" };
+  }
+  if (/cancel|failed|exceptional|reject/.test(value)) {
+    return { dot: "bg-rose-500 ring-rose-100", label: "text-rose-700" };
+  }
+  if (/return|partial|hold|pending|review|processing/.test(value)) {
+    return { dot: "bg-amber-500 ring-amber-100", label: "text-amber-700" };
+  }
+  return { dot: "bg-indigo-500 ring-indigo-100", label: "text-slate-700" };
+}
+
+function formatStepTime(value: string): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString("en-US", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export default function CourierTrackingView({
   initialMode = "cid",
   initialQuery = "",
@@ -250,31 +280,47 @@ export default function CourierTrackingView({
           </div>
 
           {result.steps.length > 0 ? (
-            <div className="space-y-2.5">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Tracking timeline
-              </h2>
-              <div className="space-y-2">
-                {result.steps.map((step, index) => (
-                  <div
-                    key={`${step.createdAt}-${index}`}
-                    className="flex items-start justify-between gap-4 soft-inset rounded-xl border border-slate-200/70 bg-white/70 px-3.5 py-2.5 text-xs"
-                  >
-                    <span className="font-medium text-slate-800">
-                      {step.text}
-                    </span>
-                    <span className="shrink-0 text-[11px] text-slate-500">
-                      {step.createdAt}
-                    </span>
-                  </div>
-                ))}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-bold text-slate-900">
+                  Tracking timeline
+                </h2>
+                <span className="text-[11px] text-slate-500">
+                  {result.steps.length} update
+                  {result.steps.length === 1 ? "" : "s"}
+                </span>
               </div>
+              <ol className="relative ml-1 space-y-0 border-l border-slate-200 pl-5">
+                {result.steps.map((step, index) => {
+                  const tone = stepTone(step.text);
+                  const time = formatStepTime(step.createdAt);
+                  return (
+                    <li
+                      key={`${step.createdAt}-${index}`}
+                      className="relative pb-4 last:pb-0"
+                    >
+                      <span
+                        className={`absolute -left-[26px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ${tone.dot}`}
+                        aria-hidden="true"
+                      />
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                        <p className={`text-xs font-medium ${tone.label}`}>
+                          {step.text}
+                        </p>
+                        {time && (
+                          <span className="shrink-0 text-[10px] text-slate-400 tabular-nums">
+                            {time}
+                          </span>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
             </div>
           ) : (
             <p className="text-xs text-slate-500">
-              {result.mode === "invoice"
-                ? "No detailed step history returned for this invoice."
-                : "Use Invoice lookup to view the full step-by-step timeline."}
+              No tracking steps are available for this parcel yet.
             </p>
           )}
         </div>
