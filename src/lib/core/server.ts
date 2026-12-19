@@ -33,6 +33,7 @@ async function serverFetch<T>(
   init: RequestInit = {},
   requireAuth = false,
   redirectOnForbidden = true,
+  timeoutMs = 35_000,
 ): Promise<T> {
   const headers = new Headers(init.headers);
 
@@ -49,7 +50,7 @@ async function serverFetch<T>(
     ...init,
     headers,
     cache: "no-store",
-    signal: AbortSignal.timeout(35_000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
 
   if (response.status === 401) redirect("/auth/login");
@@ -73,6 +74,7 @@ async function serverMutation<T>(
   data: unknown = null,
   method: "POST" | "PATCH" | "PUT" | "DELETE" = "POST",
   requireAuth = true,
+  timeoutMs = 35_000,
 ): Promise<T> {
   return serverFetch<T>(
     url,
@@ -83,6 +85,7 @@ async function serverMutation<T>(
     },
     requireAuth,
     false,
+    timeoutMs,
   );
 }
 
@@ -112,12 +115,14 @@ export async function backendMutation<T>(
   path: string,
   data: unknown = null,
   method: "POST" | "PATCH" | "PUT" | "DELETE" = "POST",
+  timeoutMs = 35_000,
 ): Promise<T> {
   const response = await serverMutation<{ success: boolean; data: T }>(
     erpServerUrl(path),
     data,
     method,
     true,
+    timeoutMs,
   );
   return response.data;
 }

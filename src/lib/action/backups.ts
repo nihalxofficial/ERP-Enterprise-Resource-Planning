@@ -23,7 +23,12 @@ function revalidateAll() {
 }
 
 export async function runBackup(): Promise<BackupSummary> {
-  const result = await backendMutation<BackupSummary>("/backups", {}, "POST");
+  const result = await backendMutation<BackupSummary>(
+    "/backups",
+    {},
+    "POST",
+    120_000,
+  );
   revalidatePath("/settings/backup");
   return result;
 }
@@ -76,6 +81,7 @@ export async function restoreBackupById(
     `/backups/${id}/restore`,
     {},
     "POST",
+    300_000,
   );
   revalidateAll();
   return result;
@@ -88,6 +94,7 @@ export async function restoreBackupFromJson(
     "/backups/restore-file",
     { content },
     "POST",
+    300_000,
   );
   revalidateAll();
   return result;

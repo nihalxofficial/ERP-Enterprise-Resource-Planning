@@ -226,7 +226,7 @@ export default function BackupView({
           </div>
           <p className="mt-0.5 text-[11px] text-slate-500">
             Create real-time PostgreSQL snapshots, schedule automatic backups,
-            download `.json` files, or restore data.
+            download encrypted `.json.enc` files, or restore data.
           </p>
         </div>
 
