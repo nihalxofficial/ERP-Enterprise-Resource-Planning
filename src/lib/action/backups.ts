@@ -36,6 +36,7 @@ export async function runBackup(): Promise<BackupSummary> {
 export async function updateBackupSchedule(input: {
   frequency: BackupFrequency;
   retention: number;
+  time: string;
 }): Promise<BackupScheduleConfig> {
   const result = await backendMutation<BackupScheduleConfig>(
     "/backups/schedule",

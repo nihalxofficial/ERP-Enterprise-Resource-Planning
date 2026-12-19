@@ -2,7 +2,17 @@
 
 import { useRef, useState } from "react";
 import type { ChangeEvent } from "react";
-import { Input, Label, ListBox, Modal, Select, TextField } from "@heroui/react";
+import {
+  Input,
+  Label,
+  ListBox,
+  Modal,
+  Select,
+  TextField,
+  TimeField,
+  type TimeValue,
+} from "@heroui/react";
+import { parseTime } from "@internationalized/date";
 import {
   CheckCircle2,
   Clock,
@@ -35,8 +45,8 @@ import type {
 
 const FREQUENCY_OPTIONS: Array<{ value: BackupFrequency; label: string }> = [
   { value: "off", label: "Off (manual only)" },
-  { value: "daily", label: "Daily (every 24 hours)" },
-  { value: "weekly", label: "Weekly (every 7 days)" },
+  { value: "daily", label: "Daily at selected time" },
+  { value: "weekly", label: "Weekly (every 7 days at selected time)" },
 ];
 
 const RETENTION_OPTIONS = [
@@ -52,7 +62,7 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-function formatDate(iso: string | null): string {
+function formatDate(iso: string | null, timeZone?: string): string {
   if (!iso) return "Never";
   try {
     return new Intl.DateTimeFormat("en-US", {
@@ -61,6 +71,7 @@ function formatDate(iso: string | null): string {
       year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
+      ...(timeZone ? { timeZone } : {}),
     }).format(new Date(iso));
   } catch {
     return iso;
@@ -81,6 +92,13 @@ export default function BackupView({
   );
   const [retention, setRetention] = useState<string>(
     String(initialData.schedule.retention),
+  );
+  const initialTime = initialData.schedule.time || "00:00";
+  const [time, setTime] = useState<TimeValue | null>(() =>
+    parseTime(initialTime),
+  );
+  const [timeZone, setTimeZone] = useState<string>(
+    initialData.schedule.timeZone || "Asia/Dhaka",
   );
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -120,14 +138,29 @@ export default function BackupView({
   };
 
   const handleSaveSchedule = async () => {
+    if (!time) {
+      toast.error("Select a backup time.");
+      return;
+    }
+    const timeText = `${String(time.hour).padStart(2, "0")}:${String(
+      time.minute,
+    ).padStart(2, "0")}`;
+
     setBusy("schedule");
     try {
       const updated = await updateBackupSchedule({
         frequency,
         retention: Number(retention) || 14,
+        time: timeText,
       });
       setSchedule(updated);
-      toast.success("Auto-backup schedule saved.");
+      setTime(parseTime(updated.time));
+      setTimeZone(updated.timeZone || "Asia/Dhaka");
+      toast.success(
+        updated.frequency === "off"
+          ? "Auto-backup schedule saved."
+          : `Auto-backup schedule saved for ${updated.time} (${updated.timeZone}).`,
+      );
     } catch (error) {
       toast.error(getErrorMessage(error, "Could not save schedule."));
     } finally {
@@ -270,7 +303,8 @@ export default function BackupView({
             </h2>
             <p className="text-[11px] text-slate-500">
               <Clock className="mr-1 inline h-3 w-3 text-slate-400" />
-              Last scheduled run: {formatDate(schedule.lastScheduledAt)}
+              Last scheduled run:{" "}
+              {formatDate(schedule.lastScheduledAt, timeZone)}
             </p>
           </div>
           <Button
@@ -285,7 +319,7 @@ export default function BackupView({
           </Button>
         </div>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Select
             fullWidth
             aria-label="Backup frequency"
@@ -315,6 +349,24 @@ export default function BackupView({
             </Select.Popover>
           </Select>
 
+          <TimeField
+            className="w-full"
+            name="backupTime"
+            hourCycle={12}
+            value={time}
+            onChange={setTime}
+          >
+            <Label>Backup time</Label>
+            <TimeField.Group fullWidth>
+              <TimeField.Input>
+                {(segment) => <TimeField.Segment segment={segment} />}
+              </TimeField.Input>
+              <TimeField.Suffix>
+                <Clock className="h-4 w-4 text-slate-400" />
+              </TimeField.Suffix>
+            </TimeField.Group>
+          </TimeField>
+
           <Select
             fullWidth
             aria-label="Retention limit"
@@ -343,6 +395,12 @@ export default function BackupView({
               </ListBox>
             </Select.Popover>
           </Select>
+
+          <div className="flex items-end">
+            <p className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
+              Runs at the selected time in {timeZone}.
+            </p>
+          </div>
         </div>
       </div>
 

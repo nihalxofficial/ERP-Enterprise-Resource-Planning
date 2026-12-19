@@ -35,7 +35,7 @@ The frontend acts strictly as a presentation and interaction layer: all data agg
 - **Team & Operations:** Employee directory, attendance check-in/check-out tracking, and task assignment workflows.
 - **Administration & Settings:**
   - **Platform Integrations:** Configure store & courier platform credentials with masked secret inputs, show/hide toggles, live connection ping tests, and connect/disconnect controls.
-  - **Backup & Restore:** Create encrypted database snapshots, configure daily/weekly automatic backup schedules with retention limits, download password-verified encrypted backups, and restore snapshots safely.
+  - **Backup & Restore:** Create encrypted database snapshots, configure daily/weekly automatic backup schedules with a fixed local run time (default `00:00` midnight, `Asia/Dhaka`) and retention limits, download password-verified encrypted backups, and restore snapshots safely.
   - **Permissions:** per-user permission checklist (16 keys, including `products.stock` for manual/bulk stock in-out) with admin always full access, store access checkboxes, and role-gated admin pages.
   - **Activity Log:** Searchable audit trail recording operational and administrative mutations.
   - **Password Management:** Self-service password update page for signed-in admins and employees, validating password strength and automatically revoking other active sessions.

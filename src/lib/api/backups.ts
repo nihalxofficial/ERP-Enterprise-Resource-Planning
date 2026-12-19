@@ -17,6 +17,8 @@ export interface BackupSummary {
 export interface BackupScheduleConfig {
   frequency: BackupFrequency;
   retention: number;
+  time: string;
+  timeZone: string;
   lastScheduledAt: string | null;
 }
 

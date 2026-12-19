@@ -421,7 +421,7 @@ cd erp-server &amp;&amp; npm run dev</code></pre><p>Frontend: <code>http://local
       S("Restore", `<p>Creates a pre-restore safety backup, decrypts and validates the snapshot, then replaces data in a transaction. Sessions are cleared, so users must sign in again. <code>PayoutSync</code> is included in the snapshot; sessions are intentionally not required in the file.</p>`),
       S("Download", `<p>Download requires the admin account password (verified through Better Auth) and returns an encrypted <code>.enc</code> file. Upload that file to restore; the server decrypts it with <code>ENCRYPTION_KEY</code>.</p>`),
       S("Retention", `<p>Only successful backups count for retention; old failed rows are deleted separately.</p><div class="callout warn"><div class="callout-title">Storage limitation</div><p>Backups are in the same database. A full DB/server loss also loses backups.</p></div>`),
-      S("Cron", `<p><code>/api/backups/cron</code> accepts GET/POST, requires <code>CRON_SECRET</code> and uses timing-safe comparison.</p>`),
+      S("Schedule", `<p>Daily/Weekly automatic backups run at the saved local time (default <code>00:00</code> midnight, store timezone <code>Asia/Dhaka</code>). The server checks every minute; <code>/api/backups/cron</code> accepts GET/POST, requires <code>CRON_SECRET</code> and uses timing-safe comparison.</p>`),
     ]),
 
     features: page("Features & Functionality", "Implemented capability inventory, including what is intentionally absent.", "Manual", [
