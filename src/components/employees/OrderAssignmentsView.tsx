@@ -119,19 +119,19 @@ export default function OrderAssignmentsView({
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-        <div className="flex items-center gap-2">
-          <ClipboardList className="h-4 w-4 text-indigo-600" />
-          <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-            Order assignments
-          </h1>
-        </div>
-        <p className="mt-0.5 text-[11px] text-slate-500">
-          {isAdmin
-            ? "All employees' assigned orders."
-            : "Orders assigned to you."}
-        </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <ClipboardList className="h-4 w-4 text-indigo-600" />
+            <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
+              Order assignments
+            </h1>
+          </div>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            {isAdmin
+              ? "All employees' assigned orders."
+              : "Orders assigned to you."}
+          </p>
         </div>
         <ExportCsvButton
           filename={"order-assignments-" + new Date().toISOString().slice(0, 10) + ".csv"}
