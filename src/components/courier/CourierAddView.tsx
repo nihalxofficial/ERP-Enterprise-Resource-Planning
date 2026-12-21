@@ -65,6 +65,17 @@ export default function CourierAddView({
   };
 
   const submitSingle = async () => {
+    if (
+      !form.invoice.trim() ||
+      !form.recipientName.trim() ||
+      !form.recipientPhone.trim() ||
+      form.recipientAddress.trim().length < 10
+    ) {
+      toast.error(
+        "Fill invoice, recipient, phone and a complete recipient address (at least 10 characters).",
+      );
+      return;
+    }
     setSaving(true);
     setResultMessage("");
 
@@ -317,12 +328,17 @@ export default function CourierAddView({
             <div className="sm:col-span-2">
               <TextField
                 isRequired
+                fullWidth
                 name="recipientAddress"
                 value={form.recipientAddress}
                 onChange={(value) => setField("recipientAddress", value)}
               >
                 <Label>Recipient address</Label>
-                <TextArea rows={2} />
+                <TextArea
+                  className="w-full"
+                  rows={2}
+                  placeholder="House, road, area, city…"
+                />
               </TextField>
             </div>
 
@@ -454,9 +470,18 @@ export default function CourierAddView({
       </div>
 
       <DuplicatePurchaseDialog
+        key={pendingDuplicate?.orderId ?? "duplicate-none"}
         check={pendingDuplicate}
-        onConfirm={() => resolveDuplicateConfirmation(true)}
-        onCancel={() => resolveDuplicateConfirmation(false)}
+        onConfirm={() => {
+          if (pendingDuplicate) {
+            resolveDuplicateConfirmation(true, pendingDuplicate.orderId);
+          }
+        }}
+        onCancel={() => {
+          if (pendingDuplicate) {
+            resolveDuplicateConfirmation(false, pendingDuplicate.orderId);
+          }
+        }}
       />
     </div>
   );

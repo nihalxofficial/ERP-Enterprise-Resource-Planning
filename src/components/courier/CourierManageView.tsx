@@ -431,9 +431,18 @@ export default function CourierManageView() {
       />
 
       <DuplicatePurchaseDialog
+        key={pendingDuplicate?.orderId ?? "duplicate-none"}
         check={pendingDuplicate}
-        onConfirm={() => resolveDuplicateConfirmation(true)}
-        onCancel={() => resolveDuplicateConfirmation(false)}
+        onConfirm={() => {
+          if (pendingDuplicate) {
+            resolveDuplicateConfirmation(true, pendingDuplicate.orderId);
+          }
+        }}
+        onCancel={() => {
+          if (pendingDuplicate) {
+            resolveDuplicateConfirmation(false, pendingDuplicate.orderId);
+          }
+        }}
       />
     </div>
   );
