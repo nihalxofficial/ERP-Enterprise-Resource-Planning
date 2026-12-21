@@ -102,11 +102,13 @@ export async function backendFetch<T>(
   path: string,
   init: RequestInit = {},
   requireAuth = true,
+  redirectOnForbidden = true,
 ): Promise<T> {
   const response = await serverFetch<{ success: boolean; data: T }>(
     erpServerUrl(path),
     init,
     requireAuth,
+    redirectOnForbidden,
   );
   return response.data;
 }

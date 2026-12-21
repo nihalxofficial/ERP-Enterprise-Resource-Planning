@@ -11,7 +11,8 @@
     "start": "next start",
     "lint": "eslint",
     "postinstall": "node -e \"if (require('fs').existsSync('prisma.config.ts')) require('child_process').execSync('npx prisma generate', { stdio: 'inherit' })\"",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "test:duplicate": "node --experimental-strip-types --test tests/duplicate-purchase.test.mjs"
   },
   "dependencies": {
     "@better-auth/expo": "~1.7.31",

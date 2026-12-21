@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { AlertDialog } from "@heroui/react";
 import Button from "@/components/ui/Button";
 
@@ -13,6 +14,7 @@ interface ConfirmDialogProps {
   cancelLabel?: string;
   status?: ConfirmStatus;
   busy?: boolean;
+  children?: ReactNode;
   onClose: () => void;
   onConfirm: () => void;
 }
@@ -25,6 +27,7 @@ export default function ConfirmDialog({
   cancelLabel = "Cancel",
   status = "warning",
   busy = false,
+  children,
   onClose,
   onConfirm,
 }: ConfirmDialogProps) {
@@ -46,6 +49,7 @@ export default function ConfirmDialog({
             <p className="text-sm leading-relaxed text-slate-600">
               {description}
             </p>
+            {children}
           </AlertDialog.Body>
           <AlertDialog.Footer>
             <Button variant="tertiary" onClick={onClose}>

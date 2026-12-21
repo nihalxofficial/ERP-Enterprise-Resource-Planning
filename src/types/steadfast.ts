@@ -267,3 +267,28 @@ export interface UnbookedWooOrder {
   codAmount: number;
   dateCreated: string;
 }
+
+export interface DuplicatePurchaseProduct {
+  name: string;
+  /** Number of orders for this product in the 3-day window, including this order. */
+  count: number;
+}
+
+export interface DuplicatePurchaseOrderRef {
+  id: number;
+  number: string;
+  date?: string;
+  dateLabel?: string;
+}
+
+export interface DuplicatePurchaseCheck {
+  orderId: number;
+  orderNumber: string;
+  customerName: string;
+  phone: string;
+  email: string;
+  requiresConfirmation: boolean;
+  products: DuplicatePurchaseProduct[];
+  recentOrders: DuplicatePurchaseOrderRef[];
+  checkError?: string;
+}

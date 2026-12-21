@@ -32,12 +32,17 @@ import {
   loadOrderDetail,
 } from "@/lib/action/orders";
 import { bookOrders } from "@/lib/action/courier";
+import { checkRecentDuplicateOrders } from "@/lib/action/courier-duplicates";
+import DuplicatePurchaseDialog from "@/components/courier/DuplicatePurchaseDialog";
+import { useDuplicatePurchaseGuard } from "@/components/courier/useDuplicatePurchaseGuard";
 import { getErrorMessage } from "@/lib/core/errors";
 import {
   EDITABLE_ORDER_STATUS_OPTIONS,
 } from "@/lib/order-status";
 import type {
+  BookOrderResult,
   DashboardRangeKey,
+  DuplicatePurchaseCheck,
   OrderBulkResult,
   OrderDetail,
   OrderListFilters,
@@ -131,6 +136,11 @@ export default function OrdersView({
   const [bookingErrors, setBookingErrors] = useState<Record<number, string>>(
     {},
   );
+  const {
+    pendingDuplicate,
+    askDuplicateConfirmation,
+    resolveDuplicateConfirmation,
+  } = useDuplicatePurchaseGuard();
   const [bulkStatus, setBulkStatus] =
     useState<WooOrderStatus>("processing");
   const [bulkAssigneeId, setBulkAssigneeId] = useState("");
@@ -180,7 +190,52 @@ export default function OrdersView({
     setBookingErrors({});
 
     try {
-      const results = await bookOrders(selectedIds);
+      let duplicateChecks: DuplicatePurchaseCheck[] = [];
+      try {
+        duplicateChecks = await checkRecentDuplicateOrders(selectedIds);
+      } catch {
+        // Duplicate pre-check must never block the existing booking flow.
+        duplicateChecks = [];
+      }
+
+      const duplicateById = new Map(
+        duplicateChecks
+          .filter((check) => check.requiresConfirmation)
+          .map((check) => [check.orderId, check]),
+      );
+      const normalIds = selectedIds.filter((id) => !duplicateById.has(id));
+      const results: BookOrderResult[] = [];
+
+      if (normalIds.length > 0) {
+        results.push(...(await bookOrders(normalIds)));
+      }
+
+      for (const id of selectedIds) {
+        const duplicate = duplicateById.get(id);
+        if (!duplicate) continue;
+
+        const confirmed = await askDuplicateConfirmation(duplicate);
+        if (!confirmed) {
+          results.push({
+            id,
+            ok: false,
+            skipped: true,
+            reason: "Cancelled — duplicate purchase not confirmed.",
+          });
+          continue;
+        }
+
+        try {
+          results.push(...(await bookOrders([id])));
+        } catch (singleError) {
+          results.push({
+            id,
+            ok: false,
+            reason: getErrorMessage(singleError, "Booking failed."),
+          });
+        }
+      }
+
       const errors: Record<number, string> = {};
       let booked = 0;
 
@@ -567,6 +622,11 @@ export default function OrdersView({
         }}
       />
 
+      <DuplicatePurchaseDialog
+        check={pendingDuplicate}
+        onConfirm={() => resolveDuplicateConfirmation(true)}
+        onCancel={() => resolveDuplicateConfirmation(false)}
+      />
 
     </div>
   );

@@ -10,9 +10,12 @@ import {
   createSteadfastBulkOrders,
   createSteadfastOrder,
 } from "@/lib/action/courier";
+import { checkRecentDuplicateOrders } from "@/lib/action/courier-duplicates";
+import DuplicatePurchaseDialog from "@/components/courier/DuplicatePurchaseDialog";
+import { useDuplicatePurchaseGuard } from "@/components/courier/useDuplicatePurchaseGuard";
 import { getErrorMessage } from "@/lib/core/errors";
 import { formatMoney } from "@/lib/format";
-import type { UnbookedWooOrder } from "@/types";
+import type { DuplicatePurchaseCheck, UnbookedWooOrder } from "@/types";
 
 export default function CourierAddView({
   unbookedOrders,
@@ -36,6 +39,11 @@ export default function CourierAddView({
   const [saving, setSaving] = useState(false);
   const [bulkSaving, setBulkSaving] = useState(false);
   const [resultMessage, setResultMessage] = useState("");
+  const {
+    pendingDuplicate,
+    askDuplicateConfirmation,
+    resolveDuplicateConfirmation,
+  } = useDuplicatePurchaseGuard();
 
   const setField = <K extends keyof typeof form>(
     key: K,
@@ -61,6 +69,20 @@ export default function CourierAddView({
     setResultMessage("");
 
     try {
+      if (form.orderId > 0) {
+        let duplicate: DuplicatePurchaseCheck | undefined;
+        try {
+          const checks = await checkRecentDuplicateOrders([form.orderId]);
+          duplicate = checks.find((check) => check.requiresConfirmation);
+        } catch {
+          // Pre-check failure must not block the existing booking flow.
+        }
+        if (duplicate) {
+          const confirmed = await askDuplicateConfirmation(duplicate);
+          if (!confirmed) return;
+        }
+      }
+
       const result = await createSteadfastOrder({
         orderId: form.orderId || undefined,
         invoice: form.invoice,
@@ -102,47 +124,104 @@ export default function CourierAddView({
     setBulkErrors({});
 
     try {
-      const payload = await createSteadfastBulkOrders(
-        chosen.map((order) => ({
-          invoice: order.number,
-          orderId: order.id,
-          recipientName: order.customerName,
-          recipientPhone: order.phone,
-          recipientAddress: order.address,
-          codAmount: order.codAmount,
-        })),
+      let duplicateChecks: DuplicatePurchaseCheck[] = [];
+      try {
+        duplicateChecks = await checkRecentDuplicateOrders(
+          chosen.map((order) => order.id),
+        );
+      } catch {
+        // Pre-check failure must not block the existing booking flow.
+        duplicateChecks = [];
+      }
+
+      const duplicateById = new Map(
+        duplicateChecks
+          .filter((check) => check.requiresConfirmation)
+          .map((check) => [check.orderId, check]),
+      );
+      const normalOrders = chosen.filter(
+        (order) => !duplicateById.has(order.id),
       );
 
       const errorsByInvoice: Record<string, string> = {};
       const failedOrderIds: number[] = [];
+      let succeeded = 0;
+      let failed = 0;
 
-      for (const item of payload.results) {
-        if (item.status === "success") continue;
-        errorsByInvoice[item.invoice] = item.error || "Booking failed.";
-        const order = chosen.find((entry) => entry.number === item.invoice);
-        if (order) failedOrderIds.push(order.id);
+      if (normalOrders.length > 0) {
+        const payload = await createSteadfastBulkOrders(
+          normalOrders.map((order) => ({
+            invoice: order.number,
+            orderId: order.id,
+            recipientName: order.customerName,
+            recipientPhone: order.phone,
+            recipientAddress: order.address,
+            codAmount: order.codAmount,
+          })),
+        );
+
+        succeeded += payload.succeeded ?? 0;
+        failed += payload.failed ?? 0;
+
+        for (const item of payload.results) {
+          if (item.status === "success") continue;
+          errorsByInvoice[item.invoice] = item.error || "Booking failed.";
+          const order = normalOrders.find(
+            (entry) => entry.number === item.invoice,
+          );
+          if (order) failedOrderIds.push(order.id);
+        }
+      }
+
+      for (const order of chosen) {
+        const duplicate = duplicateById.get(order.id);
+        if (!duplicate) continue;
+
+        const confirmed = await askDuplicateConfirmation(duplicate);
+        if (!confirmed) {
+          errorsByInvoice[order.number] =
+            "Cancelled — duplicate purchase not confirmed.";
+          failed += 1;
+          failedOrderIds.push(order.id);
+          continue;
+        }
+
+        try {
+          await createSteadfastOrder({
+            invoice: order.number,
+            orderId: order.id,
+            recipientName: order.customerName,
+            recipientPhone: order.phone,
+            recipientAddress: order.address,
+            codAmount: order.codAmount,
+          });
+          succeeded += 1;
+        } catch (requestError) {
+          errorsByInvoice[order.number] = getErrorMessage(
+            requestError,
+            "Booking failed.",
+          );
+          failed += 1;
+          failedOrderIds.push(order.id);
+        }
       }
 
       setBulkErrors(errorsByInvoice);
       setSelectedIds(failedOrderIds);
       setResultMessage(
-        `Bulk booking finished: ${payload.succeeded ?? 0} succeeded, ${
-          payload.failed ?? 0
-        } failed.${failedOrderIds.length ? " Failed rows are highlighted below." : ""}`,
+        `Bulk booking finished: ${succeeded} succeeded, ${failed} failed.${
+          failedOrderIds.length ? " Failed rows are highlighted below." : ""
+        }`,
       );
 
-      if ((payload.succeeded ?? 0) > 0) {
+      if (succeeded > 0) {
         toast.success(
-          `${payload.succeeded} booking${
-            payload.succeeded === 1 ? "" : "s"
-          } successful.`,
+          `${succeeded} booking${succeeded === 1 ? "" : "s"} successful.`,
         );
       }
-      if ((payload.failed ?? 0) > 0) {
+      if (failed > 0) {
         toast.error(
-          `${payload.failed} booking${
-            payload.failed === 1 ? "" : "s"
-          } failed. Check the highlighted rows.`,
+          `${failed} booking${failed === 1 ? "" : "s"} failed. Check the highlighted rows.`,
         );
       }
 
@@ -373,6 +452,12 @@ export default function CourierAddView({
           )}
         </div>
       </div>
+
+      <DuplicatePurchaseDialog
+        check={pendingDuplicate}
+        onConfirm={() => resolveDuplicateConfirmation(true)}
+        onCancel={() => resolveDuplicateConfirmation(false)}
+      />
     </div>
   );
 }

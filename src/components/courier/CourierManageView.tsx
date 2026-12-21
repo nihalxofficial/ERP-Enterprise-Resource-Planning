@@ -5,14 +5,18 @@ import { Card, Chip, Input, Label, TextField } from "@heroui/react";
 import { ArrowLeft, Eye, Pencil, Save, Search, Send } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import DuplicatePurchaseDialog from "@/components/courier/DuplicatePurchaseDialog";
+import { useDuplicatePurchaseGuard } from "@/components/courier/useDuplicatePurchaseGuard";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { resendSteadfastOrder } from "@/lib/action/courier";
+import { checkRecentDuplicateOrders } from "@/lib/action/courier-duplicates";
 import { loadOrderDetail, updateOrder } from "@/lib/action/orders";
 import { BD_STATE_OPTIONS, toBdStateCode } from "@/lib/bd-districts";
 import { getErrorMessage } from "@/lib/core/errors";
 import { formatMoney } from "@/lib/format";
 import { EDITABLE_ORDER_STATUS_OPTIONS } from "@/lib/order-status";
 import type {
+  DuplicatePurchaseCheck,
   OrderDetail,
   SteadfastCreateOrderInput,
   WooOrderStatus,
@@ -47,6 +51,11 @@ export default function CourierManageView() {
   const [confirmMessage, setConfirmMessage] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const {
+    pendingDuplicate,
+    askDuplicateConfirmation,
+    resolveDuplicateConfirmation,
+  } = useDuplicatePurchaseGuard();
 
   const loadOrder = async () => {
     const id = Number(orderIdInput.trim());
@@ -182,7 +191,30 @@ export default function CourierManageView() {
     }
   };
 
-  const resendParcel = () => {
+  const resendParcel = async () => {
+    if (!order) return;
+    setResending(true);
+    try {
+      let duplicate: DuplicatePurchaseCheck | undefined;
+      try {
+        const checks = await checkRecentDuplicateOrders([order.id], {
+          ignoreBookingState: true,
+        });
+        duplicate = checks.find((check) => check.requiresConfirmation);
+      } catch {
+        // Pre-check failure must not block the existing resend flow.
+      }
+      if (duplicate) {
+        const confirmed = await askDuplicateConfirmation(duplicate);
+        if (!confirmed) {
+          setResending(false);
+          return;
+        }
+      }
+    } catch {
+      setResending(false);
+      return;
+    }
     void runResend(false);
   };
 
@@ -396,6 +428,12 @@ export default function CourierManageView() {
           setConfirmOpen(false);
           void runResend(true);
         }}
+      />
+
+      <DuplicatePurchaseDialog
+        check={pendingDuplicate}
+        onConfirm={() => resolveDuplicateConfirmation(true)}
+        onCancel={() => resolveDuplicateConfirmation(false)}
       />
     </div>
   );

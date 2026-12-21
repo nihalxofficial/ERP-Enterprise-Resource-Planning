@@ -17,11 +17,18 @@ import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { assignOrder, updateOrder } from "@/lib/action/orders";
 import { createSteadfastOrder } from "@/lib/action/courier";
+import { checkRecentDuplicateOrders } from "@/lib/action/courier-duplicates";
+import DuplicatePurchaseDialog from "@/components/courier/DuplicatePurchaseDialog";
+import { useDuplicatePurchaseGuard } from "@/components/courier/useDuplicatePurchaseGuard";
 import { getErrorMessage } from "@/lib/core/errors";
 import { BD_STATE_OPTIONS, toBdStateCode } from "@/lib/bd-districts";
 import { formatMoney } from "@/lib/format";
 import { EDITABLE_ORDER_STATUS_OPTIONS } from "@/lib/order-status";
-import type { OrderDetail, WooOrderStatus } from "@/types";
+import type {
+  DuplicatePurchaseCheck,
+  OrderDetail,
+  WooOrderStatus,
+} from "@/types";
 
 interface OrderEditDialogProps {
   open: boolean;
@@ -69,6 +76,11 @@ export default function OrderEditDialog({
   const [form, setForm] = useState(() => buildForm(order));
   const [saving, setSaving] = useState(false);
   const [booking, setBooking] = useState(false);
+  const {
+    pendingDuplicate,
+    askDuplicateConfirmation,
+    resolveDuplicateConfirmation,
+  } = useDuplicatePurchaseGuard();
   const [assigneeId, setAssigneeId] = useState("");
   const [assignNote, setAssignNote] = useState("");
   const [assigning, setAssigning] = useState(false);
@@ -143,6 +155,18 @@ export default function OrderEditDialog({
 
     setBooking(true);
     try {
+      let duplicate: DuplicatePurchaseCheck | undefined;
+      try {
+        const checks = await checkRecentDuplicateOrders([saved.id]);
+        duplicate = checks.find((check) => check.requiresConfirmation);
+      } catch {
+        // Pre-check failure must not block the existing booking flow.
+      }
+      if (duplicate) {
+        const confirmed = await askDuplicateConfirmation(duplicate);
+        if (!confirmed) return;
+      }
+
       const address = [
         saved.address1,
         saved.address2,
@@ -218,14 +242,15 @@ export default function OrderEditDialog({
   };
 
   return (
-    <Modal.Backdrop
-      isOpen={open}
-      onOpenChange={(isOpen) => {
-        if (!isOpen) {
-          onClose();
-        }
-      }}
-    >
+    <>
+      <Modal.Backdrop
+        isOpen={open}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            onClose();
+          }
+        }}
+      >
       <Modal.Container>
         <Modal.Dialog className="sm:max-w-[640px]">
           <Modal.CloseTrigger />
@@ -475,5 +500,11 @@ export default function OrderEditDialog({
         </Modal.Dialog>
       </Modal.Container>
     </Modal.Backdrop>
+      <DuplicatePurchaseDialog
+        check={pendingDuplicate}
+        onConfirm={() => resolveDuplicateConfirmation(true)}
+        onCancel={() => resolveDuplicateConfirmation(false)}
+      />
+    </>
   );
 }
