@@ -14,6 +14,7 @@ employees, and settings. Built with **Next.js 16 (App Router)**, **React**,
 | Roles | [Roles](#roles) |
 | Architecture | [Architecture](#architecture) |
 | Deployment | [Deployment](#deployment) |
+| Mobile app | [Mobile app](#mobile-app) |
 
 ## Quick start
 
@@ -101,3 +102,19 @@ backend; the frontend does not call external APIs directly.
 - **Vercel:** supported, but the frontend needs a publicly reachable PostgreSQL
   URL and public backend URL.
 - **Full documentation:** [docs/documentation/index.html](./docs/documentation/index.html).
+
+## Mobile app
+
+The Expo React Native companion app lives in the sibling folder
+`erp-app/` (see `erp-app/README.md`). It reuses the existing APIs and
+permission rules; the backend has no mobile-specific routes or tables.
+
+To let the mobile app authenticate, `src/lib/auth.ts` registers the
+`@better-auth/expo` plugin and trusts the app scheme:
+
+```ts
+trustedOrigins: ["erpapp://"],
+plugins: [jwt(), expo()],
+```
+
+Redeploy this frontend after changing auth so the mobile login works.
