@@ -11,8 +11,10 @@ import { updateSettings } from "@/lib/action/settings";
 import { getErrorMessage } from "@/lib/core/errors";
 
 const FIELDS = [
-  { key: "appName", label: "ERP name", placeholder: "Commerce ERP" },
-  { key: "slogan", label: "Slogan", placeholder: "Operations Suite" },
+  { key: "appName", label: "Site name", placeholder: "Your workspace name" },
+  { key: "slogan", label: "Slogan", placeholder: "Operations tagline" },
+  { key: "slug", label: "Site slug", placeholder: "your-erp" },
+  { key: "logoUrl", label: "Logo URL", placeholder: "https://example.com/logo.png" },
   { key: "phone", label: "Phone", placeholder: "+880..." },
   { key: "email", label: "Email", placeholder: "hello@example.com" },
 ] as const;
@@ -26,6 +28,8 @@ export default function GeneralSettingsView({
   const [form, setForm] = useState<Record<string, string>>({
     appName: initialSettings.appName ?? "",
     slogan: initialSettings.slogan ?? "",
+    slug: initialSettings.slug ?? "",
+    logoUrl: initialSettings.logoUrl ?? "",
     phone: initialSettings.phone ?? "",
     email: initialSettings.email ?? "",
     address: initialSettings.address ?? "",
@@ -41,7 +45,7 @@ export default function GeneralSettingsView({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!form.appName.trim()) {
-      toast.error("ERP name is required.");
+      toast.error("Site name is required.");
       return;
     }
     setSaving(true);
@@ -66,8 +70,8 @@ export default function GeneralSettingsView({
           </h1>
         </div>
         <p className="mt-0.5 text-[11px] text-slate-500">
-          The ERP name and details are used in the logo, browser title, loading
-          screen and footer.
+          Site name, slug, logo URL and contact details are used in the logo,
+          browser title, loading screen, metadata and footer.
         </p>
       </div>
 
@@ -96,7 +100,7 @@ export default function GeneralSettingsView({
             onChange={(value) => setField("copyright", value)}
           >
             <Label>Copyright line</Label>
-            <Input placeholder="© 2026 Commerce ERP" />
+            <Input placeholder="© 2026 Your company" />
           </TextField>
 
           <TextField

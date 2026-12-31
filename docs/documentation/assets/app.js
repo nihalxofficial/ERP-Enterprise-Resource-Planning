@@ -111,7 +111,7 @@
     if (!isPage(id)) history.replaceState(null, "", "#/overview");
     activeRoute = isPage(id) ? id : "overview";
     const meta = navIndex.get(activeRoute) || {};
-    document.title = `${data.title} — Commerce ERP Documentation`;
+      document.title = `${data.title} — Documentation`;
 
     renderSidebar(activeRoute);
     const parent = parentOf.get(activeRoute);

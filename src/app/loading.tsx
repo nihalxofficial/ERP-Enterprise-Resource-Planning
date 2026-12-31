@@ -1,10 +1,9 @@
-import Image from "next/image";
 import { Loader2 } from "lucide-react";
-import erpLogo from "@/assets/erp-logo.png";
+import SiteLogo from "@/components/ui/SiteLogo";
 import { getAppSettings } from "@/lib/settings/app-settings";
 
 export default async function Loading() {
-  const { appName } = await getAppSettings();
+  const { appName, logoUrl } = await getAppSettings();
   return (
     <div
       role="status"
@@ -15,13 +14,11 @@ export default async function Loading() {
         <div className="border-b border-slate-100 bg-white/70 p-6">
           <div className="flex items-center gap-3">
             <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl">
-              <Image
-                src={erpLogo}
-                alt={appName}
-                width={48}
-                height={48}
-                className="h-12 w-12 rounded-2xl object-contain"
-                priority
+              <SiteLogo
+                appName={appName}
+                logoUrl={logoUrl}
+                size={48}
+                className="rounded-2xl"
               />
               <span className="loading-fade absolute -inset-1 rounded-[18px] border border-indigo-300/60" />
             </div>

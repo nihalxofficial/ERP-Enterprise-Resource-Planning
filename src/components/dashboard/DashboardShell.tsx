@@ -19,8 +19,9 @@ export default function DashboardShell({
   permissions,
   wooStores = [],
   wooStoreId = null,
-  appName = "Commerce ERP",
+  appName = "ERP",
   slogan = "Operations Suite",
+  logoUrl = "",
 }: {
   children: ReactNode;
   user: DashboardUser;
@@ -29,6 +30,7 @@ export default function DashboardShell({
   wooStoreId?: number | null;
   appName?: string;
   slogan?: string;
+  logoUrl?: string;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -41,6 +43,7 @@ export default function DashboardShell({
           permissions={permissions}
           appName={appName}
           slogan={slogan}
+          logoUrl={logoUrl}
         />
       </Suspense>
       <div className="relative flex min-w-0 flex-1 flex-col">

@@ -1,14 +1,16 @@
 import type { ComponentType, ReactNode } from "react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import erpLogo from "@/assets/erp-logo.png";
 import { connection } from "next/server";
 import SignOutButton from "@/components/auth/SignOutButton";
 import Button from "@/components/ui/Button";
+import SiteLogo from "@/components/ui/SiteLogo";
 import SoftPage from "@/components/ui/SoftPage";
 import { getUserSession } from "@/lib/core/session";
-import { getAppSettings } from "@/lib/settings/app-settings";
+import {
+  getAppSettings,
+  getSiteCopyright,
+} from "@/lib/settings/app-settings";
 import {
   ArrowRight,
   BarChart3,
@@ -35,11 +37,21 @@ import {
 export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { appName } = await getAppSettings();
+  const { appName, slogan, description, logoUrl } = await getAppSettings();
+  const title = `${appName} — ${slogan || "Run your operation with clarity"}`;
+  const metaDescription =
+    description ||
+    "Connected operations suite for orders, parcels, profit, and analytics.";
   return {
-    title: `${appName} — Run your operation with clarity`,
-    description:
-      "A connected operations suite for WooCommerce and SteadFast teams. Orders, parcels, profit, and analytics in one calm control room.",
+    title,
+    description: metaDescription,
+    applicationName: appName,
+    openGraph: {
+      title,
+      description: metaDescription,
+      siteName: appName,
+    },
+    icons: logoUrl?.trim() ? { icon: logoUrl.trim() } : undefined,
   };
 }
 
@@ -324,7 +336,8 @@ function StepCard({ step, index }: { step: Step; index: number }) {
 const HomePage = async () => {
   await connection();
   const user = await getUserSession();
-  const { appName, slogan } = await getAppSettings();
+  const { appName, slogan, copyright, logoUrl } = await getAppSettings();
+  const siteCopyright = getSiteCopyright({ copyright, appName });
 
   return (
     <SoftPage className="text-slate-900">
@@ -335,13 +348,11 @@ const HomePage = async () => {
             aria-label={appName}
             className="flex min-w-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
           >
-            <Image
-              src={erpLogo}
-              alt={appName}
-              width={32}
-              height={32}
-              className="h-8 w-8 shrink-0 rounded-lg object-contain"
-              priority
+            <SiteLogo
+              appName={appName}
+              logoUrl={logoUrl}
+              size={32}
+              className="rounded-lg"
             />
             <span className="hidden min-w-0 sm:block">
               <span className="block truncate text-[15px] font-semibold leading-tight tracking-tight text-slate-900">
@@ -410,7 +421,7 @@ const HomePage = async () => {
                 </h1>
 
                 <p className="mt-5 max-w-xl text-pretty text-sm leading-relaxed text-slate-600 sm:text-[15px]">
-                  Orders, couriers, cash, and customers in one calm control room.
+                  Orders, couriers, cash, and customers in one calm control room.{" "}
                   {appName} connects your WooCommerce store and SteadFast
                   operation — so every number has a source and every gap stays
                   visible.
@@ -567,7 +578,7 @@ const HomePage = async () => {
           className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
         >
           <div className="max-w-2xl">
-            <SectionKicker>Why Commerce ERP</SectionKicker>
+            <SectionKicker>Why {appName}</SectionKicker>
             <h2 className="mt-3 text-balance text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
               Every moving part.{" "}
               <span className="text-indigo-600">One clean signal.</span>
@@ -717,11 +728,11 @@ const HomePage = async () => {
       <footer className="border-t border-white/70 bg-white/65 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 font-semibold text-slate-700">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 text-white">
-              <Sparkles className="h-3 w-3" />
-            </span>
-            Commerce ERP
-            <span className="font-normal text-slate-400">· {slogan}</span>
+            <SiteLogo appName={appName} logoUrl={logoUrl} size={24} />
+            {appName}
+            {slogan ? (
+              <span className="font-normal text-slate-400">· {slogan}</span>
+            ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <a href="#features" className="hover:text-indigo-600">
@@ -737,7 +748,7 @@ const HomePage = async () => {
               {user ? "Dashboard" : "Sign in"}
             </Link>
           </div>
-          <p className="text-slate-400">© 2026 Commerce ERP</p>
+          <p className="text-slate-400">{siteCopyright}</p>
         </div>
       </footer>
     </SoftPage>

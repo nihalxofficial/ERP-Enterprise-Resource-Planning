@@ -47,7 +47,7 @@ const TOP_LEVEL_PAGES: Array<SearchPageItem & { permission?: string }> = [
   { label: "Settings", section: "System", href: "/settings" },
 ];
 
-export default function Navbar({ onMenuClick, user, permissions, wooStores = [], wooStoreId = null }: NavbarProps) {
+export default function Navbar({ onMenuClick, user, permissions, wooStores = [], wooStoreId = null, appName = "ERP" }: NavbarProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -154,7 +154,7 @@ export default function Navbar({ onMenuClick, user, permissions, wooStores = [],
 
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-center gap-1 text-[11px] font-medium leading-tight text-slate-500 sm:gap-1.5">
-              <span className="shrink-0 text-slate-400">ERP</span>
+              <span className="shrink-0 text-slate-400">{appName}</span>
               <ChevronRight className="h-3 w-3 shrink-0 text-slate-300" />
               <span className="truncate text-indigo-600">Dashboard</span>
             </div>

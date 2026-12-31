@@ -26,7 +26,7 @@ const CARDS = [
   {
     href: "/settings/general",
     title: "General",
-    copy: "ERP name, slogan, contact details and footer copyright.",
+    copy: "Site name, slug, logo URL, contact details and footer copyright.",
     Icon: Settings2,
     implemented: true,
     adminOnly: true,

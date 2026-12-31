@@ -1,4 +1,4 @@
-﻿# Commerce ERP — Frontend
+﻿# ERP — Frontend
 
 Operations dashboard for orders, ERP stock, courier, accounts, customers,
 employees, and settings. Built with **Next.js 16 (App Router)**, **React**,

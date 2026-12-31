@@ -89,6 +89,7 @@ export default async function DashboardLayout({
       wooStoreId={wooStoreId}
       appName={appSettings.appName}
       slogan={appSettings.slogan}
+      logoUrl={appSettings.logoUrl}
     >
       {children}
     </DashboardShell>

@@ -3,7 +3,7 @@ import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
-import { getAppSettings } from "@/lib/settings/app-settings";
+import { getAppSettings, getSiteSlug } from "@/lib/settings/app-settings";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -17,17 +17,28 @@ const geistMono = Geist_Mono({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { appName, slogan, description } = await getAppSettings();
+  const { appName, slogan, description, logoUrl } = await getAppSettings();
+  const title = `${appName} — ${slogan || "Operations Suite"}`;
   return {
-    title: `${appName} — ${slogan || "Operations Suite"}`,
+    title,
     description,
+    applicationName: appName,
+    openGraph: {
+      title,
+      description,
+      siteName: appName,
+    },
+    icons: logoUrl?.trim() ? { icon: logoUrl.trim() } : undefined,
   };
 }
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const settings = await getAppSettings();
+  const siteSlug = getSiteSlug(settings);
   return (
     <html
       lang="en"
+      data-site-slug={siteSlug}
       className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-slate-50 font-sans">

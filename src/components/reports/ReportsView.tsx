@@ -54,9 +54,13 @@ const RANGE_OPTIONS = [
 export default function ReportsView({
   initialData,
   performance = [],
+  appName = "ERP",
+  siteSlug = "erp",
 }: {
   initialData: ReportsData;
   performance?: EmployeePerformance[];
+  appName?: string;
+  siteSlug?: string;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -74,7 +78,7 @@ export default function ReportsView({
 
   const exportCsv = () => {
     const rows: Array<Array<string | number>> = [
-      ["Commerce ERP Report"],
+      [`${appName} Report`],
       ["Range", initialData.rangeLabel],
       ["From", initialData.fromDate],
       ["To", initialData.toDate],
@@ -173,7 +177,7 @@ export default function ReportsView({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `erp-report-${initialData.fromDate}-to-${initialData.toDate}.csv`;
+    link.download = `${siteSlug}-report-${initialData.fromDate}-to-${initialData.toDate}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };

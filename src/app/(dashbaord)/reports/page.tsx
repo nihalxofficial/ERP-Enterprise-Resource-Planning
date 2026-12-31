@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { requirePermission } from "@/lib/core/session";
 import ReportsView from "@/components/reports/ReportsView";
 import { backendFetch } from "@/lib/core/server";
+import { getAppSettings, getSiteSlug } from "@/lib/settings/app-settings";
 import type { EmployeePerformance, ReportRangeKey, ReportsData } from "@/types";
 
 type SearchParams = Promise<{ range?: string | string[] }>;
@@ -27,12 +28,19 @@ async function ReportsContent({ searchParams }: { searchParams: SearchParams }) 
   await connection();
   await requirePermission("viewReports");
   const range = normalizeReportRange((await searchParams).range);
-  const [data, performance] = await Promise.all([
+  const [data, performance, settings] = await Promise.all([
     getReportsData(range),
     backendFetch<EmployeePerformance[]>("/reports/performance").catch(() => []),
+    getAppSettings(),
   ]);
   return (
-    <ReportsView key={range} initialData={data} performance={performance} />
+    <ReportsView
+      key={range}
+      initialData={data}
+      performance={performance}
+      appName={settings.appName}
+      siteSlug={getSiteSlug(settings)}
+    />
   );
 }
 

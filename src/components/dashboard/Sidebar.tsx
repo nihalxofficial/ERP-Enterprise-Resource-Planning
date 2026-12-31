@@ -1,9 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import erpLogo from "@/assets/erp-logo.png";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   BarChart3,
@@ -19,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
+import SiteLogo from "@/components/ui/SiteLogo";
 import {
   getActiveAccountSublink,
   getActiveCourierSublink,
@@ -49,6 +48,7 @@ interface SidebarProps {
   permissions: Record<string, unknown>;
   appName?: string;
   slogan?: string;
+  logoUrl?: string;
 }
 
 const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -101,8 +101,9 @@ export default function Sidebar({
   isOpen,
   onClose,
   permissions,
-  appName = "Commerce ERP",
+  appName = "ERP",
   slogan = "Operations Suite",
+  logoUrl = "",
 }: SidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -137,14 +138,7 @@ export default function Sidebar({
             className="flex items-center gap-3"
             aria-label="Go to main page"
           >
-            <Image
-              src={erpLogo}
-              alt={appName}
-              width={40}
-              height={40}
-              className="h-10 w-10 rounded-xl object-contain"
-              priority
-            />
+            <SiteLogo appName={appName} logoUrl={logoUrl} size={40} />
             <div>
               <p className="text-sm font-bold tracking-tight text-slate-900">
                 {appName}

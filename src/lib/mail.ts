@@ -44,7 +44,7 @@ interface PasswordResetEmailInput {
   copyright?: string;
 }
 
-const FALLBACK_BRAND = "Commerce ERP";
+const FALLBACK_BRAND = "ERP";
 
 export async function sendPasswordResetEmail({
   to,
