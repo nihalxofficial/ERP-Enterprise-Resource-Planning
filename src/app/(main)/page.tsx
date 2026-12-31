@@ -37,7 +37,7 @@ import {
 export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { appName, slogan, description, logoUrl } = await getAppSettings();
+  const { appName, slogan, description } = await getAppSettings();
   const title = `${appName} — ${slogan || "Run your operation with clarity"}`;
   const metaDescription =
     description ||
@@ -51,7 +51,6 @@ export async function generateMetadata(): Promise<Metadata> {
       description: metaDescription,
       siteName: appName,
     },
-    icons: logoUrl?.trim() ? { icon: logoUrl.trim() } : undefined,
   };
 }
 

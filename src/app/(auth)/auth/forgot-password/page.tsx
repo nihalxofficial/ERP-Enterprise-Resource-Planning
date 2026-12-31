@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Input, Label, TextField } from "@heroui/react";
-import { ArrowLeft, KeyRound, Mail, Send } from "lucide-react";
+import { ArrowLeft, Mail, Send } from "lucide-react";
 import Button from "@/components/ui/Button";
+import SiteLogo from "@/components/ui/SiteLogo";
 import SoftPage from "@/components/ui/SoftPage";
 import { authClient } from "@/lib/auth-client";
 
@@ -54,8 +55,8 @@ export default function ForgotPasswordPage() {
           <div className="soft-panel-lg relative w-full overflow-hidden rounded-[2rem] p-5 sm:p-6">
             <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-400" />
             <div className="text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[1.1rem] bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-[0_16px_30px_-18px_rgba(79,70,229,0.85)]">
-                <KeyRound className="h-5 w-5" />
+              <div className="mx-auto flex h-12 w-12 items-center justify-center">
+                <SiteLogo size={48} />
               </div>
               <h1 className="mt-3 text-xl font-extrabold tracking-tight text-slate-900">
                 Forgot password?

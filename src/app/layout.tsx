@@ -3,6 +3,7 @@ import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
+import erpLogo from "@/assets/erp-logo.png";
 import { getAppSettings, getSiteSlug } from "@/lib/settings/app-settings";
 
 const inter = Inter({
@@ -28,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       siteName: appName,
     },
-    icons: logoUrl?.trim() ? { icon: logoUrl.trim() } : undefined,
+    icons: { icon: logoUrl?.trim() || erpLogo.src },
   };
 }
 

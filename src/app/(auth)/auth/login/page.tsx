@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
+import SiteLogo from "@/components/ui/SiteLogo";
 import SoftPage from "@/components/ui/SoftPage";
 import { authClient } from "@/lib/auth-client";
 
@@ -67,8 +68,8 @@ export default function LoginPage() {
           <div className="soft-panel-lg relative w-full overflow-hidden rounded-[2rem] p-5 sm:p-6">
             <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-400" />
             <div className="text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[1.1rem] bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-[0_16px_30px_-18px_rgba(79,70,229,0.85)]">
-                <LockKeyhole className="h-5 w-5" />
+              <div className="mx-auto flex h-12 w-12 items-center justify-center">
+                <SiteLogo size={48} />
               </div>
               <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50/80 px-2.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.16em] text-indigo-600">
                 <Sparkles className="h-2.5 w-2.5" />

@@ -13,6 +13,7 @@ import {
   UserRound,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
+import SiteLogo from "@/components/ui/SiteLogo";
 import SoftPage from "@/components/ui/SoftPage";
 import { authClient } from "@/lib/auth-client";
 
@@ -121,8 +122,8 @@ export default function RegisterPage() {
             <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-500" />
 
           <div className="text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[1.1rem] bg-gradient-to-br from-emerald-400 to-sky-500 text-white shadow-[0_16px_30px_-18px_rgba(14,165,233,0.8)]">
-              <UserRound className="h-5 w-5" />
+            <div className="mx-auto flex h-12 w-12 items-center justify-center">
+              <SiteLogo size={48} />
             </div>
             <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50/80 px-2.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.16em] text-emerald-600">
               <Sparkles className="h-2.5 w-2.5" />
