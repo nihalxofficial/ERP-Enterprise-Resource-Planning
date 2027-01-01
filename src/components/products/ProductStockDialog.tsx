@@ -12,6 +12,7 @@ import { getErrorMessage } from "@/lib/core/errors";
 const DIRECTION_OPTIONS = [
   { value: "in", label: "Stock in (+)" },
   { value: "out", label: "Stock out (−)" },
+  { value: "set", label: "Set exact qty (=)" },
 ];
 
 export default function ProductStockDialog({
@@ -27,7 +28,8 @@ export default function ProductStockDialog({
   onClose: () => void;
   onSaved: (stock: number) => void;
 }) {
-  const [direction, setDirection] = useState<"in" | "out">("in");
+  const [direction, setDirection] = useState<"in" | "out" | "set">("in");
+  const [size, setSize] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
@@ -37,8 +39,15 @@ export default function ProductStockDialog({
   const submit = async () => {
     if (productId === null) return;
     const amount = Number(quantity);
-    if (!Number.isFinite(amount) || amount <= 0) {
-      toast.error("Enter a quantity greater than zero.");
+    if (
+      !Number.isFinite(amount) ||
+      (direction === "set" ? amount < 0 : amount <= 0)
+    ) {
+      toast.error(
+        direction === "set"
+          ? "Enter a quantity of 0 or more."
+          : "Enter a quantity greater than zero.",
+      );
       return;
     }
 
@@ -46,18 +55,23 @@ export default function ProductStockDialog({
     try {
       const result = (await adjustProductStock(productId, {
         direction,
+        size: size.trim() || undefined,
         quantity: amount,
         note: note.trim() || undefined,
-      })) as { stock?: number };
+      })) as { stock?: number; size?: string };
       const stock = Number(result?.stock ?? currentStock);
+      const sizeLabel = result?.size ? ` (${result.size})` : "";
       toast.success(
-        `${direction === "in" ? "Added" : "Removed"} ${amount} unit${
-          amount === 1 ? "" : "s"
-        } · stock ${stock}`,
+        `${
+          direction === "set"
+            ? `Set to ${amount}`
+            : `${direction === "in" ? "Added" : "Removed"} ${amount} unit${amount === 1 ? "" : "s"}`
+        }${sizeLabel} · stock ${stock}`,
       );
       onSaved(stock);
       onClose();
       setQuantity("1");
+      setSize("");
       setNote("");
     } catch (error) {
       toast.error(getErrorMessage(error, "Stock update failed."));
@@ -86,14 +100,21 @@ export default function ProductStockDialog({
           <Modal.Body>
             <div className="space-y-4">
               <FilterSelect
-                label="Direction"
+                label="Action"
                 value={direction}
                 options={DIRECTION_OPTIONS}
                 className="w-full"
                 onChange={(value) =>
-                  setDirection(value === "out" ? "out" : "in")
+                  setDirection(
+                    value === "out" ? "out" : value === "set" ? "set" : "in",
+                  )
                 }
               />
+
+              <TextField name="size" value={size} onChange={setSize}>
+                <Label>Size (optional)</Label>
+                <Input placeholder="e.g. M, L, XL — leave blank for unsized" />
+              </TextField>
 
               <TextField
                 name="quantity"
@@ -102,11 +123,11 @@ export default function ProductStockDialog({
                 onChange={setQuantity}
               >
                 <Label>Quantity</Label>
-                <Input type="number" min={1} step="1" />
+                <Input type="number" min={direction === "set" ? 0 : 1} step="1" />
               </TextField>
 
               <TextField name="note" value={note} onChange={setNote}>
-                <Label>Note</Label>
+                <Label>Note (optional)</Label>
                 <Input placeholder="Optional reason or reference" />
               </TextField>
             </div>
@@ -122,7 +143,11 @@ export default function ProductStockDialog({
               onClick={submit}
             >
               {direction === "in" ? <PackagePlus /> : <PackageMinus />}
-              {direction === "in" ? "Stock in" : "Stock out"}
+              {direction === "set"
+                ? "Set stock"
+                : direction === "in"
+                  ? "Stock in"
+                  : "Stock out"}
             </Button>
           </Modal.Footer>
         </Modal.Dialog>

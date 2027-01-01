@@ -5,8 +5,9 @@ import { backendMutation } from "@/lib/core/server";
 export async function adjustProductStock(
   productId: number,
   input: {
-    direction: "in" | "out";
+    direction: "in" | "out" | "set";
     quantity: number;
+    size?: string;
     note?: string;
   },
 ) {
@@ -15,8 +16,10 @@ export async function adjustProductStock(
 
 export async function bulkAdjustProductStock(input: {
   ids: number[];
-  action: "add" | "subtract";
+  action: "set" | "add" | "subtract";
   quantity: number;
+  size?: string;
+  note?: string;
 }) {
   return backendMutation("/products/bulk-stock", input, "POST");
 }
