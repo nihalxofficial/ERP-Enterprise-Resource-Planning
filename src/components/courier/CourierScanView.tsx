@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -104,7 +104,8 @@ export default function CourierScanView({
           `${item.name}${item.size ? ` ${item.size}` : ""} +${item.quantity}`,
       )
       .join(", ");
-    return `Restocked: ${summary}`;
+    const storePrefix = result.storeName ? `[${result.storeName}] ` : "";
+    return `${storePrefix}Restocked: ${summary}`;
   };
 
   const drainQueue = async () => {
@@ -419,6 +420,11 @@ export default function CourierScanView({
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              {latest.storeName && (
+                <Chip size="sm" color="accent" variant="soft">
+                  <Chip.Label>{latest.storeName}</Chip.Label>
+                </Chip>
+              )}
               {latest.returnStatus && (
                 <Chip size="sm" color="warning" variant="soft">
                   <Chip.Label>{latest.returnStatus}</Chip.Label>
@@ -499,6 +505,7 @@ export default function CourierScanView({
               <thead className="bg-slate-50/80 text-[10px] uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="px-4 py-3 font-bold">Scan time</th>
+                  <th className="px-4 py-3 font-bold">Store</th>
                   <th className="px-4 py-3 font-bold">Product</th>
                   <th className="px-4 py-3 font-bold">Parcel</th>
                   <th className="px-4 py-3 font-bold">Return</th>
@@ -511,6 +518,11 @@ export default function CourierScanView({
                   <tr key={row.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 text-slate-500">
                       {formatTime(row.scannedAt)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="inline-flex rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                        {row.storeName || "—"}
+                      </span>
                     </td>
                     <td className="px-4 py-3 text-slate-700">
                       {row.items
@@ -558,7 +570,7 @@ export default function CourierScanView({
                 ))}
                 {history.rows.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
+                    <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
                       No scans in this period.
                     </td>
                   </tr>

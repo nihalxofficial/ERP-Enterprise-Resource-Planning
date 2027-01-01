@@ -145,6 +145,8 @@ export interface ReturnLineCandidate {
 
 export interface ScanResult {
   scanId: number;
+  storeId?: number | null;
+  storeName?: string;
   consignmentId: string;
   trackingCode: string;
   invoice: string;
@@ -161,6 +163,8 @@ export interface ScanResult {
 
 export interface ScanHistoryRow {
   id: number;
+  storeId?: number | null;
+  storeName?: string;
   consignmentId: string;
   trackingCode: string;
   invoice: string;
