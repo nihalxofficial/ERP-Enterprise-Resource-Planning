@@ -19,6 +19,7 @@ import MonthlyRevenueChart from "@/components/accounts/MonthlyRevenueChart";
 import FormulaHint from "@/components/ui/FormulaHint";
 import StatCard from "@/components/ui/StatCard";
 import { getAccountsData } from "@/lib/api/accounts";
+import { formatLastSynced } from "@/lib/courier-status";
 import { formatMoney } from "@/lib/format";
 import type { AccountsData } from "@/types";
 
@@ -83,24 +84,25 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
     {
       label: "COD in Transit",
       value: formatMoney(data.codInTransit, data.currencySymbol),
-      hint: "All stores (shared)",
+      hint: data.storeName || "Selected store",
       formula:
-        "All stores: In review + Delivery processing + COD processing COD amounts from the shared SteadFast account.",
+        "Selected store: In review + Delivery processing + COD processing + Hold + Exceptional COD from CourierBooking.",
       Icon: PackageCheck,
       iconClass: "bg-sky-50 text-sky-600",
     },
-    {
-      label: "SteadFast Balance",
-      value:
-        data.balance !== null
-          ? formatMoney(data.balance, data.currencySymbol)
-          : "—",
-      hint: "All stores (shared)",
-      formula:
-        "All stores: current balance returned by SteadFast /get_balance (one shared courier account).",
-      Icon: Truck,
-      iconClass: "bg-amber-50 text-amber-600",
-    },
+    ...(data.balance !== null
+      ? [
+          {
+            label: "SteadFast Balance",
+            value: formatMoney(data.balance, data.currencySymbol),
+            hint: "Steadfast account (all stores)",
+            formula:
+              "Account-wide balance returned by SteadFast /get_balance (admin only).",
+            Icon: Truck,
+            iconClass: "bg-amber-50 text-amber-600",
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -108,10 +110,10 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-            Accounts
+            Accounts{data.storeName ? ` · ${data.storeName}` : ""}
           </h1>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            WooCommerce revenue, COGS profit, and SteadFast settlement position.
+            WooCommerce revenue, COGS profit, and SteadFast settlement position · {formatLastSynced(data.lastSyncedAt)}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -126,7 +128,7 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
           <StatCard
             key={stat.label}
@@ -242,12 +244,12 @@ async function AccountsContent({ searchParams }: { searchParams: SearchParams })
               {
                 label: "COD in transit",
                 value: formatMoney(data.codInTransit, data.currencySymbol),
-                formula: "All stores (shared): In review + Delivery processing + COD processing COD amounts.",
+                formula: "Selected store: In review + Delivery processing + COD processing + Hold + Exceptional COD.",
               },
               {
                 label: "Payouts received",
                 value: formatMoney(data.payoutsTotal, data.currencySymbol),
-                formula: "All stores (shared): sum of amounts from SteadFast /payments.",
+                formula: "Selected store: sum of this store's mapped parcel COD in settled payouts.",
               },
               {
                 label: "COGS coverage",

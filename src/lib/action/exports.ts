@@ -398,11 +398,25 @@ export async function exportReturnsCsv(): Promise<string> {
 export async function exportAccountsPayoutsCsv(range: string): Promise<string> {
   const rows: unknown[][] = [];
   const seen = new Set<string>();
-  let first = { balance: null as number | null, codInTransit: 0, payoutsTotal: 0 };
-  for (let page = 1; page <= 50; page += 1) {
+  let first = {
+    storeName: "",
+    balance: null as number | null,
+    codInTransit: 0,
+    payoutsTotal: 0,
+    payoutsCount: 0,
+  };
+  let totalPages = 1;
+  for (let page = 1; page <= totalPages && page <= 50; page += 1) {
     const data = await getAccountsData(range, String(page));
+    totalPages = data.payoutsTotalPages ?? 1;
     if (page === 1) {
-      first = { balance: data.balance, codInTransit: data.codInTransit, payoutsTotal: data.payoutsTotal };
+      first = {
+        storeName: data.storeName ?? "",
+        balance: data.balance,
+        codInTransit: data.codInTransit,
+        payoutsTotal: data.payoutsTotal,
+        payoutsCount: data.payoutsCount ?? data.payouts.length,
+      };
     }
     if (data.payouts.length === 0) break;
     for (const payout of data.payouts) {
@@ -411,23 +425,39 @@ export async function exportAccountsPayoutsCsv(range: string): Promise<string> {
       rows.push([
         payout.id,
         payout.dateLabel,
-        payout.amount,
         payout.method,
-        payout.parcels ?? "",
+        payout.storeParcels ?? payout.parcels ?? 0,
+        payout.storeCod ?? 0,
+        payout.amount,
+        payout.charges ?? 0,
       ]);
     }
-    if (data.payoutsTotal > 0 && seen.size >= data.payoutsTotal) break;
   }
   const summary =
     [
       "Stat,Value",
-      "SteadFast balance," + (first.balance ?? ""),
-      "COD in transit," + first.codInTransit,
-      "Payouts received," + first.payoutsTotal,
+      "Store," + first.storeName,
+      "SteadFast balance (all stores)," + (first.balance ?? ""),
+      "COD in transit (store)," + first.codInTransit,
+      "Payouts received (store)," + first.payoutsTotal,
       "Payout count," + seen.size,
       "",
     ].join("\r\n") + "\r\n";
-  return summary + toCsv(["Payment ID", "Date", "Amount", "Method", "Parcels"], rows).replace("\ufeff", "");
+  return (
+    summary +
+    toCsv(
+      [
+        "Payment ID",
+        "Date",
+        "Method",
+        "Store Parcels",
+        "Store COD",
+        "Account Total",
+        "Payment Charges",
+      ],
+      rows,
+    ).replace("\ufeff", "")
+  );
 }
 
 
@@ -482,6 +512,7 @@ export async function exportAccountsOverviewCsv(range: string): Promise<string> 
   const data = await getAccountsData(range, "1");
   const stats = [
     "Stat,Value",
+    "Store," + (data.storeName ?? ""),
     "Revenue," + data.revenue,
     "Orders," + data.orders,
     "Average order value," + data.averageOrderValue,
@@ -491,10 +522,10 @@ export async function exportAccountsOverviewCsv(range: string): Promise<string> 
     "Product revenue," + data.productRevenue,
     "Known COGS," + data.cogs,
     "COGS coverage," + data.coverage,
-    "Payout received," + data.payoutReceived,
+    "Payout received (store)," + data.payoutReceived,
     "Receivable," + data.receivable,
-    "SteadFast balance," + (data.balance ?? ""),
-    "COD in transit," + data.codInTransit,
+    "SteadFast balance (all stores)," + (data.balance ?? ""),
+    "COD in transit (store)," + data.codInTransit,
     "",
   ].join("\r\n");
   const monthly = toCsv(
