@@ -137,6 +137,16 @@ export default function CourierBookingsView({
   const [searchInput, setSearchInput] = useState(data.search ?? "");
   const [returning, setReturning] = useState(false);
   const [modalError, setModalError] = useState("");
+  const returnDetails = viewRow
+    ? [
+        { label: "Return reason", value: viewRow.returnReason?.trim() ?? "" },
+        { label: "Return note", value: viewRow.returnNote?.trim() ?? "" },
+        {
+          label: "Requested at",
+          value: viewRow.requestedAt ? formatDate(viewRow.requestedAt) : "",
+        },
+      ].filter((field) => Boolean(field.value))
+    : [];
 
   useEffect(() => {
     const current = searchInput.trim();
@@ -765,29 +775,21 @@ export default function CourierBookingsView({
                       {modalError}
                     </p>
                   )}
-                  {(viewRow.returnReason ||
-                    viewRow.returnNote ||
-                    viewRow.requestedAt) && (
-                    <div className="grid grid-cols-1 gap-3 rounded-xl border border-rose-100 bg-rose-50/50 p-3 sm:grid-cols-3">
-                      <DetailField
-                        label="Return reason"
-                        value={viewRow.returnReason ?? ""}
-                      />
-                      <DetailField
-                        label="Return note"
-                        value={viewRow.returnNote ?? ""}
-                      />
-                      <DetailField
-                        label="Requested at"
-                        value={
-                          viewRow.requestedAt
-                            ? formatDate(viewRow.requestedAt)
-                            : ""
-                        }
-                      />
+                  {returnDetails.length > 0 && (
+                    <div className="flex flex-wrap gap-x-6 gap-y-3 rounded-xl border border-rose-100 bg-rose-50/50 p-3">
+                      {returnDetails.map((field) => (
+                        <div key={field.label} className="min-w-[140px] flex-1">
+                          <DetailField
+                            label={field.label}
+                            value={field.value}
+                          />
+                        </div>
+                      ))}
                     </div>
                   )}
-                  <DetailField label="Note" value={viewRow.note ?? ""} />
+                  {viewRow.note?.trim() && (
+                    <DetailField label="Note" value={viewRow.note} />
+                  )}
                   {viewRow.stateLabel === "Manual Link" &&
                     viewRow.id &&
                     can("bookParcel") && (
