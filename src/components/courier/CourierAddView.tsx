@@ -8,7 +8,7 @@ import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import {
   createSteadfastBulkOrders,
-  createSteadfastOrder,
+  createSteadfastOrderOutcome,
 } from "@/lib/action/courier";
 import { checkRecentDuplicateOrders } from "@/lib/action/courier-duplicates";
 import DuplicatePurchaseDialog from "@/components/courier/DuplicatePurchaseDialog";
@@ -36,6 +36,7 @@ export default function CourierAddView({
   });
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [bulkErrors, setBulkErrors] = useState<Record<string, string>>({});
+  const [invoiceError, setInvoiceError] = useState("");
   const [saving, setSaving] = useState(false);
   const [bulkSaving, setBulkSaving] = useState(false);
   const [resultMessage, setResultMessage] = useState("");
@@ -50,9 +51,11 @@ export default function CourierAddView({
     value: (typeof form)[K],
   ) => {
     setForm((current) => ({ ...current, [key]: value }));
+    if (key === "invoice") setInvoiceError("");
   };
 
   const prefillFromOrder = (order: UnbookedWooOrder) => {
+    setInvoiceError("");
     setForm({
       orderId: order.id,
       invoice: order.number,
@@ -78,6 +81,7 @@ export default function CourierAddView({
     }
     setSaving(true);
     setResultMessage("");
+    setInvoiceError("");
 
     try {
       if (form.orderId > 0) {
@@ -94,7 +98,7 @@ export default function CourierAddView({
         }
       }
 
-      const result = await createSteadfastOrder({
+      const outcome = await createSteadfastOrderOutcome({
         orderId: form.orderId || undefined,
         invoice: form.invoice,
         recipientName: form.recipientName,
@@ -104,6 +108,15 @@ export default function CourierAddView({
         note: form.note,
       });
 
+      if (outcome.status === "error") {
+        if (outcome.field === "invoice") {
+          setInvoiceError(outcome.message);
+        }
+        toast.error(outcome.message);
+        return;
+      }
+
+      const result = outcome.result;
       setResultMessage(
         `Booked parcel! Consignment ID: ${result.consignmentId} · Tracking: ${result.trackingCode}`,
       );
@@ -176,9 +189,10 @@ export default function CourierAddView({
 
         for (const item of payload.results) {
           if (item.status === "success") continue;
-          errorsByInvoice[item.invoice] = item.error || "Booking failed.";
+          const itemKey = item.invoice.trim().toLowerCase();
+          errorsByInvoice[itemKey] = item.error || "Booking failed.";
           const order = normalOrders.find(
-            (entry) => entry.number === item.invoice,
+            (entry) => entry.number.trim().toLowerCase() === itemKey,
           );
           if (order) failedOrderIds.push(order.id);
         }
@@ -188,30 +202,28 @@ export default function CourierAddView({
         const duplicate = duplicateById.get(order.id);
         if (!duplicate) continue;
 
+        const orderKey = order.number.trim().toLowerCase();
         const confirmed = await askDuplicateConfirmation(duplicate);
         if (!confirmed) {
-          errorsByInvoice[order.number] =
+          errorsByInvoice[orderKey] =
             "Cancelled — duplicate purchase not confirmed.";
           failed += 1;
           failedOrderIds.push(order.id);
           continue;
         }
 
-        try {
-          await createSteadfastOrder({
-            invoice: order.number,
-            orderId: order.id,
-            recipientName: order.customerName,
-            recipientPhone: order.phone,
-            recipientAddress: order.address,
-            codAmount: order.codAmount,
-          });
+        const outcome = await createSteadfastOrderOutcome({
+          invoice: order.number,
+          orderId: order.id,
+          recipientName: order.customerName,
+          recipientPhone: order.phone,
+          recipientAddress: order.address,
+          codAmount: order.codAmount,
+        });
+        if (outcome.status === "ok") {
           succeeded += 1;
-        } catch (requestError) {
-          errorsByInvoice[order.number] = getErrorMessage(
-            requestError,
-            "Booking failed.",
-          );
+        } else {
+          errorsByInvoice[orderKey] = outcome.message || "Booking failed.";
           failed += 1;
           failedOrderIds.push(order.id);
         }
@@ -240,7 +252,9 @@ export default function CourierAddView({
     } catch (requestError) {
       const message = getErrorMessage(requestError, "Bulk booking failed.");
       setBulkErrors(
-        Object.fromEntries(chosen.map((order) => [order.number, message])),
+        Object.fromEntries(
+          chosen.map((order) => [order.number.trim().toLowerCase(), message]),
+        ),
       );
       setSelectedIds(chosen.map((order) => order.id));
       toast.error(message);
@@ -284,15 +298,23 @@ export default function CourierAddView({
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <TextField
-              isRequired
-              name="invoice"
-              value={form.invoice}
-              onChange={(value) => setField("invoice", value)}
-            >
-              <Label>Invoice / Order #</Label>
-              <Input placeholder="e.g. 569" />
-            </TextField>
+            <div>
+              <TextField
+                isRequired
+                isInvalid={Boolean(invoiceError)}
+                name="invoice"
+                value={form.invoice}
+                onChange={(value) => setField("invoice", value)}
+              >
+                <Label>Invoice / Order #</Label>
+                <Input placeholder="e.g. 569" />
+              </TextField>
+              {invoiceError && (
+                <p className="mt-1 text-[11px] font-medium leading-4 text-rose-600">
+                  {invoiceError}
+                </p>
+              )}
+            </div>
 
             <TextField
               isRequired
@@ -410,7 +432,8 @@ export default function CourierAddView({
           ) : (
             <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
               {unbookedOrders.map((order) => {
-                const rowError = bulkErrors[order.number];
+                const rowError =
+                  bulkErrors[order.number.trim().toLowerCase()];
 
                 return (
                   <div

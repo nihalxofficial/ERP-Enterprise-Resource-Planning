@@ -83,6 +83,10 @@ export async function linkCourierBookingByCid(
   );
 }
 
+export type SteadfastBookingOutcome =
+  | { status: "ok"; result: SteadfastCreateOrderResult }
+  | { status: "error"; message: string; code?: string; field?: string };
+
 export async function createSteadfastOrder(
   input: SteadfastCreateOrderInput,
 ): Promise<SteadfastCreateOrderResult> {
@@ -93,12 +97,30 @@ export async function createSteadfastOrder(
   );
 }
 
+export async function createSteadfastOrderOutcome(
+  input: SteadfastCreateOrderInput,
+): Promise<SteadfastBookingOutcome> {
+  const outcome = await backendMutationOutcome<SteadfastCreateOrderResult>(
+    "/courier/book",
+    input,
+    "POST",
+  );
+  if (outcome.ok) return { status: "ok", result: outcome.data };
+  return {
+    status: "error",
+    message: outcome.message,
+    code: outcome.code,
+    field: outcome.field,
+  };
+}
+
 // The previous parcel may still be active (delivered, cancelled or returned is
 // not yet final). Instead of a hard block, the server asks for confirmation;
 // the caller re-sends with `force: true` after the admin confirms.
 export type SteadfastResendOutcome =
   | { status: "ok"; result: SteadfastCreateOrderResult }
-  | { status: "needs-confirmation"; message: string };
+  | { status: "needs-confirmation"; message: string }
+  | { status: "error"; message: string; code?: string; field?: string };
 
 export async function resendSteadfastOrder(
   input: SteadfastCreateOrderInput,
@@ -115,6 +137,15 @@ export async function resendSteadfastOrder(
 
   if (outcome.status === 409 && outcome.code === "ACTIVE_PARCEL") {
     return { status: "needs-confirmation", message: outcome.message };
+  }
+
+  if (outcome.field === "invoice") {
+    return {
+      status: "error",
+      message: outcome.message,
+      code: outcome.code,
+      field: outcome.field,
+    };
   }
 
   throw createSafeError(outcome.message, { status: outcome.status });

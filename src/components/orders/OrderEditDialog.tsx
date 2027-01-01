@@ -16,7 +16,7 @@ import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { assignOrder, updateOrder } from "@/lib/action/orders";
-import { createSteadfastOrder } from "@/lib/action/courier";
+import { createSteadfastOrderOutcome } from "@/lib/action/courier";
 import { checkRecentDuplicateOrders } from "@/lib/action/courier-duplicates";
 import DuplicatePurchaseDialog from "@/components/courier/DuplicatePurchaseDialog";
 import { useDuplicatePurchaseGuard } from "@/components/courier/useDuplicatePurchaseGuard";
@@ -85,6 +85,7 @@ export default function OrderEditDialog({
   const [assignNote, setAssignNote] = useState("");
   const [assigning, setAssigning] = useState(false);
   const [error, setError] = useState("");
+  const [invoiceError, setInvoiceError] = useState("");
   const [codAmount, setCodAmount] = useState(() =>
     order ? String(order.codCap) : "",
   );
@@ -98,6 +99,7 @@ export default function OrderEditDialog({
 
   const setField = (key: keyof typeof form, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
+    if (key === "invoice") setInvoiceError("");
   };
 
   const submit = async (event: FormEvent) => {
@@ -154,6 +156,8 @@ export default function OrderEditDialog({
     }
 
     setBooking(true);
+    setInvoiceError("");
+    setError("");
     try {
       let duplicate: DuplicatePurchaseCheck | undefined;
       try {
@@ -178,8 +182,8 @@ export default function OrderEditDialog({
         .filter(Boolean)
         .join(", ");
 
-      const result = await createSteadfastOrder({
-        invoice: saved.invoice || saved.number,
+      const outcome = await createSteadfastOrderOutcome({
+        invoice: form.invoice.trim() || saved.invoice || saved.number,
         orderId: saved.id,
         originalInvoice: saved.invoice || saved.number,
         recipientName: saved.customerName || "Customer",
@@ -191,6 +195,16 @@ export default function OrderEditDialog({
         note: saved.customerNote,
       });
 
+      if (outcome.status === "error") {
+        if (outcome.field === "invoice") {
+          setInvoiceError(outcome.message);
+        }
+        setError(outcome.message);
+        toast.error(outcome.message);
+        return;
+      }
+
+      const result = outcome.result;
       const next: OrderDetail = {
         ...saved,
         courier: {
@@ -399,12 +413,18 @@ export default function OrderEditDialog({
                   <div className="sm:col-span-2">
                     <TextField
                       name="invoice"
+                      isInvalid={Boolean(invoiceError)}
                       value={form.invoice}
                       onChange={(value) => setField("invoice", value)}
                     >
                       <Label>Invoice</Label>
                       <Input placeholder="Custom invoice" />
                     </TextField>
+                    {invoiceError && (
+                      <p className="mt-1 text-[11px] font-medium leading-4 text-rose-600">
+                        {invoiceError}
+                      </p>
+                    )}
                   </div>
 
                   <div className="sm:col-span-2">

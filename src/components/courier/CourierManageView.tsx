@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Card, Chip, Input, Label, TextField } from "@heroui/react";
 import { ArrowLeft, Eye, Pencil, Save, Search, Send } from "lucide-react";
+import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import DuplicatePurchaseDialog from "@/components/courier/DuplicatePurchaseDialog";
@@ -49,6 +50,7 @@ export default function CourierManageView() {
   const [resending, setResending] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmMessage, setConfirmMessage] = useState("");
+  const [invoiceError, setInvoiceError] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const {
@@ -66,6 +68,7 @@ export default function CourierManageView() {
 
     setLoading(true);
     setError("");
+    setInvoiceError("");
     setSuccess("");
 
     try {
@@ -146,15 +149,25 @@ export default function CourierManageView() {
     const current = order;
     setResending(true);
     setError("");
+    setInvoiceError("");
     setSuccess("");
+
+    const typedInvoice = current.invoice.trim();
+    if (!typedInvoice) {
+      const msg = "Invoice is required.";
+      setInvoiceError(msg);
+      toast.error(msg);
+      setResending(false);
+      return;
+    }
 
     const districtLabel =
       BD_STATE_OPTIONS.find((option) => option.value === current.state)?.label ??
       current.state;
     const input: SteadfastCreateOrderInput = {
-      invoice: `${current.number}-R-${Date.now().toString().slice(-6)}`,
+      invoice: typedInvoice,
       orderId: current.id,
-      originalInvoice: current.invoice || current.number,
+      originalInvoice: current.number,
       recipientName: current.name.trim() || "Customer",
       recipientPhone: current.phone,
       recipientAddress: [
@@ -179,13 +192,22 @@ export default function CourierManageView() {
         return;
       }
 
+      if (outcome.status === "error") {
+        if (outcome.field === "invoice") {
+          setInvoiceError(outcome.message);
+        }
+        setError(outcome.message);
+        toast.error(outcome.message);
+        return;
+      }
+
       setSuccess(
         `Parcel resent! New Consignment ID: ${outcome.result.consignmentId} · Tracking: ${outcome.result.trackingCode}`,
       );
     } catch (requestError) {
-      setError(
-        getErrorMessage(requestError, "Parcel resend failed."),
-      );
+      const message = getErrorMessage(requestError, "Parcel resend failed.");
+      setError(message);
+      toast.error(message);
     } finally {
       setResending(false);
     }
@@ -374,12 +396,21 @@ export default function CourierManageView() {
             <div className="sm:col-span-2">
               <TextField
                 name="invoice"
+                isInvalid={Boolean(invoiceError)}
                 value={order.invoice}
-                onChange={(value) => setOrder({ ...order, invoice: value })}
+                onChange={(value) => {
+                  setInvoiceError("");
+                  setOrder({ ...order, invoice: value });
+                }}
               >
                 <Label>Invoice</Label>
                 <Input placeholder="Custom invoice" />
               </TextField>
+              {invoiceError && (
+                <p className="mt-1 text-[11px] font-medium leading-4 text-rose-600">
+                  {invoiceError}
+                </p>
+              )}
             </div>
 
             <div className="sm:col-span-2">

@@ -138,7 +138,13 @@ export async function backendMutationOutcome<T>(
   method: "POST" | "PATCH" | "PUT" | "DELETE" = "POST",
 ): Promise<
   | { ok: true; data: T }
-  | { ok: false; status: number; message: string; code?: string }
+  | {
+      ok: false;
+      status: number;
+      message: string;
+      code?: string;
+      field?: string;
+    }
 > {
   const token = await getToken();
   if (!token) redirect("/auth/login");
@@ -180,5 +186,6 @@ export async function backendMutationOutcome<T>(
     message:
       messageFrom(record) || `Request failed (HTTP ${response.status}).`,
     code: typeof details.code === "string" ? details.code : undefined,
+    field: typeof details.field === "string" ? details.field : undefined,
   };
 }
