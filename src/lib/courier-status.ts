@@ -20,7 +20,7 @@ const STATE_LABELS: Record<string, string> = {
   cancelled: "Cancelled",
   hold: "On Hold",
   exceptional: "Exceptional",
-  pending: "Pending",
+  pending: "Delivery Processing",
   manual_link: "Manual Link",
   unmatched: "Unmatched",
   delivered_approval_pending: "Delivered (Pending)",

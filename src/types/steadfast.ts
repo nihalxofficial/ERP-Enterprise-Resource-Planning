@@ -89,7 +89,6 @@ export type CourierStateFilter =
   | "delivery_processing"
   | "cod_processing"
   | "return_requests"
-  | "pending"
   | "delivered"
   | "cancelled"
   | "hold"
@@ -102,6 +101,7 @@ export interface CourierBookingRow {
   trackingCode: string;
   invoice: string;
   orderId?: number | null;
+  matchedOrderId?: number | null;
   isExternal?: boolean;
   recipientName: string;
   recipientPhone: string;

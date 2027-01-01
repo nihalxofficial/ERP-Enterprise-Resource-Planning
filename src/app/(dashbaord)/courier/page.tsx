@@ -13,7 +13,6 @@ import type {
 const VALID_FILTERS: CourierStateFilter[] = [
   "all",
   "in_review",
-  "pending",
   "delivery_processing",
   "cod_processing",
   "return_requests",

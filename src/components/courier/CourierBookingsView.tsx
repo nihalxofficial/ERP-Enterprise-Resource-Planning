@@ -31,7 +31,6 @@ import type {
 const STATE_OPTIONS = [
   { value: "all", label: "All active states" },
   { value: "in_review", label: "In review" },
-  { value: "pending", label: "Pending (in transit)" },
   { value: "delivery_processing", label: "Delivery processing" },
   { value: "cod_processing", label: "COD processing" },
   { value: "return_requests", label: "Return requests" },
@@ -122,16 +121,13 @@ function DetailField({ label, value }: { label: string; value: string }) {
 
 export default function CourierBookingsView({
   initialData,
-  basePath = "/courier",
 }: {
   initialData: CourierBookingsPageData;
-  basePath?: "/courier" | "/courier/pending";
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const data = initialData;
   const { can } = usePermissions();
-  const isPendingView = data.filter === "pending";
   const range = data.range ?? "all";
   const [printing, setPrinting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -293,11 +289,8 @@ export default function CourierBookingsView({
     nextSearch = searchInput.trim(),
     nextSort = data.sort ?? "newest",
   ) => {
-    const stayOnPending =
-      basePath === "/courier/pending" && filter === "pending";
-    const targetPath = stayOnPending ? "/courier/pending" : "/courier";
     const params = new URLSearchParams();
-    if (!stayOnPending && filter !== "all") params.set("state", filter);
+    if (filter !== "all") params.set("state", filter);
     if (nextRange !== "all") params.set("range", nextRange);
     if (page > 1) params.set("page", String(page));
     if (nextSearch) params.set("q", nextSearch);
@@ -306,7 +299,7 @@ export default function CourierBookingsView({
     const query = params.toString();
     setSelectedIds([]);
     startTransition(() => {
-      router.push(`${targetPath}${query ? `?${query}` : ""}`);
+      router.push(`/courier${query ? `?${query}` : ""}`);
     });
   };
 
@@ -320,12 +313,11 @@ export default function CourierBookingsView({
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-            {isPendingView ? "Pending Parcels" : "Courier"}
+            Courier
           </h1>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            {isPendingView
-              ? `Approved SteadFast parcels with the rider, not yet delivered · ${RANGE_LABELS[range]} · ${data.totalResults} pending`
-              : `SteadFast bookings & live parcel states · ${RANGE_LABELS[range]} · ${data.totalResults} in this view`}
+            SteadFast bookings & live parcel states · {RANGE_LABELS[range]} ·{" "}
+            {data.totalResults} in this view
           </p>
         </div>
 
@@ -335,7 +327,7 @@ export default function CourierBookingsView({
             {isPending ? "Refreshing…" : "Refresh"}
           </Button>
           <ExportCsvButton
-            filename={`${isPendingView ? "courier-pending" : `courier-${data.filter}`}-${range}-${new Date().toISOString().slice(0, 10)}.csv`}
+            filename={`courier-${data.filter}-${range}-${new Date().toISOString().slice(0, 10)}.csv`}
             onExport={() =>
               exportCourierBookingsCsv(
                 data.filter,
@@ -383,12 +375,10 @@ export default function CourierBookingsView({
                 id="all-bookings-heading"
                 className="text-sm font-bold text-slate-900"
               >
-                {isPendingView ? "Pending Parcels" : "All Bookings"}
+                All Bookings
               </h2>
               <p className="mt-0.5 text-[11px] text-slate-500">
-                {isPendingView
-                  ? "SteadFast delivery_processing parcels whose status is pending"
-                  : "Active SteadFast parcels by state"}
+                Active SteadFast parcels by state
               </p>
             </div>
 
@@ -474,10 +464,10 @@ export default function CourierBookingsView({
                     <th className="px-4 py-3 font-bold">Invoice</th>
                     <th className="px-4 py-3 font-bold">Order</th>
                     <th className="px-4 py-3 font-bold">Recipient</th>
-                    <th className="px-4 py-3 font-bold">Note</th>
                     <th className="px-4 py-3 font-bold">State</th>
                     <th className="px-4 py-3 text-right font-bold">COD</th>
                     <th className="px-4 py-3 font-bold">Created</th>
+                    <th className="px-4 py-3 font-bold">Note</th>
                     <th className="px-4 py-3 text-right font-bold">Actions</th>
                   </tr>
                 </thead>
@@ -508,12 +498,17 @@ export default function CourierBookingsView({
                           {row.invoice || "—"}
                         </td>
                         <td className="px-4 py-3 font-mono text-xs font-semibold">
-                          {row.orderId ? (
+                          {row.orderId || row.matchedOrderId ? (
                             <Link
-                              href={`/orders/${row.orderId}`}
+                              href={`/orders/${row.orderId ?? row.matchedOrderId}`}
                               className="text-indigo-600 hover:underline"
+                              title={
+                                row.orderId
+                                  ? undefined
+                                  : "Matched WooCommerce order (not linked in ERP)"
+                              }
                             >
-                              #{row.orderId}
+                              #{row.orderId ?? row.matchedOrderId}
                             </Link>
                           ) : (
                             "—"
@@ -537,6 +532,31 @@ export default function CourierBookingsView({
                           <p className="text-[11px] text-slate-500">
                             {row.recipientPhone}
                           </p>
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3">
+                          <Chip
+                            size="sm"
+                            variant="soft"
+                            color={stateColor(row.stateLabel)}
+                          >
+                            <Chip.Label className="whitespace-nowrap">
+                              {row.stateLabel}
+                            </Chip.Label>
+                          </Chip>
+                          {row.webhookStatus && (
+                            <p
+                              className="mt-1 max-w-[130px] truncate text-[10px] font-medium text-emerald-600"
+                              title={`Webhook: ${humanizeStatus(row.webhookStatus)}`}
+                            >
+                              Webhook: {humanizeStatus(row.webhookStatus)}
+                            </p>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-right text-xs font-semibold text-slate-800 tabular-nums">
+                          {formatMoney(row.codAmount, data.currencySymbol)}
+                        </td>
+                        <td className="px-4 py-3 text-[11px] text-slate-500">
+                          {formatDate(row.createdAt)}
                         </td>
                         <td
                           className="max-w-[200px] truncate px-4 py-3 text-xs text-slate-600"
@@ -567,31 +587,6 @@ export default function CourierBookingsView({
                           ) : (
                             row.note || "—"
                           )}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3">
-                          <Chip
-                            size="sm"
-                            variant="soft"
-                            color={stateColor(row.stateLabel)}
-                          >
-                            <Chip.Label className="whitespace-nowrap">
-                              {row.stateLabel}
-                            </Chip.Label>
-                          </Chip>
-                          {row.webhookStatus && (
-                            <p
-                              className="mt-1 max-w-[130px] truncate text-[10px] font-medium text-emerald-600"
-                              title={`Webhook: ${humanizeStatus(row.webhookStatus)}`}
-                            >
-                              Webhook: {humanizeStatus(row.webhookStatus)}
-                            </p>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-right text-xs font-semibold text-slate-800 tabular-nums">
-                          {formatMoney(row.codAmount, data.currencySymbol)}
-                        </td>
-                        <td className="px-4 py-3 text-[11px] text-slate-500">
-                          {formatDate(row.createdAt)}
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center justify-end gap-1">
@@ -690,7 +685,13 @@ export default function CourierBookingsView({
                     <DetailField label="Invoice" value={viewRow.invoice} />
                     <DetailField
                       label="Order"
-                      value={viewRow.orderId ? `#${viewRow.orderId}` : ""}
+                      value={
+                        viewRow.orderId
+                          ? `#${viewRow.orderId}`
+                          : viewRow.matchedOrderId
+                            ? `#${viewRow.matchedOrderId} (matched)`
+                            : ""
+                      }
                     />
                     <DetailField
                       label="Consignment"
@@ -731,7 +732,7 @@ export default function CourierBookingsView({
                         <Chip.Label>{viewRow.stateLabel}</Chip.Label>
                       </Chip>
                       {viewRow.status &&
-                        viewRow.status !== viewRow.stateLabel && (
+                        humanizeStatus(viewRow.status) !== viewRow.stateLabel && (
                           <span className="text-[11px] font-medium text-slate-600">
                             {humanizeStatus(viewRow.status)}
                           </span>
@@ -754,9 +755,9 @@ export default function CourierBookingsView({
                     />
                   {viewRow.isExternal && !viewRow.orderId && (
                     <p className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-[11px] leading-relaxed text-amber-800">
-                      This external SteadFast parcel is not linked to a
-                      WooCommerce order. You can request a return, track it, or
-                      scan/restock it; order edit and resend need a linked order.
+                      {viewRow.matchedOrderId
+                        ? `This external SteadFast parcel is matched to WooCommerce order #${viewRow.matchedOrderId} by invoice or recipient details. It is still not linked in ERP, so product data is read-only and order edit/resend remain unavailable.`
+                        : "This external SteadFast parcel is not linked to a WooCommerce order. You can request a return, track it, or scan/restock it; order edit and resend need a linked order."}
                     </p>
                   )}
                   {modalError && (
@@ -821,8 +822,11 @@ export default function CourierBookingsView({
             </Modal.Body>
 
             <Modal.Footer className="flex flex-wrap gap-2">
-              {viewRow?.orderId && (
-                <Button variant="secondary" href={`/orders/${viewRow.orderId}`}>
+              {(viewRow?.orderId || viewRow?.matchedOrderId) && (
+                <Button
+                  variant="secondary"
+                  href={`/orders/${viewRow.orderId ?? viewRow.matchedOrderId}`}
+                >
                   <Eye />
                   View order
                 </Button>

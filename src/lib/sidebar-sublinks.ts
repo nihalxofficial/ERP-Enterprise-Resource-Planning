@@ -85,11 +85,6 @@ const CUSTOMER_SUBLINKS: SidebarSublink[] = [
 const COURIER_SUBLINKS: SidebarSublink[] = [
   { label: "All Bookings", href: "/courier", path: "/courier" },
   {
-    label: "Pending Parcels",
-    href: "/courier/pending",
-    path: "/courier/pending",
-  },
-  {
     label: "Add Booking",
     href: "/courier/add",
     path: "/courier/add",
@@ -288,9 +283,6 @@ export function getActiveAccountSublink(
 export function getActiveCourierSublink(
   pathname: string,
 ): SidebarSublink | undefined {
-  if (pathname === "/courier/pending") {
-    return byHref(COURIER_SUBLINKS, "/courier/pending");
-  }
   if (pathname === "/courier/add") {
     return byHref(COURIER_SUBLINKS, "/courier/add");
   }
