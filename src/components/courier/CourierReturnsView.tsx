@@ -72,8 +72,14 @@ function returnStatusMeta(status: string): {
 
 export default function CourierReturnsView({
   initialRequests,
+  page = 1,
+  hasNextPage = false,
+  loadError = "",
 }: {
   initialRequests: SteadfastReturnRequestItem[];
+  page?: number;
+  hasNextPage?: boolean;
+  loadError?: string;
 }) {
   const router = useRouter();
   const [requests, setRequests] = useState(initialRequests);
@@ -283,7 +289,18 @@ export default function CourierReturnsView({
             </Chip>
           </div>
 
-          {requests.length === 0 ? (
+          {loadError ? (
+            <div className="space-y-3 p-6 text-center">
+              <p className="text-xs font-medium text-rose-700">{loadError}</p>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => router.refresh()}
+              >
+                Retry
+              </Button>
+            </div>
+          ) : requests.length === 0 ? (
             <p className="p-8 text-center text-xs text-slate-500">
               No return requests found.
             </p>
@@ -373,6 +390,33 @@ export default function CourierReturnsView({
                   })}
                 </tbody>
               </table>
+            </div>
+          )}
+          {!loadError && (page > 1 || hasNextPage) && (
+            <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-[11px] text-slate-500">
+              <span>Page {page}</span>
+              <div className="flex items-center gap-3">
+                {page > 1 && (
+                  <Link
+                    href={
+                      page - 1 > 1
+                        ? `/courier/returns?page=${page - 1}`
+                        : "/courier/returns"
+                    }
+                    className="font-semibold text-indigo-600 hover:underline"
+                  >
+                    Previous
+                  </Link>
+                )}
+                {hasNextPage && (
+                  <Link
+                    href={`/courier/returns?page=${page + 1}`}
+                    className="font-semibold text-indigo-600 hover:underline"
+                  >
+                    Next
+                  </Link>
+                )}
+              </div>
             </div>
           )}
         </div>
