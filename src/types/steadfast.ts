@@ -105,6 +105,9 @@ export interface CourierBookingRow {
   createdAt: string;
   webhookStatus?: string;
   note?: string;
+  returnReason?: string;
+  returnNote?: string;
+  requestedAt?: string;
   productName?: string;
   size?: string;
 }

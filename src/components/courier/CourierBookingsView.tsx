@@ -382,9 +382,33 @@ export default function CourierBookingsView({
                         </td>
                         <td
                           className="max-w-[200px] truncate px-4 py-3 text-xs text-slate-600"
-                          title={row.note || ""}
+                          title={
+                            [row.returnReason, row.returnNote, row.note]
+                              .filter(Boolean)
+                              .join(" · ") || ""
+                          }
                         >
-                          {row.note || "—"}
+                          {row.returnReason ? (
+                            <div className="space-y-0.5">
+                              <p className="truncate font-medium text-rose-700">
+                                {row.returnReason}
+                              </p>
+                              {(row.returnNote || row.requestedAt) && (
+                                <p className="truncate text-[10px] text-slate-500">
+                                  {[
+                                    row.returnNote,
+                                    row.requestedAt
+                                      ? formatDate(row.requestedAt)
+                                      : "",
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </p>
+                              )}
+                            </div>
+                          ) : (
+                            row.note || "—"
+                          )}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3">
                           <Chip
@@ -562,6 +586,28 @@ export default function CourierBookingsView({
                     label="Address"
                     value={viewRow.recipientAddress}
                   />
+                  {(viewRow.returnReason ||
+                    viewRow.returnNote ||
+                    viewRow.requestedAt) && (
+                    <div className="grid grid-cols-1 gap-3 rounded-xl border border-rose-100 bg-rose-50/50 p-3 sm:grid-cols-3">
+                      <DetailField
+                        label="Return reason"
+                        value={viewRow.returnReason ?? ""}
+                      />
+                      <DetailField
+                        label="Return note"
+                        value={viewRow.returnNote ?? ""}
+                      />
+                      <DetailField
+                        label="Requested at"
+                        value={
+                          viewRow.requestedAt
+                            ? formatDate(viewRow.requestedAt)
+                            : ""
+                        }
+                      />
+                    </div>
+                  )}
                   <DetailField label="Note" value={viewRow.note ?? ""} />
                 </div>
               )}
