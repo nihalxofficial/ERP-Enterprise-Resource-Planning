@@ -294,6 +294,12 @@ export default function CourierTrackingView({
   const latestTime = latestStep
     ? formatTrackingTime(latestStep.createdAt)
     : { date: "", time: "", full: "" };
+  const displayInvoice =
+    result?.invoice ?? (result?.mode === "invoice" ? result.query : "");
+  const displayConsignment =
+    result?.consignmentId ?? (result?.mode === "cid" ? result.query : "");
+  const displayTracking =
+    result?.trackingCode ?? (result?.mode === "tracking" ? result.query : "");
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
@@ -504,9 +510,9 @@ export default function CourierTrackingView({
               )}
 
               <dl className="mt-4 space-y-3 border-t border-slate-100 pt-4">
-                <TrackingField label="Invoice" value={result.invoice} />
-                <TrackingField label="Consignment" value={result.consignmentId} />
-                <TrackingField label="Tracking code" value={result.trackingCode} />
+                <TrackingField label="Invoice" value={displayInvoice} />
+                <TrackingField label="Consignment" value={displayConsignment} />
+                <TrackingField label="Tracking code" value={displayTracking} />
                 <TrackingField
                   label="Lookup"
                   value={`${MODE_LABELS[result.mode]} · ${result.query}`}
