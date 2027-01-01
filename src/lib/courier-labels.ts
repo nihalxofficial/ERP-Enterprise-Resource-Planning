@@ -2,9 +2,11 @@ import QRCode from "qrcode";
 import type { CourierBookingRow } from "@/types";
 import type { AppSettings } from "@/lib/settings/app-settings";
 
-// Courier label printing: one label per PDF page (browser print -> Save as
-// PDF), styled after the real SteadFast label. Barcode is Code 128 (set B)
-// generated here as SVG; QR comes from the small `qrcode` package.
+// UPDATE 2: Every parcel prints on EXACTLY ONE 3in x 3in label (@page 3in 3in).
+// Barcode and QR sizes never shrink so they remain scannable. An inline
+// auto-fit script measures the real rendered height before window.print() and
+// progressively shrinks item lines and address/text spacing step by step, only
+// truncating long product names — never size, qty, phone, address, or COD.
 
 export interface CourierLabelStore {
   name: string;
@@ -22,7 +24,6 @@ export function labelStoreFromSettings(settings: AppSettings): CourierLabelStore
   };
 }
 
-// Code 128 bar/space width patterns, values 0-106.
 const CODE128_PATTERNS =
   "212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 " +
   "221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 " +
@@ -36,9 +37,9 @@ const CODE128_PATTERNS =
   "214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 " +
   "114131 311141 411131 211412 211214 211232 2331112";
 
-export function code128Svg(value: string, height = 56): string {
+export function code128Svg(value: string, height = 30): string {
   const patterns = CODE128_PATTERNS.split(" ");
-  const codes: number[] = [104]; // Start B
+  const codes: number[] = [104];
   for (const char of value) {
     const code = char.charCodeAt(0) - 32;
     codes.push(code >= 0 && code <= 94 ? code : 0);
@@ -47,7 +48,7 @@ export function code128Svg(value: string, height = 56): string {
   codes.slice(1).forEach((code, index) => {
     checksum += code * (index + 1);
   });
-  codes.push(checksum % 103, 106); // checksum + stop
+  codes.push(checksum % 103, 106);
 
   let x = 0;
   let bars = "";
@@ -72,58 +73,153 @@ function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-function row(label: string, value: string, bold = false): string {
+function row(label: string, value: string, cls = ""): string {
   if (!value) return "";
-  return `<tr><td class="k">${label}</td><td class="v${bold ? " b" : ""}">${escapeHtml(value)}</td></tr>`;
+  return `<tr class="${cls}"><td class="k">${label}</td><td class="v">${escapeHtml(value)}</td></tr>`;
 }
 
-async function labelHtml(
+function formatCodBlock(
+  booking: CourierBookingRow,
+  currencySymbol: string,
+): { label: string; value: string } {
+  if (booking.codKnown === false) {
+    return { label: "COD AMOUNT", value: "UNKNOWN" };
+  }
+  if (booking.codAmount > 0) {
+    return {
+      label: "CASH ON DELIVERY",
+      value: `${currencySymbol} ${booking.codAmount.toLocaleString("en-US")}`,
+    };
+  }
+  return {
+    label: "PAID / NO COD",
+    value: `${currencySymbol} 0`,
+  };
+}
+
+function itemsListHtml(booking: CourierBookingRow): string {
+  const structured = (booking.items ?? []).filter((item) => item.quantity > 0);
+  if (structured.length > 0) {
+    return `<div class="items">${structured
+      .map(
+        (item) =>
+          `<div class="item-line"><span class="p-name">${escapeHtml(item.name)}</span>${
+            item.size
+              ? `<span class="p-size">${escapeHtml(item.size)}</span>`
+              : ""
+          }<span class="p-qty">×${item.quantity}</span></div>`,
+      )
+      .join("")}</div>`;
+  }
+  const productName = (booking.productName ?? "").trim();
+  const size = (booking.size ?? "").trim();
+  if (!productName && !size) return "";
+  return `<div class="items"><div class="item-line"><span class="p-name">${escapeHtml(
+    productName || "Item",
+  )}</span>${size ? `<span class="p-size">${escapeHtml(size)}</span>` : ""}</div></div>`;
+}
+
+export async function buildCourierLabelHtml(
   booking: CourierBookingRow,
   store: CourierLabelStore,
   currencySymbol: string,
   printedAt: string,
 ): Promise<string> {
-  const barcodeValue = booking.consignmentId || booking.trackingCode || booking.invoice;
+  const barcodeValue =
+    booking.consignmentId || booking.trackingCode || booking.invoice;
   const qr = await QRCode.toString(barcodeValue || booking.invoice, {
     type: "svg",
     margin: 0,
     width: 96,
   }).catch(() => "");
-  const cod = `${currencySymbol} ${booking.codAmount.toLocaleString("en-US")}`;
-  const productName = (booking.productName ?? "").trim();
-  const size = (booking.size ?? "").trim();
+  const cod = formatCodBlock(booking, currencySymbol);
+
   return `<section class="label">
   <header>
     <div class="store">${escapeHtml(store.name)}${store.slogan ? `<small>${escapeHtml(store.slogan)}</small>` : ""}</div>
     <div class="merchant">${store.phone ? `Phone: ${escapeHtml(store.phone)}<br>` : ""}${store.address ? escapeHtml(store.address) : ""}</div>
   </header>
-  ${productName ? `<div class="item">${escapeHtml(productName)}</div>` : ""}
+  ${itemsListHtml(booking)}
   <div class="barcode">${code128Svg(barcodeValue, 30)}<div class="barcode-text">${escapeHtml(barcodeValue)}</div></div>
   <div class="main">
     <div class="qr">${qr}</div>
-    <table>
-      ${row("INVOICE", booking.invoice, true)}
+    <table class="meta">
+      ${row("INVOICE", booking.invoice, "bold")}
       ${row("SF-ID", booking.consignmentId)}
       ${row("TRACKING", booking.trackingCode)}
       ${row("ORDER", booking.orderId ? `#${booking.orderId}` : "")}
-      ${row("SIZE", size)}
     </table>
   </div>
   <table class="customer">
-    ${row("NAME", booking.recipientName, true)}
-    ${row("PHONE", booking.recipientPhone, true)}
-    ${row("ADDRESS", booking.recipientAddress)}
-    ${row("NOTE", booking.note ?? "")}
+    ${row("NAME", booking.recipientName, "bold")}
+    ${row("PHONE", booking.recipientPhone, "bold")}
+    ${row("ADDRESS", booking.recipientAddress, "addr")}
+    ${row("NOTE", booking.note ?? "", "note")}
   </table>
-  <div class="cod"><span>${booking.codAmount > 0 ? "CASH ON DELIVERY" : "PAID / NO COD"}</span><strong>${cod}</strong></div>
+  <div class="cod"><span>${escapeHtml(cod.label)}</span><strong>${escapeHtml(cod.value)}</strong></div>
   <footer>Printed: ${escapeHtml(printedAt)}<span>${escapeHtml(store.name)}</span></footer>
 </section>`;
 }
+
+export const AUTO_FIT_LABEL_SCRIPT = `(function(){
+  function overflows(el){ return el.scrollHeight > el.clientHeight + 0.5; }
+  function fitLabel(el){
+    var steps = [
+      { item: 7.5, addr: 7.5, meta: 8, pad: 1.2, lh: 1.12 },
+      { item: 6.8, addr: 6.8, meta: 7.4, pad: 1.0, lh: 1.08 },
+      { item: 6.2, addr: 6.2, meta: 6.9, pad: 0.85, lh: 1.05 },
+      { item: 5.6, addr: 5.7, meta: 6.4, pad: 0.7, lh: 1.02 },
+      { item: 5.1, addr: 5.3, meta: 6.0, pad: 0.6, lh: 1.0 },
+      { item: 4.7, addr: 5.0, meta: 5.6, pad: 0.5, lh: 0.98 }
+    ];
+    for (var i = 0; i < steps.length && overflows(el); i++) {
+      var s = steps[i];
+      el.style.padding = s.pad + 'mm';
+      var items = el.querySelectorAll('.item-line');
+      for (var j = 0; j < items.length; j++) {
+        items[j].style.fontSize = s.item + 'px';
+        items[j].style.lineHeight = String(s.lh);
+      }
+      var addrs = el.querySelectorAll('tr.addr .v, tr.note .v');
+      for (var k = 0; k < addrs.length; k++) {
+        addrs[k].style.fontSize = s.addr + 'px';
+        addrs[k].style.lineHeight = String(s.lh);
+      }
+      var metas = el.querySelectorAll('.meta td, .customer td');
+      for (var m = 0; m < metas.length; m++) {
+        metas[m].style.fontSize = s.meta + 'px';
+        metas[m].style.lineHeight = String(s.lh);
+        metas[m].style.paddingTop = '0.15mm';
+        metas[m].style.paddingBottom = '0.15mm';
+      }
+      var names = el.querySelectorAll('.p-name');
+      for (var n = 0; n < names.length; n++) {
+        names[n].style.whiteSpace = 'nowrap';
+        names[n].style.overflow = 'hidden';
+        names[n].style.textOverflow = 'ellipsis';
+      }
+    }
+    var footer = el.querySelector('footer');
+    if (overflows(el) && footer) footer.style.marginTop = '0.3mm';
+    if (overflows(el)) {
+      var cod = el.querySelector('.cod strong');
+      if (cod) cod.style.fontSize = '12px';
+    }
+  }
+  function run(){
+    var labels = document.querySelectorAll('.label');
+    for (var i = 0; i < labels.length; i++) fitLabel(labels[i]);
+    window.print();
+  }
+  if (document.readyState === 'complete') setTimeout(run, 30);
+  else window.addEventListener('load', function(){ setTimeout(run, 30); });
+})();`;
 
 export async function printCourierLabels(
   bookings: CourierBookingRow[],
   store: CourierLabelStore,
   currencySymbol: string,
+  targetWindow?: Window | null,
 ): Promise<void> {
   const printedAt = new Date().toLocaleString("en-GB", {
     day: "2-digit",
@@ -134,9 +230,11 @@ export async function printCourierLabels(
     hour12: true,
   });
   const labels = await Promise.all(
-    bookings.map((booking) => labelHtml(booking, store, currencySymbol, printedAt)),
+    bookings.map((booking) =>
+      buildCourierLabelHtml(booking, store, currencySymbol, printedAt),
+    ),
   );
-  const printWindow = window.open("", "_blank");
+  const printWindow = targetWindow ?? window.open("", "_blank");
   if (!printWindow) {
     throw new Error("Popup blocked. Allow popups to print labels.");
   }
@@ -146,30 +244,35 @@ export async function printCourierLabels(
     body { margin: 0; color: #111; }
     .label { width: 72.2mm; height: 72.2mm; page-break-after: always; break-after: page; padding: 1.4mm; border: 1px solid #ccc; display: flex; flex-direction: column; overflow: hidden; }
     .label:last-child { page-break-after: auto; break-after: auto; }
-    header { display: flex; justify-content: space-between; gap: 2mm; border-bottom: 1.2px solid #111; padding-bottom: 0.8mm; }
-    .store { font-size: 13px; font-weight: 800; line-height: 1.05; }
-    .store small { display: block; font-size: 7px; font-weight: 600; color: #444; letter-spacing: .2px; }
-    .merchant { font-size: 7px; text-align: right; color: #333; line-height: 1.15; max-width: 34mm; overflow: hidden; }
-    .item { margin-top: 0.7mm; font-size: 8.5px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .barcode { margin: 1.2mm 0 0.4mm; }
-    .barcode-text { text-align: center; font-size: 9px; letter-spacing: 1.5px; font-weight: 700; margin-top: .3mm; }
-    .main { display: flex; gap: 2mm; align-items: flex-start; margin-top: 0.8mm; }
-    .qr svg { width: 15.5mm; height: 15.5mm; }
-    table { border-collapse: collapse; font-size: 8.5px; }
-    td { padding: 0.35mm 1mm 0.35mm 0; vertical-align: top; line-height: 1.15; }
-    .k { font-size: 7px; font-weight: 700; color: #555; letter-spacing: .2px; white-space: nowrap; }
-    .v { font-weight: 600; }
-    .b { font-weight: 800; font-size: 9.5px; }
-    .customer { margin-top: 1.2mm; border-top: 0.8px solid #ccc; width: 100%; table-layout: fixed; }
+    header { display: flex; justify-content: space-between; gap: 2mm; border-bottom: 1.2px solid #111; padding-bottom: 0.7mm; flex-shrink: 0; }
+    .store { font-size: 12px; font-weight: 800; line-height: 1.05; }
+    .store small { display: block; font-size: 6.5px; font-weight: 600; color: #444; letter-spacing: .2px; }
+    .merchant { font-size: 6.5px; text-align: right; color: #333; line-height: 1.12; max-width: 34mm; overflow: hidden; }
+    .items { margin-top: 0.6mm; display: flex; flex-direction: column; gap: 0.3mm; }
+    .item-line { display: flex; align-items: baseline; gap: 1.5mm; font-size: 8px; font-weight: 700; line-height: 1.12; }
+    .p-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+    .p-size { flex: 0 0 auto; font-weight: 800; white-space: nowrap; border: 0.6px solid #444; padding: 0 0.8mm; border-radius: 0.8mm; font-size: 0.9em; }
+    .p-qty { flex: 0 0 auto; font-weight: 800; white-space: nowrap; }
+    .barcode { margin: 0.9mm 0 0.3mm; flex-shrink: 0; }
+    .barcode-text { text-align: center; font-size: 8.5px; letter-spacing: 1.2px; font-weight: 700; margin-top: .2mm; }
+    .main { display: flex; gap: 2mm; align-items: flex-start; margin-top: 0.6mm; flex-shrink: 0; }
+    .qr { flex: 0 0 15.5mm; }
+    .qr svg { width: 15.5mm; height: 15.5mm; display: block; }
+    table { border-collapse: collapse; font-size: 8.2px; }
+    td { padding: 0.25mm 1mm 0.25mm 0; vertical-align: top; line-height: 1.12; }
+    .k { font-size: 6.8px; font-weight: 700; color: #555; letter-spacing: .2px; white-space: nowrap; }
+    .v { font-weight: 600; overflow-wrap: anywhere; }
+    .bold .v { font-weight: 800; }
+    .customer { margin-top: 0.8mm; border-top: 0.8px solid #ccc; width: 100%; table-layout: fixed; }
     .customer .k { width: 13mm; }
-    .customer td { padding: 0.25mm 1mm 0.25mm 0; }
-    .customer .v { font-size: 8px; }
-    .cod { margin-top: auto; border: 1.2px solid #111; display: flex; justify-content: space-between; align-items: center; padding: 1mm 2mm; }
-    .cod span { font-size: 7px; font-weight: 700; letter-spacing: .4px; }
-    .cod strong { font-size: 15px; }
-    footer { display: flex; justify-content: space-between; gap: 2mm; font-size: 6.5px; color: #555; margin-top: 0.9mm; }
+    .customer td { padding: 0.22mm 0.8mm 0.22mm 0; }
+    .customer .v { font-size: 7.8px; }
+    .cod { margin-top: auto; border: 1.2px solid #111; display: flex; justify-content: space-between; align-items: center; padding: 0.8mm 1.8mm; flex-shrink: 0; }
+    .cod span { font-size: 6.8px; font-weight: 700; letter-spacing: .4px; }
+    .cod strong { font-size: 14px; white-space: nowrap; }
+    footer { display: flex; justify-content: space-between; gap: 2mm; font-size: 6px; color: #555; margin-top: 0.6mm; flex-shrink: 0; }
     footer span { font-weight: 700; color: #333; }
     @media screen { body { background: #eee; } .label { background: #fff; margin: 6mm auto; } }
-  </style></head><body>${labels.join("")}<script>window.onload=()=>window.print()<\/script></body></html>`);
+  </style></head><body>${labels.join("")}<script>${AUTO_FIT_LABEL_SCRIPT}<\/script></body></html>`);
   printWindow.document.close();
 }

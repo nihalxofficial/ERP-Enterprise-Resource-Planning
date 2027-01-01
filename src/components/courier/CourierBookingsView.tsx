@@ -175,6 +175,14 @@ export default function CourierBookingsView({
   };
 
   const printLabels = async () => {
+    const popup = window.open("", "_blank");
+    if (!popup) {
+      toast.error("Popup blocked. Allow popups to print labels.");
+      return;
+    }
+    popup.document.write(
+      `<!doctype html><html><head><title>Preparing labels…</title></head><body style="font-family:Arial,sans-serif;padding:24px;color:#334155">Preparing labels…</body></html>`,
+    );
     setPrinting(true);
     try {
       const labels = await loadCourierLabels(
@@ -183,6 +191,7 @@ export default function CourierBookingsView({
         selectionActive ? selectedIds : undefined,
       );
       if (labels.bookings.length === 0) {
+        popup.close();
         toast.error(
           selectionActive
             ? "None of the selected parcels match this filter."
@@ -194,6 +203,7 @@ export default function CourierBookingsView({
         labels.bookings,
         labels.store,
         labels.currencySymbol,
+        popup,
       );
       toast.success(
         `Printing ${labels.bookings.length} label${
@@ -202,6 +212,7 @@ export default function CourierBookingsView({
       );
       if (labels.warnings.length > 0) toast.warning(labels.warnings.join(" "));
     } catch (error) {
+      popup.close();
       toast.error(
         error instanceof Error ? error.message : "Label printing failed.",
       );

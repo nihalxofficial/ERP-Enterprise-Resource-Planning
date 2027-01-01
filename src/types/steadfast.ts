@@ -116,6 +116,8 @@ export interface CourierBookingRow {
   requestedAt?: string;
   productName?: string;
   size?: string;
+  codKnown?: boolean;
+  items?: Array<{ name: string; size: string; quantity: number }>;
 }
 
 export interface BookOrderResult {
