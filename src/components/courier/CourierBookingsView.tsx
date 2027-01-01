@@ -18,6 +18,7 @@ import { toast } from "react-toastify";
 import FilterSelect from "@/components/ui/FilterSelect";
 import TablePagination from "@/components/ui/TablePagination";
 import { formatMoney } from "@/lib/format";
+import { formatCourierStatusLabel } from "@/lib/courier-status";
 import CourierStats from "./CourierStats";
 import type {
   CourierBookingRow,
@@ -80,9 +81,7 @@ function stateColor(
 }
 
 function humanizeStatus(value: string): string {
-  return value
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (character) => character.toUpperCase());
+  return formatCourierStatusLabel(value);
 }
 
 function formatDate(value: string): string {

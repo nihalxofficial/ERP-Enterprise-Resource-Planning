@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState, useTransition } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Store } from "lucide-react";
 import FilterSelect from "@/components/ui/FilterSelect";
 import { setActiveWooStore } from "@/lib/action/stores";
@@ -15,10 +15,18 @@ export default function WooStoreSelect({
   currentId: number | null;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [pending, startTransition] = useTransition();
   const [value, setValue] = useState(
     String(currentId ?? options[0]?.id ?? ""),
   );
+
+  // Sync selector when store changes externally (e.g. notification auto-switch).
+  useEffect(() => {
+    const next = String(currentId ?? options[0]?.id ?? "");
+    if (next) setValue(next);
+  }, [currentId, options]);
 
   if (options.length === 0) return null;
 
@@ -37,6 +45,15 @@ export default function WooStoreSelect({
     setValue(next);
     startTransition(async () => {
       await setActiveWooStore(Number(next));
+      // Clear stale pagination/detail parameters when switching stores.
+      const params = new URLSearchParams(searchParams.toString());
+      const hadStale = params.has("page") || params.has("payment");
+      params.delete("page");
+      params.delete("payment");
+      if (hadStale) {
+        const query = params.toString();
+        router.replace(query ? `${pathname}?${query}` : pathname);
+      }
       router.refresh();
     });
   };
