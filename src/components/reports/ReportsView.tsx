@@ -28,6 +28,7 @@ import {
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import FormulaHint from "@/components/ui/FormulaHint";
+import { formatLastSynced } from "@/lib/courier-status";
 import StatCard from "@/components/ui/StatCard";
 import {
   DeliveryAnalytics,
@@ -210,24 +211,24 @@ export default function ReportsView({
     {
       label: "Delivered",
       value: initialData.courierStats.delivered.toLocaleString("en-US"),
-      hint: "All stores (shared)",
-      formula: "SteadFast delivered parcels in the selected range.",
+      hint: initialData.storeName || "Selected store",
+      formula: "Delivered parcels for the selected store by booking date.",
       Icon: CheckCircle2,
       iconClass: "bg-emerald-50 text-emerald-600",
     },
     {
       label: "Partial Delivery",
       value: initialData.courierStats.partial.toLocaleString("en-US"),
-      hint: "All stores (shared)",
-      formula: "SteadFast partial deliveries in the selected range.",
+      hint: initialData.storeName || "Selected store",
+      formula: "Partial deliveries for the selected store by booking date.",
       Icon: PackageCheck,
       iconClass: "bg-amber-50 text-amber-600",
     },
     {
       label: "Cancelled",
       value: initialData.courierStats.cancelled.toLocaleString("en-US"),
-      hint: "All stores (shared)",
-      formula: "SteadFast cancelled parcels in the selected range.",
+      hint: initialData.storeName || "Selected store",
+      formula: "Cancelled parcels for the selected store by booking date.",
       Icon: XCircle,
       iconClass: "bg-rose-50 text-rose-600",
     },
@@ -250,8 +251,8 @@ export default function ReportsView({
     {
       label: "Return Requests",
       value: initialData.courierStats.returnRequestsCount.toLocaleString("en-US"),
-      hint: "All stores (shared)",
-      formula: "Active return requests from /get_return_requests.",
+      hint: initialData.storeName || "Selected store",
+      formula: "Active return requests for the selected store.",
       Icon: RotateCcw,
       iconClass: "bg-amber-50 text-amber-600",
     },
@@ -275,10 +276,10 @@ export default function ReportsView({
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-            Reports
+            Reports{initialData.storeName ? ` · ${initialData.storeName}` : ""}
           </h1>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            Combined WooCommerce sales (selected store) &amp; SteadFast delivery performance (all stores, shared) · {initialData.rangeLabel}
+            WooCommerce sales &amp; courier performance by booking date · {initialData.rangeLabel} · {formatLastSynced(initialData.lastSyncedAt)}
           </p>
         </div>
 
@@ -312,7 +313,7 @@ export default function ReportsView({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map(({ label, value, hint, formula, Icon, iconClass }) => (
           <StatCard
             key={label}
@@ -358,11 +359,11 @@ export default function ReportsView({
         <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5 lg:col-span-2">
           <div className="mb-4 flex items-center gap-2">
             <h2 className="text-sm font-bold text-slate-900">
-              Operations · All stores (shared)
+              Operations · {initialData.storeName || "Selected store"}
             </h2>
             <FormulaHint
               label="Operations"
-              formula="All stores (shared SteadFast): exchange and reschedule counts in the selected range."
+              formula="Selected store: exchange and reschedule counts in the selected range."
             />
           </div>
           <div className="h-64 w-full">
@@ -405,11 +406,11 @@ export default function ReportsView({
         <div className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5">
           <div className="mb-4 flex items-center gap-2">
             <h2 className="text-sm font-bold text-slate-900">
-              Returns &amp; COD · All stores (shared)
+              Returns &amp; COD · {initialData.storeName || "Selected store"}
             </h2>
             <FormulaHint
               label="Returns & COD"
-              formula="All stores (shared SteadFast): received scans, return charges, barcode return ratio and active return requests."
+              formula="Selected store: received scans, return charges, barcode return ratio and active return requests."
             />
           </div>
           <div className="space-y-3 text-xs">
