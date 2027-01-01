@@ -42,8 +42,10 @@ function formatTime(iso: string): string {
 
 export default function CourierScanView({
   history,
+  initialCode = "",
 }: {
   history: ScanHistoryPageData;
+  initialCode?: string;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -51,7 +53,7 @@ export default function CourierScanView({
   const keyTimesRef = useRef<number[]>([]);
   const scanQueueRef = useRef<Array<{ code: string; device: string }>>([]);
   const drainingRef = useRef(false);
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(initialCode);
   const [scanning, setScanning] = useState(false);
   const [latest, setLatest] = useState<ScanResult | null>(null);
   const [error, setError] = useState("");
@@ -66,6 +68,10 @@ export default function CourierScanView({
   const refocus = () => {
     requestAnimationFrame(() => inputRef.current?.focus());
   };
+
+  useEffect(() => {
+    if (initialCode) setCode(initialCode);
+  }, [initialCode]);
 
   useEffect(() => {
     refocus();

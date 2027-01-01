@@ -16,6 +16,21 @@ const VALID_RANGES: DashboardRangeKey[] = [
   "all",
 ];
 
+const VALID_SORTS = [
+  "newest",
+  "oldest",
+  "invoice",
+  "recipient",
+  "cod-high",
+  "cod-low",
+] as const;
+
+function normalizeSort(value?: string): string {
+  return VALID_SORTS.includes(value as (typeof VALID_SORTS)[number])
+    ? String(value)
+    : "newest";
+}
+
 function normalizeRange(value?: string): DashboardRangeKey {
   return VALID_RANGES.includes(value as DashboardRangeKey)
     ? (value as DashboardRangeKey)
@@ -25,6 +40,8 @@ function normalizeRange(value?: string): DashboardRangeKey {
 type SearchParams = Promise<{
   page?: string | string[];
   range?: string | string[];
+  q?: string | string[];
+  sort?: string | string[];
 }>;
 
 async function PendingContent({
@@ -38,7 +55,11 @@ async function PendingContent({
   const params = await searchParams;
   const rawPage = Array.isArray(params.page) ? params.page[0] : params.page;
   const rawRange = Array.isArray(params.range) ? params.range[0] : params.range;
+  const rawQuery = Array.isArray(params.q) ? params.q[0] : params.q;
+  const rawSort = Array.isArray(params.sort) ? params.sort[0] : params.sort;
   const range = normalizeRange(rawRange);
+  const search = (rawQuery ?? "").trim().slice(0, 100);
+  const sort = normalizeSort(rawSort);
   const pageNum = Number(rawPage);
   const page = Number.isFinite(pageNum) && pageNum > 0 ? Math.floor(pageNum) : 1;
 
@@ -50,7 +71,9 @@ async function PendingContent({
       filter: "pending",
       range,
       page: String(page),
+      sort,
     });
+    if (search) query.set("q", search);
     data = await backendFetch<CourierBookingsPageData>(
       `/courier?${query.toString()}`,
     );

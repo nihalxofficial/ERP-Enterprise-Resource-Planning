@@ -33,6 +33,7 @@ async function ScanContent({ searchParams }: { searchParams: SearchParams }) {
   await requirePermission("courier.scan");
   const params = await searchParams;
   const q = first(params.q).trim().slice(0, 100);
+  const code = first(params.code).trim().slice(0, 100);
   const range = normalizeRange(first(params.range));
   const pageRaw = Number(first(params.page));
   const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
@@ -40,7 +41,11 @@ async function ScanContent({ searchParams }: { searchParams: SearchParams }) {
   const history = await getScanHistory({ q, range, page, perPage: 10 });
 
   return (
-    <CourierScanView key={`${q}|${range}|${page}`} history={history} />
+    <CourierScanView
+      key={`${q}|${range}|${page}`}
+      history={history}
+      initialCode={code}
+    />
   );
 }
 

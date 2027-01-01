@@ -200,6 +200,8 @@ export async function loadCourierLabels(
   filter: CourierStateFilter,
   range: DashboardRangeKey = "all",
   consignmentIds?: string[],
+  search = "",
+  sort = "newest",
 ): Promise<{
   bookings: CourierBookingRow[];
   totalResults: number;
@@ -210,7 +212,9 @@ export async function loadCourierLabels(
   const query = new URLSearchParams({
     filter,
     range,
+    sort,
   });
+  if (search.trim()) query.set("q", search.trim());
   const [data, settings] = await Promise.all([
     backendFetch<{
       bookings: CourierBookingRow[];

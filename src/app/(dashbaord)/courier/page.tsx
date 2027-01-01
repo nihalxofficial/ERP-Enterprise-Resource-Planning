@@ -34,6 +34,15 @@ const VALID_RANGES: DashboardRangeKey[] = [
   "all",
 ];
 
+const VALID_SORTS = [
+  "newest",
+  "oldest",
+  "invoice",
+  "recipient",
+  "cod-high",
+  "cod-low",
+] as const;
+
 function normalizeCourierFilter(value?: string): CourierStateFilter {
   return VALID_FILTERS.includes(value as CourierStateFilter)
     ? (value as CourierStateFilter)
@@ -46,16 +55,26 @@ function normalizeCourierRange(value?: string): DashboardRangeKey {
     : "all";
 }
 
+function normalizeCourierSort(value?: string): string {
+  return VALID_SORTS.includes(value as (typeof VALID_SORTS)[number])
+    ? String(value)
+    : "newest";
+}
+
 function getCourierBookingsData(
   filter: CourierStateFilter = "all",
   page = 1,
   range: DashboardRangeKey = "all",
+  search = "",
+  sort = "newest",
 ): Promise<CourierBookingsPageData> {
   const query = new URLSearchParams({
     filter,
     range,
     page: String(page),
+    sort,
   });
+  if (search.trim()) query.set("q", search.trim());
   return backendFetch<CourierBookingsPageData>(`/courier?${query.toString()}`);
 }
 
@@ -63,6 +82,8 @@ type SearchParams = Promise<{
   state?: string | string[];
   range?: string | string[];
   page?: string | string[];
+  q?: string | string[];
+  sort?: string | string[];
 }>;
 
 async function CourierContent({
@@ -76,8 +97,12 @@ async function CourierContent({
   const rawState = Array.isArray(params.state) ? params.state[0] : params.state;
   const rawRange = Array.isArray(params.range) ? params.range[0] : params.range;
   const rawPage = Array.isArray(params.page) ? params.page[0] : params.page;
+  const rawQuery = Array.isArray(params.q) ? params.q[0] : params.q;
+  const rawSort = Array.isArray(params.sort) ? params.sort[0] : params.sort;
   const filter = normalizeCourierFilter(rawState);
   const range = normalizeCourierRange(rawRange);
+  const search = (rawQuery ?? "").trim().slice(0, 100);
+  const sort = normalizeCourierSort(rawSort);
   const pageNum = Number(rawPage);
   const page = Number.isFinite(pageNum) && pageNum > 0 ? Math.floor(pageNum) : 1;
 
@@ -85,7 +110,7 @@ async function CourierContent({
   let errorMessage = "";
 
   try {
-    data = await getCourierBookingsData(filter, page, range);
+    data = await getCourierBookingsData(filter, page, range, search, sort);
   } catch (error) {
     errorMessage =
       error instanceof Error

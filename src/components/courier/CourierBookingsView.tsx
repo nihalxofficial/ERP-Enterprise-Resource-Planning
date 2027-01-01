@@ -1,15 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Checkbox, Chip, Input, Label, Modal, TextField } from "@heroui/react";
-import { Eye, Link2, Plus, Printer, RefreshCw, Search, Truck, X } from "lucide-react";
+import { Eye, Link2, Pencil, Plus, Printer, RefreshCw, RotateCcw, ScanBarcode, Search, Truck, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { usePermissions } from "@/components/providers/PermissionsProvider";
 import ExportCsvButton from "@/components/ui/ExportCsvButton";
 import { exportCourierBookingsCsv } from "@/lib/action/exports";
 import {
+  createSteadfastReturnRequest,
   linkCourierBookingByCid,
   loadCourierLabels,
 } from "@/lib/action/courier";
@@ -60,6 +61,15 @@ const RANGE_LABELS: Record<DashboardRangeKey, string> = {
   "1year": "Last 12 months",
   all: "All time",
 };
+
+const SORT_OPTIONS = [
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "invoice", label: "Invoice A–Z" },
+  { value: "recipient", label: "Recipient A–Z" },
+  { value: "cod-high", label: "COD high → low" },
+  { value: "cod-low", label: "COD low → high" },
+];
 
 function stateColor(
   label: string,
@@ -128,6 +138,60 @@ export default function CourierBookingsView({
   const [viewRow, setViewRow] = useState<CourierBookingRow | null>(null);
   const [linkCid, setLinkCid] = useState("");
   const [linking, setLinking] = useState(false);
+  const [searchInput, setSearchInput] = useState(data.search ?? "");
+  const [returning, setReturning] = useState(false);
+  const [modalError, setModalError] = useState("");
+
+  useEffect(() => {
+    const current = searchInput.trim();
+    if (current === (data.search ?? "").trim()) return;
+    const timer = setTimeout(() => {
+      load(data.filter, range, 1, current, data.sort ?? "newest");
+    }, 400);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchInput]);
+
+  useEffect(() => {
+    if ((data.search ?? "") !== searchInput) {
+      setSearchInput(data.search ?? "");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.search]);
+
+  const requestReturn = async () => {
+    if (!viewRow) return;
+    const consignmentId = viewRow.consignmentId?.trim();
+    const invoice = viewRow.invoice?.trim();
+    const trackingCode = viewRow.trackingCode?.trim();
+    if (!consignmentId && !invoice && !trackingCode) {
+      const message = "This parcel has no consignment ID, invoice or tracking code for a return request.";
+      setModalError(message);
+      toast.error(message);
+      return;
+    }
+    setReturning(true);
+    setModalError("");
+    try {
+      await createSteadfastReturnRequest(
+        consignmentId
+          ? { consignmentId }
+          : invoice
+            ? { invoice }
+            : { trackingCode },
+      );
+      toast.success("Return request submitted to SteadFast.");
+      setViewRow(null);
+      startTransition(() => router.refresh());
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Return request failed.";
+      setModalError(message);
+      toast.error(message);
+    } finally {
+      setReturning(false);
+    }
+  };
 
   const submitManualLink = async () => {
     if (!viewRow?.id) return;
@@ -188,6 +252,8 @@ export default function CourierBookingsView({
         data.filter,
         range,
         selectionActive ? selectedIds : undefined,
+        data.search ?? "",
+        data.sort ?? "newest",
       );
       if (labels.bookings.length === 0) {
         popup.close();
@@ -224,6 +290,8 @@ export default function CourierBookingsView({
     filter: CourierStateFilter,
     nextRange: DashboardRangeKey,
     page = 1,
+    nextSearch = searchInput.trim(),
+    nextSort = data.sort ?? "newest",
   ) => {
     const stayOnPending =
       basePath === "/courier/pending" && filter === "pending";
@@ -232,6 +300,8 @@ export default function CourierBookingsView({
     if (!stayOnPending && filter !== "all") params.set("state", filter);
     if (nextRange !== "all") params.set("range", nextRange);
     if (page > 1) params.set("page", String(page));
+    if (nextSearch) params.set("q", nextSearch);
+    if (nextSort && nextSort !== "newest") params.set("sort", nextSort);
 
     const query = params.toString();
     setSelectedIds([]);
@@ -271,6 +341,8 @@ export default function CourierBookingsView({
                 data.filter,
                 range,
                 selectionActive ? selectedIds : undefined,
+                data.search ?? "",
+                data.sort ?? "newest",
               )
             }
           />
@@ -321,6 +393,14 @@ export default function CourierBookingsView({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <TextField
+                value={searchInput}
+                onChange={setSearchInput}
+                className="w-full sm:w-64"
+              >
+                <Label className="sr-only">Search parcels</Label>
+                <Input placeholder="Search invoice, CID, recipient…" />
+              </TextField>
               <FilterSelect
                 hideLabel
                 label="Parcel state"
@@ -339,6 +419,16 @@ export default function CourierBookingsView({
                 className="w-40"
                 onChange={(value) =>
                   load(data.filter, value as DashboardRangeKey, 1)
+                }
+              />
+              <FilterSelect
+                hideLabel
+                label="Sort by"
+                value={data.sort ?? "newest"}
+                options={SORT_OPTIONS}
+                className="w-44"
+                onChange={(value) =>
+                  load(data.filter, range, 1, searchInput, value)
                 }
               />
             </div>
@@ -430,9 +520,20 @@ export default function CourierBookingsView({
                           )}
                         </td>
                         <td className="px-4 py-3">
-                          <p className="text-xs font-semibold text-slate-800">
-                            {row.recipientName}
-                          </p>
+                          <div className="flex items-center gap-1.5">
+                            <p className="text-xs font-semibold text-slate-800">
+                              {row.recipientName}
+                            </p>
+                            <span
+                              className={`inline-flex shrink-0 items-center rounded-full border px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider ${
+                                row.isExternal
+                                  ? "border-amber-200 bg-amber-50 text-amber-700"
+                                  : "border-indigo-200 bg-indigo-50 text-indigo-700"
+                              }`}
+                            >
+                              {row.isExternal ? "External" : "ERP"}
+                            </span>
+                          </div>
                           <p className="text-[11px] text-slate-500">
                             {row.recipientPhone}
                           </p>
@@ -499,7 +600,10 @@ export default function CourierBookingsView({
                               variant="tertiary"
                               aria-label={`View parcel ${key}`}
                               title="View parcel"
-                              onClick={() => setViewRow(row)}
+                              onClick={() => {
+                                setModalError("");
+                                setViewRow(row);
+                              }}
                             >
                               <Eye />
                             </Button>
@@ -555,7 +659,10 @@ export default function CourierBookingsView({
       <Modal.Backdrop
         isOpen={Boolean(viewRow)}
         onOpenChange={(isOpen) => {
-          if (!isOpen) setViewRow(null);
+          if (!isOpen) {
+            setViewRow(null);
+            setModalError("");
+          }
         }}
       >
         <Modal.Container>
@@ -637,10 +744,26 @@ export default function CourierBookingsView({
                     </div>
                   </div>
 
-                  <DetailField
-                    label="Address"
-                    value={viewRow.recipientAddress}
-                  />
+                    <DetailField
+                      label="Source"
+                      value={viewRow.isExternal ? "External (live SteadFast)" : "ERP"}
+                    />
+                    <DetailField
+                      label="Address"
+                      value={viewRow.recipientAddress}
+                    />
+                  {viewRow.isExternal && !viewRow.orderId && (
+                    <p className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-[11px] leading-relaxed text-amber-800">
+                      This external SteadFast parcel is not linked to a
+                      WooCommerce order. You can request a return, track it, or
+                      scan/restock it; order edit and resend need a linked order.
+                    </p>
+                  )}
+                  {modalError && (
+                    <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] leading-relaxed text-rose-700">
+                      {modalError}
+                    </p>
+                  )}
                   {(viewRow.returnReason ||
                     viewRow.returnNote ||
                     viewRow.requestedAt) && (
@@ -697,11 +820,52 @@ export default function CourierBookingsView({
               )}
             </Modal.Body>
 
-            <Modal.Footer>
+            <Modal.Footer className="flex flex-wrap gap-2">
               {viewRow?.orderId && (
                 <Button variant="secondary" href={`/orders/${viewRow.orderId}`}>
                   <Eye />
                   View order
+                </Button>
+              )}
+              {viewRow?.orderId && (
+                <Button
+                  variant="secondary"
+                  href={`/courier/manage?orderId=${viewRow.orderId}`}
+                >
+                  <Pencil />
+                  Edit / Resend
+                </Button>
+              )}
+              {can("manageReturns") &&
+                viewRow &&
+                !viewRow.returnReason &&
+                (viewRow.consignmentId || viewRow.invoice || viewRow.trackingCode) && (
+                  <Button
+                    variant="secondary"
+                    isPending={returning}
+                    onClick={() => void requestReturn()}
+                  >
+                    <RotateCcw />
+                    Request return
+                  </Button>
+                )}
+              {can("courier.scan") && viewRow && (
+                <Button
+                  variant="tertiary"
+                  onClick={() => {
+                    const codeValue =
+                      viewRow.consignmentId ||
+                      viewRow.invoice ||
+                      viewRow.trackingCode ||
+                      "";
+                    setViewRow(null);
+                    router.push(
+                      `/courier/scan${codeValue ? `?code=${encodeURIComponent(codeValue)}` : ""}`,
+                    );
+                  }}
+                >
+                  <ScanBarcode />
+                  Scan & restock
                 </Button>
               )}
               <Button

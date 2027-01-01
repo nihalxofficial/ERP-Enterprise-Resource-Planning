@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, Chip, Input, Label, TextField } from "@heroui/react";
 import { ArrowLeft, Eye, Pencil, Save, Search, Send } from "lucide-react";
 import { toast } from "react-toastify";
@@ -59,8 +59,8 @@ export default function CourierManageView() {
     resolveDuplicateConfirmation,
   } = useDuplicatePurchaseGuard();
 
-  const loadOrder = async () => {
-    const id = Number(orderIdInput.trim());
+  const loadOrder = async (rawId?: string) => {
+    const id = Number((rawId ?? orderIdInput).trim());
     if (!Number.isInteger(id) || id <= 0) {
       setError("Enter a valid WooCommerce Order ID.");
       return;
@@ -113,6 +113,18 @@ export default function CourierManageView() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const queryOrderId =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("orderId") ?? ""
+        : "";
+    if (queryOrderId) {
+      setOrderIdInput(queryOrderId);
+      void loadOrder(queryOrderId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const saveWooOrder = async () => {
     if (!order) return;
@@ -271,7 +283,7 @@ export default function CourierManageView() {
               <Input placeholder="e.g. 569" />
             </TextField>
           </div>
-          <Button variant="info" isPending={loading} onClick={loadOrder}>
+          <Button variant="info" isPending={loading}             onClick={() => void loadOrder()}>
             <Search />
             Load order
           </Button>
