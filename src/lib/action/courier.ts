@@ -43,8 +43,13 @@ export async function bookOrders(orderIds: number[]): Promise<BookOrderResult[]>
 export async function scanParcel(
   code: string,
   device: string,
+  items?: Array<{ lineItemId: number; quantity: number }>,
 ): Promise<ScanResult> {
-  return backendMutation<ScanResult>("/scans", { code, device }, "POST");
+  return backendMutation<ScanResult>(
+    "/scans",
+    { code, device, ...(items ? { items } : {}) },
+    "POST",
+  );
 }
 
 export async function lookupSteadfastTrackingSafe(

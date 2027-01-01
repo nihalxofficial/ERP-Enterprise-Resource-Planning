@@ -12,7 +12,12 @@ import TablePagination from "@/components/ui/TablePagination";
 import { scanParcel } from "@/lib/action/courier";
 import { getErrorMessage } from "@/lib/core/errors";
 import { useBarcodeScanner } from "@/lib/useBarcodeScanner";
-import type { DashboardRangeKey, ScanHistoryPageData, ScanResult } from "@/types";
+import type {
+  DashboardRangeKey,
+  ReturnLineCandidate,
+  ScanHistoryPageData,
+  ScanResult,
+} from "@/types";
 
 const RANGE_OPTIONS: Array<{ value: DashboardRangeKey; label: string }> = [
   { value: "today", label: "Today" },
@@ -44,11 +49,19 @@ export default function CourierScanView({
   const [isPending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
   const keyTimesRef = useRef<number[]>([]);
+  const scanQueueRef = useRef<Array<{ code: string; device: string }>>([]);
+  const drainingRef = useRef(false);
   const [code, setCode] = useState("");
   const [scanning, setScanning] = useState(false);
   const [latest, setLatest] = useState<ScanResult | null>(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState(history.filters.q);
+  const [partialPrompt, setPartialPrompt] = useState<{
+    code: string;
+    device: string;
+    candidates: ReturnLineCandidate[];
+    quantities: Record<number, number>;
+  } | null>(null);
 
   const refocus = () => {
     requestAnimationFrame(() => inputRef.current?.focus());
@@ -84,30 +97,99 @@ export default function CourierScanView({
     });
   };
 
+  const formatRestockToast = (result: ScanResult) => {
+    const summary = result.items
+      .map(
+        (item) =>
+          `${item.name}${item.size ? ` ${item.size}` : ""} +${item.quantity}`,
+      )
+      .join(", ");
+    return `Restocked: ${summary}`;
+  };
+
+  const drainQueue = async () => {
+    if (drainingRef.current) return;
+    drainingRef.current = true;
+    setScanning(true);
+    try {
+      while (scanQueueRef.current.length > 0) {
+        const next = scanQueueRef.current.shift()!;
+        setError("");
+        try {
+          const result = await scanParcel(next.code, next.device);
+          if (result.requiresSelection && result.candidates) {
+            setPartialPrompt({
+              code: next.code,
+              device: next.device,
+              candidates: result.candidates,
+              quantities: Object.fromEntries(
+                result.candidates.map((c) => [c.lineItemId, c.outQty]),
+              ),
+            });
+            setCode("");
+            break;
+          }
+          setLatest(result);
+          setCode("");
+          toast.success(formatRestockToast(result));
+          startTransition(() => router.refresh());
+        } catch (requestError) {
+          setLatest(null);
+          const message = getErrorMessage(requestError, "Scan failed.");
+          setError(message);
+          toast.error(message);
+          setCode("");
+        }
+      }
+    } finally {
+      drainingRef.current = false;
+      setScanning(false);
+      refocus();
+    }
+  };
+
   const runScan = async (raw: string, device: string) => {
     const value = raw.trim();
-    if (!value || scanning) {
+    if (!value) {
       refocus();
       return;
     }
+    scanQueueRef.current.push({ code: value, device });
+    setCode("");
+    refocus();
+    void drainQueue();
+  };
 
+  const submitPartialReturn = async () => {
+    if (!partialPrompt) return;
+    const items = partialPrompt.candidates
+      .map((c) => ({
+        lineItemId: c.lineItemId,
+        quantity: Math.min(
+          c.outQty,
+          Math.max(0, Math.round(partialPrompt.quantities[c.lineItemId] ?? 0)),
+        ),
+      }))
+      .filter((i) => i.quantity > 0);
+    if (items.length === 0) {
+      toast.error("Select at least 1 returned item.");
+      return;
+    }
     setScanning(true);
-    setError("");
-
     try {
-      const result = await scanParcel(value, device);
-      setLatest(result);
-      setCode("");
-      toast.success(
-        `Scanned ${result.items.length} product(s). Stock restocked.`,
+      const result = await scanParcel(
+        partialPrompt.code,
+        partialPrompt.device,
+        items,
       );
+      setLatest(result);
+      setPartialPrompt(null);
+      toast.success(formatRestockToast(result));
       startTransition(() => router.refresh());
     } catch (requestError) {
-      setLatest(null);
-      const message = getErrorMessage(requestError, "Scan failed.");
+      const message = getErrorMessage(requestError, "Partial return failed.");
       setError(message);
       toast.error(message);
-      setCode("");
     } finally {
       setScanning(false);
       refocus();
@@ -432,7 +514,10 @@ export default function CourierScanView({
                     </td>
                     <td className="px-4 py-3 text-slate-700">
                       {row.items
-                        .map((item) => `${item.name} ×${item.quantity}`)
+                        .map(
+                          (item) =>
+                            `${item.name}${item.size ? ` (${item.size})` : ""} ×${item.quantity}`,
+                        )
                         .join(", ") || "—"}
                     </td>
                     <td className="px-4 py-3">
@@ -499,6 +584,95 @@ export default function CourierScanView({
           />
         </div>
       </div>
+
+      <Modal.Backdrop
+        isOpen={Boolean(partialPrompt)}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            setPartialPrompt(null);
+            refocus();
+          }
+        }}
+      >
+        <Modal.Container>
+          <Modal.Dialog className="sm:max-w-[520px]">
+            <Modal.CloseTrigger />
+            <Modal.Header>
+              <Modal.Heading>Partial delivery return</Modal.Heading>
+              <p className="text-[11px] text-slate-500">
+                Select which items and quantities came back to the warehouse.
+              </p>
+            </Modal.Header>
+            <Modal.Body>
+              {partialPrompt && (
+                <div className="space-y-3">
+                  {partialPrompt.candidates.map((candidate) => (
+                    <div
+                      key={candidate.lineItemId}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold text-slate-800">
+                          {candidate.name}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          {candidate.size ? `Size: ${candidate.size} · ` : ""}
+                          Out: {candidate.outQty}
+                        </p>
+                      </div>
+                      <TextField
+                        className="w-24"
+                        aria-label={`Return quantity for ${candidate.name}`}
+                        name={`qty-${candidate.lineItemId}`}
+                        value={String(
+                          partialPrompt.quantities[candidate.lineItemId] ?? 0,
+                        )}
+                        onChange={(val) => {
+                          const num = Math.max(
+                            0,
+                            Math.min(candidate.outQty, Number(val) || 0),
+                          );
+                          setPartialPrompt((curr) =>
+                            curr
+                              ? {
+                                  ...curr,
+                                  quantities: {
+                                    ...curr.quantities,
+                                    [candidate.lineItemId]: num,
+                                  },
+                                }
+                              : curr,
+                          );
+                        }}
+                      >
+                        <Input type="number" min={0} max={candidate.outQty} />
+                      </TextField>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Modal.Body>
+            <Modal.Footer>
+              <Button
+                variant="tertiary"
+                onClick={() => {
+                  setPartialPrompt(null);
+                  refocus();
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                isPending={scanning}
+                onClick={submitPartialReturn}
+              >
+                Restock selected
+              </Button>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
 
       <Modal.Backdrop
         isOpen={cameraOpen}

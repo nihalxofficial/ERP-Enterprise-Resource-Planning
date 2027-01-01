@@ -130,8 +130,17 @@ export interface BookOrderResult {
 
 export interface ScanResultItem {
   productId: number | null;
+  size?: string;
   name: string;
   quantity: number;
+}
+
+export interface ReturnLineCandidate {
+  lineItemId: number;
+  productId: number;
+  name: string;
+  size: string;
+  outQty: number;
 }
 
 export interface ScanResult {
@@ -146,6 +155,8 @@ export interface ScanResult {
   returnStatus: string;
   parcelStatus: string;
   items: ScanResultItem[];
+  requiresSelection?: boolean;
+  candidates?: ReturnLineCandidate[];
 }
 
 export interface ScanHistoryRow {
