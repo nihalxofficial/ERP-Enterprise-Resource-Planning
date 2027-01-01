@@ -488,17 +488,15 @@ export default function CourierBookingsView({
             </div>
           )}
 
-          {data.filter !== "all" && (
-            <TablePagination
-              page={data.page}
-              perPage={20}
-              totalPages={data.totalPages}
-              totalResults={data.totalResults}
-              itemLabel="bookings"
-              loading={isPending}
-              onPageChange={(page) => load(data.filter, range, page)}
-            />
-          )}
+          <TablePagination
+            page={data.page}
+            perPage={20}
+            totalPages={data.totalPages}
+            totalResults={data.totalResults}
+            itemLabel="bookings"
+            loading={isPending}
+            onPageChange={(page) => load(data.filter, range, page)}
+          />
         </div>
       </section>
 
