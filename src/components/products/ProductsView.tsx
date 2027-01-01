@@ -63,6 +63,7 @@ export default function ProductsView({
     id: number;
     name: string;
     stock: number;
+    sizes: string[];
   } | null>(null);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [bulkDirection, setBulkDirection] = useState<"in" | "out" | null>(null);
@@ -259,6 +260,9 @@ export default function ProductsView({
               id: product.id,
               name: product.name,
               stock: product.stockQuantity ?? 10,
+              sizes: (product.sizeStocks ?? [])
+                .map((row) => row.size)
+                .filter(Boolean),
             })
           }
           selectedIds={selectedIds}
@@ -282,6 +286,7 @@ export default function ProductsView({
         productId={stockProduct?.id ?? null}
         productName={stockProduct?.name ?? ""}
         currentStock={stockProduct?.stock ?? 10}
+        sizes={stockProduct?.sizes ?? []}
         onClose={() => setStockProduct(null)}
         onSaved={() => startTransition(() => router.refresh())}
       />

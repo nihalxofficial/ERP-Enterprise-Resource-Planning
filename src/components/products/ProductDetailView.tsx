@@ -8,7 +8,7 @@ import { usePermissions } from "@/components/providers/PermissionsProvider";
 import { formatMoney, stripHtml } from "@/lib/format";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { ProductDetail, WooProductVariation } from "@/types";
+import type { ProductDetail, ProductSizeStock } from "@/types";
 
 function statusColor(status: string): "success" | "warning" | "accent" | "default" {
   if (status === "publish") return "success";
@@ -17,21 +17,16 @@ function statusColor(status: string): "success" | "warning" | "accent" | "defaul
   return "default";
 }
 
-function variationLabel(variation: WooProductVariation): string {
-  return variation.attributes
-    .map((attribute) => `${attribute.name}: ${attribute.option}`)
-    .join(" · ");
+function sizeStatusClass(stock: number, threshold: number): string {
+  if (stock <= 0) return "border-rose-200 bg-rose-50 text-rose-700";
+  if (stock <= threshold) return "border-amber-200 bg-amber-50 text-amber-700";
+  return "border-emerald-200 bg-emerald-50 text-emerald-700";
 }
 
-function ownVariationSku(
-  variationSku?: string | null,
-  parentSku?: string | null,
-): string {
-  const v = (variationSku ?? "").trim();
-  const p = (parentSku ?? "").trim();
-  if (!v) return "";
-  if (p && v.toLowerCase() === p.toLowerCase()) return "";
-  return v;
+function sizeStatusLabel(stock: number, threshold: number): string {
+  if (stock <= 0) return "Out of stock";
+  if (stock <= threshold) return "Low stock";
+  return "In stock";
 }
 
 function formatDate(value: string): string {
@@ -66,9 +61,24 @@ export default function ProductDetailView({
   const router = useRouter();
   const { can } = usePermissions();
   const [stockOpen, setStockOpen] = useState(false);
-  const [stock, setStock] = useState(
-    Math.max(0, Math.trunc(product.stockQuantity ?? 10)),
+  const [selectedSize, setSelectedSize] = useState("");
+  const [sizeRows, setSizeRows] = useState<ProductSizeStock[]>(
+    product.sizeStocks ?? [],
   );
+  const sizedRows = sizeRows.filter((row) => row.size !== "");
+  const isSized = sizedRows.length > 0;
+  const visibleRows: ProductSizeStock[] = isSized
+    ? sizedRows
+    : sizeRows.length > 0
+      ? sizeRows
+      : [
+          {
+            size: "",
+            stock: Math.max(0, Math.trunc(product.stockQuantity ?? 10)),
+            cost: 0,
+          },
+        ];
+  const stock = visibleRows.reduce((sum, row) => sum + Math.max(0, row.stock), 0);
   const threshold = product.lowStockAmount ?? 2;
   const isVariable = product.type === "variable" && product.variations.length > 0;
   const stockValue = product.price * stock;
@@ -116,9 +126,9 @@ export default function ProductDetailView({
       className: "bg-sky-50 text-sky-600",
     },
     {
-      label: "Variations",
-      value: product.type === "variable" ? product.variations.length : "—",
-      hint: "WooCommerce variations",
+      label: "Sizes",
+      value: isSized ? sizedRows.length : "Unsized",
+      hint: isSized ? "Size rows tracked in ERP" : "Single stock pool",
       Icon: Boxes,
       className: "bg-amber-50 text-amber-600",
     },
@@ -139,7 +149,10 @@ export default function ProductDetailView({
             <Button
               variant="successSoft"
               size="sm"
-              onClick={() => setStockOpen(true)}
+              onClick={() => {
+                setSelectedSize("");
+                setStockOpen(true);
+              }}
             >
               <PackageCheck />
               Stock in / out
@@ -284,80 +297,78 @@ export default function ProductDetailView({
         </div>
       </div>
 
-      {product.type === "variable" && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
-            <h2 className="text-sm font-bold text-slate-900">Variations</h2>
-            <span className="text-[11px] text-slate-500">
-              {product.variations.length} total
-            </span>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
-              <thead>
-                <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
-                  <th className="px-4 py-3 font-bold">Variation</th>
-                  <th className="px-4 py-3 font-bold">SKU</th>
-                  <th className="px-4 py-3 text-right font-bold">Regular</th>
-                  <th className="px-4 py-3 text-right font-bold">Sale</th>
-                  <th className="px-4 py-3 text-right font-bold">Price</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {product.variations.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={5}
-                      className="px-4 py-8 text-center text-xs text-slate-500"
-                    >
-                      No variations in WooCommerce.
-                    </td>
-                  </tr>
-                ) : null}
-                {product.variations.map((variation) => {
-                  return (
-                    <tr key={variation.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 text-xs text-slate-700">
-                        <div className="flex flex-wrap items-center gap-2">
-                          {variation.image?.src ? (
-                            <img
-                              src={variation.image.src}
-                              alt={variationLabel(variation) || `Variation #${variation.id}`}
-                              className="h-7 w-7 rounded border border-slate-200 object-cover"
-                            />
-                          ) : null}
-                          <span>{variationLabel(variation) || `#${variation.id}`}</span>
-                          {variation.status && variation.status !== "publish" && (
-                            <Chip color={statusColor(variation.status)} size="sm" variant="soft">
-                              <Chip.Label>{variation.status}</Chip.Label>
-                            </Chip>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-[11px] text-slate-500">
-                        {ownVariationSku(variation.sku, product.sku) || "—"}
-                      </td>
-                      <td className="px-4 py-3 text-right text-xs text-slate-700 tabular-nums">
-                        {Number(variation.regular_price) > 0
-                          ? formatMoney(Number(variation.regular_price), currencySymbol)
-                          : "—"}
-                      </td>
-                      <td className="px-4 py-3 text-right text-xs text-slate-700 tabular-nums">
-                        {Number(variation.sale_price) > 0
-                          ? formatMoney(Number(variation.sale_price), currencySymbol)
-                          : "—"}
-                      </td>
-                      <td className="px-4 py-3 text-right text-xs text-slate-700 tabular-nums">
-                        {formatMoney(Number(variation.price) || 0, currencySymbol)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+      <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+          <h2 className="text-sm font-bold text-slate-900">
+            Size-wise ERP Stock
+          </h2>
+          <span className="text-[11px] text-slate-500">
+            {isSized
+              ? `${sizedRows.length} size${sizedRows.length === 1 ? "" : "s"} · blank row excluded`
+              : "Unsized · default 10"}
+          </span>
         </div>
-      )}
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead>
+              <tr className="bg-slate-50 text-[10px] uppercase tracking-[0.12em] text-slate-500">
+                <th className="px-4 py-3 font-bold">Size</th>
+                <th className="px-4 py-3 text-right font-bold">Stock</th>
+                <th className="px-4 py-3 font-bold">Status</th>
+                <th className="px-4 py-3 text-right font-bold">Unit Cost</th>
+                <th className="px-4 py-3 text-right font-bold">Stock Value</th>
+                {can("adjustStock") && (
+                  <th className="px-4 py-3 text-right font-bold">Action</th>
+                )}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {visibleRows.map((row) => (
+                <tr key={row.size || "__unsized"} className="hover:bg-slate-50">
+                  <td className="px-4 py-3 text-xs font-semibold text-slate-800">
+                    {row.size || "Default (Unsized)"}
+                  </td>
+                  <td className="px-4 py-3 text-right text-xs font-bold text-slate-900 tabular-nums">
+                    {row.stock.toLocaleString("en-US")}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${sizeStatusClass(
+                        row.stock,
+                        threshold,
+                      )}`}
+                    >
+                      {sizeStatusLabel(row.stock, threshold)}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right text-xs text-slate-700 tabular-nums">
+                    {row.cost > 0
+                      ? formatMoney(row.cost, currencySymbol)
+                      : "—"}
+                  </td>
+                  <td className="px-4 py-3 text-right text-xs text-slate-700 tabular-nums">
+                    {formatMoney(row.stock * product.price, currencySymbol)}
+                  </td>
+                  {can("adjustStock") && (
+                    <td className="px-4 py-3 text-right">
+                      <Button
+                        size="sm"
+                        variant="successSoft"
+                        onClick={() => {
+                          setSelectedSize(row.size);
+                          setStockOpen(true);
+                        }}
+                      >
+                        Adjust
+                      </Button>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       {product.shortDescription && (
         <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">
@@ -398,10 +409,41 @@ export default function ProductDetailView({
       <ProductStockDialog
         productId={stockOpen ? product.id : null}
         productName={product.name}
-        currentStock={stock}
+        currentStock={
+          selectedSize
+            ? (sizedRows.find(
+                (row) => row.size.toLowerCase() === selectedSize.toLowerCase(),
+              )?.stock ?? stock)
+            : stock
+        }
+        initialSize={selectedSize}
+        sizes={sizedRows.map((row) => row.size)}
         onClose={() => setStockOpen(false)}
-        onSaved={(next) => {
-          setStock(next);
+        onSaved={(nextStock, savedSize) => {
+          const normalized = savedSize.trim();
+          setSizeRows((prev) => {
+            const exists = prev.some(
+              (row) => row.size.toLowerCase() === normalized.toLowerCase(),
+            );
+            const updated = exists
+              ? prev.map((row) =>
+                  row.size.toLowerCase() === normalized.toLowerCase()
+                    ? { ...row, stock: nextStock }
+                    : row,
+                )
+              : [
+                  ...prev,
+                  {
+                    size: normalized,
+                    stock: nextStock,
+                    cost: prev[0]?.cost ?? 0,
+                  },
+                ];
+            const filtered = normalized
+              ? updated.filter((row) => row.size !== "")
+              : updated;
+            return [...filtered].sort((a, b) => a.size.localeCompare(b.size));
+          });
           router.refresh();
         }}
       />

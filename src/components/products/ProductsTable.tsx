@@ -14,34 +14,30 @@ function statusClass(status: string): string {
   return "border-slate-200 bg-slate-50 text-slate-600";
 }
 
+function sizePillClass(quantity: number, threshold: number): string {
+  if (quantity <= 0) return "border-rose-200 bg-rose-50 text-rose-700";
+  if (quantity <= threshold) return "border-amber-200 bg-amber-50 text-amber-700";
+  return "border-emerald-200 bg-emerald-50 text-emerald-700";
+}
+
 function stockClass(product: ProductListItem): string {
-  if (product.type === "variable" && !product.manageStock) {
-    return "border-sky-200 bg-sky-50 text-sky-700";
+  const threshold = product.lowStockAmount ?? 2;
+  if (product.isSized && product.sizeStocks && product.sizeStocks.length > 0) {
+    if (product.sizeStocks.some((row) => row.stock <= 0)) {
+      return "border-rose-200 bg-rose-50 text-rose-700";
+    }
+    if (product.sizeStocks.some((row) => row.stock <= threshold)) {
+      return "border-amber-200 bg-amber-50 text-amber-700";
+    }
+    return "border-emerald-200 bg-emerald-50 text-emerald-700";
   }
-  if (product.stockStatus === "outofstock") return "border-rose-200 bg-rose-50 text-rose-700";
-  if (product.stockStatus === "onbackorder") return "border-amber-200 bg-amber-50 text-amber-700";
-  if (product.manageStock) {
-    const quantity = product.stockQuantity ?? 0;
-    const threshold = product.lowStockAmount ?? 2;
-    if (quantity <= 0) return "border-rose-200 bg-rose-50 text-rose-700";
-    if (quantity <= threshold) return "border-amber-200 bg-amber-50 text-amber-700";
-  }
+  const quantity = product.stockQuantity ?? 0;
+  if (quantity <= 0) return "border-rose-200 bg-rose-50 text-rose-700";
+  if (quantity <= threshold) return "border-amber-200 bg-amber-50 text-amber-700";
   return "border-emerald-200 bg-emerald-50 text-emerald-700";
 }
 
 function stockLabel(product: ProductListItem): string {
-  if (product.type === "variable" && !product.manageStock) {
-    return `${product.variationCount} variants`;
-  }
-
-  if (!product.manageStock) {
-    return product.stockStatus === "outofstock"
-      ? "Out of stock"
-      : product.stockStatus === "onbackorder"
-        ? "On backorder"
-        : "In stock";
-  }
-
   const quantity = product.stockQuantity ?? 0;
   return quantity <= 0 ? "Out of stock" : `${quantity} in stock`;
 }
@@ -126,7 +122,7 @@ export default function ProductsTable({
                 <th className="px-4 py-3 font-bold">Status</th>
                 <th className="px-4 py-3 font-bold">Stock</th>
                 <th className="px-4 py-3 text-right font-bold">Price</th>
-                <th className="px-4 py-3 text-right font-bold">Variants</th>
+                <th className="px-4 py-3 font-bold">Sizes</th>
                 <th className="px-4 py-3 text-right font-bold">Actions</th>
               </tr>
             </thead>
@@ -192,8 +188,24 @@ export default function ProductsTable({
                   <td className="px-4 py-3 text-right text-xs font-bold text-slate-900 tabular-nums">
                     {formatMoney(product.price, currencySymbol)}
                   </td>
-                  <td className="px-4 py-3 text-right text-xs text-slate-600 tabular-nums">
-                    {product.type === "variable" ? product.variationCount : "—"}
+                  <td className="px-4 py-3">
+                    {product.isSized && product.sizeStocks && product.sizeStocks.length > 0 ? (
+                      <div className="flex max-w-[220px] flex-wrap gap-1">
+                        {product.sizeStocks.map((row) => (
+                          <span
+                            key={row.size}
+                            className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${sizePillClass(
+                              row.stock,
+                              product.lowStockAmount ?? 2,
+                            )}`}
+                          >
+                            {row.size}: {row.stock}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="text-[11px] text-slate-400">—</span>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">

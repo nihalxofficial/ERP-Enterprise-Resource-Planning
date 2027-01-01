@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Input, Label, Modal, TextField } from "@heroui/react";
 import { PackageMinus, PackagePlus } from "lucide-react";
 import { toast } from "react-toastify";
@@ -19,22 +19,32 @@ export default function ProductStockDialog({
   productId,
   productName,
   currentStock,
+  initialSize = "",
+  sizes = [],
   onClose,
   onSaved,
 }: {
   productId: number | null;
   productName: string;
   currentStock: number;
+  initialSize?: string;
+  sizes?: string[];
   onClose: () => void;
-  onSaved: (stock: number) => void;
+  onSaved: (stock: number, size: string) => void;
 }) {
   const [direction, setDirection] = useState<"in" | "out" | "set">("in");
-  const [size, setSize] = useState("");
+  const [size, setSize] = useState(initialSize);
   const [quantity, setQuantity] = useState("1");
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
 
   const open = productId !== null;
+
+  useEffect(() => {
+    if (open) {
+      setSize(initialSize);
+    }
+  }, [open, initialSize]);
 
   const submit = async () => {
     if (productId === null) return;
@@ -60,7 +70,8 @@ export default function ProductStockDialog({
         note: note.trim() || undefined,
       })) as { stock?: number; size?: string };
       const stock = Number(result?.stock ?? currentStock);
-      const sizeLabel = result?.size ? ` (${result.size})` : "";
+      const savedSize = result?.size ?? size.trim();
+      const sizeLabel = savedSize ? ` (${savedSize})` : "";
       toast.success(
         `${
           direction === "set"
@@ -68,7 +79,7 @@ export default function ProductStockDialog({
             : `${direction === "in" ? "Added" : "Removed"} ${amount} unit${amount === 1 ? "" : "s"}`
         }${sizeLabel} · stock ${stock}`,
       );
-      onSaved(stock);
+      onSaved(stock, savedSize);
       onClose();
       setQuantity("1");
       setSize("");
@@ -115,6 +126,28 @@ export default function ProductStockDialog({
                 <Label>Size (optional)</Label>
                 <Input placeholder="e.g. M, L, XL — leave blank for unsized" />
               </TextField>
+
+              {sizes.length > 0 && (
+                <div className="-mt-2 flex flex-wrap gap-1.5">
+                  {sizes.map((option) => {
+                    const active = size.trim().toLowerCase() === option.toLowerCase();
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        onClick={() => setSize(option)}
+                        className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold transition ${
+                          active
+                            ? "border-indigo-300 bg-indigo-50 text-indigo-700"
+                            : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                        }`}
+                      >
+                        {option}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               <TextField
                 name="quantity"
