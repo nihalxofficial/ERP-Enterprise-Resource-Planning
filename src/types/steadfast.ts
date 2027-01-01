@@ -275,6 +275,8 @@ export interface UnbookedWooOrder {
   address: string;
   codAmount: number;
   dateCreated: string;
+  isDuplicate?: boolean;
+  duplicateCount?: number;
 }
 
 export interface DuplicatePurchaseProduct {

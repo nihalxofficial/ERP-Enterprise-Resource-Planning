@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, Checkbox, Input, Label, TextArea, TextField } from "@heroui/react";
+import { Card, Checkbox, Chip, Input, Label, TextArea, TextField } from "@heroui/react";
 import { ArrowLeft, PackagePlus, Truck } from "lucide-react";
 import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
@@ -418,7 +418,9 @@ export default function CourierAddView({
                     className={`flex items-start justify-between gap-2 soft-inset rounded-xl border p-3 text-xs ${
                       rowError
                         ? "border-rose-300 bg-rose-50/80"
-                        : "border-slate-200/70 bg-white/70 hover:bg-slate-50"
+                        : order.isDuplicate
+                          ? "border-amber-200/90 bg-amber-50/50 hover:bg-amber-50/80"
+                          : "border-slate-200/70 bg-white/70 hover:bg-slate-50"
                     }`}
                   >
                     <div className="flex min-w-0 flex-1 items-start gap-2.5">
@@ -439,10 +441,27 @@ export default function CourierAddView({
                           </Checkbox.Control>
                         </Checkbox.Content>
                       </Checkbox>
-                      <div className="min-w-0">
-                        <p className="font-semibold text-slate-800">
-                          #{order.number} · {order.customerName}
-                        </p>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="min-w-0 break-words font-semibold text-slate-800">
+                            #{order.number} · {order.customerName}
+                          </p>
+                          {order.isDuplicate && (
+                            <Chip
+                              size="sm"
+                              variant="soft"
+                              color="warning"
+                              className="shrink-0"
+                            >
+                              <Chip.Label className="whitespace-nowrap">
+                                Duplicate
+                                {order.duplicateCount && order.duplicateCount > 1
+                                  ? ` (${order.duplicateCount + 1})`
+                                  : ""}
+                              </Chip.Label>
+                            </Chip>
+                          )}
+                        </div>
                         <p className="truncate text-[11px] text-slate-500">
                           {order.phone} ·{" "}
                           {formatMoney(order.codAmount, currencySymbol)}
