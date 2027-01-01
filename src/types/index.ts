@@ -73,6 +73,10 @@ interface DashboardRange {
 export type ReportRangeKey = "7days" | "30days" | "6months" | "1year";
 
 export interface ReportsData {
+  storeId?: number | null;
+  storeName?: string;
+  dateBasis?: "booking_date";
+  lastSyncedAt?: string | null;
   rangeKey: ReportRangeKey;
   rangeLabel: string;
   fromDate: string;
@@ -124,6 +128,10 @@ interface DashboardReminder {
 }
 
 export interface DashboardData {
+  storeId?: number | null;
+  storeName?: string;
+  dateBasis?: "booking_date";
+  lastSyncedAt?: string | null;
   generatedAt: string;
   updatedAt: string;
   currencySymbol: string;

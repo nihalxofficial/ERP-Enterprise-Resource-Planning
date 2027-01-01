@@ -2,6 +2,7 @@
 
 import { AlertTriangle, RefreshCw, Wifi, WifiOff } from "lucide-react";
 import Button from "@/components/ui/Button";
+import { courierStatusBadgeClass } from "@/lib/courier-status";
 import type {
   DashboardData,
   DeliveryRatioMetric,
@@ -53,19 +54,7 @@ export function RangeSelector({
 }
 
 export function statusChipClass(status: string): string {
-  if (status.includes("approval")) {
-    return "border-sky-200 bg-sky-50 text-sky-700";
-  }
-  if (status.includes("partial")) {
-    return "border-amber-200 bg-amber-50 text-amber-700";
-  }
-  if (status.includes("cancel")) {
-    return "border-rose-200 bg-rose-50 text-rose-700";
-  }
-  if (status.includes("delivered")) {
-    return "border-emerald-200 bg-emerald-50 text-emerald-700";
-  }
-  return "border-slate-200 bg-slate-50 text-slate-600";
+  return courierStatusBadgeClass(status);
 }
 
 export function orderStatusClass(status: string): string {

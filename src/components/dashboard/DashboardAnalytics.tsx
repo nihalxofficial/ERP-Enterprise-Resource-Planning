@@ -216,7 +216,7 @@ export function DeliveryAnalytics({
               <SourceBadge source="sf" />
             </div>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              SteadFast outcome share · {rangeLabel}
+              Outcome share by booking date · {rangeLabel}
             </p>
           </div>
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">

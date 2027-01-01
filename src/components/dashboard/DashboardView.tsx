@@ -21,6 +21,10 @@ import {
   XCircle,
 } from "lucide-react";
 import FormulaHint from "@/components/ui/FormulaHint";
+import {
+  formatCourierStatusLabel,
+  formatLastSynced,
+} from "@/lib/courier-status";
 import type {
   DashboardData,
   FinancialMetric,
@@ -657,9 +661,17 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
         <section aria-labelledby="steadfast-heading" className="space-y-4">
           {/* Header with Date Filter */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex items-center gap-2">
-              <SectionHeading id="steadfast-heading" title="SteadFast Overview · All stores (shared)" />
-              <SourceBadge source="sf" />
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <SectionHeading
+                  id="steadfast-heading"
+                  title={`SteadFast Overview · ${data.storeName || "Selected store"}`}
+                />
+                <SourceBadge source="sf" />
+              </div>
+              <p className="text-[10px] text-slate-500">
+                By booking date · {formatLastSynced(data.lastSyncedAt)}
+              </p>
             </div>
 
             <div className="flex flex-col gap-2 sm:items-end">
@@ -680,7 +692,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
           </div>
 
           {/* Steadfast Metrics Cards */}
-<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ...data.steadfastMetrics,
               ...data.financial
@@ -792,8 +804,8 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                 </div>
                 <p className="mt-0.5 text-[10px] text-slate-500">
                   {data.steadfastRecentParcels.slice(0, 4).length > 0
-                    ? "From the four live parcel states · newest first · all stores (shared)"
-                    : "No live parcels in the four states right now"}
+                    ? `Newest first · ${data.storeName || "Selected store"} · booking date`
+                    : "No parcels booked for this store in this range"}
                 </p>
               </div>
               {data.steadfastRecentParcels.slice(0, 4).length > 0 && (
@@ -841,7 +853,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                         </td>
                         <td className="px-5 py-4">
                           <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${statusChipClass(parcel.status)}`}>
-                            {parcel.status.replace(/_/g, " ")}
+                            {formatCourierStatusLabel(parcel.status)}
                           </span>
                         </td>
                         <td className="px-5 py-4">
@@ -911,7 +923,10 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
       {!data.steadfastAvailable && (
         <section aria-labelledby="steadfast-heading" className="space-y-3">
           <div className="flex items-center gap-2">
-            <SectionHeading id="steadfast-heading" title="SteadFast Overview · All stores (shared)" />
+            <SectionHeading
+              id="steadfast-heading"
+              title={`SteadFast Overview · ${data.storeName || "Selected store"}`}
+            />
             <SourceBadge source="sf" />
           </div>
           <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-200/80 bg-white/60 soft-inset p-10 text-center">
