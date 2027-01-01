@@ -3,13 +3,16 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Checkbox, Chip, Modal } from "@heroui/react";
-import { Eye, Plus, Printer, RefreshCw, Search, Truck, X } from "lucide-react";
+import { Checkbox, Chip, Input, Label, Modal, TextField } from "@heroui/react";
+import { Eye, Link2, Plus, Printer, RefreshCw, Search, Truck, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { usePermissions } from "@/components/providers/PermissionsProvider";
 import ExportCsvButton from "@/components/ui/ExportCsvButton";
 import { exportCourierBookingsCsv } from "@/lib/action/exports";
-import { loadCourierLabels } from "@/lib/action/courier";
+import {
+  linkCourierBookingByCid,
+  loadCourierLabels,
+} from "@/lib/action/courier";
 import { printCourierLabels } from "@/lib/courier-labels";
 import { toast } from "react-toastify";
 import FilterSelect from "@/components/ui/FilterSelect";
@@ -32,6 +35,7 @@ const STATE_OPTIONS = [
   { value: "return_requests", label: "Return requests" },
   { value: "hold", label: "On hold" },
   { value: "exceptional", label: "Exceptional" },
+  { value: "manual_link", label: "Manual link" },
   { value: "delivered", label: "Delivered" },
   { value: "cancelled", label: "Cancelled" },
 ];
@@ -62,7 +66,12 @@ function stateColor(
   if (label === "Return Requests" || label === "Cancelled" || label === "Exceptional") {
     return "danger";
   }
-  if (label === "In Review" || label === "On Hold" || label === "Pending") {
+  if (
+    label === "In Review" ||
+    label === "On Hold" ||
+    label === "Pending" ||
+    label === "Manual Link"
+  ) {
     return "warning";
   }
   if (label === "Delivery Processing") return "accent";
@@ -118,6 +127,31 @@ export default function CourierBookingsView({
   const [printing, setPrinting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [viewRow, setViewRow] = useState<CourierBookingRow | null>(null);
+  const [linkCid, setLinkCid] = useState("");
+  const [linking, setLinking] = useState(false);
+
+  const submitManualLink = async () => {
+    if (!viewRow?.id) return;
+    const cid = linkCid.trim();
+    if (!cid) {
+      toast.error("Enter a SteadFast consignment ID.");
+      return;
+    }
+    setLinking(true);
+    try {
+      await linkCourierBookingByCid(viewRow.id, cid);
+      toast.success(`Linked to consignment ${cid}.`);
+      setLinkCid("");
+      setViewRow(null);
+      startTransition(() => router.refresh());
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not link parcel.",
+      );
+    } finally {
+      setLinking(false);
+    }
+  };
 
   const pageKeys = data.bookings.map(rowKey);
   const selectedSet = new Set(selectedIds);
@@ -620,6 +654,35 @@ export default function CourierBookingsView({
                     </div>
                   )}
                   <DetailField label="Note" value={viewRow.note ?? ""} />
+                  {viewRow.stateLabel === "Manual Link" &&
+                    viewRow.id &&
+                    can("bookParcel") && (
+                      <div className="space-y-2 rounded-xl border border-amber-200/80 bg-amber-50/60 p-3">
+                        <p className="text-[11px] font-semibold text-amber-800">
+                          Link by consignment ID
+                        </p>
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                          <div className="flex-1">
+                            <TextField
+                              name="linkConsignmentId"
+                              value={linkCid}
+                              onChange={setLinkCid}
+                            >
+                              <Label>Consignment ID</Label>
+                              <Input placeholder="Enter SteadFast CID" />
+                            </TextField>
+                          </div>
+                          <Button
+                            variant="primary"
+                            isPending={linking}
+                            onClick={submitManualLink}
+                          >
+                            <Link2 className="h-3.5 w-3.5" />
+                            Link parcel
+                          </Button>
+                        </div>
+                      </div>
+                    )}
                 </div>
               )}
             </Modal.Body>

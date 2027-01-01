@@ -67,6 +67,17 @@ export async function lookupSteadfastTrackingSafe(
   }
 }
 
+export async function linkCourierBookingByCid(
+  bookingId: number,
+  consignmentId: string,
+): Promise<CourierBookingRow> {
+  return backendMutation<CourierBookingRow>(
+    `/courier/bookings/${bookingId}/link`,
+    { consignmentId },
+    "POST",
+  );
+}
+
 export async function createSteadfastOrder(
   input: SteadfastCreateOrderInput,
 ): Promise<SteadfastCreateOrderResult> {

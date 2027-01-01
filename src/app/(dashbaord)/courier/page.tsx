@@ -21,6 +21,7 @@ const VALID_FILTERS: CourierStateFilter[] = [
   "cancelled",
   "hold",
   "exceptional",
+  "manual_link",
 ];
 
 const VALID_RANGES: DashboardRangeKey[] = [
