@@ -3,6 +3,13 @@
 import Image from "next/image";
 import erpLogo from "@/assets/erp-logo.png";
 
+function radiusForSize(size: number): string {
+  if (size >= 44) return "rounded-2xl";
+  if (size >= 36) return "rounded-xl";
+  if (size >= 28) return "rounded-lg";
+  return "rounded-md";
+}
+
 export default function SiteLogo({
   appName,
   logoUrl,
@@ -16,29 +23,33 @@ export default function SiteLogo({
 }) {
   const name = appName?.trim() || "ERP";
   const url = logoUrl?.trim();
-
-  if (url) {
-    return (
-      <img
-        src={url}
-        alt={`${name} logo`}
-        width={size}
-        height={size}
-        style={{ width: size, height: size }}
-        className={`shrink-0 rounded-xl object-contain ${className}`}
-      />
-    );
-  }
+  const radius = radiusForSize(size);
 
   return (
-    <Image
-      src={erpLogo}
-      alt={`${name} logo`}
-      width={size}
-      height={size}
-      priority
+    <span
       style={{ width: size, height: size }}
-      className={`shrink-0 object-contain ${className}`}
-    />
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden bg-white ${radius} ${className}`}
+    >
+      {url ? (
+        <img
+          src={url}
+          alt={`${name} logo`}
+          width={size}
+          height={size}
+          style={{ width: size, height: size }}
+          className="h-full w-full object-contain"
+        />
+      ) : (
+        <Image
+          src={erpLogo}
+          alt={`${name} logo`}
+          width={size}
+          height={size}
+          priority
+          style={{ width: size, height: size }}
+          className="h-full w-full object-contain"
+        />
+      )}
+    </span>
   );
 }
