@@ -23,7 +23,7 @@ type SearchParams = Promise<{
   payment?: string | string[];
 }>;
 
-const PAYMENTS_PAGE_SIZE = 20;
+const PAYMENTS_PAGE_SIZE = 10;
 
 function firstValue(value?: string | string[]): string {
   return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
