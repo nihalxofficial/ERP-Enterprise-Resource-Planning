@@ -347,6 +347,8 @@ export interface OrderListItem {
   assigneeName?: string;
   courierConsignmentId?: string | null;
   courierTrackingCode?: string | null;
+  isDuplicate?: boolean;
+  duplicateCount?: number;
 }
 
 interface OrderLineItemView {

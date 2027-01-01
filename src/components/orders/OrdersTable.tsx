@@ -1,6 +1,6 @@
 "use client";
 
-import { Checkbox } from "@heroui/react";
+import { Checkbox, Chip } from "@heroui/react";
 import Link from "next/link";
 import { Eye, Pencil, ShoppingBag, Truck } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -124,12 +124,29 @@ export default function OrdersTable({
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <Link
-                      href={`/orders/${order.id}`}
-                      className="font-mono text-xs font-semibold text-indigo-700 hover:underline"
-                    >
-                      #{order.number}
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Link
+                        href={`/orders/${order.id}`}
+                        className="font-mono text-xs font-semibold text-indigo-700 hover:underline"
+                      >
+                        #{order.number}
+                      </Link>
+                      {order.isDuplicate && (
+                        <Chip
+                          size="sm"
+                          variant="soft"
+                          color="warning"
+                          className="shrink-0"
+                        >
+                          <Chip.Label className="whitespace-nowrap">
+                            Duplicate
+                            {order.duplicateCount && order.duplicateCount > 1
+                              ? ` (${order.duplicateCount + 1})`
+                              : ""}
+                          </Chip.Label>
+                        </Chip>
+                      )}
+                    </div>
                   </td>
                   <td className="max-w-[220px] px-4 py-3">
                     <p className="truncate text-xs font-semibold text-slate-800">
