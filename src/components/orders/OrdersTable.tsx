@@ -95,11 +95,11 @@ export default function OrdersTable({
                 </th>
                 <th className="px-4 py-3 font-bold">Order</th>
                 <th className="px-4 py-3 font-bold">Customer</th>
-                <th className="px-4 py-3 font-bold">Assignee</th>
                 <th className="px-4 py-3 font-bold">Status</th>
                 <th className="px-4 py-3 text-right font-bold">Items</th>
                 <th className="px-4 py-3 text-right font-bold">Total</th>
                 <th className="px-4 py-3 font-bold">Date</th>
+                <th className="px-4 py-3 font-bold">Assignee</th>
                 <th className="px-4 py-3 text-right font-bold">Actions</th>
               </tr>
             </thead>
@@ -156,9 +156,6 @@ export default function OrdersTable({
                       {order.email || order.phone || order.city || "—"}
                     </p>
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-600">
-                    {order.assigneeName || "—"}
-                  </td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${statusClass(order.status)}`}>
                       {order.status.replace(/-/g, " ")}
@@ -177,6 +174,9 @@ export default function OrdersTable({
                   </td>
                   <td className="px-4 py-3 text-xs text-slate-500">
                     {order.dateLabel}
+                  </td>
+                  <td className="px-4 py-3 text-xs text-slate-600">
+                    {order.assigneeName || "—"}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
