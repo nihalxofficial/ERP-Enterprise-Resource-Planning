@@ -277,6 +277,7 @@ export async function exportCourierBookingsCsv(
   consignmentIds?: string[],
   search = "",
   sort = "newest",
+  source = "all",
 ): Promise<string> {
   const rows: unknown[][] = [];
   const idSet =
@@ -292,6 +293,7 @@ export async function exportCourierBookingsCsv(
       page: String(page),
       sort,
     });
+    if (source !== "all") query.set("source", source);
     if (search.trim()) query.set("q", search.trim());
     const data = await backendFetch<import("@/types").CourierBookingsPageData>(
       `/courier?${query.toString()}`,

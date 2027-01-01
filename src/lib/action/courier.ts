@@ -21,6 +21,7 @@ import type {
   SteadfastReturnRequestInput,
   SteadfastReturnRequestDetail,
   CourierBookingRow,
+  CourierSourceFilter,
   CourierStateFilter,
   SteadfastReturnRequestItem,
 } from "@/types";
@@ -202,6 +203,7 @@ export async function loadCourierLabels(
   consignmentIds?: string[],
   search = "",
   sort = "newest",
+  source: CourierSourceFilter = "all",
 ): Promise<{
   bookings: CourierBookingRow[];
   totalResults: number;
@@ -214,6 +216,7 @@ export async function loadCourierLabels(
     range,
     sort,
   });
+  if (source !== "all") query.set("source", source);
   if (search.trim()) query.set("q", search.trim());
   const [data, settings] = await Promise.all([
     backendFetch<{

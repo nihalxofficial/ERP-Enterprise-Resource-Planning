@@ -6,6 +6,7 @@ import CourierBookingsView from "@/components/courier/CourierBookingsView";
 import { backendFetch } from "@/lib/core/server";
 import type {
   CourierBookingsPageData,
+  CourierSourceFilter,
   CourierStateFilter,
   DashboardRangeKey,
 } from "@/types";
@@ -33,6 +34,8 @@ const VALID_RANGES: DashboardRangeKey[] = [
   "all",
 ];
 
+const VALID_SOURCES: CourierSourceFilter[] = ["all", "external", "internal"];
+
 const VALID_SORTS = [
   "newest",
   "oldest",
@@ -54,6 +57,12 @@ function normalizeCourierRange(value?: string): DashboardRangeKey {
     : "all";
 }
 
+function normalizeCourierSource(value?: string): CourierSourceFilter {
+  return VALID_SOURCES.includes(value as CourierSourceFilter)
+    ? (value as CourierSourceFilter)
+    : "all";
+}
+
 function normalizeCourierSort(value?: string): string {
   return VALID_SORTS.includes(value as (typeof VALID_SORTS)[number])
     ? String(value)
@@ -66,6 +75,7 @@ function getCourierBookingsData(
   range: DashboardRangeKey = "all",
   search = "",
   sort = "newest",
+  source: CourierSourceFilter = "all",
 ): Promise<CourierBookingsPageData> {
   const query = new URLSearchParams({
     filter,
@@ -73,12 +83,14 @@ function getCourierBookingsData(
     page: String(page),
     sort,
   });
+  if (source !== "all") query.set("source", source);
   if (search.trim()) query.set("q", search.trim());
   return backendFetch<CourierBookingsPageData>(`/courier?${query.toString()}`);
 }
 
 type SearchParams = Promise<{
   state?: string | string[];
+  source?: string | string[];
   range?: string | string[];
   page?: string | string[];
   q?: string | string[];
@@ -94,11 +106,15 @@ async function CourierContent({
   await requirePermission("viewCourier");
   const params = await searchParams;
   const rawState = Array.isArray(params.state) ? params.state[0] : params.state;
+  const rawSource = Array.isArray(params.source)
+    ? params.source[0]
+    : params.source;
   const rawRange = Array.isArray(params.range) ? params.range[0] : params.range;
   const rawPage = Array.isArray(params.page) ? params.page[0] : params.page;
   const rawQuery = Array.isArray(params.q) ? params.q[0] : params.q;
   const rawSort = Array.isArray(params.sort) ? params.sort[0] : params.sort;
   const filter = normalizeCourierFilter(rawState);
+  const source = normalizeCourierSource(rawSource);
   const range = normalizeCourierRange(rawRange);
   const search = (rawQuery ?? "").trim().slice(0, 100);
   const sort = normalizeCourierSort(rawSort);
@@ -109,7 +125,14 @@ async function CourierContent({
   let errorMessage = "";
 
   try {
-    data = await getCourierBookingsData(filter, page, range, search, sort);
+    data = await getCourierBookingsData(
+      filter,
+      page,
+      range,
+      search,
+      sort,
+      source,
+    );
   } catch (error) {
     errorMessage =
       error instanceof Error
@@ -137,7 +160,10 @@ async function CourierContent({
         returns and COD shown here are shared (employees only see parcels linked
         to their permitted store).
       </p>
-      <CourierBookingsView key={`${filter}|${range}|${page}`} initialData={data} />
+      <CourierBookingsView
+        key={`${filter}|${source}|${range}|${page}`}
+        initialData={data}
+      />
     </div>
   );
 }

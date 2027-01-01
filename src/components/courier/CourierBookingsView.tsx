@@ -24,6 +24,7 @@ import CourierStats from "./CourierStats";
 import type {
   CourierBookingRow,
   CourierBookingsPageData,
+  CourierSourceFilter,
   CourierStateFilter,
   DashboardRangeKey,
 } from "@/types";
@@ -39,6 +40,12 @@ const STATE_OPTIONS = [
   { value: "manual_link", label: "Manual link" },
   { value: "delivered", label: "Delivered" },
   { value: "cancelled", label: "Cancelled" },
+];
+
+const SOURCE_OPTIONS = [
+  { value: "all", label: "All sources" },
+  { value: "external", label: "External (live SteadFast)" },
+  { value: "internal", label: "ERP bookings" },
 ];
 
 const RANGE_OPTIONS = [
@@ -129,6 +136,7 @@ export default function CourierBookingsView({
   const data = initialData;
   const { can } = usePermissions();
   const range = data.range ?? "all";
+  const source = data.source ?? "all";
   const [printing, setPrinting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [viewRow, setViewRow] = useState<CourierBookingRow | null>(null);
@@ -152,7 +160,14 @@ export default function CourierBookingsView({
     const current = searchInput.trim();
     if (current === (data.search ?? "").trim()) return;
     const timer = setTimeout(() => {
-      load(data.filter, range, 1, current, data.sort ?? "newest");
+      load(
+        data.filter,
+        range,
+        1,
+        current,
+        data.sort ?? "newest",
+        data.source ?? "all",
+      );
     }, 400);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -260,6 +275,7 @@ export default function CourierBookingsView({
         selectionActive ? selectedIds : undefined,
         data.search ?? "",
         data.sort ?? "newest",
+        source,
       );
       if (labels.bookings.length === 0) {
         popup.close();
@@ -298,9 +314,11 @@ export default function CourierBookingsView({
     page = 1,
     nextSearch = searchInput.trim(),
     nextSort = data.sort ?? "newest",
+    nextSource: CourierSourceFilter = data.source ?? "all",
   ) => {
     const params = new URLSearchParams();
     if (filter !== "all") params.set("state", filter);
+    if (nextSource !== "all") params.set("source", nextSource);
     if (nextRange !== "all") params.set("range", nextRange);
     if (page > 1) params.set("page", String(page));
     if (nextSearch) params.set("q", nextSearch);
@@ -337,7 +355,7 @@ export default function CourierBookingsView({
             {isPending ? "Refreshing…" : "Refresh"}
           </Button>
           <ExportCsvButton
-            filename={`courier-${data.filter}-${range}-${new Date().toISOString().slice(0, 10)}.csv`}
+            filename={`courier-${data.filter}-${source}-${range}-${new Date().toISOString().slice(0, 10)}.csv`}
             onExport={() =>
               exportCourierBookingsCsv(
                 data.filter,
@@ -345,6 +363,7 @@ export default function CourierBookingsView({
                 selectionActive ? selectedIds : undefined,
                 data.search ?? "",
                 data.sort ?? "newest",
+                source,
               )
             }
           />
@@ -409,6 +428,23 @@ export default function CourierBookingsView({
                 className="w-44"
                 onChange={(value) =>
                   load(value as CourierStateFilter, range, 1)
+                }
+              />
+              <FilterSelect
+                hideLabel
+                label="Parcel source"
+                value={source}
+                options={SOURCE_OPTIONS}
+                className="w-48"
+                onChange={(value) =>
+                  load(
+                    data.filter,
+                    range,
+                    1,
+                    searchInput,
+                    data.sort ?? "newest",
+                    value as CourierSourceFilter,
+                  )
                 }
               />
               <FilterSelect
