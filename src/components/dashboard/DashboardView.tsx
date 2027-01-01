@@ -43,7 +43,6 @@ import {
   RangeSelector,
   SectionHeading,
   SourceBadge,
-  StatusBanner,
   statusChipClass,
   TONE_STYLES,
 } from "./dashboard-shared";
@@ -70,8 +69,6 @@ const SF_METRIC_ICONS: Record<
   "Current Balance": Wallet,
   "In Transit": Truck,
   "Active Returns": RotateCcw,
-  "Net Profit": TrendingUp,
-  Receivable: Wallet,
 };
 
 function StoreOverview({
@@ -638,12 +635,6 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 sm:space-y-7">
-      <StatusBanner
-        data={data}
-        isRefreshing={isPending}
-        onRefresh={() => startTransition(() => router.refresh())}
-      />
-
       <StoreOverview
         orderOverview={data.orderOverview}
         financial={data.financial.filter((item) => item.source === "woo")}
@@ -692,22 +683,16 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
           </div>
 
           {/* Steadfast Metrics Cards */}
-<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ...data.steadfastMetrics,
-              ...data.financial
-                .filter((item) => item.source === "sf")
-                .map((item) => ({
-                  label: item.label,
-                  value: item.amount,
-                  subtitle: item.subtitle,
-                  note: item.note,
-                  tone: "indigo" as MetricTone,
-                })),
-            ].map((metric, index) => {
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {data.steadfastMetrics.map((metric, index) => {
               const style = TONE_STYLES[metric.tone];
               const available = metric.value !== null;
               const Icon = SF_METRIC_ICONS[metric.label] ?? ShoppingBag;
+              const displayValue = available
+                ? metric.label === "Current Balance"
+                  ? formatMoney(metric.value, data.currencySymbol)
+                  : metric.value!.toLocaleString()
+                : "N/A";
 
               return (
                 <div
@@ -732,7 +717,7 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
                       available ? "text-slate-900" : "text-slate-300"
                     }`}
                   >
-                    {available ? metric.value?.toLocaleString() : "N/A"}
+                    {displayValue}
                   </p>
                   <div className="relative mt-1.5 flex items-center gap-1">
                     <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500">
@@ -879,69 +864,8 @@ export default function DashboardView({ data: initialData }: { data: DashboardDa
             )}
           </div>
           </div>
-          
-          {/* Empty State / No Data Message */}
-          {!data.steadfastHasData && data.steadfastEmptyReason && (
-            <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-6 soft-card">
-              <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 ring-1 ring-amber-200/70">
-                  <PackageCheck className="h-6 w-6" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-sm font-bold text-amber-900">
-                    No Parcel Data for Selected Date Range
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-amber-700">
-                    {data.steadfastEmptyReason}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-amber-700">
-                      Range: {data.steadfastRange.startDate} →{" "}
-                      {data.steadfastRange.endDate}
-                    </span>
-                    {data.steadfastBalance !== null &&
-                      data.steadfastBalance > 0 && (
-                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700">
-                          Balance: {data.currencySymbol}
-                          {data.steadfastBalance.toLocaleString("en-US")}
-                        </span>
-                      )}
-                  </div>
-                  <p className="mt-3 text-[10px] text-amber-600">
-                    SteadFast /stats counts parcels booked in the selected range.
-                    Delivered parcels leave the live states, so open a wider
-                    range or use the SteadFast portal for full history.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
         </section>
       )}
-
-      {!data.steadfastAvailable && (
-        <section aria-labelledby="steadfast-heading" className="space-y-3">
-          <div className="flex items-center gap-2">
-            <SectionHeading
-              id="steadfast-heading"
-              title={`SteadFast Overview · ${data.storeName || "Selected store"}`}
-            />
-            <SourceBadge source="sf" />
-          </div>
-          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-200/80 bg-white/60 soft-inset p-10 text-center">
-            <Truck className="h-10 w-10 text-slate-300" />
-            <p className="text-sm font-semibold text-slate-600">
-              SteadFast API not configured
-            </p>
-            <p className="max-w-md text-xs leading-relaxed text-slate-500">
-              Add the SteadFast API key and secret in Settings → Stores.
-            </p>
-          </div>
-        </section>
-      )}
-
-      
 
       <section className="soft-card rounded-2xl border border-slate-200/70 bg-white/90 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
