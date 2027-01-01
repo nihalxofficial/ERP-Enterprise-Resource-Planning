@@ -4,9 +4,28 @@ import DashboardLoading from "@/components/ui/DashboardLoading";
 import CourierBookingsView from "@/components/courier/CourierBookingsView";
 import { backendFetch } from "@/lib/core/server";
 import { requirePermission } from "@/lib/core/session";
-import type { CourierBookingsPageData } from "@/types";
+import type { CourierBookingsPageData, DashboardRangeKey } from "@/types";
 
-type SearchParams = Promise<{ page?: string | string[] }>;
+const VALID_RANGES: DashboardRangeKey[] = [
+  "today",
+  "yesterday",
+  "7days",
+  "30days",
+  "6months",
+  "1year",
+  "all",
+];
+
+function normalizeRange(value?: string): DashboardRangeKey {
+  return VALID_RANGES.includes(value as DashboardRangeKey)
+    ? (value as DashboardRangeKey)
+    : "all";
+}
+
+type SearchParams = Promise<{
+  page?: string | string[];
+  range?: string | string[];
+}>;
 
 async function PendingContent({
   searchParams,
@@ -18,6 +37,8 @@ async function PendingContent({
 
   const params = await searchParams;
   const rawPage = Array.isArray(params.page) ? params.page[0] : params.page;
+  const rawRange = Array.isArray(params.range) ? params.range[0] : params.range;
+  const range = normalizeRange(rawRange);
   const pageNum = Number(rawPage);
   const page = Number.isFinite(pageNum) && pageNum > 0 ? Math.floor(pageNum) : 1;
 
@@ -27,6 +48,7 @@ async function PendingContent({
   try {
     const query = new URLSearchParams({
       filter: "pending",
+      range,
       page: String(page),
     });
     data = await backendFetch<CourierBookingsPageData>(
@@ -59,7 +81,11 @@ async function PendingContent({
         yet delivered. It lives in the delivery_processing state; the courier
         page shows the same shared account for every store.
       </p>
-      <CourierBookingsView key={`pending|${page}`} initialData={data} />
+      <CourierBookingsView
+        key={`pending|${range}|${page}`}
+        initialData={data}
+        basePath="/courier/pending"
+      />
     </div>
   );
 }

@@ -96,8 +96,10 @@ function DetailField({ label, value }: { label: string; value: string }) {
 
 export default function CourierBookingsView({
   initialData,
+  basePath = "/courier",
 }: {
   initialData: CourierBookingsPageData;
+  basePath?: "/courier" | "/courier/pending";
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -171,15 +173,18 @@ export default function CourierBookingsView({
     nextRange: DashboardRangeKey,
     page = 1,
   ) => {
+    const stayOnPending =
+      basePath === "/courier/pending" && filter === "pending";
+    const targetPath = stayOnPending ? "/courier/pending" : "/courier";
     const params = new URLSearchParams();
-    if (filter !== "all") params.set("state", filter);
+    if (!stayOnPending && filter !== "all") params.set("state", filter);
     if (nextRange !== "all") params.set("range", nextRange);
     if (page > 1) params.set("page", String(page));
 
     const query = params.toString();
     setSelectedIds([]);
     startTransition(() => {
-      router.push(`/courier${query ? `?${query}` : ""}`);
+      router.push(`${targetPath}${query ? `?${query}` : ""}`);
     });
   };
 
