@@ -1,4 +1,4 @@
-﻿import { requirePermission } from "@/lib/core/session";
+import { requirePermission } from "@/lib/core/session";
 import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
@@ -17,6 +17,10 @@ const VALID_FILTERS: CourierStateFilter[] = [
   "delivery_processing",
   "cod_processing",
   "return_requests",
+  "delivered",
+  "cancelled",
+  "hold",
+  "exceptional",
 ];
 
 const VALID_RANGES: DashboardRangeKey[] = [

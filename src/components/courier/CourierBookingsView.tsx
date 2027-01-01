@@ -30,6 +30,10 @@ const STATE_OPTIONS = [
   { value: "delivery_processing", label: "Delivery processing" },
   { value: "cod_processing", label: "COD processing" },
   { value: "return_requests", label: "Return requests" },
+  { value: "hold", label: "On hold" },
+  { value: "exceptional", label: "Exceptional" },
+  { value: "delivered", label: "Delivered" },
+  { value: "cancelled", label: "Cancelled" },
 ];
 
 const RANGE_OPTIONS = [
@@ -55,10 +59,14 @@ const RANGE_LABELS: Record<DashboardRangeKey, string> = {
 function stateColor(
   label: string,
 ): "success" | "warning" | "accent" | "danger" | "default" {
-  if (label === "Return Requests") return "danger";
-  if (label === "In Review") return "warning";
+  if (label === "Return Requests" || label === "Cancelled" || label === "Exceptional") {
+    return "danger";
+  }
+  if (label === "In Review" || label === "On Hold" || label === "Pending") {
+    return "warning";
+  }
   if (label === "Delivery Processing") return "accent";
-  if (label === "COD Processing") return "success";
+  if (label === "COD Processing" || label === "Delivered") return "success";
   return "default";
 }
 
