@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Checkbox } from "@heroui/react";
 import { Eye, UserPlus, Users } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -31,6 +32,7 @@ interface CustomersTableProps {
   onToggle: (id: string) => void;
   onToggleAll: (ids: string[]) => void;
   onAssign: (customer: CustomerListItem) => void;
+  toolbar?: ReactNode;
 }
 
 export default function CustomersTable({
@@ -47,9 +49,15 @@ export default function CustomersTable({
   onToggle,
   onToggleAll,
   onAssign,
+  toolbar,
 }: CustomersTableProps) {
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
+      {toolbar && (
+        <div className="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+          {toolbar}
+        </div>
+      )}
       {customers.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] text-left text-sm">

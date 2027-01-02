@@ -194,50 +194,14 @@ export default function CustomersView({
       <CustomerStats stats={initialData.stats} />
 
       <section className="space-y-3" aria-labelledby="all-customers-heading">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center gap-2">
+          <span className="h-4 w-1 rounded-full bg-indigo-500" />
           <h2
             id="all-customers-heading"
-            className="text-sm font-bold text-slate-900"
+            className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500"
           >
             All Customers
           </h2>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <SearchField
-              aria-label="Search customers"
-              className="w-64"
-              value={search}
-              onChange={setSearch}
-              onSubmit={(value) => navigate({ ...filters, q: value.trim(), page: 1 })}
-              onClear={() => navigate({ ...filters, q: "", page: 1 })}
-            >
-              <SearchField.Group>
-                <SearchField.SearchIcon />
-                <SearchField.Input placeholder="Name, phone, email, city…" />
-                <SearchField.ClearButton />
-              </SearchField.Group>
-            </SearchField>
-
-            <FilterSelect
-              hideLabel
-              label="Filter customers"
-              value={filters.filter}
-              options={FILTER_OPTIONS}
-              onChange={(value) =>
-                navigate({ ...filters, filter: value as CustomerFilterKey, page: 1 })
-              }
-            />
-
-            <FilterSelect
-              hideLabel
-              label="Sort"
-              value={filters.sort}
-              options={SORT_OPTIONS}
-              onChange={(value) =>
-                navigate({ ...filters, sort: value as CustomerSortKey, page: 1 })
-              }
-            />
-          </div>
         </div>
 
         {selected.size > 0 && (
@@ -270,6 +234,58 @@ export default function CustomersView({
           onToggle={toggle}
           onToggleAll={toggleAll}
           onAssign={(customer) => openAssign(customer)}
+          toolbar={
+            <>
+              <SearchField
+                aria-label="Search customers"
+                className="w-full lg:max-w-xs"
+                value={search}
+                onChange={setSearch}
+                onSubmit={(value) =>
+                  navigate({ ...filters, q: value.trim(), page: 1 })
+                }
+                onClear={() => navigate({ ...filters, q: "", page: 1 })}
+              >
+                <SearchField.Group>
+                  <SearchField.SearchIcon />
+                  <SearchField.Input placeholder="Name, phone, email, city…" />
+                  <SearchField.ClearButton />
+                </SearchField.Group>
+              </SearchField>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <FilterSelect
+                  hideLabel
+                  label="Filter customers"
+                  className="w-full sm:w-[160px]"
+                  value={filters.filter}
+                  options={FILTER_OPTIONS}
+                  onChange={(value) =>
+                    navigate({
+                      ...filters,
+                      filter: value as CustomerFilterKey,
+                      page: 1,
+                    })
+                  }
+                />
+
+                <FilterSelect
+                  hideLabel
+                  label="Sort customers"
+                  className="w-full sm:w-[170px]"
+                  value={filters.sort}
+                  options={SORT_OPTIONS}
+                  onChange={(value) =>
+                    navigate({
+                      ...filters,
+                      sort: value as CustomerSortKey,
+                      page: 1,
+                    })
+                  }
+                />
+              </div>
+            </>
+          }
         />
       </section>
 
