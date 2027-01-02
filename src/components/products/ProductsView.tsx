@@ -14,7 +14,7 @@ import { toast } from "react-toastify";
 import Button from "@/components/ui/Button";
 import FilterSelect from "@/components/ui/FilterSelect";
 import ProductStats from "./ProductStats";
-import ProductStockDialog from "./ProductStockDialog";
+import ProductInventoryDialog from "./ProductInventoryDialog";
 import BulkStockDialog from "./BulkStockDialog";
 import ProductsTable from "./ProductsTable";
 import { usePermissions } from "@/components/providers/PermissionsProvider";
@@ -28,6 +28,7 @@ import {
 } from "@/lib/product-options";
 import type {
   ProductListFilters,
+  ProductSizeStock,
   ProductSortKey,
   ProductStockFilter,
   ProductTypeFilter,
@@ -59,11 +60,13 @@ export default function ProductsView({
   const [search, setSearch] = useState(initialData.filters.q);
   const [exporting, setExporting] = useState(false);
   const canStock = can("adjustStock");
-  const [stockProduct, setStockProduct] = useState<{
+  const canCost = can("manageProduct");
+  const [inventoryProduct, setInventoryProduct] = useState<{
     id: number;
     name: string;
     stock: number;
-    sizes: string[];
+    cost: number;
+    rows: ProductSizeStock[];
   } | null>(null);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [bulkDirection, setBulkDirection] = useState<"in" | "out" | null>(null);
@@ -203,16 +206,17 @@ export default function ProductsView({
           }}
           onView={(id) => router.push(`/products/${id}`)}
           canStock={canStock}
-          onStock={(product) =>
-            setStockProduct({
+          canCost={canCost}
+          onEditInventory={(product) => {
+            const rows = product.sizeStocks ?? [];
+            setInventoryProduct({
               id: product.id,
               name: product.name,
               stock: product.stockQuantity ?? 10,
-              sizes: (product.sizeStocks ?? [])
-                .map((row) => row.size)
-                .filter(Boolean),
-            })
-          }
+              cost: rows.find((row) => row.cost > 0)?.cost ?? rows[0]?.cost ?? 0,
+              rows,
+            });
+          }}
           selectedIds={selectedIds}
           onSelectionChange={setSelectedIds}
           canSelect={canStock}
@@ -298,14 +302,21 @@ export default function ProductsView({
         }}
       />
 
-      <ProductStockDialog
-        productId={stockProduct?.id ?? null}
-        productName={stockProduct?.name ?? ""}
-        currentStock={stockProduct?.stock ?? 10}
-        sizes={stockProduct?.sizes ?? []}
-        onClose={() => setStockProduct(null)}
-        onSaved={() => startTransition(() => router.refresh())}
-      />
+      {inventoryProduct && (
+        <ProductInventoryDialog
+          key={inventoryProduct.id}
+          productId={inventoryProduct.id}
+          productName={inventoryProduct.name}
+          currentStock={inventoryProduct.stock}
+          initialRows={inventoryProduct.rows}
+          initialCost={inventoryProduct.cost}
+          currencySymbol={data.currencySymbol}
+          canEditStock={canStock}
+          canEditCost={canCost}
+          onClose={() => setInventoryProduct(null)}
+          onSaved={() => startTransition(() => router.refresh())}
+        />
+      )}
     </div>
   );
 }

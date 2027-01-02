@@ -1,9 +1,16 @@
 "use client";
 
 import { Card, Chip } from "@heroui/react";
-import { ArrowLeft, Boxes, Layers, PackageCheck, Wallet } from "lucide-react";
+import {
+  ArrowLeft,
+  Boxes,
+  Layers,
+  PackageCheck,
+  PackagePen,
+  Wallet,
+} from "lucide-react";
 import Button from "@/components/ui/Button";
-import ProductStockDialog from "./ProductStockDialog";
+import ProductInventoryDialog from "./ProductInventoryDialog";
 import { usePermissions } from "@/components/providers/PermissionsProvider";
 import { formatMoney, stripHtml } from "@/lib/format";
 import { useRouter } from "next/navigation";
@@ -60,8 +67,9 @@ export default function ProductDetailView({
   const product = initialData;
   const router = useRouter();
   const { can } = usePermissions();
+  const canEditStock = can("adjustStock");
+  const canEditCost = can("manageProduct");
   const [stockOpen, setStockOpen] = useState(false);
-  const [selectedSize, setSelectedSize] = useState("");
   const [sizeRows, setSizeRows] = useState<ProductSizeStock[]>(
     product.sizeStocks ?? [],
   );
@@ -145,17 +153,15 @@ export default function ProductDetailView({
           <span className="text-[11px] text-slate-500">
             WooCommerce catalog · ERP stock
           </span>
-          {can("adjustStock") && (
+          {(canEditStock || canEditCost) && (
             <Button
+              isIconOnly
               variant="successSoft"
-              size="sm"
-              onClick={() => {
-                setSelectedSize("");
-                setStockOpen(true);
-              }}
+              aria-label={`Edit stock and cost for ${product.name}`}
+              title="Edit stock & cost"
+              onClick={() => setStockOpen(true)}
             >
-              <PackageCheck />
-              Stock in / out
+              <PackagePen />
             </Button>
           )}
         </div>
@@ -317,9 +323,6 @@ export default function ProductDetailView({
                 <th className="px-4 py-3 font-bold">Status</th>
                 <th className="px-4 py-3 text-right font-bold">Unit Cost</th>
                 <th className="px-4 py-3 text-right font-bold">Stock Value</th>
-                {can("adjustStock") && (
-                  <th className="px-4 py-3 text-right font-bold">Action</th>
-                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -349,20 +352,6 @@ export default function ProductDetailView({
                   <td className="px-4 py-3 text-right text-xs text-slate-700 tabular-nums">
                     {formatMoney(row.stock * product.price, currencySymbol)}
                   </td>
-                  {can("adjustStock") && (
-                    <td className="px-4 py-3 text-right">
-                      <Button
-                        size="sm"
-                        variant="successSoft"
-                        onClick={() => {
-                          setSelectedSize(row.size);
-                          setStockOpen(true);
-                        }}
-                      >
-                        Adjust
-                      </Button>
-                    </td>
-                  )}
                 </tr>
               ))}
             </tbody>
@@ -406,47 +395,28 @@ export default function ProductDetailView({
         </div>
       )}
 
-      <ProductStockDialog
-        productId={stockOpen ? product.id : null}
-        productName={product.name}
-        currentStock={
-          selectedSize
-            ? (sizedRows.find(
-                (row) => row.size.toLowerCase() === selectedSize.toLowerCase(),
-              )?.stock ?? stock)
-            : stock
-        }
-        initialSize={selectedSize}
-        sizes={sizedRows.map((row) => row.size)}
-        onClose={() => setStockOpen(false)}
-        onSaved={(nextStock, savedSize) => {
-          const normalized = savedSize.trim();
-          setSizeRows((prev) => {
-            const exists = prev.some(
-              (row) => row.size.toLowerCase() === normalized.toLowerCase(),
-            );
-            const updated = exists
-              ? prev.map((row) =>
-                  row.size.toLowerCase() === normalized.toLowerCase()
-                    ? { ...row, stock: nextStock }
-                    : row,
-                )
-              : [
-                  ...prev,
-                  {
-                    size: normalized,
-                    stock: nextStock,
-                    cost: prev[0]?.cost ?? 0,
-                  },
-                ];
-            const filtered = normalized
-              ? updated.filter((row) => row.size !== "")
-              : updated;
-            return [...filtered].sort((a, b) => a.size.localeCompare(b.size));
-          });
-          router.refresh();
-        }}
-      />
+      {stockOpen && (canEditStock || canEditCost) && (
+        <ProductInventoryDialog
+          key={product.id}
+          productId={product.id}
+          productName={product.name}
+          currentStock={stock}
+          initialRows={visibleRows}
+          initialCost={
+            visibleRows.find((row) => row.cost > 0)?.cost ??
+            visibleRows[0]?.cost ??
+            0
+          }
+          currencySymbol={currencySymbol}
+          canEditStock={canEditStock}
+          canEditCost={canEditCost}
+          onClose={() => setStockOpen(false)}
+          onSaved={(rows) => {
+            setSizeRows(rows);
+            router.refresh();
+          }}
+        />
+      )}
     </div>
   );
 }

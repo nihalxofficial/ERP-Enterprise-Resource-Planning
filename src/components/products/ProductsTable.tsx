@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Checkbox } from "@heroui/react";
-import { Boxes, Eye, PackagePlus, PackageSearch } from "lucide-react";
+import { Boxes, Eye, PackagePen, PackageSearch } from "lucide-react";
 import Button from "@/components/ui/Button";
 import TablePagination from "@/components/ui/TablePagination";
 import { formatMoney } from "@/lib/format";
@@ -53,8 +53,9 @@ interface ProductsTableProps {
   totalResults: number;
   onPageChange: (page: number) => void;
   onView: (id: number) => void;
-  onStock: (product: ProductListItem) => void;
+  onEditInventory: (product: ProductListItem) => void;
   canStock: boolean;
+  canCost: boolean;
   selectedIds: number[];
   onSelectionChange: (ids: number[]) => void;
   canSelect: boolean;
@@ -71,8 +72,9 @@ export default function ProductsTable({
   totalResults,
   onPageChange,
   onView,
-  onStock,
+  onEditInventory,
   canStock,
+  canCost,
   selectedIds,
   onSelectionChange,
   canSelect,
@@ -217,15 +219,15 @@ export default function ProductsTable({
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
-                      {canStock && (
+                      {(canStock || canCost) && (
                         <Button
                           isIconOnly
                           variant="successSoft"
-                          aria-label={`Stock in or out for ${product.name}`}
-                          title="Stock in / out"
-                          onClick={() => onStock(product)}
+                          aria-label={`Edit stock and cost for ${product.name}`}
+                          title="Edit stock & cost"
+                          onClick={() => onEditInventory(product)}
                         >
-                          <PackagePlus />
+                          <PackagePen />
                         </Button>
                       )}
                       <Button

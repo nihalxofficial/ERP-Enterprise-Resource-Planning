@@ -14,6 +14,13 @@ export async function adjustProductStock(
   return backendMutation(`/products/${productId}/stock`, input, "PATCH");
 }
 
+export async function saveProductCost(
+  productId: number,
+  input: { cost: number; note?: string },
+) {
+  return backendMutation(`/products/${productId}/cost`, input, "PUT");
+}
+
 export async function bulkAdjustProductStock(input: {
   ids: number[];
   action: "set" | "add" | "subtract";
