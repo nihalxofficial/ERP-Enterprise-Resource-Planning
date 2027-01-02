@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -30,6 +31,7 @@ import { usePermissions } from "@/components/providers/PermissionsProvider";
 import OrderEditDialog from "./OrderEditDialog";
 import { createOrderNote } from "@/lib/action/orders";
 import { getErrorMessage } from "@/lib/core/errors";
+import { customerDetailHref } from "@/lib/customer-link";
 import { formatMoney } from "@/lib/format";
 import type { OrderDetail, OrderTimelineItem } from "@/types";
 
@@ -297,26 +299,55 @@ export default function OrderDetailView({
                 <Phone className="h-3.5 w-3.5 text-slate-400" />
                 Customer
               </h2>
-              <p className="mt-3 text-sm font-semibold text-slate-900">
-                {detail.customerName}
-              </p>
-              {detail.company && (
-                <p className="text-[11px] text-slate-500">{detail.company}</p>
-              )}
-              <div className="mt-2 space-y-1 text-[11px] text-slate-600">
-                <p className="inline-flex items-center gap-1.5">
-                  <Phone className="h-3 w-3 text-slate-400" />
-                  {detail.phone || "No phone"}
-                </p>
-                <p className="inline-flex items-center gap-1.5">
-                  <Mail className="h-3 w-3 text-slate-400" />
-                  {detail.email || "No email"}
-                </p>
-                <p className="flex items-start gap-1.5">
-                  <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-slate-400" />
-                  <span>{fullAddress}</span>
-                </p>
-              </div>
+              {(() => {
+                const href = customerDetailHref({
+                  phone: detail.phone,
+                  email: detail.email,
+                  orderId: detail.id,
+                });
+                return (
+                  <>
+                    {href ? (
+                      <Link
+                        href={href}
+                        className="mt-3 block text-sm font-semibold text-indigo-700 hover:underline"
+                      >
+                        {detail.customerName}
+                      </Link>
+                    ) : (
+                      <p className="mt-3 text-sm font-semibold text-slate-900">
+                        {detail.customerName}
+                      </p>
+                    )}
+                    {detail.company && (
+                      <p className="text-[11px] text-slate-500">{detail.company}</p>
+                    )}
+                    <div className="mt-2 space-y-1 text-[11px] text-slate-600">
+                      <p className="inline-flex items-center gap-1.5">
+                        <Phone className="h-3 w-3 text-slate-400" />
+                        {href && detail.phone ? (
+                          <Link
+                            href={href}
+                            className="hover:text-indigo-600 hover:underline"
+                          >
+                            {detail.phone}
+                          </Link>
+                        ) : (
+                          detail.phone || "No phone"
+                        )}
+                      </p>
+                      <p className="inline-flex items-center gap-1.5">
+                        <Mail className="h-3 w-3 text-slate-400" />
+                        {detail.email || "No email"}
+                      </p>
+                      <p className="flex items-start gap-1.5">
+                        <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-slate-400" />
+                        <span>{fullAddress}</span>
+                      </p>
+                    </div>
+                  </>
+                );
+              })()}
             </div>
 
             <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-5 soft-card">

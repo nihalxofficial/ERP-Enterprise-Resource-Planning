@@ -4,7 +4,27 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Checkbox, Chip, Input, Label, Modal, TextField } from "@heroui/react";
-import { Eye, Link2, Pencil, Plus, Printer, RefreshCw, RotateCcw, ScanBarcode, Search, Truck, X } from "lucide-react";
+import {
+  AlertTriangle,
+  Banknote,
+  CheckCircle2,
+  ClipboardCheck,
+  Eye,
+  LayoutList,
+  Link2,
+  PauseCircle,
+  Pencil,
+  Plus,
+  Printer,
+  RefreshCw,
+  RotateCcw,
+  ScanBarcode,
+  Search,
+  StickyNote,
+  Truck,
+  X,
+  XCircle,
+} from "lucide-react";
 import Button from "@/components/ui/Button";
 import { usePermissions } from "@/components/providers/PermissionsProvider";
 import ExportCsvButton from "@/components/ui/ExportCsvButton";
@@ -19,6 +39,7 @@ import { toast } from "react-toastify";
 import FilterSelect from "@/components/ui/FilterSelect";
 import TablePagination from "@/components/ui/TablePagination";
 import { formatMoney } from "@/lib/format";
+import { customerDetailHref } from "@/lib/customer-link";
 import { formatCourierStatusLabel } from "@/lib/courier-status";
 import CourierStats from "./CourierStats";
 import type {
@@ -29,17 +50,83 @@ import type {
   DashboardRangeKey,
 } from "@/types";
 
-const STATE_OPTIONS = [
-  { value: "all", label: "All active states" },
-  { value: "in_review", label: "In review" },
-  { value: "delivery_processing", label: "Delivery processing" },
-  { value: "cod_processing", label: "COD processing" },
-  { value: "return_requests", label: "Return requests" },
-  { value: "hold", label: "On hold" },
-  { value: "exceptional", label: "Exceptional" },
-  { value: "manual_link", label: "Manual link" },
-  { value: "delivered", label: "Delivered" },
-  { value: "cancelled", label: "Cancelled" },
+const STATE_CHIPS: Array<{
+  value: CourierStateFilter;
+  label: string;
+  Icon: React.ComponentType<{ className?: string }>;
+  activeClass: string;
+  iconClass: string;
+}> = [
+  {
+    value: "all",
+    label: "All active",
+    Icon: LayoutList,
+    activeClass: "border-indigo-300 bg-indigo-50 text-indigo-700",
+    iconClass: "text-indigo-500",
+  },
+  {
+    value: "in_review",
+    label: "In review",
+    Icon: ClipboardCheck,
+    activeClass: "border-slate-300 bg-slate-100 text-slate-800",
+    iconClass: "text-slate-500",
+  },
+  {
+    value: "delivery_processing",
+    label: "Delivery processing",
+    Icon: Truck,
+    activeClass: "border-sky-300 bg-sky-50 text-sky-700",
+    iconClass: "text-sky-500",
+  },
+  {
+    value: "cod_processing",
+    label: "COD processing",
+    Icon: Banknote,
+    activeClass: "border-teal-300 bg-teal-50 text-teal-700",
+    iconClass: "text-teal-500",
+  },
+  {
+    value: "return_requests",
+    label: "Return requests",
+    Icon: RotateCcw,
+    activeClass: "border-rose-300 bg-rose-50 text-rose-700",
+    iconClass: "text-rose-500",
+  },
+  {
+    value: "hold",
+    label: "On hold",
+    Icon: PauseCircle,
+    activeClass: "border-amber-300 bg-amber-50 text-amber-700",
+    iconClass: "text-amber-500",
+  },
+  {
+    value: "exceptional",
+    label: "Exceptional",
+    Icon: AlertTriangle,
+    activeClass: "border-orange-300 bg-orange-50 text-orange-700",
+    iconClass: "text-orange-500",
+  },
+  {
+    value: "manual_link",
+    label: "Manual link",
+    Icon: Link2,
+    activeClass: "border-purple-300 bg-purple-50 text-purple-700",
+    iconClass: "text-purple-500",
+  },
+  {
+    value: "delivered",
+    label: "Delivered",
+    Icon: CheckCircle2,
+    activeClass: "border-emerald-300 bg-emerald-50 text-emerald-700",
+    iconClass: "text-emerald-500",
+  },
+  {
+    value: "cancelled",
+    label: "Cancelled",
+    Icon: XCircle,
+    activeClass: "border-rose-300 bg-rose-50 text-rose-700",
+    iconClass: "text-rose-500",
+  },
 ];
 
 const SOURCE_OPTIONS = [
@@ -396,7 +483,33 @@ export default function CourierBookingsView({
         currencySymbol={data.currencySymbol}
       />
 
-      <section aria-labelledby="all-bookings-heading">
+      <section aria-labelledby="all-bookings-heading" className="space-y-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {STATE_CHIPS.map(({ value, label, Icon, activeClass, iconClass }) => {
+            const active = data.filter === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => load(value, range, 1)}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
+                  active
+                    ? `${activeClass} shadow-sm`
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                <Icon
+                  className={`h-3.5 w-3.5 shrink-0 ${
+                    active ? "" : iconClass
+                  }`}
+                />
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
             <div>
@@ -420,16 +533,6 @@ export default function CourierBookingsView({
                 <Label className="sr-only">Search parcels</Label>
                 <Input placeholder="Search invoice, CID, recipient…" />
               </TextField>
-              <FilterSelect
-                hideLabel
-                label="Parcel state"
-                value={data.filter}
-                options={STATE_OPTIONS}
-                className="w-44"
-                onChange={(value) =>
-                  load(value as CourierStateFilter, range, 1)
-                }
-              />
               <FilterSelect
                 hideLabel
                 label="Parcel source"
@@ -513,7 +616,6 @@ export default function CourierBookingsView({
                     <th className="px-4 py-3 font-bold">State</th>
                     <th className="px-4 py-3 text-right font-bold">COD</th>
                     <th className="px-4 py-3 font-bold">Created</th>
-                    <th className="px-4 py-3 font-bold">Note</th>
                     <th className="px-4 py-3 text-right font-bold">Actions</th>
                   </tr>
                 </thead>
@@ -561,23 +663,51 @@ export default function CourierBookingsView({
                           )}
                         </td>
                         <td className="px-4 py-3">
-                          <div className="flex items-center gap-1.5">
-                            <p className="text-xs font-semibold text-slate-800">
-                              {row.recipientName}
-                            </p>
-                            <span
-                              className={`inline-flex shrink-0 items-center rounded-full border px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider ${
-                                row.isExternal
-                                  ? "border-amber-200 bg-amber-50 text-amber-700"
-                                  : "border-indigo-200 bg-indigo-50 text-indigo-700"
-                              }`}
-                            >
-                              {row.isExternal ? "External" : "ERP"}
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-slate-500">
-                            {row.recipientPhone}
-                          </p>
+                          {(() => {
+                            const href = customerDetailHref({
+                              phone: row.recipientPhone,
+                              orderId: row.orderId ?? row.matchedOrderId,
+                            });
+                            return (
+                              <>
+                                <div className="flex items-center gap-1.5">
+                                  {href ? (
+                                    <Link
+                                      href={href}
+                                      className="text-xs font-semibold text-indigo-700 hover:underline"
+                                    >
+                                      {row.recipientName}
+                                    </Link>
+                                  ) : (
+                                    <p className="text-xs font-semibold text-slate-800">
+                                      {row.recipientName}
+                                    </p>
+                                  )}
+                                  <span
+                                    className={`inline-flex shrink-0 items-center rounded-full border px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider ${
+                                      row.isExternal
+                                        ? "border-amber-200 bg-amber-50 text-amber-700"
+                                        : "border-indigo-200 bg-indigo-50 text-indigo-700"
+                                    }`}
+                                  >
+                                    {row.isExternal ? "External" : "ERP"}
+                                  </span>
+                                </div>
+                                {href ? (
+                                  <Link
+                                    href={href}
+                                    className="block text-[11px] text-slate-500 hover:text-indigo-600 hover:underline"
+                                  >
+                                    {row.recipientPhone || "—"}
+                                  </Link>
+                                ) : (
+                                  <p className="text-[11px] text-slate-500">
+                                    {row.recipientPhone}
+                                  </p>
+                                )}
+                              </>
+                            );
+                          })()}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3">
                           <Chip
@@ -603,36 +733,6 @@ export default function CourierBookingsView({
                         </td>
                         <td className="px-4 py-3 text-[11px] text-slate-500">
                           {formatDate(row.createdAt)}
-                        </td>
-                        <td
-                          className="max-w-[200px] truncate px-4 py-3 text-xs text-slate-600"
-                          title={
-                            [row.returnReason, row.returnNote, row.note]
-                              .filter(Boolean)
-                              .join(" · ") || ""
-                          }
-                        >
-                          {row.returnReason ? (
-                            <div className="space-y-0.5">
-                              <p className="truncate font-medium text-rose-700">
-                                {row.returnReason}
-                              </p>
-                              {(row.returnNote || row.requestedAt) && (
-                                <p className="truncate text-[10px] text-slate-500">
-                                  {[
-                                    row.returnNote,
-                                    row.requestedAt
-                                      ? formatDate(row.requestedAt)
-                                      : "",
-                                  ]
-                                    .filter(Boolean)
-                                    .join(" · ")}
-                                </p>
-                              )}
-                            </div>
-                          ) : (
-                            row.note || "—"
-                          )}
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center justify-end gap-1">
@@ -747,11 +847,52 @@ export default function CourierBookingsView({
                       label="Tracking"
                       value={viewRow.trackingCode}
                     />
-                    <DetailField
-                      label="Recipient"
-                      value={viewRow.recipientName}
-                    />
-                    <DetailField label="Phone" value={viewRow.recipientPhone} />
+                    {(() => {
+                      const href = customerDetailHref({
+                        phone: viewRow.recipientPhone,
+                        orderId: viewRow.orderId ?? viewRow.matchedOrderId,
+                      });
+                      if (!href) {
+                        return (
+                          <>
+                            <DetailField
+                              label="Recipient"
+                              value={viewRow.recipientName}
+                            />
+                            <DetailField
+                              label="Phone"
+                              value={viewRow.recipientPhone}
+                            />
+                          </>
+                        );
+                      }
+                      return (
+                        <>
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-medium text-slate-500">
+                              Recipient
+                            </p>
+                            <Link
+                              href={href}
+                              className="mt-0.5 block break-words text-xs font-semibold text-indigo-700 hover:underline"
+                            >
+                              {viewRow.recipientName || "—"}
+                            </Link>
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-medium text-slate-500">
+                              Phone
+                            </p>
+                            <Link
+                              href={href}
+                              className="mt-0.5 block break-words text-xs font-semibold text-indigo-700 hover:underline"
+                            >
+                              {viewRow.recipientPhone || "—"}
+                            </Link>
+                          </div>
+                        </>
+                      );
+                    })()}
                     <DetailField
                       label="COD"
                       value={formatMoney(
@@ -824,7 +965,17 @@ export default function CourierBookingsView({
                     </div>
                   )}
                   {viewRow.note?.trim() && (
-                    <DetailField label="Note" value={viewRow.note} />
+                    <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2.5">
+                      <StickyNote className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                          Delivery Note
+                        </p>
+                        <p className="mt-0.5 break-words text-xs font-medium leading-relaxed text-amber-950">
+                          {viewRow.note}
+                        </p>
+                      </div>
+                    </div>
                   )}
                   {viewRow.stateLabel === "Manual Link" &&
                     viewRow.id &&

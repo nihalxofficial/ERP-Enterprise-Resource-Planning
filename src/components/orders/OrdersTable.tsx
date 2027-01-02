@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Eye, Pencil, ShoppingBag, Truck } from "lucide-react";
 import Button from "@/components/ui/Button";
 import TablePagination from "@/components/ui/TablePagination";
+import { customerDetailHref } from "@/lib/customer-link";
 import type { OrderListItem } from "@/types";
 
 function formatMoney(value: number, symbol: string): string {
@@ -19,17 +20,6 @@ function statusClass(status: string): string {
   if (status === "pending" || status === "on-hold") return "border-amber-200 bg-amber-50 text-amber-700";
   if (["cancelled", "refunded", "failed"].includes(status)) return "border-rose-200 bg-rose-50 text-rose-700";
   return "border-slate-200 bg-slate-50 text-slate-600";
-}
-
-function customerDetailHref(order: OrderListItem): string {
-  const digits = (order.phone ?? "").replace(/\D/g, "");
-  const phone =
-    digits.startsWith("880") && digits.length >= 13
-      ? `0${digits.slice(3)}`
-      : digits;
-  const email = (order.email ?? "").trim().toLowerCase();
-  const key = phone || email || `order-${order.id}`;
-  return `/customers/${encodeURIComponent(key)}`;
 }
 
 interface OrdersTableProps {
@@ -160,18 +150,41 @@ export default function OrdersTable({
                     </div>
                   </td>
                   <td className="max-w-[220px] px-4 py-3">
-                    <Link
-                      href={customerDetailHref(order)}
-                      className="block truncate text-xs font-semibold text-indigo-700 hover:underline"
-                    >
-                      {order.customer}
-                    </Link>
-                    <Link
-                      href={customerDetailHref(order)}
-                      className="block truncate text-[10px] text-slate-500 hover:text-indigo-600 hover:underline"
-                    >
-                      {order.email || order.phone || order.city || "—"}
-                    </Link>
+                    {(() => {
+                      const href = customerDetailHref({
+                        phone: order.phone,
+                        email: order.email,
+                        orderId: order.id,
+                      });
+                      if (!href) {
+                        return (
+                          <>
+                            <p className="truncate text-xs font-semibold text-slate-800">
+                              {order.customer}
+                            </p>
+                            <p className="truncate text-[10px] text-slate-400">
+                              {order.email || order.phone || order.city || "—"}
+                            </p>
+                          </>
+                        );
+                      }
+                      return (
+                        <>
+                          <Link
+                            href={href}
+                            className="block truncate text-xs font-semibold text-indigo-700 hover:underline"
+                          >
+                            {order.customer}
+                          </Link>
+                          <Link
+                            href={href}
+                            className="block truncate text-[10px] text-slate-500 hover:text-indigo-600 hover:underline"
+                          >
+                            {order.email || order.phone || order.city || "—"}
+                          </Link>
+                        </>
+                      );
+                    })()}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${statusClass(order.status)}`}>
