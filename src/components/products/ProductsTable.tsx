@@ -40,7 +40,8 @@ function stockClass(product: ProductListItem): string {
 
 function stockLabel(product: ProductListItem): string {
   const quantity = product.stockQuantity ?? 0;
-  return quantity <= 0 ? "Out of stock" : `${quantity} in stock`;
+  if (quantity < 0) return `Negative stock (${quantity.toLocaleString("en-US")})`;
+  return quantity === 0 ? "Out of stock" : `${quantity} in stock`;
 }
 
 interface ProductsTableProps {
@@ -201,17 +202,30 @@ export default function ProductsTable({
                   <td className="px-4 py-3">
                     {product.isSized && product.sizeStocks && product.sizeStocks.length > 0 ? (
                       <div className="flex max-w-[220px] flex-wrap gap-1">
-                        {product.sizeStocks.map((row) => (
-                          <span
-                            key={row.size}
-                            className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${sizePillClass(
-                              row.stock,
-                              product.lowStockAmount ?? 2,
-                            )}`}
-                          >
-                            {row.size}: {row.stock}
-                          </span>
-                        ))}
+                        {product.sizeStocks.map((row) => {
+                          const isLegacyUnsized =
+                            product.isSized && row.size === "";
+                          return (
+                            <span
+                              key={row.size || "__unsized"}
+                              title={
+                                isLegacyUnsized
+                                  ? "Legacy unsized stock — split it across sizes in Stock & cost"
+                                  : undefined
+                              }
+                              className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+                                isLegacyUnsized
+                                  ? "border-rose-200 bg-rose-50 text-rose-700"
+                                  : sizePillClass(
+                                      row.stock,
+                                      product.lowStockAmount ?? 2,
+                                    )
+                              }`}
+                            >
+                              {row.size || "Unsized"}: {row.stock}
+                            </span>
+                          );
+                        })}
                       </div>
                     ) : (
                       <span className="text-[11px] text-slate-400">—</span>

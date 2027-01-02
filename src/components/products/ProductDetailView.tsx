@@ -31,7 +31,8 @@ function sizeStatusClass(stock: number, threshold: number): string {
 }
 
 function sizeStatusLabel(stock: number, threshold: number): string {
-  if (stock <= 0) return "Out of stock";
+  if (stock < 0) return "Negative stock";
+  if (stock === 0) return "Out of stock";
   if (stock <= threshold) return "Low stock";
   return "In stock";
 }
@@ -74,22 +75,27 @@ export default function ProductDetailView({
     product.sizeStocks ?? [],
   );
   const sizedRows = sizeRows.filter((row) => row.size !== "");
+  const legacyUnsizedRows = sizeRows.filter(
+    (row) => row.size === "" && row.stock !== 0,
+  );
   const isSized = sizedRows.length > 0;
   const visibleRows: ProductSizeStock[] = isSized
-    ? sizedRows
+    ? [...sizedRows, ...legacyUnsizedRows]
     : sizeRows.length > 0
       ? sizeRows
       : [
           {
             size: "",
-            stock: Math.max(0, Math.trunc(product.stockQuantity ?? 10)),
+            stock: Math.trunc(product.stockQuantity ?? 10),
             cost: 0,
           },
         ];
-  const stock = visibleRows.reduce((sum, row) => sum + Math.max(0, row.stock), 0);
+  const stock = visibleRows.reduce((sum, row) => sum + row.stock, 0);
   const threshold = product.lowStockAmount ?? 2;
   const isVariable = product.type === "variable" && product.variations.length > 0;
   const stockValue = product.price * stock;
+  const productCost =
+    visibleRows.find((row) => row.cost > 0)?.cost ?? visibleRows[0]?.cost ?? 0;
 
   const variationPrices = product.variations
     .map((variation) => Number(variation.price) || 0)
@@ -122,9 +128,15 @@ export default function ProductDetailView({
     {
       label: "ERP Stock",
       value: stock.toLocaleString("en-US"),
-      hint: `Default 10 · low at ≤ ${threshold}`,
+      hint:
+        stock < 0
+          ? "Negative stock — restock needed"
+          : `Default 10 · low at ≤ ${threshold}`,
       Icon: PackageCheck,
-      className: "bg-emerald-50 text-emerald-600",
+      className:
+        stock < 0
+          ? "bg-rose-50 text-rose-600"
+          : "bg-emerald-50 text-emerald-600",
     },
     {
       label: "Stock Value",
@@ -310,7 +322,11 @@ export default function ProductDetailView({
           </h2>
           <span className="text-[11px] text-slate-500">
             {isSized
-              ? `${sizedRows.length} size${sizedRows.length === 1 ? "" : "s"} · blank row excluded`
+              ? `${sizedRows.length} size${sizedRows.length === 1 ? "" : "s"}${
+                  legacyUnsizedRows.length > 0
+                    ? " · legacy unsized stock needs split"
+                    : ""
+                }`
               : "Unsized · default 10"}
           </span>
         </div>
@@ -329,7 +345,8 @@ export default function ProductDetailView({
               {visibleRows.map((row) => (
                 <tr key={row.size || "__unsized"} className="hover:bg-slate-50">
                   <td className="px-4 py-3 text-xs font-semibold text-slate-800">
-                    {row.size || "Default (Unsized)"}
+                    {row.size ||
+                      (isSized ? "Unsized (legacy — needs split)" : "Default (Unsized)")}
                   </td>
                   <td className="px-4 py-3 text-right text-xs font-bold text-slate-900 tabular-nums">
                     {row.stock.toLocaleString("en-US")}
@@ -345,8 +362,8 @@ export default function ProductDetailView({
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right text-xs text-slate-700 tabular-nums">
-                    {row.cost > 0
-                      ? formatMoney(row.cost, currencySymbol)
+                    {productCost > 0
+                      ? formatMoney(productCost, currencySymbol)
                       : "—"}
                   </td>
                   <td className="px-4 py-3 text-right text-xs text-slate-700 tabular-nums">
@@ -402,11 +419,7 @@ export default function ProductDetailView({
           productName={product.name}
           currentStock={stock}
           initialRows={visibleRows}
-          initialCost={
-            visibleRows.find((row) => row.cost > 0)?.cost ??
-            visibleRows[0]?.cost ??
-            0
-          }
+          initialCost={productCost}
           currencySymbol={currencySymbol}
           canEditStock={canEditStock}
           canEditCost={canEditCost}

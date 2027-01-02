@@ -35,7 +35,7 @@ function createInitialRows(
 ): EditableStockRow[] {
   if (initialRows.length > 0) {
     return initialRows.map((row, index) => {
-      const stock = Math.max(0, Math.trunc(row.stock));
+      const stock = Math.trunc(row.stock);
       return {
         id: `existing-${row.size || "unsized"}-${index}`,
         size: row.size,
@@ -46,7 +46,7 @@ function createInitialRows(
       };
     });
   }
-  const stock = Math.max(0, Math.trunc(currentStock));
+  const stock = Math.trunc(currentStock);
   return [
     {
       id: "existing-unsized",
@@ -92,8 +92,12 @@ export default function ProductInventoryDialog({
 
   const currentTotalStock =
     initialRows.length > 0
-      ? initialRows.reduce((sum, row) => sum + Math.max(0, row.stock), 0)
-      : Math.max(0, currentStock);
+      ? initialRows.reduce((sum, row) => sum + row.stock, 0)
+      : currentStock;
+  const hasLegacyUnsizedStock = rows.some(
+    (row) => row.size.trim() === "" && Number(row.stock) !== 0,
+  );
+  const hasRealSizeRows = rows.some((row) => row.size.trim() !== "");
 
   const costNumber = Number(cost);
   const costValid =
@@ -112,38 +116,17 @@ export default function ProductInventoryDialog({
 
   const addSizeRow = () => {
     if (!canEditStock) return;
-    setRows((prev) => {
-      if (
-        prev.length === 1 &&
-        prev[0].size === "" &&
-        prev[0].originalSize === "" &&
-        !prev[0].isNew
-      ) {
-        // The first real size replaces the unsized row. The backend keeps the
-        // old blank row at 0 once a real size exists.
-        return [
-          {
-            id: nextRowId(),
-            size: "",
-            stock: "0",
-            originalSize: "",
-            originalStock: 0,
-            isNew: true,
-          },
-        ];
-      }
-      return [
-        ...prev,
-        {
-          id: nextRowId(),
-          size: "",
-          stock: "0",
-          originalSize: "",
-          originalStock: 0,
-          isNew: true,
-        },
-      ];
-    });
+    setRows((prev) => [
+      ...prev,
+      {
+        id: nextRowId(),
+        size: "",
+        stock: "10",
+        originalSize: "",
+        originalStock: 10,
+        isNew: true,
+      },
+    ]);
   };
 
   const removeRow = (id: string) => {
@@ -183,10 +166,9 @@ export default function ProductInventoryDialog({
         if (
           row.stock.trim() === "" ||
           !Number.isFinite(quantity) ||
-          !Number.isInteger(quantity) ||
-          quantity < 0
+          !Number.isInteger(quantity)
         ) {
-          const message = `Enter a valid stock quantity for ${
+          const message = `Enter a valid whole-number stock quantity for ${
             size || "the default row"
           }.`;
           setFormError(message);
@@ -209,16 +191,34 @@ export default function ProductInventoryDialog({
           isNew: row.isNew,
         });
       }
+
+      const hasRealSizes = parsedRows.some((row) => row.size !== "");
+      const legacyRow = parsedRows.find((row) => row.size === "");
+      if (hasRealSizes && legacyRow && legacyRow.stock !== 0) {
+        const message =
+          "This product has legacy unsized stock. Split it across the size rows and set the unsized row to 0 before saving.";
+        setFormError(message);
+        toast.error(message);
+        return;
+      }
     }
 
     const nextCost = canEditCost ? Number(cost) : Number(initialCost ?? 0);
     const shouldSaveCost = canEditCost && nextCost !== Number(initialCost ?? 0);
-    const changedRows = parsedRows.filter(
-      (row) =>
-        row.isNew ||
-        row.size !== row.originalSize ||
-        row.stock !== row.originalStock,
-    );
+    const changedRows = parsedRows
+      .filter(
+        (row) =>
+          row.isNew ||
+          row.size !== row.originalSize ||
+          row.stock !== row.originalStock,
+      )
+      .sort((left, right) =>
+        left.size === "" && right.size !== ""
+          ? -1
+          : right.size === "" && left.size !== ""
+            ? 1
+            : 0,
+      );
 
     if (!shouldSaveCost && changedRows.length === 0) {
       toast.info("No stock or cost changes to save.");
@@ -255,7 +255,7 @@ export default function ProductInventoryDialog({
             : [
                 {
                   size: "",
-                  stock: Math.max(0, Math.trunc(currentStock)),
+                  stock: Math.trunc(currentStock),
                   cost: nextCost,
                 },
               ];
@@ -355,6 +355,14 @@ export default function ProductInventoryDialog({
                   )}
                 </div>
 
+                {hasLegacyUnsizedStock && (
+                  <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] leading-relaxed text-amber-800">
+                    {hasRealSizeRows
+                      ? "Legacy unsized stock is still present. Split it across the size rows and set the unsized row to 0 before saving."
+                      : "This product has unsized stock. When adding real sizes, split that stock across the size rows and set the unsized row to 0 — it will never be zeroed automatically."}
+                  </p>
+                )}
+
                 <div className="mt-2.5 max-h-[260px] space-y-2 overflow-y-auto pr-0.5">
                   {rows.map((row) => (
                     <div
@@ -376,7 +384,10 @@ export default function ProductInventoryDialog({
                       ) : (
                         <div className="min-w-0 flex-1">
                           <p className="text-xs font-semibold text-slate-800">
-                            {row.size || "Default (Unsized)"}
+                            {row.size ||
+                              (rows.some((item) => item.size.trim() !== "")
+                                ? "Unsized (legacy — needs split)"
+                                : "Default (Unsized)")}
                           </p>
                           <p className="mt-0.5 text-[10px] text-slate-400">
                             Current stock {row.originalStock.toLocaleString("en-US")}
@@ -398,7 +409,7 @@ export default function ProductInventoryDialog({
                             Stock quantity for{" "}
                             {row.size.trim() || "unsized"}
                           </Label>
-                          <Input type="number" min={0} step="1" />
+                          <Input type="number" step="1" />
                         </TextField>
                       ) : (
                         <span className="w-20 shrink-0 text-right text-xs font-bold text-slate-900 tabular-nums">
