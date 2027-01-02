@@ -8,11 +8,13 @@ import type {
 function normalizeRange(value?: string | string[]): AccountsRangeKey {
   const raw = Array.isArray(value) ? value[0] : value;
   if (
+    raw === "today" ||
     raw === "7days" ||
     raw === "30days" ||
     raw === "90days" ||
     raw === "6months" ||
-    raw === "1year"
+    raw === "1year" ||
+    raw === "all"
   ) {
     return raw;
   }
