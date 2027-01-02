@@ -4,17 +4,51 @@ import { Fragment, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
+  AlertCircle,
+  AlertTriangle,
   BarChart3,
+  BellRing,
   Boxes,
+  CalendarCheck2,
+  CheckCircle2,
   ChevronRight,
+  ClipboardList,
+  Clock,
+  DatabaseBackup,
+  FolderTree,
+  History,
+  KeyRound,
+  Landmark,
   LayoutDashboard,
+  List,
+  ListTodo,
+  Loader,
+  MapPin,
+  Package,
+  PackageCheck,
+  PackagePlus,
+  PackageX,
+  PauseCircle,
+  PencilLine,
+  PieChart,
+  PlusCircle,
+  Receipt,
+  Repeat,
+  RotateCcw,
+  ScanBarcode,
   Settings,
+  ShieldCheck,
   ShoppingCart,
+  SlidersHorizontal,
+  Store,
   Truck,
+  User,
   UserCog,
   Users,
+  UserX,
   Wallet,
   X,
+  XCircle,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import SiteLogo from "@/components/ui/SiteLogo";
@@ -61,6 +95,53 @@ const NAV_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   reports: BarChart3,
   employees: UserCog,
   settings: Settings,
+};
+
+const SUBLINK_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  // Orders
+  "/orders": List,
+  "/orders?status=pending": Clock,
+  "/orders?status=processing": Loader,
+  "/orders?status=on-hold": PauseCircle,
+  "/orders?status=completed": CheckCircle2,
+  "/orders?status=cancelled": XCircle,
+  "/orders?status=refunded": RotateCcw,
+  "/orders?status=failed": AlertCircle,
+  // Products
+  "/products": Package,
+  "/products/categories": FolderTree,
+  "/products?stock=instock": PackageCheck,
+  "/products?stock=low": AlertTriangle,
+  "/products?stock=outofstock": PackageX,
+  // Customers
+  "/customers": Users,
+  "/customers?filter=repeat": Repeat,
+  "/customers?filter=cancelled": UserX,
+  "/customers?filter=single": User,
+  // Courier
+  "/courier": ClipboardList,
+  "/courier/add": PlusCircle,
+  "/courier/tracking": MapPin,
+  "/courier/returns": RotateCcw,
+  "/courier/pickups": PackagePlus,
+  "/courier/manage": PencilLine,
+  "/courier/reminders": BellRing,
+  "/courier/scan": ScanBarcode,
+  // Accounts
+  "/accounts": PieChart,
+  "/accounts/settlements": Landmark,
+  "/accounts/expenses": Receipt,
+  // Employees
+  "/employees": Users,
+  "/employees/attendance": CalendarCheck2,
+  "/employees/tasks": ListTodo,
+  // Settings
+  "/settings/general": SlidersHorizontal,
+  "/settings/permissions": ShieldCheck,
+  "/settings/activity": History,
+  "/settings/stores": Store,
+  "/settings/backup": DatabaseBackup,
+  "/settings/password": KeyRound,
 };
 
 const NAV_ITEM_MAP = new Map(SIDEBAR_NAV_ITEMS.map((item) => [item.id, item]));
@@ -268,24 +349,44 @@ export default function Sidebar({
                             }`}
                           >
                             <div className="overflow-hidden">
-                              <div className="ml-11 mt-2.5 space-y-0.5 border-l border-slate-200 pl-3">
-                                {NAV_SUBLINKS[item.id].map((sublink) =>
-                                  sublink.permission &&
-                                  !Boolean(permissions[sublink.permission]) ? null : (
+                              <div className="ml-6 mt-2 space-y-0.5 border-l border-slate-200 pl-3">
+                                {NAV_SUBLINKS[item.id].map((sublink) => {
+                                  if (
+                                    sublink.permission &&
+                                    !Boolean(permissions[sublink.permission])
+                                  ) {
+                                    return null;
+                                  }
+                                  const isSubActive =
+                                    activeSublink?.href === sublink.href;
+                                  const SubIcon =
+                                    SUBLINK_ICONS[sublink.href] ?? ChevronRight;
+
+                                  return (
                                     <Link
                                       key={sublink.href}
                                       href={sublink.href}
                                       onClick={onClose}
-                                      className={`block rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors ${
-                                        activeSublink?.href === sublink.href
-                                          ? "bg-indigo-50 text-indigo-700"
-                                          : "text-slate-500 hover:bg-slate-50 hover:text-indigo-600"
+                                      aria-current={isSubActive ? "page" : undefined}
+                                      className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[11px] transition-colors ${
+                                        isSubActive
+                                          ? "bg-indigo-50 font-semibold text-indigo-700 ring-1 ring-indigo-100"
+                                          : "font-medium text-slate-500 hover:bg-slate-50 hover:text-indigo-600"
                                       }`}
                                     >
-                                      {sublink.label}
+                                      <SubIcon
+                                        className={`h-3.5 w-3.5 shrink-0 ${
+                                          isSubActive
+                                            ? "text-indigo-600"
+                                            : "text-slate-400"
+                                        }`}
+                                      />
+                                      <span className="truncate">
+                                        {sublink.label}
+                                      </span>
                                     </Link>
-                                  ),
-                                )}
+                                  );
+                                })}
                               </div>
                             </div>
                           </div>

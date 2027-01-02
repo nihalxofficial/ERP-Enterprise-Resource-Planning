@@ -210,6 +210,10 @@ export function getActiveOrderSublink(
   pathname: string,
   searchParams: { get(name: string): string | null },
 ): SidebarSublink | undefined {
+  if (pathname.startsWith("/orders/")) {
+    return byHref(ORDER_SUBLINKS, "/orders");
+  }
+
   if (pathname !== "/orders") {
     return undefined;
   }
@@ -228,8 +232,12 @@ export function getActiveProductSublink(
   pathname: string,
   searchParams: { get(name: string): string | null },
 ): SidebarSublink | undefined {
-  if (pathname === "/products/categories") {
+  if (pathname.startsWith("/products/categories")) {
     return byHref(PRODUCT_SUBLINKS, "/products/categories");
+  }
+
+  if (pathname.startsWith("/products/")) {
+    return byHref(PRODUCT_SUBLINKS, "/products");
   }
 
   if (pathname !== "/products") {
@@ -268,13 +276,13 @@ export function getActiveCustomerSublink(
 export function getActiveAccountSublink(
   pathname: string,
 ): SidebarSublink | undefined {
-  if (pathname === "/accounts/settlements") {
+  if (pathname.startsWith("/accounts/settlements")) {
     return byHref(ACCOUNTS_SUBLINKS, "/accounts/settlements");
   }
-  if (pathname === "/accounts/expenses") {
+  if (pathname.startsWith("/accounts/expenses")) {
     return byHref(ACCOUNTS_SUBLINKS, "/accounts/expenses");
   }
-  if (pathname === "/accounts") {
+  if (pathname === "/accounts" || pathname.startsWith("/accounts/")) {
     return byHref(ACCOUNTS_SUBLINKS, "/accounts");
   }
   return undefined;
@@ -283,28 +291,28 @@ export function getActiveAccountSublink(
 export function getActiveCourierSublink(
   pathname: string,
 ): SidebarSublink | undefined {
-  if (pathname === "/courier/add") {
+  if (pathname.startsWith("/courier/add")) {
     return byHref(COURIER_SUBLINKS, "/courier/add");
   }
-  if (pathname === "/courier/tracking") {
+  if (pathname.startsWith("/courier/tracking")) {
     return byHref(COURIER_SUBLINKS, "/courier/tracking");
   }
-  if (pathname === "/courier/returns") {
+  if (pathname.startsWith("/courier/returns")) {
     return byHref(COURIER_SUBLINKS, "/courier/returns");
   }
-  if (pathname === "/courier/pickups") {
+  if (pathname.startsWith("/courier/pickups")) {
     return byHref(COURIER_SUBLINKS, "/courier/pickups");
   }
-  if (pathname === "/courier/manage") {
+  if (pathname.startsWith("/courier/manage")) {
     return byHref(COURIER_SUBLINKS, "/courier/manage");
   }
-  if (pathname === "/courier/reminders") {
+  if (pathname.startsWith("/courier/reminders")) {
     return byHref(COURIER_SUBLINKS, "/courier/reminders");
   }
-  if (pathname === "/courier/scan") {
+  if (pathname.startsWith("/courier/scan")) {
     return byHref(COURIER_SUBLINKS, "/courier/scan");
   }
-  if (pathname === "/courier") {
+  if (pathname === "/courier" || pathname.startsWith("/courier/")) {
     return byHref(COURIER_SUBLINKS, "/courier");
   }
   return undefined;
@@ -312,11 +320,22 @@ export function getActiveCourierSublink(
 export function getActiveEmployeeSublink(
   pathname: string,
 ): SidebarSublink | undefined {
-  return byHref(EMPLOYEE_SUBLINKS, pathname);
+  if (pathname.startsWith("/employees/attendance")) {
+    return byHref(EMPLOYEE_SUBLINKS, "/employees/attendance");
+  }
+  if (pathname.startsWith("/employees/tasks")) {
+    return byHref(EMPLOYEE_SUBLINKS, "/employees/tasks");
+  }
+  if (pathname === "/employees" || pathname.startsWith("/employees/")) {
+    return byHref(EMPLOYEE_SUBLINKS, "/employees");
+  }
+  return undefined;
 }
 
 export function getActiveSettingsSublink(
   pathname: string,
 ): SidebarSublink | undefined {
-  return byHref(SETTINGS_SUBLINKS, pathname);
+  const exact = byHref(SETTINGS_SUBLINKS, pathname);
+  if (exact) return exact;
+  return SETTINGS_SUBLINKS.find((link) => pathname.startsWith(`${link.path}/`));
 }
