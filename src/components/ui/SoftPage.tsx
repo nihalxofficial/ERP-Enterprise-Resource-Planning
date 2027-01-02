@@ -8,7 +8,7 @@ export default function SoftPage({
   className?: string;
 }) {
   return (
-    <div className={`soft-page relative min-h-screen overflow-hidden ${className}`}>
+    <div className={`soft-page relative min-h-screen overflow-x-clip ${className}`}>
       <div
         aria-hidden
         className="pointer-events-none absolute -left-24 -top-32 h-72 w-72 rounded-full bg-indigo-300/30 blur-3xl"

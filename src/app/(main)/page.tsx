@@ -340,7 +340,7 @@ const HomePage = async () => {
 
   return (
     <SoftPage className="text-slate-900">
-      <header className="sticky top-0 z-50 border-b border-white/70 bg-white/70 shadow-[0_18px_50px_-42px_rgba(67,56,202,0.55)] backdrop-blur-2xl">
+      <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/80 shadow-[0_12px_36px_-18px_rgba(15,23,42,0.16)] backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
@@ -365,14 +365,29 @@ const HomePage = async () => {
             </span>
           </Link>
 
-          <nav className="hidden shrink-0 items-center gap-7 text-[12px] font-semibold text-slate-600 md:flex">
-            <a href="#features" className="hover:text-indigo-600">
+          <nav
+            aria-label="Primary navigation"
+            className="hidden shrink-0 items-center gap-1.5 rounded-xl border border-slate-200/60 bg-white/60 p-1 text-[12px] font-semibold text-slate-600 shadow-[0_4px_16px_-10px_rgba(15,23,42,0.12)] md:flex"
+          >
+            <a
+              href="#features"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors hover:bg-indigo-50/80 hover:text-indigo-600"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-slate-400" />
               Features
             </a>
-            <a href="#modules" className="hover:text-indigo-600">
+            <a
+              href="#modules"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors hover:bg-indigo-50/80 hover:text-indigo-600"
+            >
+              <Boxes className="h-3.5 w-3.5 text-slate-400" />
               Modules
             </a>
-            <a href="#workflow" className="hover:text-indigo-600">
+            <a
+              href="#workflow"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors hover:bg-indigo-50/80 hover:text-indigo-600"
+            >
+              <RefreshCw className="h-3.5 w-3.5 text-slate-400" />
               Workflow
             </a>
           </nav>
