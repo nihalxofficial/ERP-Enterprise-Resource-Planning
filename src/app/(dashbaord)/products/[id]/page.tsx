@@ -1,10 +1,12 @@
 ﻿import { requirePermission } from "@/lib/core/session";
 import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
+import PageErrorState from "@/components/ui/PageErrorState";
 import { connection } from "next/server";
 import ProductDetailView from "@/components/products/ProductDetailView";
 import { getProductDetail } from "@/lib/api/products";
 import { getCurrencySymbol } from "@/lib/currency";
+import { getErrorMessage } from "@/lib/core/errors";
 import type { ProductDetail } from "@/types";
 
 type Params = Promise<{ id: string }>;
@@ -16,9 +18,13 @@ async function ProductContent({ params }: { params: Params }) {
 
   if (!Number.isInteger(id) || id <= 0) {
     return (
-      <div className="mx-auto max-w-3xl rounded-2xl border border-rose-200/80 bg-white/90 p-6 soft-card">
-        <h1 className="text-lg font-bold text-slate-900">Invalid product id</h1>
-      </div>
+      <PageErrorState
+        title="Product not found"
+        message="This product ID is invalid or the link is no longer valid."
+        backHref="/products"
+        backLabel="Back to inventory"
+        notFound
+      />
     );
   }
 
@@ -28,22 +34,22 @@ async function ProductContent({ params }: { params: Params }) {
   try {
     product = await getProductDetail(id);
   } catch (error) {
-    errorMessage =
-      error instanceof Error
-        ? error.message
-        : "Check the WooCommerce connection and try again.";
+    errorMessage = getErrorMessage(
+      error,
+      "Check the WooCommerce connection and try again.",
+    );
   }
 
   if (!product) {
     return (
-      <div className="mx-auto max-w-3xl rounded-2xl border border-rose-200/80 bg-white/90 p-6 soft-card">
-        <h1 className="text-lg font-bold text-slate-900">
-          Product could not be loaded
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-500">
-          {errorMessage}
-        </p>
-      </div>
+      <PageErrorState
+        title="Product could not be loaded"
+        message={
+          errorMessage || "Check the WooCommerce connection and try again."
+        }
+        backHref="/products"
+        backLabel="Back to inventory"
+      />
     );
   }
 

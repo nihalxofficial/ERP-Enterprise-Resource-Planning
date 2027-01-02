@@ -60,10 +60,12 @@ async function serverFetch<T>(
 
   if (!response.ok) {
     const message = messageFrom(data);
-    throw createSafeError(
+    const error = createSafeError(
       message || `Request failed (HTTP ${response.status}).`,
       data,
     );
+    error.status = response.status;
+    throw error;
   }
 
   return data as T;

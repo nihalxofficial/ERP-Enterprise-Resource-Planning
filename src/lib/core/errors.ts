@@ -11,6 +11,7 @@ const GENERIC_SERVER_MESSAGES = [
 ];
 
 type ErrorLike = {
+  status?: unknown;
   digest?: unknown;
   message?: unknown;
   cause?: unknown;
@@ -60,15 +61,35 @@ export function getErrorMessage(
   return readError(error, fallback, 0);
 }
 
+export function isHttpStatus(error: unknown, status: number): boolean {
+  if (!error || typeof error !== "object") return false;
+  const candidate = error as ErrorLike;
+  if (candidate.status === status || candidate.status === String(status)) {
+    return true;
+  }
+  if (status === 404) {
+    const message = getErrorMessage(error);
+    if (/\b404\b/.test(message) || /not found/i.test(message)) return true;
+  }
+  if (candidate.cause && candidate.cause !== error) {
+    return isHttpStatus(candidate.cause, status);
+  }
+  return false;
+}
+
 export function createSafeError(
   message: string,
   cause?: unknown,
-): Error & { digest: string } {
+): Error & { digest: string; status?: number } {
   const error = new Error(
     message,
     cause === undefined ? undefined : { cause },
-  ) as Error & { digest: string };
+  ) as Error & { digest: string; status?: number };
 
   error.digest = `${SAFE_ERROR_PREFIX}${message}`;
+  if (cause && typeof cause === "object") {
+    const status = (cause as { status?: unknown }).status;
+    if (typeof status === "number") error.status = status;
+  }
   return error;
 }

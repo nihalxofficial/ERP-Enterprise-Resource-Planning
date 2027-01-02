@@ -1,17 +1,25 @@
 import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
-import { notFound } from "next/navigation";
+import PageErrorState from "@/components/ui/PageErrorState";
 import { connection } from "next/server";
 import OrderDetailView from "@/components/orders/OrderDetailView";
-import { getOrderAssignments, getOrderDetail, getOrderTimeline } from "@/lib/api/orders";
+import {
+  getOrderAssignments,
+  getOrderDetail,
+  getOrderTimeline,
+} from "@/lib/api/orders";
 import { requirePermission } from "@/lib/core/session";
-import type { OrderDetail, OrderTimelineItem } from "@/types";
+import { getErrorMessage, isHttpStatus } from "@/lib/core/errors";
+import type {
+  OrderDetail,
+  OrderTimelineItem,
+} from "@/types";
 
 async function loadOrderDetail(id: number): Promise<OrderDetail | null> {
   try {
     return await getOrderDetail(id);
   } catch (error) {
-    if (error instanceof Error && error.message.startsWith("HTTP 404")) {
+    if (isHttpStatus(error, 404)) {
       return null;
     }
     throw error;
@@ -29,13 +37,45 @@ async function OrderDetailContent({
   const id = Number(rawId);
 
   if (!Number.isInteger(id) || id <= 0) {
-    notFound();
+    return (
+      <PageErrorState
+        title="Order not found"
+        message="This order ID is invalid or the link is no longer valid."
+        backHref="/orders"
+        backLabel="Back to orders"
+        notFound
+      />
+    );
   }
 
-  const detail = await loadOrderDetail(id);
+  let detail: OrderDetail | null = null;
+  let loadError = "";
+  try {
+    detail = await loadOrderDetail(id);
+  } catch (error) {
+    loadError = getErrorMessage(error, "Order could not be loaded.");
+  }
 
   if (!detail) {
-    notFound();
+    if (loadError) {
+      return (
+        <PageErrorState
+          title="Order could not be loaded"
+          message={loadError}
+          backHref="/orders"
+          backLabel="Back to orders"
+        />
+      );
+    }
+    return (
+      <PageErrorState
+        title="Order not found"
+        message="This order may have been deleted, belongs to another store, or is no longer available in WooCommerce."
+        backHref="/orders"
+        backLabel="Back to orders"
+        notFound
+      />
+    );
   }
 
   const [timeline, assignments] = await Promise.all([
