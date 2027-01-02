@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Checkbox } from "@heroui/react";
 import { Boxes, Eye, PackagePlus, PackageSearch } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -57,6 +58,7 @@ interface ProductsTableProps {
   selectedIds: number[];
   onSelectionChange: (ids: number[]) => void;
   canSelect: boolean;
+  toolbar?: ReactNode;
 }
 
 export default function ProductsTable({
@@ -74,6 +76,7 @@ export default function ProductsTable({
   selectedIds,
   onSelectionChange,
   canSelect,
+  toolbar,
 }: ProductsTableProps) {
   const pageIds = products.map((product) => product.id);
   const selectedOnPage = pageIds.filter((id) => selectedIds.includes(id));
@@ -96,6 +99,11 @@ export default function ProductsTable({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
+      {toolbar && (
+        <div className="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+          {toolbar}
+        </div>
+      )}
       {products.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">

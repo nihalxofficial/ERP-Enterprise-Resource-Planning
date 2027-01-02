@@ -155,58 +155,6 @@ export default function ProductsView({
           </h2>
         </div>
 
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
-          <div className="w-full lg:max-w-xs">
-            <SearchField
-              name="search"
-              value={search}
-              onChange={setSearch}
-              onSubmit={(value) =>
-                navigate({ ...filters, q: value.trim(), page: 1 })
-              }
-              aria-label="Search products"
-            >
-              <SearchField.Group>
-                <SearchField.SearchIcon />
-                <SearchField.Input placeholder="Search product or SKU…" />
-                <SearchField.ClearButton />
-              </SearchField.Group>
-            </SearchField>
-          </div>
-
-          <div className="flex flex-wrap items-end gap-2">
-            <FilterSelect
-              label="Stock"
-              className="w-full sm:w-[150px]"
-              value={filters.stock}
-              options={PRODUCT_STOCK_OPTIONS}
-              onChange={(value) =>
-                navigate({ ...filters, stock: value as ProductStockFilter, page: 1 })
-              }
-            />
-
-            <FilterSelect
-              label="Type"
-              className="w-full sm:w-[140px]"
-              value={filters.type}
-              options={PRODUCT_TYPE_OPTIONS}
-              onChange={(value) =>
-                navigate({ ...filters, type: value as ProductTypeFilter, page: 1 })
-              }
-            />
-
-            <FilterSelect
-              label="Sort"
-              className="w-full sm:w-[180px]"
-              value={filters.sort}
-              options={PRODUCT_SORT_OPTIONS}
-              onChange={(value) =>
-                navigate({ ...filters, sort: value as ProductSortKey, page: 1 })
-              }
-            />
-          </div>
-        </div>
-
         {canStock && selectedIds.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50/60 px-4 py-2.5">
             <p className="text-[11px] font-semibold text-indigo-700">
@@ -268,6 +216,74 @@ export default function ProductsView({
           selectedIds={selectedIds}
           onSelectionChange={setSelectedIds}
           canSelect={canStock}
+          toolbar={
+            <>
+              <SearchField
+                name="search"
+                value={search}
+                onChange={setSearch}
+                onSubmit={(value) =>
+                  navigate({ ...filters, q: value.trim(), page: 1 })
+                }
+                onClear={() => navigate({ ...filters, q: "", page: 1 })}
+                aria-label="Search products"
+                className="w-full lg:max-w-xs"
+              >
+                <SearchField.Group>
+                  <SearchField.SearchIcon />
+                  <SearchField.Input placeholder="Search product or SKU…" />
+                  <SearchField.ClearButton />
+                </SearchField.Group>
+              </SearchField>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <FilterSelect
+                  hideLabel
+                  label="Stock"
+                  className="w-full sm:w-[150px]"
+                  value={filters.stock}
+                  options={PRODUCT_STOCK_OPTIONS}
+                  onChange={(value) =>
+                    navigate({
+                      ...filters,
+                      stock: value as ProductStockFilter,
+                      page: 1,
+                    })
+                  }
+                />
+
+                <FilterSelect
+                  hideLabel
+                  label="Type"
+                  className="w-full sm:w-[140px]"
+                  value={filters.type}
+                  options={PRODUCT_TYPE_OPTIONS}
+                  onChange={(value) =>
+                    navigate({
+                      ...filters,
+                      type: value as ProductTypeFilter,
+                      page: 1,
+                    })
+                  }
+                />
+
+                <FilterSelect
+                  hideLabel
+                  label="Sort products"
+                  className="w-full sm:w-[180px]"
+                  value={filters.sort}
+                  options={PRODUCT_SORT_OPTIONS}
+                  onChange={(value) =>
+                    navigate({
+                      ...filters,
+                      sort: value as ProductSortKey,
+                      page: 1,
+                    })
+                  }
+                />
+              </div>
+            </>
+          }
         />
       </section>
 
