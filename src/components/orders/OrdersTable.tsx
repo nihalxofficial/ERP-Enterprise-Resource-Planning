@@ -216,8 +216,10 @@ export default function OrdersTable({
                           variant="courierSoft"
                           aria-label={`Track order ${order.number}`}
                           title="Track parcel"
-                          href={`/courier/tracking?mode=cid&q=${encodeURIComponent(
-                            order.courierConsignmentId,
+                          href={`/courier/tracking?mode=${
+                            order.courierInvoice ? "invoice" : "cid"
+                          }&q=${encodeURIComponent(
+                            order.courierInvoice ?? order.courierConsignmentId,
                           )}`}
                         >
                           <Truck />

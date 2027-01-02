@@ -21,7 +21,7 @@ async function TrackingContent({
   const rawMode = Array.isArray(params.mode) ? params.mode[0] : params.mode;
   const rawQ = Array.isArray(params.q) ? params.q[0] : params.q;
   const mode =
-    rawMode === "invoice" || rawMode === "tracking" ? rawMode : "cid";
+    rawMode === "cid" || rawMode === "tracking" ? rawMode : "invoice";
   const query = (rawQ ?? "").trim();
 
   const initialResult = query

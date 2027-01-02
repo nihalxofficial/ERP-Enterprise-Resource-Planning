@@ -355,6 +355,7 @@ export interface OrderListItem {
   assigneeName?: string;
   courierConsignmentId?: string | null;
   courierTrackingCode?: string | null;
+  courierInvoice?: string | null;
   isDuplicate?: boolean;
   duplicateCount?: number;
 }

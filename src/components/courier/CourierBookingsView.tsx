@@ -753,11 +753,21 @@ export default function CourierBookingsView({
                               variant="tertiary"
                               aria-label={`Track parcel ${key}`}
                               title="Track parcel"
-                              onClick={() =>
+                              onClick={() => {
+                                const invoice = row.invoice?.trim();
+                                const value =
+                                  invoice ||
+                                  row.consignmentId ||
+                                  row.trackingCode;
+                                const mode = invoice
+                                  ? "invoice"
+                                  : row.consignmentId
+                                    ? "cid"
+                                    : "tracking";
                                 router.push(
-                                  `/courier/tracking?mode=cid&q=${encodeURIComponent(row.consignmentId)}`,
-                                )
-                              }
+                                  `/courier/tracking?mode=${mode}&q=${encodeURIComponent(value)}`,
+                                );
+                              }}
                             >
                               <Search />
                             </Button>
@@ -1065,9 +1075,19 @@ export default function CourierBookingsView({
                 variant="info"
                 onClick={() => {
                   if (!viewRow) return;
-                  const query = encodeURIComponent(viewRow.consignmentId);
+                  const invoice = viewRow.invoice?.trim();
+                  const value =
+                    invoice ||
+                    viewRow.consignmentId ||
+                    viewRow.trackingCode;
+                  const mode = invoice
+                    ? "invoice"
+                    : viewRow.consignmentId
+                      ? "cid"
+                      : "tracking";
+                  const query = encodeURIComponent(value);
                   setViewRow(null);
-                  router.push(`/courier/tracking?mode=cid&q=${query}`);
+                  router.push(`/courier/tracking?mode=${mode}&q=${query}`);
                 }}
               >
                 <Search />

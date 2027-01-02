@@ -230,7 +230,7 @@ function TrackingField({
 }
 
 export default function CourierTrackingView({
-  initialMode = "cid",
+  initialMode = "invoice",
   initialQuery = "",
   initialResult = null,
 }: {

@@ -137,11 +137,11 @@ export default function CourierReturnsView({
     invoice?: string | null;
     trackingCode?: string | null;
   }) => {
-    if (request.consignmentId) {
-      return { mode: "cid" as const, value: request.consignmentId };
-    }
     if (request.invoice) {
       return { mode: "invoice" as const, value: request.invoice };
+    }
+    if (request.consignmentId) {
+      return { mode: "cid" as const, value: request.consignmentId };
     }
     if (request.trackingCode) {
       return { mode: "tracking" as const, value: request.trackingCode };
