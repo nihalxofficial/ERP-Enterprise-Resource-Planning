@@ -152,6 +152,19 @@ export interface ProductSizeStock {
   cost: number;
 }
 
+export interface SizeReviewItem {
+  id: number;
+  storeId: number;
+  orderId: number;
+  orderNumber: string;
+  orderStatus: string;
+  lineItemId: number;
+  productId: number;
+  productName: string;
+  quantity: number;
+  availableSizes: string[];
+}
+
 export interface ProductListItem {
   id: number;
   name: string;

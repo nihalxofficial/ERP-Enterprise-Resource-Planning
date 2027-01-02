@@ -17,6 +17,7 @@ import ProductStats from "./ProductStats";
 import ProductInventoryDialog from "./ProductInventoryDialog";
 import BulkStockDialog from "./BulkStockDialog";
 import ProductsTable from "./ProductsTable";
+import SizeReviewPanel from "./SizeReviewPanel";
 import { usePermissions } from "@/components/providers/PermissionsProvider";
 import { getErrorMessage } from "@/lib/core/errors";
 import { exportProductsCsv } from "@/lib/action/exports";
@@ -33,6 +34,7 @@ import type {
   ProductStockFilter,
   ProductTypeFilter,
   ProductsPageData,
+  SizeReviewItem,
 } from "@/types";
 
 function buildQuery(filters: ProductListFilters): string {
@@ -49,8 +51,10 @@ function buildQuery(filters: ProductListFilters): string {
 
 export default function ProductsView({
   initialData,
+  sizeReviewItems = [],
 }: {
   initialData: ProductsPageData;
+  sizeReviewItems?: SizeReviewItem[];
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -146,6 +150,8 @@ export default function ProductsView({
       )}
 
       <ProductStats stats={data.stats} />
+
+      <SizeReviewPanel items={sizeReviewItems} canResolve={canStock} />
 
       <section className="space-y-3" aria-labelledby="all-products-heading">
         <div className="flex items-center gap-2">

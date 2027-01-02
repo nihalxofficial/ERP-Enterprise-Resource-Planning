@@ -3,6 +3,7 @@ import type {
   ProductDetail,
   ProductListFilters,
   ProductsPageData,
+  SizeReviewItem,
   WooProductCategory,
 } from "@/types";
 
@@ -25,4 +26,11 @@ export async function getProductDetail(id: number): Promise<ProductDetail> {
 
 export async function getProductCategories(): Promise<WooProductCategory[]> {
   return backendFetch<WooProductCategory[]>("/products/categories");
+}
+
+export async function getSizeReviewItems(): Promise<SizeReviewItem[]> {
+  const data = await backendFetch<{ items: SizeReviewItem[] }>(
+    "/products/size-review",
+  );
+  return data.items ?? [];
 }

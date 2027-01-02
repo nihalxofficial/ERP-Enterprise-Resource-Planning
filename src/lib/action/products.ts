@@ -21,6 +21,10 @@ export async function saveProductCost(
   return backendMutation(`/products/${productId}/cost`, input, "PUT");
 }
 
+export async function resolveSizeReviewLine(lineId: number, size: string) {
+  return backendMutation(`/products/size-review/${lineId}`, { size }, "PATCH");
+}
+
 export async function bulkAdjustProductStock(input: {
   ids: number[];
   action: "set" | "add" | "subtract";

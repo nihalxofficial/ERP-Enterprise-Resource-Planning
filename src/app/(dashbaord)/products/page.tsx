@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import DashboardLoading from "@/components/ui/DashboardLoading";
 import { connection } from "next/server";
 import ProductsView from "@/components/products/ProductsView";
-import { getProductsPageData } from "@/lib/api/products";
+import { getProductsPageData, getSizeReviewItems } from "@/lib/api/products";
 import type {
   ProductListFilters,
   ProductSortKey,
@@ -74,9 +74,13 @@ async function ProductsContent({
 
   let data: ProductsPageData | null = null;
   let errorMessage = "";
+  let sizeReviewItems: Awaited<ReturnType<typeof getSizeReviewItems>> = [];
 
   try {
-    data = await getProductsPageData(filters);
+    [data, sizeReviewItems] = await Promise.all([
+      getProductsPageData(filters),
+      getSizeReviewItems().catch(() => []),
+    ]);
   } catch (error) {
     errorMessage =
       error instanceof Error
@@ -105,7 +109,13 @@ async function ProductsContent({
     filters.sort,
   ].join("|");
 
-  return <ProductsView key={viewKey} initialData={data} />;
+  return (
+    <ProductsView
+      key={viewKey}
+      initialData={data}
+      sizeReviewItems={sizeReviewItems}
+    />
+  );
 }
 
 export default async function ProductsPage(props: {
