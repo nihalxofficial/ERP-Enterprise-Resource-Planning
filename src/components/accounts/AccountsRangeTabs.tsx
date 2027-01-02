@@ -1,14 +1,17 @@
-import Link from "next/link";
+"use client";
+
+import { useRouter } from "next/navigation";
+import FilterSelect from "@/components/ui/FilterSelect";
 import type { AccountsRangeKey } from "@/types";
 
-const OPTIONS: Array<{ key: AccountsRangeKey; label: string }> = [
-  { key: "today", label: "Today" },
-  { key: "7days", label: "7 days" },
-  { key: "30days", label: "30 days" },
-  { key: "90days", label: "90 days" },
-  { key: "6months", label: "6 months" },
-  { key: "1year", label: "1 year" },
-  { key: "all", label: "All" },
+const OPTIONS: Array<{ value: AccountsRangeKey; label: string }> = [
+  { value: "today", label: "Today" },
+  { value: "7days", label: "7 days" },
+  { value: "30days", label: "30 days" },
+  { value: "90days", label: "90 days" },
+  { value: "6months", label: "6 months" },
+  { value: "1year", label: "1 year" },
+  { value: "all", label: "All" },
 ];
 
 export default function AccountsRangeTabs({
@@ -18,21 +21,16 @@ export default function AccountsRangeTabs({
   active: AccountsRangeKey;
   basePath: string;
 }) {
+  const router = useRouter();
+
   return (
-    <div className="soft-inset flex flex-wrap items-center gap-1 rounded-xl border border-slate-200/70 bg-slate-50/80 p-1">
-      {OPTIONS.map((option) => (
-        <Link
-          key={option.key}
-          href={`${basePath}?range=${option.key}`}
-          className={`rounded-lg px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider ${
-            active === option.key
-              ? "bg-white text-indigo-600 shadow-sm ring-1 ring-slate-200/70"
-              : "text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          {option.label}
-        </Link>
-      ))}
-    </div>
+    <FilterSelect
+      hideLabel
+      label="Date range"
+      value={active}
+      options={OPTIONS}
+      className="w-40"
+      onChange={(value) => router.push(`${basePath}?range=${value}`)}
+    />
   );
 }
