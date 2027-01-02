@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Checkbox, Chip } from "@heroui/react";
 import Link from "next/link";
 import { Eye, Pencil, ShoppingBag, Truck } from "lucide-react";
@@ -39,6 +40,7 @@ interface OrdersTableProps {
   canEdit?: boolean;
   canSelect?: boolean;
   canTrack?: boolean;
+  toolbar?: ReactNode;
 }
 
 export default function OrdersTable({
@@ -58,6 +60,7 @@ export default function OrdersTable({
   canEdit = true,
   canSelect = true,
   canTrack = true,
+  toolbar,
 }: OrdersTableProps) {
   const allSelected =
     orders.length > 0 && orders.every((order) => selectedIds.includes(order.id));
@@ -70,6 +73,11 @@ export default function OrdersTable({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
+      {toolbar && (
+        <div className="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+          {toolbar}
+        </div>
+      )}
       {orders.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">

@@ -553,34 +553,6 @@ export default function OrdersView({
           })}
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div className="w-full sm:max-w-xs">
-            <SearchField
-              name="search"
-              value={search}
-              onChange={setSearch}
-              onSubmit={submitSearch}
-              aria-label="Search orders"
-            >
-              <SearchField.Group>
-                <SearchField.SearchIcon />
-                <SearchField.Input placeholder="Search order or customer…" />
-                <SearchField.ClearButton />
-              </SearchField.Group>
-            </SearchField>
-          </div>
-
-          <div className="flex flex-wrap items-end gap-2">
-            <FilterSelect
-              label="Sort"
-              className="w-full sm:w-[180px]"
-              value={filters.sort}
-              options={SORT_OPTIONS}
-              onChange={(value) => changeSort(value as OrderSortKey)}
-            />
-          </div>
-        </div>
-
         <OrdersTable
           orders={data.orders}
           currencySymbol={data.currencySymbol}
@@ -598,6 +570,35 @@ export default function OrdersView({
           canEdit={canEdit}
           canSelect={canBulk}
           canTrack={can("viewCourier")}
+          toolbar={
+            <>
+              <SearchField
+                name="search"
+                value={search}
+                onChange={setSearch}
+                onSubmit={submitSearch}
+                aria-label="Search orders"
+                className="w-full lg:max-w-xs"
+              >
+                <SearchField.Group>
+                  <SearchField.SearchIcon />
+                  <SearchField.Input placeholder="Search order or customer…" />
+                  <SearchField.ClearButton />
+                </SearchField.Group>
+              </SearchField>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <FilterSelect
+                  hideLabel
+                  label="Sort orders"
+                  className="w-full sm:w-[180px]"
+                  value={filters.sort}
+                  options={SORT_OPTIONS}
+                  onChange={(value) => changeSort(value as OrderSortKey)}
+                />
+              </div>
+            </>
+          }
         />
       </section>
 
