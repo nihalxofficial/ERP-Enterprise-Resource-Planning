@@ -484,6 +484,16 @@ export default function CourierBookingsView({
       />
 
       <section aria-labelledby="all-bookings-heading" className="space-y-3">
+        <div className="flex items-center gap-2">
+          <span className="h-4 w-1 rounded-full bg-indigo-500" />
+          <h2
+            id="all-bookings-heading"
+            className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500"
+          >
+            All Bookings
+          </h2>
+        </div>
+
         <div className="flex flex-wrap items-center gap-1.5">
           {STATE_CHIPS.map(({ value, label, Icon, activeClass, iconClass }) => {
             const active = data.filter === value;
@@ -511,28 +521,23 @@ export default function CourierBookingsView({
         </div>
 
         <div className="soft-card overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-            <div>
-              <h2
-                id="all-bookings-heading"
-                className="text-sm font-bold text-slate-900"
-              >
-                All Bookings
-              </h2>
-              <p className="mt-0.5 text-[11px] text-slate-500">
-                Active SteadFast parcels by state
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="relative w-full lg:max-w-xs">
+              <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <TextField
                 value={searchInput}
                 onChange={setSearchInput}
-                className="w-full sm:w-64"
+                className="w-full"
               >
                 <Label className="sr-only">Search parcels</Label>
-                <Input placeholder="Search invoice, CID, recipient…" />
+                <Input
+                  className="pl-9"
+                  placeholder="Search invoice, CID, recipient…"
+                />
               </TextField>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
               <FilterSelect
                 hideLabel
                 label="Parcel source"
