@@ -21,6 +21,17 @@ function statusClass(status: string): string {
   return "border-slate-200 bg-slate-50 text-slate-600";
 }
 
+function customerDetailHref(order: OrderListItem): string {
+  const digits = (order.phone ?? "").replace(/\D/g, "");
+  const phone =
+    digits.startsWith("880") && digits.length >= 13
+      ? `0${digits.slice(3)}`
+      : digits;
+  const email = (order.email ?? "").trim().toLowerCase();
+  const key = phone || email || `order-${order.id}`;
+  return `/customers/${encodeURIComponent(key)}`;
+}
+
 interface OrdersTableProps {
   orders: OrderListItem[];
   currencySymbol: string;
@@ -149,12 +160,18 @@ export default function OrdersTable({
                     </div>
                   </td>
                   <td className="max-w-[220px] px-4 py-3">
-                    <p className="truncate text-xs font-semibold text-slate-800">
+                    <Link
+                      href={customerDetailHref(order)}
+                      className="block truncate text-xs font-semibold text-indigo-700 hover:underline"
+                    >
                       {order.customer}
-                    </p>
-                    <p className="truncate text-[10px] text-slate-400">
+                    </Link>
+                    <Link
+                      href={customerDetailHref(order)}
+                      className="block truncate text-[10px] text-slate-500 hover:text-indigo-600 hover:underline"
+                    >
                       {order.email || order.phone || order.city || "—"}
-                    </p>
+                    </Link>
                   </td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${statusClass(order.status)}`}>
