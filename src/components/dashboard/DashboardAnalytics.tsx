@@ -195,14 +195,25 @@ export function DeliveryAnalytics({
   delivery,
   note,
   rangeLabel,
+  parcelCounts,
 }: {
   delivery: DeliveryRatioMetric[];
   note: string;
   rangeLabel: string;
+  parcelCounts?: {
+    total: number;
+    pending: number;
+    returnRequests: number;
+  };
 }) {
   const available = delivery.filter((item) => item.percentage !== null);
-  const allAvailable = available.length === delivery.length;
+  const allAvailable = delivery.length > 0 && available.length === delivery.length;
   const success = delivery[0]?.percentage ?? 0;
+  const totalBooked = parcelCounts?.total ?? 0;
+  const awaitingOutcome =
+    (parcelCounts?.pending ?? 0) + (parcelCounts?.returnRequests ?? 0);
+  const hasBookedParcels = Boolean(parcelCounts && totalBooked > 0);
+  const zeroRate = !allAvailable && hasBookedParcels && available.length === 0;
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 soft-card">
@@ -281,13 +292,22 @@ export function DeliveryAnalytics({
             </div>
           </div>
         ) : (
-          <div className="flex h-44 items-center justify-center">
-            <div className="flex h-36 w-36 flex-col items-center justify-center rounded-full border-[10px] border-slate-100 bg-white">
-              <span className="text-2xl font-extrabold text-slate-300">N/A</span>
+          <div className="flex h-44 flex-col items-center justify-center gap-2">
+            <div className="flex h-32 w-32 flex-col items-center justify-center rounded-full border-[10px] border-slate-100 bg-white">
+              <span className="text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+                {hasBookedParcels ? totalBooked : "—"}
+              </span>
               <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                {available.length === 0 ? "No data" : "Partial"}
+                {hasBookedParcels ? "Booked parcels" : "No data"}
               </span>
             </div>
+            {hasBookedParcels && (
+              <span className="text-center text-[11px] font-medium text-slate-500">
+                {awaitingOutcome > 0
+                  ? `${awaitingOutcome} parcel${awaitingOutcome === 1 ? "" : "s"} still awaiting a final outcome`
+                  : "No resolved deliveries yet"}
+              </span>
+            )}
           </div>
         )}
 
@@ -313,14 +333,18 @@ export function DeliveryAnalytics({
                   </span>
                   <span
                     className={`font-bold tabular-nums ${
-                      hasValue ? "text-slate-900" : "text-slate-400"
+                      hasValue || zeroRate ? "text-slate-900" : "text-slate-400"
                     }`}
                   >
-                    {hasValue ? `${ratio.percentage}%` : "N/A"}
+                    {hasValue
+                      ? `${ratio.percentage}%`
+                      : zeroRate
+                        ? "0%"
+                        : "—"}
                   </span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/60">
-                  {hasValue && (
+                  {hasValue && (ratio.percentage ?? 0) > 0 && (
                     <div
                       className={`h-full rounded-full ${barStyle.bar}`}
                       style={{ width: `${ratio.percentage}%` }}

@@ -50,6 +50,7 @@ const RANGE_OPTIONS = [
   { value: "30days", label: "Last 30 days" },
   { value: "6months", label: "Last 6 months" },
   { value: "1year", label: "Last 12 months" },
+  { value: "all", label: "All time" },
 ];
 
 export default function ReportsView({
@@ -76,6 +77,11 @@ export default function ReportsView({
     initialData.totalOrders > 0
       ? initialData.totalSales / initialData.totalOrders
       : 0;
+  const hasResolvedParcels =
+    initialData.courierStats.delivered +
+      initialData.courierStats.partial +
+      initialData.courierStats.cancelled >
+    0;
 
   const exportCsv = () => {
     const rows: Array<Array<string | number>> = [
@@ -125,7 +131,10 @@ export default function ReportsView({
       ["Delivery Ratios", "Percentage", "Note"],
       ...initialData.delivery.map((row) => [
         row.label,
-        row.percentage ?? "",
+        row.percentage ??
+          (!hasResolvedParcels && initialData.courierStats.total > 0
+            ? 0
+            : ""),
         row.note,
       ]),
       [],
@@ -167,6 +176,9 @@ export default function ReportsView({
           ? new Date(row.lastAssignedAt).toISOString().slice(0, 10)
           : "",
       ]),
+      ...(initialData.warnings.length > 0
+        ? [[], ["Warnings"], ...initialData.warnings.map((warning) => [warning])]
+        : []),
     ];
 
     const escape = (value: string | number) =>
@@ -339,6 +351,11 @@ export default function ReportsView({
           delivery={initialData.delivery}
           note={initialData.deliveryNote}
           rangeLabel={initialData.rangeLabel}
+          parcelCounts={{
+            total: initialData.courierStats.total,
+            pending: initialData.courierStats.pending,
+            returnRequests: initialData.courierStats.returnRequestsCount,
+          }}
         />
       </div>
 

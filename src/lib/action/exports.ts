@@ -406,6 +406,7 @@ export async function exportAccountsPayoutsCsv(range: string): Promise<string> {
   const seen = new Set<string>();
   let first = {
     storeName: "",
+    rangeLabel: "",
     balance: null as number | null,
     codInTransit: 0,
     payoutsTotal: 0,
@@ -418,6 +419,7 @@ export async function exportAccountsPayoutsCsv(range: string): Promise<string> {
     if (page === 1) {
       first = {
         storeName: data.storeName ?? "",
+        rangeLabel: data.range.label,
         balance: data.balance,
         codInTransit: data.codInTransit,
         payoutsTotal: data.payoutsTotal,
@@ -443,6 +445,7 @@ export async function exportAccountsPayoutsCsv(range: string): Promise<string> {
     [
       "Stat,Value",
       "Store," + first.storeName,
+      "Range," + first.rangeLabel,
       "SteadFast balance (all stores)," + (first.balance ?? ""),
       "COD in transit (store)," + first.codInTransit,
       "Payouts received (store)," + first.payoutsTotal,
@@ -519,6 +522,7 @@ export async function exportAccountsOverviewCsv(range: string): Promise<string> 
   const stats = [
     "Stat,Value",
     "Store," + (data.storeName ?? ""),
+    "Range," + data.range.label,
     "Revenue," + data.revenue,
     "Orders," + data.orders,
     "Average order value," + data.averageOrderValue,
@@ -542,5 +546,20 @@ export async function exportAccountsOverviewCsv(range: string): Promise<string> 
     ["Product", "Quantity", "Revenue", "Cost", "Profit", "Cost known"],
     data.productRows.map((row) => [row.name, row.quantity, row.revenue, row.cost, row.profit ?? "", row.costKnown ? "yes" : "no"]),
   ).replace("\ufeff", "");
-  return stats + "\r\n\r\nMonthly\r\n" + monthly + "\r\n\r\nProduct profit\r\n" + products;
+  const warnings =
+    data.warnings.length > 0
+      ? "\r\n\r\nWarnings\r\n" +
+        toCsv(["Warning"], data.warnings.map((warning) => [warning])).replace(
+          "\ufeff",
+          "",
+        )
+      : "";
+  return (
+    stats +
+    "\r\n\r\nMonthly\r\n" +
+    monthly +
+    "\r\n\r\nProduct profit\r\n" +
+    products +
+    warnings
+  );
 }

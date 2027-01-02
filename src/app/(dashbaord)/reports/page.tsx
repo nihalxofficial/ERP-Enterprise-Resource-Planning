@@ -9,7 +9,13 @@ import type { EmployeePerformance, ReportRangeKey, ReportsData } from "@/types";
 
 type SearchParams = Promise<{ range?: string | string[] }>;
 
-const RANGES: ReportRangeKey[] = ["7days", "30days", "6months", "1year"];
+const RANGES: ReportRangeKey[] = [
+  "7days",
+  "30days",
+  "6months",
+  "1year",
+  "all",
+];
 
 function normalizeReportRange(raw?: string | string[]): ReportRangeKey {
   const value = Array.isArray(raw) ? raw[0] : raw;

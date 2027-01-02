@@ -70,7 +70,7 @@ interface DashboardRange {
   label: string;
 }
 
-export type ReportRangeKey = "7days" | "30days" | "6months" | "1year";
+export type ReportRangeKey = "7days" | "30days" | "6months" | "1year" | "all";
 
 export interface ReportsData {
   storeId?: number | null;
