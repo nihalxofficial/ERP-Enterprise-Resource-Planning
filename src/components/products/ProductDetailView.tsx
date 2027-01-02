@@ -93,9 +93,9 @@ export default function ProductDetailView({
   const stock = visibleRows.reduce((sum, row) => sum + row.stock, 0);
   const threshold = product.lowStockAmount ?? 2;
   const isVariable = product.type === "variable" && product.variations.length > 0;
-  const stockValue = product.price * stock;
   const productCost =
     visibleRows.find((row) => row.cost > 0)?.cost ?? visibleRows[0]?.cost ?? 0;
+  const stockValue = productCost * stock;
 
   const variationPrices = product.variations
     .map((variation) => Number(variation.price) || 0)
@@ -141,7 +141,7 @@ export default function ProductDetailView({
     {
       label: "Stock Value",
       value: formatMoney(stockValue, currencySymbol),
-      hint: "ERP stock × price",
+      hint: "ERP stock × unit cost",
       Icon: Layers,
       className: "bg-sky-50 text-sky-600",
     },
@@ -367,7 +367,7 @@ export default function ProductDetailView({
                       : "—"}
                   </td>
                   <td className="px-4 py-3 text-right text-xs text-slate-700 tabular-nums">
-                    {formatMoney(row.stock * product.price, currencySymbol)}
+                    {formatMoney(row.stock * productCost, currencySymbol)}
                   </td>
                 </tr>
               ))}
