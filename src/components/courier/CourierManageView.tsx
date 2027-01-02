@@ -15,6 +15,7 @@ import { loadOrderDetail, updateOrder } from "@/lib/action/orders";
 import { BD_STATE_OPTIONS, toBdStateCode } from "@/lib/bd-districts";
 import { getErrorMessage } from "@/lib/core/errors";
 import { formatMoney } from "@/lib/format";
+import { displaySize, normalizeSize } from "@/lib/size";
 import { EDITABLE_ORDER_STATUS_OPTIONS } from "@/lib/order-status";
 import type {
   DuplicatePurchaseCheck,
@@ -92,14 +93,18 @@ export default function CourierManageView() {
         customerNote: data.customerNote ?? "",
         codAmount: Number(data.codCap) || 0,
         total: Number(data.total) || 0,
-        size: data.size ?? "",
-        currencySymbol: data.currencySymbol || "৳",
+        size: normalizeSize(data.size),
+        currencySymbol: data.currencySymbol || "à§³",
         city: data.city ?? "",
         postcode: data.postcode ?? "",
         itemsSummary: (data.items ?? [])
           .map(
             (item) =>
-              `${item.name}${item.size ? ` (${item.size})` : ""} × ${item.quantity}`,
+              `${item.name}${
+                normalizeSize(item.size)
+                  ? ` (${normalizeSize(item.size)})`
+                  : ""
+              } × ${item.quantity}`,
           )
           .join(", "),
       };

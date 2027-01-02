@@ -11,6 +11,7 @@ import {
 } from "@/lib/action/products";
 import { getErrorMessage } from "@/lib/core/errors";
 import { formatMoney } from "@/lib/format";
+import { normalizeSize } from "@/lib/size";
 import type { ProductSizeStock } from "@/types";
 
 interface EditableStockRow {
@@ -155,7 +156,7 @@ export default function ProductInventoryDialog({
     if (canEditStock) {
       const seen = new Set<string>();
       for (const row of rows) {
-        const size = row.size.trim();
+        const size = normalizeSize(row.size);
         const quantity = Number(row.stock);
         if (row.isNew && !size) {
           const message = "Enter a size name for every new stock row.";

@@ -1,6 +1,7 @@
 import QRCode from "qrcode";
 import type { CourierBookingRow } from "@/types";
 import type { AppSettings } from "@/lib/settings/app-settings";
+import { normalizeSize } from "@/lib/size";
 
 // UPDATE 2: Every parcel prints on EXACTLY ONE 3in x 3in label (@page 3in 3in).
 // Barcode and QR sizes never shrink so they remain scannable. An inline
@@ -101,18 +102,16 @@ function itemsListHtml(booking: CourierBookingRow): string {
   const structured = (booking.items ?? []).filter((item) => item.quantity > 0);
   if (structured.length > 0) {
     return `<div class="items">${structured
-      .map(
-        (item) =>
-          `<div class="item-line"><span class="p-name">${escapeHtml(item.name)}</span>${
-            item.size
-              ? `<span class="p-size">${escapeHtml(item.size)}</span>`
-              : ""
-          }<span class="p-qty">×${item.quantity}</span></div>`,
-      )
+      .map((item) => {
+        const size = normalizeSize(item.size);
+        return `<div class="item-line"><span class="p-name">${escapeHtml(item.name)}</span>${
+          size ? `<span class="p-size">${escapeHtml(size)}</span>` : ""
+        }<span class="p-qty">×${item.quantity}</span></div>`;
+      })
       .join("")}</div>`;
   }
   const productName = (booking.productName ?? "").trim();
-  const size = (booking.size ?? "").trim();
+  const size = normalizeSize(booking.size);
   if (!productName && !size) return "";
   return `<div class="items"><div class="item-line"><span class="p-name">${escapeHtml(
     productName || "Item",
@@ -170,7 +169,9 @@ export const AUTO_FIT_LABEL_SCRIPT = `(function(){
       { item: 6.2, addr: 6.2, meta: 6.9, pad: 0.85, lh: 1.05 },
       { item: 5.6, addr: 5.7, meta: 6.4, pad: 0.7, lh: 1.02 },
       { item: 5.1, addr: 5.3, meta: 6.0, pad: 0.6, lh: 1.0 },
-      { item: 4.7, addr: 5.0, meta: 5.6, pad: 0.5, lh: 0.98 }
+      { item: 4.7, addr: 5.0, meta: 5.6, pad: 0.5, lh: 0.98 },
+      { item: 4.3, addr: 4.6, meta: 5.2, pad: 0.4, lh: 0.96 },
+      { item: 3.9, addr: 4.2, meta: 4.8, pad: 0.3, lh: 0.94 }
     ];
     for (var i = 0; i < steps.length && overflows(el); i++) {
       var s = steps[i];

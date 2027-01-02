@@ -33,6 +33,7 @@ import { createOrderNote } from "@/lib/action/orders";
 import { getErrorMessage } from "@/lib/core/errors";
 import { customerDetailHref } from "@/lib/customer-link";
 import { formatMoney } from "@/lib/format";
+import { displaySize } from "@/lib/size";
 import type { OrderDetail, OrderTimelineItem } from "@/types";
 
 type ChipColor = "default" | "accent" | "success" | "warning" | "danger";
@@ -426,7 +427,7 @@ export default function OrderDetailView({
                         {item.name}
                       </td>
                       <td className="px-3 py-2 text-xs font-medium text-slate-600">
-                        {item.size || "—"}
+                        {displaySize(item.size)}
                       </td>
                       <td className="px-3 py-2 font-mono text-[10px] text-slate-500">
                         {item.sku || "—"}

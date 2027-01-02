@@ -39,6 +39,7 @@ import { toast } from "react-toastify";
 import FilterSelect from "@/components/ui/FilterSelect";
 import TablePagination from "@/components/ui/TablePagination";
 import { formatMoney } from "@/lib/format";
+import { displaySize, normalizeSize } from "@/lib/size";
 import { customerDetailHref } from "@/lib/customer-link";
 import { formatCourierStatusLabel } from "@/lib/courier-status";
 import CourierStats from "./CourierStats";
@@ -842,7 +843,7 @@ export default function CourierBookingsView({
                       label="Product"
                       value={viewRow.productName ?? ""}
                     />
-                    <DetailField label="Size" value={viewRow.size ?? ""} />
+                    <DetailField label="Size" value={displaySize(viewRow.size, "")} />
                     <DetailField label="Invoice" value={viewRow.invoice} />
                     <DetailField
                       label="Order"
